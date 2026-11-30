@@ -2894,3 +2894,5 @@ body.design-client {
 @media(max-width:600px) {
   .ni-forge-result .forge-release-sparks i:nth-child(4n) {display:none}
 }
+
+.header-tools .icon-button{position:relative}
