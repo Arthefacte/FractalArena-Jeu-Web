@@ -48,7 +48,8 @@ function Icon({
     plus: 'M12 4v16M4 12h16',
     menu: 'M4 6h16M4 12h16M4 18h16',
     close: 'm6 6 12 12M6 18 18 6',
-    help: 'M9 8a3 3 0 1 1 4 3c-1 1-1 1-1 3m0 3v1M22 12a10 10 0 1 1-20 0 10 10 0 0 1 20 0'
+    help: 'M9 8a3 3 0 1 1 4 3c-1 1-1 1-1 3m0 3v1M22 12a10 10 0 1 1-20 0 10 10 0 0 1 20 0',
+    chat: 'M3 4h18v12H9l-6 4V4Z'
   };
   return /*#__PURE__*/React.createElement("svg", {
     viewBox: "0 0 24 24",
@@ -311,7 +312,7 @@ function DesignMenu({
     lang: g.lang
   }))), /*#__PURE__*/React.createElement("div", {
     className: "design-utilities"
-  }, refine && /*#__PURE__*/React.createElement("h3", null, I.t('DS_MENU_RESOURCES')), [['fa-open-tutorial', 'TUT_HELP', 'help'], ['fa:open-quiz', 'QUIZ_FAB_LABEL'], ['fa:open-chat', 'CHAT_FAB_LABEL'], ['fa:open-room', 'ROOM_FAB_LABEL'], ['fa:toggle-pools', refine ? 'DS_MENU_POOLS' : 'BB_TICK_TITLE']].map(([event, key, icon]) => /*#__PURE__*/React.createElement("button", {
+  }, refine && /*#__PURE__*/React.createElement("h3", null, I.t('DS_MENU_RESOURCES')), [['fa-open-tutorial', 'TUT_HELP', 'help'], ['fa:open-quiz', 'QUIZ_FAB_LABEL'], ['fa:toggle-pools', refine ? 'DS_MENU_POOLS' : 'BB_TICK_TITLE']].map(([event, key, icon]) => /*#__PURE__*/React.createElement("button", {
     type: "button",
     className: "button button-quiet",
     key: event,
@@ -376,6 +377,22 @@ function DesignHeader({
   }), /*#__PURE__*/React.createElement("span", null, I.t(x[1]))))), /*#__PURE__*/React.createElement("div", {
     className: "header-tools"
   }, /*#__PURE__*/React.createElement("button", {
+    className: "icon-button",
+    title: I.t('CHAT_FAB_LABEL'),
+    "aria-label": I.t('CHAT_FAB_LABEL'),
+    onClick: () => window.dispatchEvent(new Event('fa:open-chat'))
+  }, /*#__PURE__*/React.createElement(Icon, {
+    name: "help"
+  })), /*#__PURE__*/React.createElement("button", {
+    className: "icon-button",
+    title: I.t('ROOM_FAB_LABEL'),
+    "aria-label": I.t('ROOM_FAB_LABEL'),
+    onClick: () => window.dispatchEvent(new Event('fa:open-room'))
+  }, /*#__PURE__*/React.createElement(Icon, {
+    name: "chat"
+  }), roomUnread > 0 && /*#__PURE__*/React.createElement("i", {
+    className: "design-notification"
+  })), /*#__PURE__*/React.createElement("button", {
     className: "language-button",
     onClick: () => setLang(true)
   }, g.lang, /*#__PURE__*/React.createElement("span", null, "\u2304")), /*#__PURE__*/React.createElement("button", {
