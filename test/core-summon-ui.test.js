@@ -24,10 +24,10 @@ test("ForgeCoreSummon : un bouton Invoquer un core branché sur actions.coreSumm
   const b = bloc(SCREENS, "function ForgeCoreSummon", 4000);
   assert.match(b, /doCoreSummon/, "handler doCoreSummon manquant");
   assert.match(b, /actions\.coreSummon\(\)/, "actions.coreSummon non appelée");
-  assert.match(b, /CORE_SUMMON_BTN/, "bouton CORE_SUMMON_BTN manquant");
+  assert.match(b, /data-core-summon/, "bouton data-core-summon manquant");
   assert.match(b, /coreCost/, "coût de summon absent");
   assert.match(b, /coreBalOk/, "garde de solde absente");
-  assert.match(b, /INSUFFICIENT/, "message solde insuffisant absent");
+  assert.match(b, /FG_RARITY_SHORT/, "message solde insuffisant absent");
 });
 
 test("ForgeEquipement ne porte plus l'invocation d'un core (elle a son onglet)", () => {
@@ -37,15 +37,16 @@ test("ForgeEquipement ne porte plus l'invocation d'un core (elle a son onglet)",
 });
 
 test("coreSummon (app.jsx) : route, Bearer, coût lu dans D.ECON, resync /save", () => {
-  const b = bloc(APP, "async coreSummon()", 1200);
-  assert.match(b, /forge\/core-summon/);
+  const action = bloc(APP, "coreSummon()", 100);
+  const b = bloc(APP, "async function buyEquipmentSummon", 2450);
+  assert.match(action, /buyEquipmentSummon\("core",/); assert.match(b, /kind\+"-summon"/);
   assert.match(b, /Authorization/, "Bearer manquant");
   // Le prix vient du miroir, jamais d'un littéral : c'est ce qui a permis de le baisser
   // à 5 000 FA (06/11/2026) sans laisser un bouton annoncer l'ancien montant.
-  assert.match(b, /D\.ECON\.CORE_SUMMON_COST/, "coût du core doit venir de D.ECON.CORE_SUMMON_COST");
+  assert.match(action, /D\.ECON\.CORE_SUMMON_COST/, "coût du core doit venir de D.ECON.CORE_SUMMON_COST");
   assert.ok(!/\b8000\b/.test(b), "aucun prix en dur dans coreSummon");
-  assert.match(b, /svOpts\(\)/, "resync /save manquante");
-  assert.match(b, /applySave\(save, s\.wallet, s\.authToken\)/, "la réponse /save doit passer par la garde d'identité applySave");
+  assert.match(b, /syncEquipSummon\(syncing\)/, "resync /save manquante");
+  assert.match(bloc(APP, "async function syncEquipSummon", 2500), /applySave\(save, task\.wallet, task\.authToken/, "la réponse /save doit passer par la garde d'identité applySave");
 });
 
 test("i18n : les clés CORE_SUMMON_* existent dans les 3 langues, avec %s pour les args", () => {

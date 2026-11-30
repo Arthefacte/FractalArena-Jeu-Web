@@ -1,0 +1,80 @@
+/* Décision du 7 novembre : Arthefacte Metal pour les gros titres et le nom
+   FRACTAL ARENA de l'en-tête du jeu.
+   Le reste reprend les polices lisibles définies par chaque interface.
+   Les WOFF2 et le J corrigé sont conservés sans modification. */
+:root {
+  --font-game: 'Arthefacte Metal', 'FA CJK UI', 'Microsoft YaHei', sans-serif;
+  --metal-title-glow: 0 1px 2px #071519, 0 0 3px #ffe5b9b3,
+    0 0 9px #efb16b66, 0 0 18px #73d9e552;
+}
+/* Noto Sans SC supplement: new labels remain readable without a system CJK font. */
+@font-face {
+  font-family: 'FA CJK UI'; font-style: normal; font-weight: 400; font-display: swap;
+  src: url('assets/fonts/fa-cjk-supplement-400.woff2?v=576') format('woff2');
+  unicode-range: U+9A71, U+4E32, U+8BCA, U+8D1F, U+5370, U+518C, U+664B, U+65E7, U+7CBE, U+7F3A, U+5769, U+57DA, U+796D, U+517C, U+56FA, U+69DB, U+7EB9, U+82AF, U+6DA1, U+9707, U+7784, U+5806, U+5899, U+8361, U+5C04, U+6025, U+8BDE, U+62D6, U+9662, U+8BFE, U+5382, U+8BA2, U+2248, U+7F8E;
+}
+@font-face {
+  font-family: 'FA CJK UI'; font-style: normal; font-weight: 700; font-display: swap;
+  src: url('assets/fonts/fa-cjk-supplement-700.woff2?v=576') format('woff2');
+  unicode-range: U+9A71, U+4E32, U+8BCA, U+8D1F, U+5370, U+518C, U+664B, U+65E7, U+7CBE, U+7F3A, U+5769, U+57DA, U+796D, U+517C, U+56FA, U+69DB, U+7EB9, U+82AF, U+6DA1, U+9707, U+7784, U+5806, U+5899, U+8361, U+5C04, U+6025, U+8BDE, U+62D6, U+9662, U+8BFE, U+5382, U+8BA2, U+2248, U+7F8E;
+}
+/* Pas de règle globale sur les descendants du body : formulaires, navigation,
+   légendes, fiches et chiffres gardent leur hiérarchie typographique d'origine. */
+:is(h1, .h1, .play-section-head h2, .cine-awakening-title, .opening-design-line--second) {
+  font-family: var(--font-game) !important;
+  font-synthesis: none;
+  text-transform: uppercase;
+  font-variant-caps: normal;
+  text-shadow: var(--metal-title-glow) !important;
+  letter-spacing: .015em;
+  overflow-wrap: anywhere;
+}
+/* Les titres animés de l'introduction sont composés de spans de décryptage. */
+:is(h1, .h1, .play-section-head h2, .cine-awakening-title, .opening-design-line--second) :is(span, b, strong, em) {
+  font-family: inherit !important;
+  font-size: inherit;
+  line-height: inherit;
+  vertical-align: baseline;
+}
+/* Le mode mouvement réduit coupe les effets du décryptage, mais ce halo fixe
+   reste souhaité sur les lettres finales de l'introduction. */
+body :is(h1, .h1, .play-section-head h2, .cine-awakening-title, .opening-design-line--second) .opening-decrypt-glyph {
+  text-shadow: var(--metal-title-glow) !important;
+}
+.design-client .page-heading h1 { font-size: clamp(30px, 4vw, 52px); line-height: 1.35; }
+/* Le titre de collection peut occuper plusieurs lignes sur les petits écrans. */
+.design-client .play-section-head h2 { line-height: 1.45; }
+.design-client .page-heading p { font-size: 16px; line-height: 1.8; }
+/* Le nom du jeu est un titre de marque, même dans le bouton d'accueil. */
+.design-client .brand > span:last-child,
+.design-client .brand > span:last-child > b {
+  font-family: var(--font-game) !important;
+  font-synthesis: none;
+  text-shadow: var(--metal-title-glow);
+}
+.opening-unified .cine-awakening-title {
+  font-size: clamp(30px, 4.7vw, 66px); letter-spacing: .025em;
+  line-height: 1.3; padding-left: 0; width: calc(100% - 40px);
+  white-space: normal; text-wrap: balance;
+}
+.opening-unified .cine-awakening-tagline {
+  font-size: 16px; letter-spacing: .025em; line-height: 1.65;
+}
+.opening-unified .cine-awakening-cta {
+  font-size: 17px; letter-spacing: .025em; line-height: 1.65;
+  width: min(340px, calc(100% - 48px)); min-height: 60px;
+}
+.opening-unified .cine-awakening-control {
+  font-size: 14px; letter-spacing: .02em; line-height: 1.65;
+}
+.opening-design-line--first { font-size: clamp(16px, 1.3vw, 20px); letter-spacing: .02em; }
+.opening-design-line--second { letter-spacing: .01em; }
+@media (max-width: 640px) {
+  .design-client .page-heading h1 { font-size: 30px; }
+  .design-client .mobile-nav { display: grid; grid-template-columns: 1fr 1.2fr 1.4fr 1fr .8fr; gap: 0; }
+  .design-client .mobile-nav button { font-size: 11px; letter-spacing: 0; line-height: 1.6; min-width: 0; padding-inline: 2px; }
+  .design-client .mobile-nav button span { font-size: inherit; white-space: nowrap; }
+  .opening-unified .cine-awakening-title { font-size: clamp(22px, 6.1vw, 34px); }
+  .opening-unified .cine-awakening-tagline { font-size: 15px; }
+  .opening-unified .cine-awakening-cta { font-size: 16px; }
+}

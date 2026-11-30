@@ -201,8 +201,8 @@ const fnBloc = (m) => {
 };
 
 test("la fusion de rang a son PROPRE onglet, jamais empilée sous la fusion de rareté", () => {
-  assert.match(fnBloc("Forge"), /\{ k: "rangs"/, "onglet rangs absent de la barre de la Forge");
-  assert.match(SCREENS, /\{tab === "rangs" && <ForgeRangs \/>\}/, "l'onglet rangs ne rend pas ForgeRangs");
+  assert.match(fnBloc("Forge"), /"rangs"/, "onglet rangs absent de la barre de la Forge");
+  assert.match(SCREENS, /current==="rangs"&&\(forgeV2\?<ForgeRankPreview\/>:<ForgeRangs\//, "l'onglet rangs ne rend pas ForgeRangs");
   assert.ok(!/<ForgeRangs/.test(fnBloc("ForgeFusion")), "la fusion de rang ne doit pas vivre dans ForgeFusion");
   assert.match(I18N, /FG_RANGS: \{ FR: "[^"]+", EN: "[^"]+", ZH: "[^"]+" \}/, "FG_RANGS incomplète");
 });
@@ -358,7 +358,7 @@ test("l'action rankFuse envoie kept_id, refuse une rareté mixte et transmet le 
   const calls = [];
   const rankFuse = require("node:vm").runInNewContext("({" + method + "}).rankFuse", {
     gRef: { current: { roster, wallet: "wallet-test", authToken: "test-token", liquid: 5000, locked: 0 } },
-    D, I18N: { t: (key) => key }, API_URL: "https://example.invalid", svOpts: () => ({}),
+    D, I18N: { t: (key) => key }, window: {}, API_URL: "https://example.invalid", svOpts: () => ({}),
     fetch: async (url, options) => {
       calls.push({ url, options });
       return options.method === "POST"
@@ -401,7 +401,7 @@ test("le refus serveur rarity_mismatch est traduit avec la phrase des TROIS enti
   const roster = [ent("a", "C", "Epic"), ent("b", "C", "Epic"), ent("c", "C", "Epic")];
   const rankFuse = require("node:vm").runInNewContext("({" + method + "}).rankFuse", {
     gRef: { current: { roster, wallet: "w", authToken: "t", liquid: 5000, locked: 0 } },
-    D, I18N: { t: (key) => key }, API_URL: "https://example.invalid", svOpts: () => ({}),
+    D, I18N: { t: (key) => key }, window: {}, API_URL: "https://example.invalid", svOpts: () => ({}),
     fetch: async () => ({ json: async () => ({ status: "error", reason: "rarity_mismatch" }) }),
   });
   const r = await rankFuse(["a", "b", "c"], "a");
@@ -469,7 +469,8 @@ test("plus aucune phrase ne raconte l'ancienne règle (entité neuve, niveau 1, 
                      /regardless of rarity/, /稀有度不限/];
   // On lit les PHRASES servies, pas les commentaires : la trace de la décision (« plus de
   // niveau 1 ») a le droit d'exister dans le code, jamais dans un libellé joueur.
-  const libelles = I18N.split("\n").filter((l) => !/^\s*\/\//.test(l)).join("\n");
+  // The separate XP-to-rarity flow does reset to level 1; it is not a rank action.
+  const libelles = I18N.split("\n").filter((l) => !/^\s*(?:\/\/|NI_RARITY_XP_RESET:)/.test(l)).join("\n");
   for (const phrase of interdits) {
     assert.ok(!phrase.test(libelles), phrase + " traîne encore dans i18n.js");
   }

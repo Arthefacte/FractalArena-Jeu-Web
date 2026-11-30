@@ -1,16 +1,47 @@
-/* Hash de minage de l'écran de démarrage.
-   Externalisé d'index.html pour que la CSP puisse refuser les scripts en ligne
-   ('unsafe-inline' retiré de script-src). Chargé sans `defer` ni `async` pour
-   garder son effet d'origine : démarrer immédiatement, avant l'assemblage de l'emblème. */
+/* Amorce du démarrage. Le nom historique est conservé pour l'ordre des scripts.
+   Les textes suivent le catalogue et la langue du jeu ; aucune donnée simulée. */
 (function () {
-  var hx = document.getElementById("boot-hx"); if (!hx) return;
-  var H = "0123456789abcdef", solved = 0;
-  function line() { var s = "0x" + Array(solved + 1).join("0"); for (var i = 0; i < 16 - solved; i++) s += H[(Math.random() * 16) | 0]; return s; }
-  if (!matchMedia("(prefers-reduced-motion: reduce)").matches) {
-    // Le hash cède la place à l'avancement réel de la préparation dès que
-    // boot-splash.js l'expose : deux écritures concurrentes dans la même ligne
-    // clignoteraient l'une sur l'autre.
-    var tHash = setInterval(function () { if (window.FA_PREP) { clearInterval(tHash); clearInterval(tSolved); return; } hx.textContent = line(); }, 60);
-    var tSolved = setInterval(function () { if (window.FA_PREP) return; solved = (solved + 1) % 13; }, 700);
+  var boot = document.getElementById('boot');
+  if (!boot) return;
+  var params = new URLSearchParams(window.location.search);
+  var fullQuality = (window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1') &&
+    params.get('atelier') === '1';
+  var preview = fullQuality && params.get('boot-preview') === '1';
+  var enter = document.getElementById('boot-enter');
+  if (preview) {
+    boot.classList.add('boot-preview');
+    if (enter) { enter.hidden = false; enter.disabled = true; }
   }
+
+  var disposed = false;
+  function localize() {
+    if (disposed || !window.FA_I18N) return;
+    var nodes = boot.querySelectorAll('[data-boot-i18n]');
+    for (var i = 0; i < nodes.length; i++) {
+      var text = window.FA_I18N.t(nodes[i].getAttribute('data-boot-i18n'));
+      if (nodes[i].textContent !== text) nodes[i].textContent = text;
+    }
+  }
+  var language = new MutationObserver(localize);
+  language.observe(document.documentElement, { attributes: true, attributeFilter: ['lang'] });
+  document.addEventListener('DOMContentLoaded', localize);
+  function dispose() {
+    if (disposed) return;
+    disposed = true;
+    language.disconnect();
+    document.removeEventListener('DOMContentLoaded', localize);
+    if (window.FA_BOOT && window.FA_BOOT.dispose === dispose) delete window.FA_BOOT;
+  }
+  function markAssetsReady() {
+    if (disposed || controller.assetsReady) return;
+    controller.assetsReady = true;
+    controller.assetsReadyAt = Date.now();
+    window.dispatchEvent(new Event('fa:boot-assets-ready'));
+  }
+  var controller = {
+    preview: preview, fullQuality: fullQuality, assetsReady: !fullQuality,
+    assetsReadyAt: null, markAssetsReady: markAssetsReady, localize: localize, dispose: dispose
+  };
+  window.FA_BOOT = controller;
+  localize();
 })();

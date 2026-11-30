@@ -34,9 +34,9 @@ function reducedMotion() {
 }
 
 function Expeditions() {
-  const { g, actions, toast } = useFA();
+  const { g, actions, toast, citadelle } = useFA();
   const [view, setView] = useState("dest");        // dest | config | track | loot
-  const [selWorld, setSelWorld] = useState(null);
+  const [selWorld, setSelWorld] = useState(XU.WORLDS[0].id);
   const [sel, setSel] = useState([]);
   const [durH, setDurH] = useState(8);            // heures, curseur 1 -> 12
   const [mode, setMode] = useState("prudente");
@@ -59,7 +59,7 @@ function Expeditions() {
   // dest/track avec au moins une expédition qui court encore.
   const nowPre = Date.now() + (g.expNowOffset || 0);
   const anyRunning = (Array.isArray(g.expeditions) ? g.expeditions : []).some((e) => XU.statusOf(e, nowPre) === "running");
-  const ticking = (view === "dest" || view === "track") && anyRunning;
+  const ticking = anyRunning;
   useEffect(() => {
     if (!ticking) return undefined;
     const t = setInterval(() => setTick((n) => n + 1), 1000);
@@ -93,7 +93,7 @@ function Expeditions() {
   const lootOrphan = view === "loot" && !loot;
   useEffect(() => { if (trackOrphan || lootOrphan) setView("dest"); }, [trackOrphan, lootOrphan]);
 
-  if (!g.wallet || !g.authToken) {
+  if ((!g.wallet || !g.authToken) && !window.FA_LOCAL_PREVIEW) {
     return (
       <div className="container">
         <SectionHead eyebrow="◇ IDLE" title={I18N.t("EXP_TITLE")} sub={I18N.t("EXP_SUB")} />
@@ -176,7 +176,7 @@ function Expeditions() {
         <span style={{ width: 6, height: 22, background: world.color, flex: "none" }} />
         <div style={{ minWidth: 0 }}>
           <div className="eyebrow" style={{ fontSize: 10, color: world.color }}>{I18N.t("EXP_AFFINITY")} {world.type}</div>
-          <b style={{ fontSize: 19 }}>{wName(world)}</b>
+          <b className="exq-sector-title">{wName(world)}</b>
         </div>
       </div>
     );
@@ -192,7 +192,7 @@ function Expeditions() {
     const fa = g.expFaWeek;
     return (
       <div className="exq-col">
-        <SectionHead eyebrow="◇ IDLE" title={I18N.t("EXP_TITLE")} sub={I18N.t("EXP_SUB")} />
+        <h2 className="section-label">{I18N.t("PG_DESTINATIONS")}</h2>
         <div className="exq-summary">
           <span className="exq-mono"><b style={{ color: "var(--elec)" }}>{running}</b> {I18N.t("EXP_STATUS_RUNNING")}</span>
           <span className="exq-vline" />
@@ -224,8 +224,8 @@ function Expeditions() {
               ? () => { setSelWorld(w.id); setSel([]); setDurH(8); setMode("prudente"); setTicket(null); setView("config"); }
               : () => { setSelWorld(w.id); setConfirmRecall(false); setView("track"); };
             return (
-              <button key={w.id} className="exq-world" onClick={onClick}
-                style={{ border: "1px solid " + border, boxShadow: s === "ready" ? "0 0 16px rgba(247,147,26,.22)" : "none" }}>
+              <button key={w.id} className="exq-world" onClick={onClick} aria-pressed={selWorld === w.id} data-status={s}
+                style={{ "--sector": w.color, border: "1px solid " + border, boxShadow: s === "ready" ? "0 0 16px rgba(247,147,26,.22)" : "none" }}>
                 <span className="exq-worldbar" style={{ background: w.color }} />
                 {justLaunched === w.id && <span className="exq-fresh" style={{ borderColor: w.color }} />}
                 <span className="exq-worldhead">
@@ -279,14 +279,10 @@ function Expeditions() {
     const silverLeft = g.ticketsSilver | 0;
     const goldLeft = g.ticketsGold | 0;
     return (
-      <div className="exq-col">
-        {BackRow()}
-        {WorldHead()}
-        <div className="exq-steprow">
+      <div className="design-exp-preparation" style={{ "--sector": world.color }}><section className="progress-exp-main"><div className="progress-destination-hero"><window.DesignBackdrop view="expeditions"/><div>{WorldHead()}</div></div><div className="design-exp-settings"><div className="exq-steprow">
           <span className="eyebrow" style={{ fontSize: 10 }}>1 · {I18N.t("EXP_SELECT_3")}</span>
-          <b className="exq-mono" style={{ color: ready3 ? "var(--success)" : "var(--text-dim)" }}>{sel.length} / 3</b>
-        </div>
-        <div className="exq-roster">
+          <b className="exq-mono exq-crew-meter" data-ready={ready3} aria-live="polite">{sel.length} / 3</b>
+        </div><div className="exq-roster">
           {roster.map((b) => {
             const isTired = exhaustedIds.has(b.id);
             const isBusy = busyIds.has(b.id) || isTired;
@@ -297,27 +293,24 @@ function Expeditions() {
               setSel((s) => s.includes(b.id) ? s.filter((x) => x !== b.id) : (s.length < 3 ? [...s, b.id] : s));
             };
             return (
-              <button key={b.id} className="exq-beast" onClick={toggle}
-                style={{ border: "1px solid " + (selected ? "var(--fire)" : isBusy ? "var(--line-soft)" : "var(--line)"),
+              <button key={b.id} className="exq-beast" onClick={toggle} aria-pressed={selected} disabled={citadelle&&(isBusy||(!selected&&ready3))}
+                style={{ "--entity-tone": tm.color, border: "1px solid " + (selected ? "var(--fire)" : isBusy ? "var(--line-soft)" : "var(--line)"),
                   boxShadow: selected ? "0 0 12px rgba(247,147,26,.4)" : "none",
                   cursor: isBusy ? "not-allowed" : "pointer" }}>
                 <span className="exq-beastart" style={{ background: `linear-gradient(150deg, rgba(${tm.rgb},.14), rgba(6,9,18,.6))`,
                   opacity: isBusy ? 0.4 : 1, filter: isBusy ? "grayscale(.85)" : "none" }}>
-                  <img src={D.artFor(b)} alt="" draggable="false" />
+                  <img src={citadelle?window.NewInterface.entityCardArt(b):window.NewInterface.entityArt(b)} alt="" draggable="false" />
                   <span className="exq-lvl exq-mono">N{b.level}</span>
                   {selected && <span className="exq-check">✓</span>}
                 </span>
                 <span className="exq-beastname" style={{ color: isBusy ? "var(--text-dim)" : "var(--text)" }}>{D.displayName(b)}</span>
                 <span className="exq-mono exq-beasttag" style={{ color: isTired ? "var(--alert)" : isBusy ? "var(--text-dim)" : (g.selected || []).includes(b.id) ? "var(--fire)" : "var(--text-dim)" }}>
-                  {isTired ? I18N.t("EXP_EXHAUSTED_TAG") : isBusy ? I18N.t("EXP_IN_EXPEDITION") : (g.selected || []).includes(b.id) ? I18N.t("EXP_ACTIVE_TEAM") : b.type + " · " + b.rarity}
+                  {isTired ? I18N.t("EXP_EXHAUSTED_TAG") : isBusy ? I18N.t("EXP_IN_EXPEDITION") : (g.selected || []).includes(b.id) ? I18N.t("EXP_ACTIVE_TEAM") : citadelle ? window.rarityLabel(b.rarity) : b.type + " · " + b.rarity}
                 </span>
               </button>
             );
           })}
-        </div>
-        {warnTeam && <div className="exq-warn"><span style={{ color: "var(--fire)" }}>⚠</span><span>{I18N.t("EXP_TEAM_WARN")}</span></div>}
-        <span className="eyebrow" style={{ fontSize: 10 }}>2 · {I18N.t("EXP_DURATION")}</span>
-        <div className="exq-durbox">
+        </div>{warnTeam && <div className="exq-warn"><span style={{ color: "var(--fire)" }}>⚠</span><span>{I18N.t("EXP_TEAM_WARN")}</span></div>}<span className="eyebrow" style={{ fontSize: 10 }}>2 · {I18N.t("EXP_DURATION")}</span><div className="exq-durbox">
           <div className="exq-durhead">
             <b className="exq-mono exq-durval">{durH} {I18N.t("EXP_HOURS")}</b>
             <span className="exq-mono exq-dim" style={{ fontSize: 10 }}>{I18N.t("EXP_BACK_AT", fmtClock(new Date(Date.now() + durH * 3600e3)))}</span>
@@ -329,33 +322,30 @@ function Expeditions() {
             <span>{XU.DURATION_MIN_H}h</span><span>6h</span><span>{XU.DURATION_MAX_H}h</span>
           </div>
           <div className="exq-mono exq-durnote">{I18N.t("EXP_DURATION_NOTE")}</div>
-        </div>
-        <span className="eyebrow" style={{ fontSize: 10 }}>3 · {I18N.t("EXP_MODE_PRUDENT")} / {I18N.t("EXP_MODE_RISKY")}</span>
-        <div className="exq-modes">
+        </div><span className="eyebrow" style={{ fontSize: 10 }}>3 · {I18N.t("EXP_MODE_PRUDENT")} / {I18N.t("EXP_MODE_RISKY")}</span><div className="exq-modes">
           {[["prudente", "EXP_MODE_PRUDENT", "EXP_MODE_PRUDENT_SUB", "var(--elec)", "rgba(0,240,255,.08)"],
             ["risquee", "EXP_MODE_RISKY", "EXP_MODE_RISKY_SUB", "var(--alert)", "rgba(255,59,92,.1)"]].map(([k, tk, sk, accent, bgOn]) => {
             const on = mode === k;
             return (
-              <button key={k} onClick={() => setMode(k)} className="exq-toggle" style={{ alignItems: "flex-start", background: on ? bgOn : "var(--bg-panel)", borderColor: on ? accent : "var(--line)", color: on ? accent : "var(--text)" }}>
+              <button key={k} onClick={() => setMode(k)} className="exq-toggle" aria-pressed={on} data-mode={k} style={{ alignItems: "flex-start", background: on ? bgOn : "var(--bg-panel)", borderColor: on ? accent : "var(--line)", color: on ? accent : "var(--text)" }}>
                 <b style={{ fontSize: 13, letterSpacing: ".5px" }}>{I18N.t(tk)}</b>
                 <span style={{ fontSize: 10, lineHeight: 1.35, color: "var(--text-dim)", textAlign: "left" }}>{I18N.t(sk)}</span>
               </button>
             );
           })}
-        </div>
-        <span className="eyebrow" style={{ fontSize: 10 }}>4 · {I18N.t("EXP_TICKET_STEP")}</span>
-        <div className="exq-tickets">
+        </div><span className="eyebrow" style={{ fontSize: 10 }}>4 · {I18N.t("EXP_TICKET_STEP")}</span><div className="exq-tickets">
           {[[null, "EXP_TICKET_NONE", "EXP_TICKET_NONE_SUB", "var(--text-dim)", 999],
             ["argent", "EXP_TICKET_SILVER", "EXP_TICKET_SILVER_SUB", "var(--elec)", silverLeft],
             ["or", "EXP_TICKET_GOLD", "EXP_TICKET_GOLD_SUB", "var(--gold)", goldLeft]].map(([k, tk, sk, accent, left]) => {
             const on = ticket === k;
             const out = left <= 0;
             return (
-              <button key={String(k)} className="exq-toggle exq-ticket" disabled={out}
+              <button key={String(k)} className="exq-toggle exq-ticket" disabled={out} aria-pressed={on}
                 onClick={() => { if (!out) setTicket(k); }}
                 style={{ alignItems: "flex-start", background: on ? "rgba(255,230,0,.08)" : "var(--bg-panel)",
                   borderColor: on ? accent : "var(--line)", color: on ? accent : out ? "var(--text-faint)" : "var(--text)",
                   opacity: out ? 0.5 : 1, cursor: out ? "not-allowed" : "pointer" }}>
+                {k !== null && <TicketIcon kind={k === "or" ? "gold" : "silver"} s={39} />}
                 <b style={{ fontSize: 12, letterSpacing: ".4px" }}>
                   {I18N.t(tk)}{k !== null && <span className="exq-mono" style={{ fontSize: 10, opacity: 0.7 }}> ×{left}</span>}
                 </b>
@@ -363,8 +353,7 @@ function Expeditions() {
               </button>
             );
           })}
-        </div>
-        <div className="panel" style={{ padding: "13px 14px", border: "1px solid " + (ready3 ? successColor : "var(--line)") }}>
+        </div></div></section><aside className="progress-exp-return"><p className="section-label">{I18N.t('PG_REWARDS')}</p><div className="panel" style={{ padding: "13px 14px", border: "1px solid " + (ready3 ? successColor : "var(--line)") }}>
           <div className="eyebrow" style={{ fontSize: 10, marginBottom: 7 }}>{I18N.t("EXP_RATE")}</div>
           {ready3 ? (
             <div style={{ display: "flex", alignItems: "baseline", gap: 12 }}>
@@ -437,13 +426,10 @@ function Expeditions() {
               </div>
             </div>
           )}
-        </div>
-        <button className="exq-launch" disabled={!ready3 || busyCall} onClick={launch}
+        </div><button className="exq-launch" disabled={!ready3 || busyCall} onClick={launch}
           style={ready3 ? { background: "linear-gradient(180deg, #14e0a0, #0fae7d)", border: "1px solid #6dffce", color: "#031a12", boxShadow: "0 0 22px rgba(39,224,138,.4)" } : {}}>
           ⬢ {I18N.t("EXP_LAUNCH")}
-        </button>
-        <div className="exq-mono" style={{ textAlign: "center", fontSize: 11, color: "var(--text-dim)" }}>{I18N.t("EXP_FREE_ENTRY")}</div>
-      </div>
+        </button><div className="exq-mono" style={{ textAlign: "center", fontSize: 11, color: "var(--text-dim)" }}>{I18N.t("EXP_FREE_ENTRY")}</div></aside></div>
     );
   }
 
@@ -483,7 +469,7 @@ function Expeditions() {
             return (
               <div key={b.id} className="exq-crewrow">
                 <span className="exq-crewart" style={{ background: `linear-gradient(150deg, rgba(${tm.rgb},.16), rgba(6,9,18,.6))` }}>
-                  <img src={D.artFor(b)} alt="" draggable="false" />
+                  <img src={window.NewInterface.entityArt(b)} alt="" draggable="false" />
                 </span>
                 <div style={{ minWidth: 0 }}>
                   <b style={{ display: "block", fontSize: 13, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>{D.displayName(b)}</b>
@@ -552,7 +538,7 @@ function Expeditions() {
         )}
         {rw.ticket && (
           <div className="exq-ticketbox">
-            <span className="exq-hex" style={{ color: "var(--gold)", borderColor: "var(--gold)", background: "rgba(255,230,0,.14)" }}>⚒</span>
+            <TicketIcon kind="gold" s={54} />
             <div style={{ minWidth: 0 }}>
               <b style={{ display: "block", fontSize: 15 }}>{I18N.t("EXP_TICKET")}</b>
             </div>
@@ -677,7 +663,7 @@ function Expeditions() {
           <span className="exq-streak" style={{ background: `linear-gradient(0deg, ${tm.color}, transparent)`, animationDelay: "1.3s" }} />
           {b ? (
             <span className="exq-fx-art" style={{ borderColor: tm.color }}>
-              <img src={D.artFor(b)} alt="" draggable="false"
+              <img src={window.NewInterface.entityArt(b)} alt="" draggable="false"
                 onError={(e) => { const fb = D.ART[b.image_key]; if (fb && !e.currentTarget.dataset.fb) { e.currentTarget.dataset.fb = "1"; e.currentTarget.src = fb; } }} />
             </span>
           ) : (
@@ -741,14 +727,7 @@ function Expeditions() {
   }
 
   return (
-    <div className="container">
-      {view === "dest" && renderDest()}
-      {view === "config" && renderConfig()}
-      {view === "track" && renderTrack()}
-      {view === "loot" && renderLoot()}
-      {renderFx()}
-      {renderReturnFx()}
-      {claiming && (
+    <div className="design-exp-layout"><aside className="progress-destinations">{renderDest()}</aside><div className="design-exp-current">{(view==='dest'||view==='config')&&renderConfig()}{view==='track'&&renderTrack()}{view==='loot'&&renderLoot()}</div>{renderFx()}{renderReturnFx()}{claiming && (
         <div className="exq-claimfx">
           <div style={{ position: "relative", display: "grid", placeItems: "center" }}>
             <span className="exq-burst" style={{ borderColor: "var(--fire)" }} />
@@ -756,8 +735,7 @@ function Expeditions() {
             <b style={{ fontSize: 18, color: "var(--gold)", letterSpacing: 1, textShadow: "0 0 16px rgba(255,230,0,.8)" }}>◈</b>
           </div>
         </div>
-      )}
-    </div>
+      )}</div>
   );
 }
 

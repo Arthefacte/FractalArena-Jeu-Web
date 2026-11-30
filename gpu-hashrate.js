@@ -543,10 +543,67 @@
     .filter((e) => e.detect)
     .map((e) => ({ entry: e, d: e.detect.toLowerCase(), len: e.detect.length }));
 
+
+  // Identification only: specifications confirm these names, not their SHA-256 throughput.
+  // AMD ROCm Linux compatibility matrix; Intel Arc laptop specs; Apple M5 family;
+  // NVIDIA Workstation product literature. No mapping from generic PCI/architecture
+  // names to a particular SKU: multiple real devices can report the same family.
+  function identifyWithoutRate(raw, name) {
+    const amd = name.match(/^(8065S|8060S|8050S|8040S|890M|880M|860M|840M|820M|780M|760M|740M)(?![a-z0-9])/i);
+    if (amd && /\b(?:AMD|Radeon)\b/i.test(raw)) return "Radeon " + amd[1].toUpperCase();
+    const intel = name.match(/^Arc(?:\s+Graphics)?\s+(140V|130V|140T|130T)(?![a-z0-9])/i);
+    if (intel) return "Intel Arc " + intel[1].toUpperCase();
+    const apple = name.match(/^M5(?:\s+(Pro|Max))?(?![a-z0-9])/i);
+    if (apple && /\bApple\b/i.test(raw)) return "Apple M5" + (apple[1] ? " " + (apple[1].toLowerCase() === "pro" ? "Pro" : "Max") : "");
+    const pro = name.match(/^RTX\s+PRO\s+(6000|5000|4500|4000|3000|2000|1000|500)\s+Blackwell(?![a-z0-9])/i);
+    if (pro) return "RTX PRO " + pro[1] + " Blackwell" + (/\bLaptop\b/i.test(name) ? " Laptop GPU" : "");
+    return "";
+  }
+
+
+  // Legacy identification only; archived driver docs confirm the names, not SHA-256 rates.
+  function identifyLegacy(raw, name) {
+    const legacy = raw.replace(/\((?:R|TM)\)/gi, "").replace(/\s+/g, " ");
+    const nvidia = legacy.match(/\bGeForce\s*([234])\s+(MX|Ti|GTS|Ultra|Pro)(?:\s*-?\s*(100|200|400|420|440|460|4200|4400|4600|4800)(?!\d))?(?:\s*-?\s*(SE))?\b/i);
+    if (nvidia) {
+      const [, gen, tier, number, suffix] = nvidia;
+      const series = { mx: "MX", ti: "Ti", gts: "GTS", ultra: "Ultra", pro: "Pro" }[tier.toLowerCase()];
+      return ["GeForce" + gen, series, number, suffix?.toUpperCase()].filter(Boolean).join(" ");
+    }
+    const fx = name.match(/^FX\s*(Go\s*)?(5100|5200|5250|5500|5600|5650|5700|5800|5900|5950)(?:[\s-]*(Ultra|LE|XT|VE|ZT))?(?![a-z0-9])/i);
+    if (fx && /\b(?:GeForce|NVIDIA)\b/i.test(legacy)) {
+      const [, go, model, suffix] = fx;
+      return "GeForce FX " + (go ? "Go" : "") + model + (suffix ? " " + (suffix.toLowerCase() === "ultra" ? "Ultra" : suffix.toUpperCase()) : "");
+    }
+    const radeon = legacy.match(/\b(Mobility\s+)?Radeon\s+(7000|7200|7500|8500|9000|9100|9200|9250|9500|9550|9600|9700|9800|X300|X550|X600|X700|X800|X850|X1050|X1300|X1550|X1600|X1650|X1800|X1900|X1950)(?:[\s-]*(SE|LE|PRO|XT|XL|GT|IGP))?(?![a-z0-9])/i);
+    if (radeon) {
+      const [, mobility, model, suffix] = radeon;
+      return (mobility ? "Mobility " : "") + "Radeon " + model.toUpperCase() + (suffix ? " " + (suffix.toLowerCase() === "pro" ? "Pro" : suffix.toUpperCase()) : "");
+    }
+    const gma = legacy.match(/\b(?:GMA|Graphics Media Accelerator)\s*(950|900|3000|3100|X3000|X3100|X3500|4500MHD|4500M|4500)(?![a-z0-9])/i);
+    if (gma) return "Intel GMA " + gma[1].toUpperCase();
+    return "";
+  }
+
+  // WebGL does not report VRAM capacity here. Only surface an explicit, unambiguous
+  // size embedded in the driver's renderer string, not a guessed card specification.
+  function rendererMemory(raw) {
+    if (typeof raw !== "string") return null;
+    const sizes = [...raw.matchAll(/\b([1-9]\d{0,5})\s*(MB|GB)\b/gi)]
+      .map(m => ({ value: Number(m[1]), unit: m[2].toUpperCase() }));
+    if (!sizes.length || sizes.some(s => s.value !== sizes[0].value || s.unit !== sizes[0].unit)) return null;
+    return sizes[0];
+  }
+
   function resolveGpu(raw) {
     const nom = normalizeGpuName(raw);
-    if (!nom) return { nom: "", gh: null, mesure: false, connu: false };
-    const bas = nom.toLowerCase();
+    if (!nom || /\b(?:SwiftShader|llvmpipe|softpipe|Microsoft Basic (?:Render|Display)|WARP)\b/i.test(raw)) return { nom: "", gh: null, mesure: false, connu: false };
+    // Intel documents 8086:9A78 as Tiger Lake UHD 48 EU; it is not unique to one CPU.
+    const tigerLake48 = /\bIntel\b/i.test(raw) && /\b(?:0x0*9a78|8086:0*9a78)\b/i.test(raw);
+    if (tigerLake48) return { nom: "Intel UHD Graphics (Tiger Lake, 48 EU)", gh: null, mesure: false, connu: true };
+    const identity = identifyWithoutRate(raw, nom) || identifyLegacy(raw, nom);
+    if (identity) return { nom: identity, gh: null, mesure: false, connu: true };
+    const bas = nom.toLowerCase().replace(/^(arc (?:b390|b370))$/i, "$1 gpu").replace(/(rtx \d{4}(?: ti)? laptop)$/i, "$1 gpu");
     // Le renderer porte souvent la taille mémoire (« RTX 3050 6GB Laptop GPU ») alors que
     // la table ne distingue que quelques modèles par mémoire : on cherche sur les deux
     // formes et on garde la correspondance la plus longue.
@@ -562,12 +619,14 @@
     if (best) {
       return { nom: best.nom, gh: best.gh, mesure: best.mesure, connu: true };
     }
+    // Generic Intel UHD is a brand covering multiple generations, not a benchmark model.
+    if (/^Intel\s+UHD Graphics(?:\s*\(PCI ID[^)]*\)?)?$/i.test(nom)) return { nom: "Intel UHD Graphics", gh: null, mesure: false, connu: true };
     const fb = FALLBACKS.find((f) => f.match.test(nom));
     if (fb) return { nom: fb.nom, gh: fb.gh, mesure: false, connu: true };
     return { nom, gh: null, mesure: false, connu: false };
   }
 
-  const api = { detectGpu, normalizeGpuName, GPU_TABLE, FALLBACKS, resolveGpu };
+  const api = { detectGpu, normalizeGpuName, GPU_TABLE, FALLBACKS, resolveGpu, rendererMemory };
   if (typeof module !== "undefined" && module.exports) module.exports = api;
   if (typeof window !== "undefined") window.FA_GPU_HASHRATE = api;
 })();

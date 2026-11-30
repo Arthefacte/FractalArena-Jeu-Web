@@ -9,17 +9,33 @@ function CoreViewer({
 }) {
   const px = size || 220;
   const ref = React.useRef(null);
+  const fallback = React.useRef(null);
+  const thumb = window.FA_CORE_ASSETS?.thumb(type);
+  const [ready, setReady] = React.useState(0);
+  React.useEffect(() => {
+    const retry = () => setReady(n => n + 1);
+    window.addEventListener("fa:3d-ready", retry);
+    return () => window.removeEventListener("fa:3d-ready", retry);
+  }, []);
   React.useEffect(() => {
     const THREE = window.__FA_THREE; // exposé par relic-viewer-boot (import module)
     if (!THREE || !window.FA_CORE_MODELS) return;
     const mount = ref.current;
-    const renderer = new THREE.WebGLRenderer({
-      antialias: true,
-      alpha: true
-    });
+    let renderer;
+    try {
+      renderer = new THREE.WebGLRenderer({
+        antialias: true,
+        alpha: true
+      });
+    } catch {
+      return;
+    }
     renderer.setSize(px, px);
     renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+    const poster = fallback.current;
+    if (poster) poster.style.visibility = "visible";
     mount.appendChild(renderer.domElement);
+    if (poster) renderer.domElement.style.visibility = "hidden";
     renderer.domElement.style.display = "block";
     const scene = new THREE.Scene();
     const camera = new THREE.PerspectiveCamera(38, 1, 0.1, 100);
@@ -55,6 +71,10 @@ function CoreViewer({
     }
     function mountObj() {
       obj = window.FA_CORE_MODELS.makeInstance(type, rarity);
+      if (poster) {
+        poster.style.visibility = "hidden";
+        renderer.domElement.style.visibility = "visible";
+      }
       objIsPrimitive = false;
       obj.rotation.set(0.3, 0.6, 0);
       scene.add(obj);
@@ -98,7 +118,7 @@ function CoreViewer({
       // Les .glb de cores font jusqu'à ~3 Mo : sans repli synchrone, le canvas
       // resterait VIDE pendant tout le chargement. Primitive tout de suite,
       // remplacée par le modèle dès qu'il est prêt (rotation conservée).
-      mountPrimitive();
+      if (!poster) mountPrimitive();
       window.FA_CORE_MODELS.loadModel(type).then(() => {
         if (disposed || !window.FA_CORE_MODELS.isReady(type)) return;
         const ry = obj ? obj.rotation.y : 0.6;
@@ -110,7 +130,7 @@ function CoreViewer({
     ensure();
     function loop() {
       raf = requestAnimationFrame(loop);
-      if (obj && autoRot && !dragging) obj.rotation.y += 0.012;
+      if (obj && autoRot && !dragging && document.documentElement.dataset.reducedMotion !== "true" && !window.matchMedia("(prefers-reduced-motion: reduce)").matches) obj.rotation.y += 0.012;
       renderer.render(scene, camera);
     }
     loop();
@@ -140,7 +160,7 @@ function CoreViewer({
       renderer.forceContextLoss();
       if (el.parentNode) el.parentNode.removeChild(el);
     };
-  }, [type, rarity, px]);
+  }, [type, rarity, px, ready]);
   return /*#__PURE__*/React.createElement("div", {
     ref: ref,
     style: {
@@ -150,7 +170,18 @@ function CoreViewer({
       position: "relative",
       zIndex: 1
     }
-  });
+  }, thumb && /*#__PURE__*/React.createElement("img", {
+    ref: fallback,
+    src: thumb,
+    alt: "",
+    width: px,
+    height: px,
+    style: {
+      position: "absolute",
+      inset: 0,
+      objectFit: "contain"
+    }
+  }));
 }
 window.CoreViewer = CoreViewer;
 })();

@@ -79,7 +79,8 @@ function mount(code, { component = "DepositModal", props = {}, lang = "FR", resp
       toast: (message, kind) => toasts.push({ message, kind }) }),
     usePotEligibility: () => null,
     Modal: "Modal", CopyAddr: "CopyAddr", SectionHead: "SectionHead",
-    WithdrawModal: "WithdrawModal", HistoryModal: "HistoryModal", fmt: String,
+    WithdrawModal: "WithdrawModal", HistoryModal: "HistoryModal", WalletSigil: "WalletSigil", fmt: String,
+    D: { ECON: { DEPOSIT_MIN: 100, WITHDRAW_MIN: 500, WITHDRAW_MAX: 20000 } },
     API_URL: "https://api.test",
     fetch: async (url, options) => {
       requests.push({ url, options });
@@ -145,7 +146,7 @@ for (const file of ["screens.jsx", "build/screens.js"]) {
         await h.choose(asset);
         const selected = nodes(h.tree).filter((n) => n.type === "button" && n.props["aria-pressed"]);
         assert.equal(selected.length, 1);
-        assert.equal(visibleText(selected[0]), h.context.I18N.t(asset === "fb" ? "WL_DEP_FB" : "WL_DEP_FA"));
+        assert.equal(visibleText(selected[0]).trim(), h.context.I18N.t(asset === "fb" ? "WL_DEP_FB" : "WL_DEP_FA"));
         assert.equal(nodes(h.tree).filter((n) => n.type === "input").length, 1);
         assert.deepEqual(nodes(h.tree).filter((n) => n.type === "CopyAddr").map((n) => n.props.addr), [POOL]);
         const text = visibleText(h.tree);
@@ -239,6 +240,15 @@ for (const file of ["screens.jsx", "build/screens.js"]) {
 
   test(`${file} : changement de porte efface le TXID et un TXID invalide ne part jamais`, async () => {
     const h = mount(code);
+    for (const asset of ["fa", "fb"]) {
+      await h.choose(asset);
+      for (const invalid of ["", TXID.slice(1), TXID + "0", TXID.slice(1) + "g"]) {
+        h.enter(invalid);
+        assert.equal(h.button("WL_DEP_SEND").props.disabled, true);
+      }
+      h.enter(" " + TXID.toUpperCase() + " ");
+      assert.equal(h.button("WL_DEP_SEND").props.disabled, false);
+    }
     await h.choose("fa"); h.enter(); await h.choose("fb");
     assert.equal(nodes(h.tree).find((n) => n.type === "input").props.value, "");
     await h.submit();
@@ -249,7 +259,7 @@ for (const file of ["screens.jsx", "build/screens.js"]) {
 
   test(`${file} : pendant une requête, portes et TXID sont verrouillés et aucun second envoi ne part`, async () => {
     let finish;
-    const h = mount(code, { fetcher: () => new Promise((resolve) => { finish = resolve; }) });
+    const h = mount(code, { fetcher: (url) => /\/fb\?wallet=/.test(url) ? Promise.resolve({ok:true,json:async()=>({deposit_address:POOL})}) : new Promise((resolve) => { finish = resolve; }) });
     await h.choose("fb"); h.enter();
     const pending = h.submit(); h.render();
     assert.ok(nodes(h.tree).filter((n) => n.type === "button" || n.type === "input").every((n) => n.props.disabled));
@@ -282,9 +292,9 @@ for (const file of ["screens.jsx", "build/screens.js"]) {
     const wallet = mount(code, { component: "Wallet", browserWindow,
       fetcher: async () => ({ ok: true, json: async () => ({ fb_sats: balance }) }) });
     await flush(); wallet.render();
-    assert.ok(visibleText(wallet.tree).includes("1.0000 FB"));
+    assert.ok(visibleText(wallet.tree).replace(/\s+/g, " ").includes("1.0000 FB"));
     const deposit = mount(code, { browserWindow });
-    deposit.choose("fb"); deposit.enter();
+    await deposit.choose("fb"); deposit.enter();
     // Valeur GET distincte du POST : le test exige bien une relecture, pas une addition locale.
     balance = 2345678900;
     await deposit.submit(); await flush(); wallet.render();
@@ -293,7 +303,7 @@ for (const file of ["screens.jsx", "build/screens.js"]) {
       assert.equal(url, `https://api.test/fb?wallet=${ACCOUNT.wallet}`);
       assert.equal(options.headers.Authorization, `Bearer ${ACCOUNT.authToken}`);
     }
-    assert.ok(visibleText(wallet.tree).includes("23.4568 FB"));
+    assert.ok(visibleText(wallet.tree).replace(/\s+/g, " ").includes("23.4568 FB"));
     wallet.unmount();
     browserWindow.dispatchEvent(new Event("fa:fb-liquidity")); await flush();
     assert.equal(wallet.requests.length, 2, "listener retiré au démontage");

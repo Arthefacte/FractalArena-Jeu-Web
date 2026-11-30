@@ -259,6 +259,7 @@ function serverToState(save, addr, s) {
     uiState: (save.ui_state && typeof save.ui_state === "object") ? save.ui_state : {},
     session: { wins: save.session_wins ?? 0, losses: save.session_losses ?? 0, net: save.session_arte_net ?? 0 },
     roster,
+    rarityXpV2: save.rarity_xp_v2 === true,
     equipment: Array.isArray(save.equipment) ? save.equipment : [],
     selected: s.selected.filter((id) => rosterIds.has(id)), // retire les ids absents du nouveau roster
     // Le nom affiché vient du serveur (`display_name`, names.js) : lui seul sait si
@@ -471,6 +472,8 @@ function App() {
   const [prixClos, setPrixClos] = useState(false);
   const gRef = useRef(g);
   gRef.current = g;
+  const equipSummonRef = useRef(null);
+  const [equipSummonTask, setEquipSummonTask] = useState(null);
   // Jeton de séquence du marché : une réponse « relic » arrivant après « core »
   // laissait item_type faux et rechargait le mauvais volet (audit P2#18).
   const marketSeqRef = useRef(0);
@@ -759,7 +762,88 @@ function App() {
     });
   }
 
+  const equipSessionMatches = ({ wallet, authToken }) =>
+    gRef.current.wallet === wallet && gRef.current.authToken === authToken;
+
+  function updateEquipSummon(task) {
+    equipSummonRef.current = task;
+    setEquipSummonTask(task);
+  }
+
+  async function syncEquipSummon(task) {
+    for (const delay of [0, 650, 1800]) {
+      if (delay) await new Promise((resolve) => setTimeout(resolve, delay));
+      if (equipSummonRef.current !== task || !equipSessionMatches(task)) return;
+      try {
+        const opts = {
+          headers: { Authorization: `Bearer ${task.authToken}` },
+          cache: "no-store", signal: AbortSignal.timeout(4500),
+        };
+        const [response, fragmentResponse] = await Promise.all([
+          fetch(`${API_URL}/save/${task.wallet}`, opts),
+          task.withFragments ? fetch(`${API_URL}/expeditions/state`, opts) : null,
+        ]);
+        if (!response.ok) continue;
+        const { save } = await response.json();
+        if (!save || !Array.isArray(save.equipment)) continue;
+        let fragments;
+        if (task.withFragments) {
+          if (!fragmentResponse.ok) continue;
+          fragments = await fragmentResponse.json();
+          if (!fragments?.ok || !fragments.fragments || !fragments.core_fragments) continue;
+        }
+        if (equipSummonRef.current !== task || !equipSessionMatches(task)) return;
+        applySave(save, task.wallet, task.authToken, fragments ? (next) => ({
+          ...next, expFragments: fragments.fragments, expCoreFragments: fragments.core_fragments,
+        }) : undefined);
+        updateEquipSummon(null);
+        return;
+      } catch (_) { /* Retry only the read, never the confirmed purchase. */ }
+    }
+    if (equipSummonRef.current === task && equipSessionMatches(task)) {
+      updateEquipSummon({ ...task, phase: "retry" });
+    }
+  }
+
+  async function buyEquipmentSummon(kind, cost, recipe) {
+    const { wallet, authToken, liquid, locked } = gRef.current;
+    if (!wallet || !authToken) return { ok: false, reason: "Wallet requis" };
+    if (equipSummonRef.current && equipSessionMatches(equipSummonRef.current)) {
+      return { ok: false, reason: I18N.t("FG_EQUIP_SYNC_BUSY") };
+    }
+    if (liquid + locked < cost) return { ok: false, reason: I18N.t("INSUFFICIENT", liquid + locked, cost) };
+    const pending = { wallet, authToken, phase: "buy" };
+    updateEquipSummon(pending);
+    try {
+      let data;
+      try {
+        const response = await fetch(`${API_URL}/forge/${recipe?.route || kind+"-summon"}`, {
+          method: "POST", headers: { "Content-Type": "application/json", Authorization: `Bearer ${authToken}` },
+          body: JSON.stringify({ wallet, ...recipe?.body }),
+        });
+        data = await response.json();
+      } catch (_) { return { ok: false, reason: "Erreur réseau" }; }
+      if (!equipSessionMatches(pending) || equipSummonRef.current !== pending) return { ok: false, cancelled: true };
+      if (data?.status === "insufficient_balance") return { ok: false, reason: I18N.t("INSUFFICIENT", liquid + locked, cost) };
+      if (data?.error === "relic_upgrade_quote") return { ok: false, reason: I18N.t("FG_RELIC_UPGRADE_STALE") };
+      if (data?.status !== "ok") return { ok: false, reason: recipe ? window.FA_FORGE_UI.equipForgeErrText(data?.error) : data?.error || "Erreur serveur" };
+      const syncing = { ...pending, phase: "sync" };
+      updateEquipSummon(syncing);
+      void syncEquipSummon(syncing);
+      return { ok: true, [kind]: data[kind] };
+    } finally {
+      if (equipSummonRef.current === pending) updateEquipSummon(null);
+    }
+  }
+
   const actions = useMemo(() => ({
+    retryEquipmentSummonSync() {
+      const task = equipSummonRef.current;
+      if (task?.phase !== "retry" || !equipSessionMatches(task)) return;
+      const syncing = { ...task, phase: "sync" };
+      updateEquipSummon(syncing);
+      void syncEquipSummon(syncing);
+    },
     setLang(l) { I18N.setLang(l); setG((s) => ({ ...s, lang: l })); },
     setOption(k, v) { setG((s) => ({ ...s, options: { ...s.options, [k]: v } })); },
     setUseLocked(v) { setG((s) => ({ ...s, useLocked: v })); },
@@ -770,6 +854,7 @@ function App() {
     // est publié par guide.jsx (`window.FA_GUIDE_LOCK`) et vaut `on: false` hors
     // parcours : un vétéran ne voit aucune différence.
     setView(v) {
+      if (v === "histoire") return; // rubrique fermée pendant l'écriture
       const lock = window.FA_GUIDE_LOCK;
       if (lock && lock.on && !(lock.views || []).includes(v)) {
         toast(I18N.t("GUIDE_LOCKED_TOAST", lock.label || ""), "info");
@@ -1460,7 +1545,7 @@ function App() {
         return { ok: false, reason: detail ? `${I18N.t("AUTHDIAG_TITLE")} ${detail}` : I18N.t("AUTHDIAG_TITLE"), authReason: r };
       }
       if (s.selected.length !== 3) return { ok: false, reason: "Sélectionne 3 entités" };
-      if (free && s.freeFights <= 0) return { ok: false, reason: "Plus de combats gratuits" };
+      if (free && s.freeFights <= 0 && (isLoop || window.FA_GUIDE_LOCK?.step !== "d_win")) return { ok: false, reason: "Plus de combats gratuits" };
       let tier = betTier;
       if (!free) {
         if (isLoop && tier === "silver" && s.loopSilverToday >= D.ECON.LOOP_SILVER_MAX) tier = "bronze";
@@ -1539,12 +1624,13 @@ function App() {
       // de React 18 — désactivée dès qu'une autre mise à jour d'App est en attente —
       // et rendait alors une modale « +0 FA / +0 XP » (audit web 2026-09-08, P2#7).
       // L'updater ci-dessous ne fait plus que fusionner l'état.
-      const summary = { payout: 0, net: 0, xp: 0, milestone: false, milestoneLocked: 0, luckyBonus: 0, momentumBonus: 0, catalystUnlocked: 0, winStreak: 0, betAmount, levelUps: [], rarityUps: [] };
+      const summary = { payout: 0, net: 0, xp: 0, milestone: false, milestoneLocked: 0, milestoneSilver: 0, luckyBonus: 0, momentumBonus: 0, catalystUnlocked: 0, winStreak: 0, betAmount, levelUps: [], rarityUps: [] };
       if (srv && srv.milestone) {
         summary.milestone = true;
         // Montant ANNONCÉ = montant CRÉDITÉ (server-owned) : plus de constante client
         // affichée à côté d'un crédit serveur qui pourrait diverger.
         summary.milestoneLocked = Number(srv.milestone_locked) || 0;
+        summary.milestoneSilver = Number(srv.milestone_silver) || 0;
       }
       if (win) {
         const base = free ? D.ECON.BET.bronze : betAmount;
@@ -1564,13 +1650,12 @@ function App() {
         if (srv && srv.lucky_bonus > 0) summary.luckyBonus = srv.lucky_bonus;
         if (srv && srv.momentum_bonus > 0) summary.momentumBonus = srv.momentum_bonus;
         if (srv && srv.catalyst_unlocked > 0) summary.catalystUnlocked = srv.catalyst_unlocked;
-        // xp / level-ups : ATTRIBUÉS CÔTÉ SERVEUR (infalsifiable). On affiche les valeurs
-        // renvoyées ; le roster serveur est adopté dans l'updater (plus de calcul d'XP local).
-        summary.xp = srv ? (srv.xp ?? 0) : 0;
-        const lvEvents = (srv && srv.level_events) ? srv.level_events : [];
-        summary.levelUps = lvEvents.filter((e) => e.type === "levelup");
-        summary.rarityUps = lvEvents.filter((e) => e.type === "rarity_up");
       }
+      // Une défaite en Fosse donne aussi de l'XP. Seul le serveur fixe le montant.
+      const lvEvents = Array.isArray(srv?.level_events) ? srv.level_events : [];
+      summary.xp = Math.max(0, Number(srv?.xp) || 0);
+      summary.levelUps = lvEvents.filter((e) => e.type === "levelup");
+      summary.rarityUps = lvEvents.filter((e) => e.type === "rarity_up");
       if (srv && srv.win_streak !== undefined) summary.winStreak = srv.win_streak;
       setG((s) => {
         // Solde final serveur appliqué ICI (fin du combat), pas au lancement → le gain
@@ -1689,6 +1774,28 @@ function App() {
     //                le ticket REMPLACE le coût en FA, aucun FA n'est débité.
     // `true` reste accepté (mode Or) : c'est la signature des appels hérités.
     // Taux, prix et RNG vivent CÔTÉ SERVEUR : le client affiche et demande, il ne tire rien.
+    async rarityXp(id, cost, stamp) {
+      const s = gRef.current;
+      try {
+        const resp = await fetch(`${API_URL}/forge/rarity-xp`, {
+          method:"POST", headers:{"Content-Type":"application/json", "Authorization":`Bearer ${s.authToken}`},
+          body:JSON.stringify({wallet:s.wallet,beast_id:id,cost,stamp}),
+        });
+        const data = await resp.json();
+        if (!resp.ok || data.status !== "ok" || !data.beast) {
+          if (data.error === "rarity_xp_changed") {
+            try {
+              const sv = await fetch(`${API_URL}/save/${s.wallet}`, svOpts());
+              if (sv.ok) { const {save}=await sv.json(); applySave(save,s.wallet,s.authToken); }
+            } catch (_) {}
+          }
+          return {ok:false,reason:data.error||"rarity_xp_error"};
+        }
+        setG(st => st.wallet !== s.wallet ? st : ({...st,liquid:Number(data.arte_liquid),locked:Number(data.arte_locked),
+          roster:st.roster.map(b=>b.id===id?data.beast:b)}));
+        return {ok:true,beast:data.beast};
+      } catch (_) { return {ok:false,reason:"rarity_xp_error"}; }
+    },
     async fuse(id1, id2, payment) {
       const s = gRef.current;
       const mode = (payment === true || payment === "or") ? "or" : (payment === "argent" ? "argent" : "fa");
@@ -1733,7 +1840,7 @@ function App() {
           const { save } = await sv.json();
           applySave(save, s.wallet, s.authToken, (n, st) => { n.selected = st.selected.filter((x) => n.roster.some((r) => r.id === x)); return n; });
         }
-        return { ok: true, success: data.status === "success", result: { rarity: data.new_rarity || a.rarity, premium: mode === "or", payment: data.payment || mode, silverSpent: data.silver_spent || 0 } };
+        return { ok: true, success: data.status === "success", beast: data.beast || null, result: { rarity: data.new_rarity || a.rarity, premium: mode === "or", payment: data.payment || mode, silverSpent: data.silver_spent || 0 } };
       } catch (e) { return { ok: false, reason: "Erreur réseau" }; }
     },
 
@@ -1746,8 +1853,21 @@ function App() {
     // L'avertissement obligatoire est porté par l'ÉCRAN : cette action n'est appelée que
     // depuis la confirmation explicite.
     // `keptId` = la carte qui survit, l'un des trois ids soumis (défaut : la première).
-    async rankFuse(beastIds, keptId) {
+    async rankFuse(beastIds, keptId, payment, expectedCost) {
       const s = gRef.current;
+      if (window.FA_LOCAL_CONNECTED) {
+        try {
+          const res = await fetch(`${API_URL}/forge/rank-fuse`, {
+            method:"POST",headers:{"Content-Type":"application/json","Authorization":`Bearer ${s.authToken}`},
+            body:JSON.stringify({wallet:s.wallet,beast_ids:beastIds,kept_id:keptId,payment,expected_cost:expectedCost}),
+          });
+          const data=await res.json();
+          if(!res.ok||data.status!=="ok")return {ok:false,reason:data.error||data.reason||(data.status==="insufficient_balance"?"solde_insuffisant":"rank_recipe_changed")};
+          const sv=await fetch(`${API_URL}/save/${s.wallet}`,svOpts());
+          if(sv.ok){const {save}=await sv.json();applySave(save,s.wallet,s.authToken,(n,st)=>{n.selected=st.selected.filter(id=>n.roster.some(b=>b.id===id));return n;});}
+          return {ok:true,beast:data.beast,newRank:data.new_rank,equipmentDetached:data.equipment_detached||[]};
+        } catch (_) {return {ok:false,reason:"rank_recipe_changed"};}
+      }
       if (!Array.isArray(beastIds) || beastIds.length !== 3 || new Set(beastIds).size !== 3) return { ok: false, reason: I18N.t("FG_RANK_REQ3") };
       const picked = beastIds.map((id) => s.roster.find((b) => b.id === id));
       if (picked.some((b) => !b)) return { ok: false, reason: I18N.t("FG_ERR_entite_introuvable") };
@@ -1788,6 +1908,20 @@ function App() {
         }
         return { ok: true, beast: data.beast, keptId: data.kept_id || kept, newRank: data.new_rank || null, cost: data.cost || cost, equipmentDetached: Array.isArray(data.equipment_detached) ? data.equipment_detached : [] };
       } catch (e) { return { ok: false, reason: "Erreur réseau" }; }
+    },
+
+    async specialize(id, from, to, points, token) {
+      const s=gRef.current;
+      try {
+        const res=await fetch(`${API_URL}/forge/specialize`,{
+          method:"POST",headers:{"Content-Type":"application/json","Authorization":`Bearer ${s.authToken}`},
+          body:JSON.stringify({wallet:s.wallet,beast_id:id,from,to,points,token}),
+        });
+        const d=await res.json();
+        if(!res.ok||d.status!=="ok"||!d.beast)return {ok:false,reason:d.error||"spec_save_error"};
+        setG(st=>st.wallet!==s.wallet?st:({...st,liquid:Number(d.arte_liquid),locked:Number(d.arte_locked),roster:st.roster.map(b=>b.id===id?d.beast:b)}));
+        return {ok:true,beast:d.beast,cost:d.cost};
+      }catch(_){return {ok:false,reason:"spec_save_error"};}
     },
 
     async reroll(id, locks = []) {
@@ -1861,24 +1995,7 @@ function App() {
       } catch (e) { return { ok: false, reason: "Erreur réseau" }; }
     },
 
-    async relicSummon() {
-      const s = gRef.current;
-      if (!s.wallet || !s.authToken) return { ok: false, reason: "Wallet requis" };
-      const cost = D.ECON.RELIC_SUMMON_COST;
-      if (s.liquid + s.locked < cost) return { ok: false, reason: I18N.t("INSUFFICIENT", s.liquid + s.locked, cost) };
-      try {
-        const resp = await fetch(`${API_URL}/forge/relic-summon`, {
-          method: "POST", headers: { "Content-Type": "application/json", "Authorization": `Bearer ${s.authToken}` },
-          body: JSON.stringify({ wallet: s.wallet }),
-        });
-        const data = await resp.json();
-        if (data.status === "insufficient_balance") return { ok: false, reason: I18N.t("INSUFFICIENT", s.liquid + s.locked, cost) };
-        if (data.status !== "ok") return { ok: false, reason: data.error || "Erreur serveur" };
-        const sv = await fetch(`${API_URL}/save/${s.wallet}`, svOpts());
-        if (sv.ok) { const { save } = await sv.json(); applySave(save, s.wallet, s.authToken); }
-        return { ok: true, relic: data.relic };
-      } catch (e) { return { ok: false, reason: "Erreur réseau" }; }
-    },
+    relicSummon() { return buyEquipmentSummon("relic", D.ECON.RELIC_SUMMON_COST); },
 
     async relicEquip(beastId, relicId) {
       const s = gRef.current;
@@ -1895,46 +2012,24 @@ function App() {
       } catch (e) { return { ok: false, reason: "Erreur réseau" }; }
     },
 
-    async coreSummon() {
-      const s = gRef.current;
-      if (!s.wallet || !s.authToken) return { ok: false, reason: "Wallet requis" };
-      const cost = D.ECON.CORE_SUMMON_COST;
-      if (s.liquid + s.locked < cost) return { ok: false, reason: I18N.t("INSUFFICIENT", s.liquid + s.locked, cost) };
-      try {
-        const resp = await fetch(`${API_URL}/forge/core-summon`, {
-          method: "POST", headers: { "Content-Type": "application/json", "Authorization": `Bearer ${s.authToken}` },
-          body: JSON.stringify({ wallet: s.wallet }),
-        });
-        const data = await resp.json();
-        if (data.status === "insufficient_balance") return { ok: false, reason: I18N.t("INSUFFICIENT", s.liquid + s.locked, cost) };
-        if (data.status !== "ok") return { ok: false, reason: data.error || "Erreur serveur" };
-        const sv = await fetch(`${API_URL}/save/${s.wallet}`, svOpts());
-        if (sv.ok) { const { save } = await sv.json(); applySave(save, s.wallet, s.authToken); }
-        return { ok: true, core: data.core };
-      } catch (e) { return { ok: false, reason: "Erreur réseau" }; }
-    },
+    coreSummon() { return buyEquipmentSummon("core", D.ECON.CORE_SUMMON_COST); },
 
     // Fusion d'équipement : 3 reliques de même rareté → 1 relique de rareté
     // supérieure (succès 100 %, type aléatoire). Le serveur valide tout ; ici on
     // traduit ses codes d'erreur et on resynchronise la save (solde + inventaire).
     async relicFuse(relicIds) {
       const s = gRef.current;
-      if (!s.wallet || !s.authToken) return { ok: false, reason: "Wallet requis" };
       const first = (s.equipment || []).find((e) => e.id === (relicIds || [])[0]);
       const cost = first ? D.RELIC_FUSE_COSTS[first.rarity] || 0 : 0;
-      if (s.liquid + s.locked < cost) return { ok: false, reason: I18N.t("INSUFFICIENT", s.liquid + s.locked, cost) };
-      try {
-        const resp = await fetch(`${API_URL}/forge/relic-fuse`, {
-          method: "POST", headers: { "Content-Type": "application/json", "Authorization": `Bearer ${s.authToken}` },
-          body: JSON.stringify({ wallet: s.wallet, relic_ids: relicIds }),
-        });
-        const data = await resp.json();
-        if (data.status === "insufficient_balance") return { ok: false, reason: I18N.t("INSUFFICIENT", s.liquid + s.locked, data.cost || cost) };
-        if (data.status !== "ok") return { ok: false, reason: window.FA_FORGE_UI.equipForgeErrText(data.error) };
-        const sv = await fetch(`${API_URL}/save/${s.wallet}`, svOpts());
-        if (sv.ok) { const { save } = await sv.json(); applySave(save, s.wallet, s.authToken); }
-        return { ok: true, relic: data.relic };
-      } catch (e) { return { ok: false, reason: "Erreur réseau" }; }
+      return buyEquipmentSummon("relic", cost, {route:"relic-fuse",body:{relic_ids:relicIds || []}});
+    },
+
+    relicUpgrade(id, rarity, cost) {
+      return buyEquipmentSummon("relic", cost, {route:"relic-upgrade",body:{relic_id:id,expected_rarity:rarity,expected_cost:cost}});
+    },
+
+    coreUpgrade(id, rarity, cost) {
+      return buyEquipmentSummon("core", cost, {route:"core-upgrade",body:{core_id:id,expected_rarity:rarity,expected_cost:cost}});
     },
 
     // Fusion d'équipement des CORES : 3 cores de même rareté → 1 core de rareté
@@ -1967,20 +2062,27 @@ function App() {
     async equipDisenchant(itemId) {
       const s = gRef.current;
       if (!s.wallet || !s.authToken) return { ok: false, reason: "Wallet requis" };
+      if (equipSummonRef.current && equipSessionMatches(equipSummonRef.current)) {
+        return { ok: false, reason: I18N.t("FG_EQUIP_SYNC_BUSY") };
+      }
+      const pending = { wallet: s.wallet, authToken: s.authToken, phase: "buy", withFragments: true };
+      updateEquipSummon(pending);
       try {
         const resp = await fetch(`${API_URL}/forge/equip-disenchant`, {
           method: "POST", headers: { "Content-Type": "application/json", "Authorization": `Bearer ${s.authToken}` },
           body: JSON.stringify({ wallet: s.wallet, item_id: itemId }),
         });
         const data = await resp.json();
+        if (!equipSessionMatches(pending) || equipSummonRef.current !== pending) return { ok: false, cancelled: true };
         if (data.status !== "ok") return { ok: false, reason: window.FA_FORGE_UI.equipForgeErrText(data.error) };
-        // /save retire l'objet ; /expeditions/state actualise les fragments de la forge.
-        const [sv] = await Promise.all([fetch(`${API_URL}/save/${s.wallet}`, svOpts()), actions.expeditionsState()]);
-        if (sv.ok) { const { save } = await sv.json(); applySave(save, s.wallet, s.authToken); }
+        const syncing = { ...pending, phase: "sync" };
+        updateEquipSummon(syncing);
+        void syncEquipSummon(syncing);
         // Valeur en FA : toujours 0 depuis le 15/11. On garde le champ pour les appelants
         // existants, et on remonte les fragments pour que l'écran puisse les annoncer.
         return { ok: true, value: 0, fragments: data.fragments || 0, rank: data.rank || null };
       } catch (e) { return { ok: false, reason: "Erreur réseau" }; }
+      finally { if (equipSummonRef.current === pending) updateEquipSummon(null); }
     },
 
     async coreEquip(beastId, coreId) {
@@ -2314,14 +2416,14 @@ function App() {
         return { ok: false };
       }
     },
-    async claimQuest(questId) {
+    async claimQuest(questId, period) {
       const s = gRef.current;
       if (!s.authToken) return { ok: false, reason: "auth" };
       try {
         const resp = await fetch(`${API_URL}/quests/claim`, {
           method: "POST",
           headers: { "Content-Type": "application/json", "Authorization": `Bearer ${s.authToken}` },
-          body: JSON.stringify({ quest_id: questId }),
+          body: JSON.stringify({ quest_id: questId, ...(period ? { period } : {}) }),
         });
         if (resp.status === 401) {
           const re = await actions.authenticate(gRef.current.wallet);
@@ -2390,7 +2492,7 @@ function App() {
     // acquis déjà en poche et de « offrir » une reprise — le joueur voyait ses FA
     // aller chez lui ET dans la poule. Le solde ne bouge donc qu'au choix, via
     // creditQuizGain, et seulement si le gain lui reste.
-    async answerQuiz(questionId, choice) {
+    async answerQuiz(questionId, choice, examModule) {
       const s = gRef.current;
       if (!s.authToken) return { ok: false, reason: "auth" };
       try {
@@ -2398,16 +2500,13 @@ function App() {
         const resp = await fetch(`${API_URL}/quiz/answer?lang=${lang}`, {
           method: "POST",
           headers: { "Content-Type": "application/json", "Authorization": `Bearer ${s.authToken}` },
-          body: JSON.stringify({ question_id: questionId, choice }),
+          body: JSON.stringify({ question_id: questionId, choice, exam_module: examModule }),
         });
         if (resp.status === 401) {
           const re = await actions.authenticate(gRef.current.wallet);
           if (!re) { toast(I18N.t("AUTH_EXPIRED"), "bad"); return { ok: false, reason: "auth" }; }
           return { ok: false, reason: "retry" };
         }
-        // Le limiteur anti-farm répond 429 avec Retry-After. Ce n'est pas une
-        // panne : l'examen doit pouvoir attendre le délai et rejouer tout seul,
-        // au lieu d'afficher une erreur et de laisser le joueur recliquer.
         if (resp.status === 429) {
           const attente = Number(resp.headers.get("Retry-After"));
           return { ok: false, reason: "rate", retry_after: attente > 0 ? attente : 20 };
@@ -2856,9 +2955,10 @@ function App() {
       if (!s.wallet || !s.authToken) return { ok: false, reason: "auth" };
       try {
         const resp = await fetch(`${API_URL}/tower/state`, { headers: { "Authorization": `Bearer ${s.authToken}` } });
+        if (resp.status === 401) return { ok: false, reason: "session_expired" };
         const data = await resp.json();
         if (!resp.ok) return { ok: false, reason: data.error || "Erreur serveur" };
-        return { ok: true, weekKey: data.week_key, weekEndsAt: data.week_ends_at, run: data.run, score: data.score, mutators: data.mutators || [] };
+        return { ok: true, weekKey: data.week_key, weekEndsAt: data.week_ends_at, run: data.run, score: data.score, next_cost: data.next_cost, tutorial_retry: data.tutorial_retry === true, mutators: data.mutators || [] };
       } catch (e) { return { ok: false, reason: "Erreur réseau" }; }
     },
 
@@ -2869,6 +2969,7 @@ function App() {
         const resp = await fetch(`${API_URL}/tower/start`, {
           method: "POST", headers: { "Content-Type": "application/json", "Authorization": `Bearer ${s.authToken}` }, body: "{}",
         });
+        if (resp.status === 401) return { ok: false, reason: "session_expired" };
         const data = await resp.json();
         if (!resp.ok || data.status !== "ok") return { ok: false, reason: data.error || "Erreur serveur" };
         if ((data.cost || 0) > 0) {
@@ -3176,11 +3277,29 @@ function App() {
       const authHeaders = () => ({ "Authorization": "Bearer " + gRef.current.authToken });
       const body = { target, entry, posture: posture || "equilibre" };
       if (Array.isArray(attackers) && attackers.length === 3) body.attackers = attackers;
-      const r = await fetch(`${API_URL}/pvp/attack`, { method: "POST", headers: { ...authHeaders(), "Content-Type": "application/json" }, body: JSON.stringify(body) });
-      // 401 (jeton expiré) et 429 (trop de requêtes) remontent comme des erreurs typées :
-      // sans ça le joueur ne voyait rien du tout, ou un « error » nu (audit 22/09/2026).
+      const token = gRef.current.authToken;
+      const submit = async () => await fetch(`${API_URL}/pvp/attack`, { method: "POST", headers: { ...authHeaders(), "Content-Type": "application/json" }, body: JSON.stringify(body) });
+      let r = await submit();
       if (r.status === 401) return { ok: false, error: "session_expiree" };
-      const j = await r.json().catch(() => ({}));
+      let j = await r.json().catch(() => ({}));
+      // Une décision de matchmaking expire après quelques minutes. Ce refus
+      // arrive avant tout combat ou débit. Relire la liste gratuitement, sans
+      // rotation et sans changer de cible, puis retenter cette attaque une fois.
+      if (r.status === 403 && j.error === "cible_non_autorisee" && entry !== "revanche") {
+        if (gRef.current.authToken !== token) return { ok: false, error: "session_expiree" };
+        const fresh = await fetch(`${API_URL}/pvp/opponents`, { headers: authHeaders(), cache: "no-store" });
+        if (fresh.status === 401 || gRef.current.authToken !== token) return { ok: false, error: "session_expiree" };
+        const list = await fresh.json().catch(() => ({}));
+        const opponents = Array.isArray(list.opponents) ? list.opponents : null;
+        if (fresh.ok && list.ok && opponents && opponents.some((o) => (o.opponent_id || o.player_id || o.wallet) === target)) {
+          if (gRef.current.authToken !== token) return { ok: false, error: "session_expiree" };
+          r = await submit();
+          if (r.status === 401) return { ok: false, error: "session_expiree" };
+          j = await r.json().catch(() => ({}));
+        } else if (fresh.ok && list.ok && opponents) {
+          setG((st) => st.authToken !== token ? st : ({ ...st, pvp: { ...st.pvp, opponents: opponents.slice(0, 6) } }));
+        }
+      }
       // Arène V2 : un 429 peut être le plafond par couple, pas le rate limiter.
       if (!r.ok) return { ...j, ok: false, error: j.error || (r.status === 429 ? "rate_limited" : "server") };
       // Déduction optimiste à l'écran : le serveur a déjà débité (FA → liquid, ou 1 ticket Argent).
@@ -3204,6 +3323,7 @@ function App() {
       const s = gRef.current;
       const t = itemType || (s.market && s.market.item_type) || "relic";
       const seq = ++marketSeqRef.current;
+      setG((st) => ({ ...st, market: { ...st.market, item_type: t, status: "loading", listings: [] } }));
       try {
         const r = await fetch(`${API_URL}/market/listings${t === "core" ? "?item_type=core" : ""}`);
         const j = await r.json().catch(() => ({}));
@@ -3213,8 +3333,8 @@ function App() {
           if (rm.ok) mine = await rm.json().catch(() => null);
         }
         if (seq !== marketSeqRef.current) return; // réponse périmée : un onglet plus récent a été demandé
-        setG((st) => ({ ...st, market: { listings: (j && j.listings) || [], mine, item_type: t } }));
-      } catch (e) { /* réseau : on garde l'état précédent */ }
+        setG((st) => ({ ...st, market: { listings: r.ok && Array.isArray(j.listings) ? j.listings : [], mine, item_type: t, status: r.ok && Array.isArray(j.listings) ? "ready" : "unavailable" } }));
+      } catch (e) { if (seq === marketSeqRef.current) setG((st) => ({ ...st, market: { ...st.market, status: "unavailable" } })); }
     },
     // Après toute mutation : resync du save (solde + inventaire), pattern relicSummon.
     async marketResync() {
@@ -3266,13 +3386,13 @@ function App() {
     },
   }), []);
 
-  const ctx = { g, actions, toast };
+  const ctx = { g, actions, toast, equipSummonPhase: equipSummonTask && equipSessionMatches(equipSummonTask) ? equipSummonTask.phase : null };
 
   if (!g.wallet) {
-    if (!cineDone && Cinematique) {
+    if (!cineDone && Cinematique && !window.FA_LOCAL_CONNECTED) {
       return (
         <FA_Ctx.Provider value={ctx}>
-          <Cinematique onEnter={() => setCineDone(true)} />
+          <window.NewOpening onEnter={() => setCineDone(true)} />
           {accSecrets && <window.SecretsGate secrets={accSecrets} onDone={() => setAccSecrets(null)} />}
           {/* Un téléphone vierge qui scanne le QR du PC arrive ICI, avant tout
               compte : la liaison doit passer devant la cinématique. Toasts
@@ -3335,7 +3455,7 @@ function App() {
         <Nav />
         {/* Guide de la première session : prochaine étape + élément surligné. */}
         {g.wallet && tutVu && <window.GuideBar />}
-        <div className={cx("view-anim", g.view === "minage" && "minage-view")} key={g.view}><View /></div>
+        <window.NewFrame><div className={cx("view-anim", g.view === "minage" && "minage-view")} key={g.view}><View /></div></window.NewFrame>
       </div>
       {/* key={g.wallet} : un changement de compte (claim de liaison quand on est
           déjà connecté) remonte le ChatFab — sinon il garde l'historique de
@@ -3415,8 +3535,6 @@ function assetDeFond(chemin) {
 }
 
 function Ambient({ view }) {
-  // Fond blockchain vivante (esthétique #5 volet 2) — repli silencieux si module absent
-  useEffect(() => { window.FA_CHAIN_BG?.mount(); }, []);
   // L'attribut vit sur <body> : c'est la cascade CSS qui porte le voile de lisibilité
   // au-dessus de la peinture, pas le JS (une règle à changer, pas un composant).
   const [cite] = useState(worldBackdropActif);
@@ -3611,7 +3729,7 @@ function ChipBadge({ src, alt }) {
   );
 }
 
-function Header({ liquidPop, lockedPop }) {
+function Header({ liquidPop = {n:0,delta:0}, lockedPop = {n:0,delta:0} }) {
   const { g, actions } = useFA();
   // Mobile : les deux chats deviennent des boutons du header (les bulles
   // flottantes recouvraient stats et boutons « Réclamer ») ; le badge de
@@ -3684,6 +3802,7 @@ function Header({ liquidPop, lockedPop }) {
     window.dispatchEvent(new CustomEvent("fa:pools-open", { detail: n }));
     return n;
   });
+  if(window.DesignHeader) return <window.DesignHeader fbLiq={fbLiq} fbPending={fbEnAttente} roomUnread={roomUnread} quizReady={quizReady} liquidPop={liquidPop} lockedPop={lockedPop}/>;
   return (
     <header className="hdr">
       {window.Emblem3D
@@ -3695,11 +3814,11 @@ function Header({ liquidPop, lockedPop }) {
       </div>
       {window.FA_API_URL && window.FA_API_URL.includes("localhost") &&
         <span className="pill mono" style={{ background: "rgba(255,59,92,0.14)", border: "1px solid var(--alert)", color: "var(--alert)", fontSize: 10, letterSpacing: 2, padding: "3px 8px" }}>LOCAL</span>}
-      <div className="hdr-spacer" />
+      <window.NewGroups /><div className="hdr-spacer" />
       <div className="flex gap8 center wrap" style={{ justifyContent: "flex-end" }}>
         <span key={"lq" + liquidPop.n} className={cx("chip", "liquid", liquidPop.n > 0 && "pop")}>
           <ChipBadge src="assets/fa-badge.webp" />
-          <ChipAmount value={g.liquid} />
+          {window.FA_LOCAL_PREVIEW ? "—" : <ChipAmount value={g.liquid} />}
           <ChipDelta delta={liquidPop.delta} />
         </span>
         {/* Chip FB : le badge porte DÉJÀ le sigle « FB », donc aucun libellé texte
@@ -3852,7 +3971,7 @@ function Nav() {
     ["team", "NAV_TEAM"], ["fosse", "NAV_FOSSE"], ["arene", "NAV_ARENE"], ["campaign", "NAV_CAMPAIGN"], ["tour", "NAV_TOUR"], ["expeditions", "NAV_EXPEDITIONS"], ["quests", "NAV_QUESTS"], ["academie", "NAV_ACADEMIE"], ["forge", "NAV_FORGE"], ["market", "NAV_MARKET"],
     ["wallet", "NAV_WALLET"], ["boosts", "NAV_BOOSTS"], ["perso", "NAV_PERSO"], ["leaderboard", "NAV_LEADERBOARD"], ["minage", "NAV_MINAGE"], ["options", "NAV_OPTIONS"],
   ];
-  const MAIN = ["team", "fosse", "arene", "campaign"];
+  const MAIN = ["team", "fosse", "campaign", "forge"];
   const more = tabs.filter(([k]) => !MAIN.includes(k));
   // Rail : les onglets hors de l'étape en cours sont peints comme fermés (et le
   // sont vraiment — actions.setView refuse). Le calcul vit dans guide-ui.js.
@@ -3882,10 +4001,11 @@ function Nav() {
   // Même prédicat que l'écran (statusOf) : une seule définition de « prête ».
   const expNow = Date.now() + (g.expNowOffset || 0);
   const expReady = (g.expeditions || []).filter((e) => XU.statusOf(e, expNow) === "ready").length;
+  if(window.DesignNav) return <window.DesignNav go={go} blocked={bloque} areneBadge={areneBadge} expReady={expReady}/>;
   return (
     <>
       <nav className="nav">
-        {tabs.map(([k, key]) => (
+        {tabs.filter(([k]) => (window.NewInterface.GROUPS.find(x => x[2].includes(g.view)) || window.NewInterface.GROUPS[0])[2].includes(k)).map(([k, key]) => (
           <button key={k} className={cx("nav-tab", g.view === k && "on", bloque(k) && "locked")} onClick={() => go(k)} aria-disabled={bloque(k) ? "true" : undefined} title={bloque(k) ? lock.label : undefined}>
             <img className="nav-icon" src={k === "minage" ? window.FA_ASSET_URL("assets/nav-icons/minage.svg") : `assets/nav-icons/${k}.png?v=216`} alt="" aria-hidden="true" draggable="false" />
             <span className="nav-label">{I18N.t(key)}</span>
@@ -4078,32 +4198,50 @@ function Onboarding({ onAccountCreated }) {
     onAccountCreated && onAccountCreated({ recovery_code: r.recovery_code });
   }
 
-  return (
-    <div className="app-shell" style={{ minHeight: "100vh", display: "grid", placeItems: "center", position: "relative", zIndex: 1 }}>
-      {/* Accueil mobile (fondateur, 02/11/2026 : « la dimension mobile n'est pas bonne »).
-          Trois causes mesurées en 390 px, une seule page à corriger :
-          1) ce bloc avait `padding: 28` sans `box-sizing` : la boîte prenait la largeur du
-             contenu (titre seul = 389 px) et le padding s'ajoutait DEHORS → 445 px dans un
-             écran de 390, tout était rogné à droite, bannière et boutons compris ;
-          2) le titre était figé à 40 px / letter-spacing 6 px (~389 px à lui seul) ;
-          3) le logo restait à 168 px.
-          Les trois passent en clamp() : mêmes valeurs sur desktop (40/6, 168), réduites en
-          proportion de la largeur d'écran sur téléphone (≈29 px / 4 px et 117 px à 390). */}
-      <div style={{ textAlign: "center", width: "100%", maxWidth: 540, padding: "clamp(16px, 5vw, 28px)", boxSizing: "border-box", position: "relative" }}>
-        <div className="ob-logo" style={{ position: "relative", width: "clamp(104px, 30vw, 168px)", height: "clamp(104px, 30vw, 168px)", margin: "0 auto clamp(14px, 4vw, 26px)", animation: "obFloat 4.5s ease-in-out infinite" }}>
-          {window.Emblem3D
-            ? <window.Emblem3D style={{ filter: "drop-shadow(0 0 18px rgba(247,147,26,0.35))" }} />
-            : <img src="assets/LOGO_cut.webp" alt="Fractal Arena" style={{ position: "relative", width: "100%", height: "100%", objectFit: "contain", filter: "drop-shadow(0 0 18px rgba(247,147,26,0.35))" }} />}
-        </div>
-        <div className="eyebrow">{I18N.t("OB_TAG")}</div>
-        <div className="hdr-title" style={{ fontSize: "clamp(23px, 7.6vw, 40px)", letterSpacing: "clamp(1.5px, 1.1vw, 6px)", display: "block", margin: "8px 0 18px" }}>FRACTAL ARENA</div>
+  const arrow = <svg className="entry-arrow" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M5 12h14m-6-6 6 6-6 6" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" /></svg>;
+  const walletIcon = <svg className="entry-action-icon" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M4 6.5V6a2 2 0 0 1 2-2h12v4M4 6.5A1.5 1.5 0 0 0 5.5 8H20v12H6a2 2 0 0 1-2-2V6.5ZM20 12h-5v4h5" stroke="currentColor" strokeWidth="1.5" strokeLinejoin="round" /></svg>;
+  const recoveryIcon = <svg className="entry-action-icon" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M14 14a5 5 0 1 0-4-4L3 17v4h4v-3h3l4-4Z" stroke="currentColor" strokeWidth="1.5" strokeLinejoin="round" /><circle cx="16" cy="8" r="1" fill="currentColor" /></svg>;
 
-        <div className="h2" style={{ fontSize: 18, marginBottom: 8 }}>{I18N.t("ACC_PLAY_NOW")}</div>
-        <div className="muted mono" style={{ fontSize: 13, lineHeight: 1.6, marginBottom: 18 }}>{I18N.t("ACC_PLAY_NOW_SUB")}</div>
-        <button className="btn btn-fire block lg" disabled={!!busy} onClick={playNow}>
-          {busy === "create" ? I18N.t("ACC_CREATING") : I18N.t("ACC_PLAY_NOW")}
-        </button>
-        <div className="pill" style={{ marginTop: 14, color: "var(--gold)", borderColor: "rgba(255,230,0,0.3)" }}>🎁 {I18N.t("OB_GIFT")}</div>
+  return (
+    <main className="entry-screen" lang={I18N.getLang() === "ZH" ? "zh-CN" : I18N.getLang().toLowerCase()}>
+      <div className="entry-backdrop" aria-hidden="true" />
+      <header className="entry-header">
+        <div className="lang-switch entry-languages" role="group" aria-label={I18N.t("ENTRY_LANGUAGE")}>
+          {[["FR", "Français"], ["EN", "English"], ["ZH", "中文"]].map(([code, lbl]) => (
+            <button key={code} className={I18N.getLang() === code ? "on" : ""} aria-pressed={I18N.getLang() === code} onClick={() => actions.setLang(code)}>{lbl}</button>
+          ))}
+        </div>
+      </header>
+      <div className="entry-layout">
+        <section className="entry-hero" aria-labelledby="entry-title">
+          <p className="entry-eyebrow">{I18N.t("ENTRY_KICKER")}</p>
+          <h1 className="entry-title" id="entry-title"><span>FRACTAL</span><span>ARENA</span></h1>
+          <div className="entry-insignia">
+            <span className="entry-insignia-mark" aria-hidden="true">
+              <img src="assets/LOGO_cut.webp" alt="" width="54" height="54" />
+            </span>
+            <p className="entry-manifesto"><span>{I18N.t("ENTRY_MANIFESTO_SETUP")}</span>{" "}<strong>{I18N.t("ENTRY_MANIFESTO_VERDICT")}</strong></p>
+          </div>
+        </section>
+        <section className="entry-panel" aria-labelledby="entry-panel-title" aria-busy={!!busy}>
+          <div className="entry-panel-heading">
+            <span className="entry-eyebrow">{I18N.t("ENTRY_NEW")}</span>
+            <h2 className="h1 entry-panel-title" id="entry-panel-title" aria-label={I18N.t("ENTRY_TITLE")}>
+              {I18N.t("ENTRY_TITLE").split(/([’'])/).map((part, index) => /^[’']$/.test(part) ? <span className="entry-apostrophe" key={index}>{part}</span> : part)}
+            </h2>
+          </div>
+          <p className="entry-description" id="entry-create-description">{I18N.t("ACC_PLAY_NOW_SUB")}</p>
+          <div className="entry-create">
+            <button className="btn btn-fire block lg" disabled={!!busy} onClick={playNow} aria-describedby="entry-create-description entry-gift">
+              <span aria-live="polite">{busy === "create" ? I18N.t("ACC_CREATING") : I18N.t("ACC_PLAY_NOW")}</span>{arrow}
+            </button>
+          </div>
+          <div className="entry-gift" id="entry-gift">
+            <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M4 10h16v11H4V10ZM3 6h18v4H3V6Zm9 0v15M12 6H8.5A2.5 2.5 0 1 1 11 3.5L12 6Zm0 0h3.5A2.5 2.5 0 1 0 13 3.5L12 6Z" stroke="currentColor" strokeWidth="1.4" strokeLinejoin="round" /></svg>
+            <div><span>{I18N.t("ENTRY_LOADOUT")}</span><ul><li><strong>{fmt(D.ECON.WELCOME_LOCKED)}</strong> {I18N.t("ENTRY_LOCKED_FA")}</li><li><strong>{fmt(D.ECON.FREE_FIGHTS_PER_DAY)}</strong> {I18N.t("ENTRY_FREE_FIGHTS")}</li></ul></div>
+          </div>
+          <div className="entry-divider"><span>{I18N.t("ENTRY_RETURN")}</span></div>
+          <div className="entry-wallet">
 
         {/* Action secondaire : le joueur qui a deja un wallet garde son flux d'avant.
             Sur mobile sans provider, on redirige vers l'app UniSat (OPEN_IN_UNISAT) :
@@ -4118,17 +4256,17 @@ function Onboarding({ onAccountCreated }) {
                 se connecte avec le portefeuille injecté, soit on rejoint un
                 compte déjà créé avec un code de liaison. */}
             {hasWallet ? (
-              <button className="btn block" style={{ marginTop: 12 }} disabled={!!busy} onClick={connectUnisat}>
-                {I18N.t("ACC_HAVE_WALLET")}
+              <button className="btn block" disabled={!!busy} onClick={connectUnisat} aria-describedby="entry-wallet-description">
+                {walletIcon}<span aria-live="polite">{busy === "connect" ? I18N.t("ENTRY_CONNECTING") : I18N.t("ACC_HAVE_WALLET")}</span>{arrow}
               </button>
             ) : (
-              <button className="btn block" style={{ marginTop: 12 }} disabled={!!busy} onClick={OPEN_IN_UNISAT}>
-                {I18N.t("OB_OPEN_UNISAT_BTN")}
+              <button className="btn block" disabled={!!busy} onClick={OPEN_IN_UNISAT} aria-describedby="entry-wallet-description">
+                {walletIcon}<span>{I18N.t("OB_OPEN_UNISAT_BTN")}</span>{arrow}
               </button>
             )}
-            <div className="muted mono" style={{ fontSize: 11, marginTop: 8 }}>
+            <p className="entry-help" id="entry-wallet-description">
               {I18N.t(hasWallet ? "ACC_HAVE_WALLET_SUB" : "OB_OPEN_UNISAT_SUB")}
-            </div>
+            </p>
           </>
         ) : (
           <>
@@ -4136,27 +4274,27 @@ function Onboarding({ onAccountCreated }) {
                 détection qui peut être muette (extension chargée mais provider
                 pas encore injecté). La liaison se fait au clic ; sans provider,
                 l'aide s'ouvre ici même. */}
-            <button className="btn block" style={{ marginTop: 12 }} disabled={!!busy} onClick={connectUnisat}>
-              {I18N.t("ACC_HAVE_WALLET")}
+            <button className="btn block" disabled={!!busy} onClick={connectUnisat} aria-describedby="entry-wallet-description">
+              {walletIcon}<span aria-live="polite">{busy === "connect" ? I18N.t("ENTRY_CONNECTING") : I18N.t("ACC_HAVE_WALLET")}</span>{arrow}
             </button>
-            <div className="muted mono" style={{ fontSize: 11, marginTop: 8 }}>{I18N.t("ACC_HAVE_WALLET_SUB")}</div>
+            <p className="entry-help" id="entry-wallet-description">{I18N.t("ACC_HAVE_WALLET_SUB")}</p>
             {besoinExtension && (
-              <div className="acc-warn" style={{ marginTop: 10, fontSize: 12, textAlign: "left" }}>
+              <div className="acc-warn entry-wallet-help" aria-live="polite">
                 <div>{I18N.t("ACC_LINK_DESKTOP_ONLY")}</div>
                 <a className="btn btn-elec block" style={{ marginTop: 10, textAlign: "center" }}
                    href="https://unisat.io/download" target="_blank" rel="noopener noreferrer">
                   ⤓ {I18N.t("OB_INSTALL_EXT_BTN")}
                 </a>
-                <div className="muted" style={{ fontSize: 11, marginTop: 8, lineHeight: 1.6 }}>{I18N.t("ACC_LINK_INSTALL_HINT")}</div>
-                <button className="btn-link" style={{ marginTop: 6, background: "none", border: "none", color: "var(--text-dim)", fontSize: 11, cursor: "pointer", textDecoration: "underline" }}
+                <p className="entry-help">{I18N.t("ACC_LINK_INSTALL_HINT")}</p>
+                <button className="entry-install"
                         onClick={() => window.location.reload()}>
                   {I18N.t("ACC_LINK_RELOAD")}
                 </button>
               </div>
             )}
             {!hasWallet && !besoinExtension && (
-              <div style={{ marginTop: 10 }}>
-                <a className="btn-link" style={{ color: "var(--text-dim)", fontSize: 11, textDecoration: "underline" }}
+              <div className="entry-install-wrap">
+                <a className="entry-install"
                    href="https://unisat.io/download" target="_blank" rel="noopener noreferrer">
                   {I18N.t("ACC_NO_UNISAT")}
                 </a>
@@ -4164,6 +4302,7 @@ function Onboarding({ onAccountCreated }) {
             )}
           </>
         )}
+          </div>
 
         {/* Le joueur déjà inscrit qui ouvre le jeu sur un appareil neuf ne peut
             RIEN signer ici (pas d'extension sur mobile). Son seul chemin — un
@@ -4171,23 +4310,22 @@ function Onboarding({ onAccountCreated }) {
             souligné de 11 px sous le pli : on le manque, on touche « Ouvrir dans
             l'app UniSat », et on recommence à chaque ouverture. Sur mobile, ce
             chemin devient une vraie option, à côté de celle qui mène à l'app. */}
+          <div className="entry-recovery">
         {mobile && !hasWallet ? (
-          <button className="btn block" style={{ marginTop: 10 }} disabled={!!busy} onClick={() => setRecovering(true)}>
-            {I18N.t("ACC_ALREADY_LINKED")}
+          <button className="btn block" disabled={!!busy} onClick={() => setRecovering(true)}>
+            {recoveryIcon}<span>{I18N.t("ACC_ALREADY_LINKED")}</span>{arrow}
           </button>
         ) : (
-          <div style={{ marginTop: 14 }}>
-            <button className="btn ghost sm block" onClick={() => setRecovering(true)}>{I18N.t("ACC_RECOVER_LINK")}</button>
-            <div className="muted mono" style={{ fontSize: 11, marginTop: 8 }}>{I18N.t("ACC_RECOVER_HINT")}</div>
-          </div>
+          <>
+            <button className="btn ghost sm block" disabled={!!busy} onClick={() => setRecovering(true)} aria-describedby="entry-recover-description">{recoveryIcon}<span>{I18N.t("ACC_RECOVER_LINK")}</span>{arrow}</button>
+            <p className="entry-help" id="entry-recover-description">{I18N.t("ACC_RECOVER_HINT")}</p>
+          </>
         )}
-
-        <div className="lang-switch" style={{ margin: "16px auto 0", width: "fit-content" }}>
-          {[["FR", "Français"], ["EN", "English"], ["ZH", "中文"]].map(([code, lbl]) => (
-            <button key={code} className={I18N.getLang() === code ? "on" : ""} onClick={() => actions.setLang(code)}>{lbl}</button>
-          ))}
-        </div>
-
+          </div>
+        </section>
+      </div>
+      <footer className="entry-footer">
+        <span>FRACTAL ARENA / FRACTAL BITCOIN</span>
         {/* Pages légales de CE domaine (LCEN art. 6-III, RGPD art. 13) : ce sont des
             liens <a> classiques, donc une navigation pleine page hors de la SPA.
             Elles doivent rester atteignables avant tout compte créé. */}
@@ -4196,10 +4334,10 @@ function Onboarding({ onAccountCreated }) {
           <a href="confidentialite.html">{I18N.t("LEGAL_PRIVACY")}</a>
           <a href="cgu.html">{I18N.t("LEGAL_TERMS")}</a>
         </div>
-      </div>
+      </footer>
 
       {recovering && <window.RecoverScreen onClose={() => setRecovering(false)} />}
-    </div>
+    </main>
   );
 }
 
@@ -4214,4 +4352,64 @@ function Toasts({ toasts }) {
 // Jalon de diagnostic : situe la fin de l'exécution des scripts. Tout ce qui se
 // passe avant est du chargement, tout ce qui suit est de l'application.
 window.FA_DIAG && window.FA_DIAG.marque('react-monte');
-ReactDOM.createRoot(document.getElementById("root")).render(<App />);
+
+function previewStartView() {
+  const view = new URLSearchParams(location.search).get("view");
+  return view === "histoire" ? "campaign" : view || "team";
+}
+function LocalPreview() {
+ const citadelle=new URLSearchParams(location.search).get('citadelle')==='1';
+ function previewRoster(fusions,rank){const types=Object.keys(D.FUSION_ART_TYPES);return fusions?types.flatMap(primary=>types.filter(secondary=>secondary!==primary).map(secondary=>({...D.mintBeast(D.TYPE_LABEL[primary]+'-1','Rare',null,rank),id:'preview-'+primary+'-'+secondary,fusion_art:{primary,secondary}}))):['HashByte','Miner','Ledger','Network','Block','Genesis'].map((name,i)=>({...D.mintBeast(name+'-1','Common',i+1,rank),id:'preview-'+i}));}
+ const [g,setG]=useState(()=>{const params=new URLSearchParams(location.search),requested=(params.get('lang')||'FR').toUpperCase(),lang=['FR','EN','ZH'].includes(requested)?requested:'FR';I18N.setLang(lang);const roster=previewRoster(params.get('fusions')==='1',D.RANK_LIST.includes(params.get('rank'))?params.get('rank'):'C');
+  return {...freshState(),...window.FA_PREVIEW_FORGE.seed(),lang,view:previewStartView(),roster,selected:[roster[0].id,roster[4].id,roster[2].id],options:{sound:false,speed:1},playerName:'',wallet:null};});
+ const [message,renderMessage]=useState('');
+ const messageTimer=useRef(null);
+ const setMessage=useCallback(text=>{
+  if(messageTimer.current!==null)clearTimeout(messageTimer.current);
+  messageTimer.current=null;
+  renderMessage(text);
+  if(text) messageTimer.current=setTimeout(()=>{messageTimer.current=null;renderMessage('');},2600);
+ },[]);
+ useEffect(()=>()=>{if(messageTimer.current!==null)clearTimeout(messageTimer.current);},[]);
+ const forgeState=useRef(g);forgeState.current=g;
+ const actions=useMemo(()=>{
+  function forge(op,...args){const next={...forgeState.current};const result=window.FA_PREVIEW_FORGE.execute(next,op,...args);if(result.ok){forgeState.current=next;const {liquid,ticketsSilver,ticketsGold,roster,selected,equipment,expFragments,expCoreFragments}=next;setG(prev=>({...prev,liquid,ticketsSilver,ticketsGold,roster,selected,equipment,expFragments,expCoreFragments}));}return result;}
+  const forgeOps=['summon','rarityXp','hybridize','rankFuse','rankTestStock','specialize','coreSummon','relicSummon','coreFuse','relicFuse','relicUpgrade','coreUpgrade','expeditionsCraftRelic','expeditionsCraftCore','equipDisenchant','previewRefill'];
+  return new Proxy({
+  ...Object.fromEntries(forgeOps.map(op=>[op,async(...args)=>forge(op,...args)])),
+  setView:view=>{if(view==='histoire')return;setMessage('');setG(g=>({...g,view}));const url=new URL(location.href);url.searchParams.set('view',view);history.replaceState(null,'',url);window.scrollTo(0,0);},
+  setPreviewFusions:(fusions,rank='C')=>{const roster=previewRoster(fusions,rank);setG(g=>({...g,roster,selected:roster.slice(0,3).map(b=>b.id)}));const url=new URL(location.href);url.searchParams.set('fusions',fusions?'1':'0');url.searchParams.set('rank',rank);history.replaceState(null,'',url);},
+  setLang:lang=>{I18N.setLang(lang);setG(g=>({...g,lang}));},
+  setOption:(key,value)=>setG(g=>({...g,options:{...g.options,[key]:value}})),
+  toggleSelect:id=>setG(g=>({...g,selected:g.selected.includes(id)?g.selected.filter(x=>x!==id):g.selected.length<3?[...g.selected,id]:g.selected})),
+  pvpReorderDefense:(from,to)=>setG(g=>{const selected=[...g.selected];if(from<0||to<0||from>=selected.length||to>=selected.length)return g;[selected[from],selected[to]]=[selected[to],selected[from]];return {...g,selected};}),
+  replaceSelected:(index,id)=>setG(g=>{if(index<0||index>=g.selected.length||g.selected.includes(id)||!g.roster.some(b=>b.id===id))return g;const selected=[...g.selected];selected[index]=id;return {...g,selected};}),
+  setUseLocked:value=>setG(g=>({...g,useLocked:value})),
+ },{get:(target,key)=>key in target?target[key]:async()=>{if(!/^(fetch.*|pushUiState|.*Refresh|.*State|.*Get|.*List|.*Uses)$/.test(String(key)))setMessage(I18N.t('NI_NO_ACCOUNT'));return {ok:false,reason:'local_preview',data:[],items:[]};}});},[]);
+ useEffect(()=>{I18N.setLang(g.lang);document.documentElement.lang=g.lang.toLowerCase();window.FA_SFX?.setEnabled(g.options.sound);},[g.lang,g.options.sound]);
+ const views={team:Team,fosse:window.PreviewTools,arene:Arene,campaign:Campaign,tour:Tour,expeditions:Expeditions,quests:Quests,academie:Academie,minage:Minage,forge:Forge,market:Market,wallet:Wallet,boosts:Boutique,perso:Perso,leaderboard:Leaderboard,options:Options,lien:Link,parrainage:Referral};
+ const View=views[g.view]||Team;
+ return <FA_Ctx.Provider value={{g,actions,toast:setMessage,atelierPreview:true,citadelle}}><div className={citadelle?"app-shell citadelle-preview":"app-shell"}>{citadelle?<window.CitadelleShell/>:<><Header/><Nav/></>}<window.NewFrame>
+  {g.view==='forge'&&<div className="panel flex between center gap12 wrap" style={{marginBottom:20,padding:14}} data-preview-forge><div><strong data-preview-balance>{I18N.t('NI_TEST_FA',fmt(g.liquid))}</strong><div className="muted">{I18N.t('NI_TEST_FORGE_NOTE')}</div></div><button type="button" className="btn ghost" onClick={()=>actions.previewRefill()}>{I18N.t('NI_TEST_FORGE_REFILL')}</button></div>}
+  {['arene','tour'].includes(g.view)&&<window.PreviewTools key={g.view}/>}
+  <div className={cx("view-anim", g.view === "minage" && "minage-view")} key={g.view+'-view'}><View/></div>
+ </window.NewFrame><div role="status" className="ni-preview-message">{message}</div></div><TutorialGate/><ChatFab/><RoomFab/></FA_Ctx.Provider>;
+}
+function EquipmentPilotPage() {
+ const req=(new URLSearchParams(location.search).get("lang")||"FR").toUpperCase();
+ const lang=["FR","EN","ZH"].includes(req)?req:"FR";
+ I18N.setLang(lang);
+ const options={reducedMotion:matchMedia("(prefers-reduced-motion: reduce)").matches};
+ return <FA_Ctx.Provider value={{g:{view:"market",lang,options},actions:{},atelierPreview:true}}>
+   <div className="app-shell equipment-pilot-shell"><window.NewFrame><Market/></window.NewFrame></div>
+ </FA_Ctx.Provider>;
+}
+const root = ReactDOM.createRoot(document.getElementById("root"));
+if(window.FA_EQUIPMENT_PILOT) root.render(<EquipmentPilotPage/>);
+else if(window.FA_LOCAL_CONNECTED&&window.FA_PREVIEW_BOOT) window.FA_PREVIEW_BOOT.start(()=>root.render(<App/>));
+else if (!window.FA_LOCAL_PREVIEW) root.render(<App/>);
+else {
+ const enter = () => root.render(<LocalPreview/>);
+ if(window.FA_PREVIEW_BOOT) window.FA_PREVIEW_BOOT.start(enter);
+ else enter();
+}

@@ -68,6 +68,177 @@ function unionListe(a, b) {
 // ici on libère le repli local et on prévient l'écouteur.
 window.FA_GUIDE_SHOW = () => { try { localStorage.removeItem(HIDDEN_KEY); } catch (e) {} window.dispatchEvent(new Event("fa-guide-show")); };
 
+// Le projecteur ne déclenche aucune action de jeu. Il retrouve le contrôle réel,
+// le fait entrer dans le champ et laisse le joueur agir. Une modale ou un combat
+// garde toujours la priorité, sans modifier l'étape décidée par le serveur.
+function guideVisible(el) {
+  return !!el && el.getClientRects().length > 0 && getComputedStyle(el).visibility !== "hidden";
+}
+function guideControl(target, view, currentView) {
+  const first = (selector) => Array.from(document.querySelectorAll(selector)).find((el) => guideVisible(el) && !el.disabled);
+  if (target === "team-grid") {
+    return first('.team-slot-action[data-next-empty="true"]') || first('[data-guide="team-grid"]');
+  }
+  if (target === "fosse-bet-bronze") {
+    const bronze = first('[data-guide="fosse-bet-bronze"]');
+    if (bronze && bronze.getAttribute("aria-pressed") === "true") return first('[data-guide="fosse-fight"]');
+  }
+  const direct = first(`[data-guide="${target}"]`);
+  if (direct) return direct;
+  if (target === "camp-fight") return first('.camp-floor-grid > button:not(:disabled)') || first('.world-track .world-item:not(:disabled)');
+  if (target === "arene-attack" && currentView === "arene") {
+    if (!document.querySelector('[data-fa="arene-defense-provenance"]')) {
+      return first('.play-defense-stage .btn-forge') || first('[data-fa="arene-defense-candidate"]') || first('[data-fa="arene-entry"] button:last-child');
+    }
+    if (document.querySelector('.play-defense-stage')) return first('.play-arena-top .tabs > button:first-child');
+  }
+  return view !== currentView ? first(`[data-guide="nav-${view}"]`) : null;
+}
+const GUIDE_FOCUS_TITLES = {
+  d_win: "GUIDE_FOCUS_WIN", d_paid: "GUIDE_FOCUS_PAID", d_level: "GUIDE_FOCUS_LEVEL",
+  d_camp: "GUIDE_FOCUS_CAMP", d_tower: "GUIDE_FOCUS_TOWER", d_pvp: "GUIDE_FOCUS_PVP",
+};
+const GUIDE_MARKS = {
+  team: "m12 4 4 4-4 4-4-4 4-4ZM6 12l3 3-3 3-3-3 3-3Zm12 0 3 3-3 3-3-3 3-3ZM9 20h6",
+  battle: "m4 4 4 1 10 11m2 4-4-4m-2 2 4-4M20 4l-4 1-5 6m-2 2-3 3m-2 4 4-4m-2-2 4 4",
+  stake: "m12 3 8 4v10l-8 4-8-4V7l8-4Zm0 5 4 4-4 4-4-4 4-4ZM12 3v2m8 12-2-1M4 17l2-1",
+  loop: "M20 10a8 8 0 0 0-14-3L4 9m0-5v5h5m-5 5a8 8 0 0 0 14 3l2-2m0 5v-5h-5",
+  map: "m3 6 6-2 6 2 6-2v14l-6 2-6-2-6 2V6Zm6-2v14m6-12v14m-9-9 2 2m9-3 2 2",
+  tower: "M5 21h14m-12 0V10L5 8V4h4v3h6V4h4v4l-2 2v11m-7 0v-5l2-2 2 2v5",
+  arena: "m12 3 8 4v5c0 4-4 7-8 9-4-2-8-5-8-9V7l8-4Zm-4 7 4 5 4-5m-4-2v7",
+  compass: "M12 2 22 12 12 22 2 12 12 2Zm0 5 5 5-5 5-5-5 5-5Zm0-5v5m10 5h-5m-5 10v-5M2 12h5",
+  check: "m6 12 4 4 8-8",
+  target: "M9 4H4v5m11-5h5v5M4 15v5h5m11-5v5h-5m-3-12v8m-4-4h8",
+  arrow: "M4 12h15m-6-6 6 6-6 6",
+  down: "M12 4v14m-5-5 5 5 5-5",
+  reduce: "M5 12h14",
+  lock: "M7 11V8a5 5 0 0 1 10 0v3M5 11h14v10H5zM12 15v2",
+};
+const GUIDE_STAGE_MARKS = { d_win: "battle", d_paid: "stake", d_level: "loop", d_camp: "map", d_tower: "tower", d_pvp: "arena" };
+function GuideMark({ name = "compass", className }) {
+  return <svg className={className} viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="1.45" strokeLinecap="round" strokeLinejoin="round"><path d={GUIDE_MARKS[name] || GUIDE_MARKS.compass} /></svg>;
+}
+function GuideTrail({ total, index, steps }) {
+  const skippedIds = new Set((Array.isArray(steps) ? steps : []).filter((step) => step?.skipped).map((step) => step.id));
+  return <ol className="guide-trail" aria-hidden="true">{Array.from({ length: total }, (_, i) => {
+    const skipped = skippedIds.has(GU.STEPS[i]?.id);
+    return <li key={i} className={i === index ? "is-current" : skipped ? "is-skipped" : i < index ? "is-done" : ""}>
+      <span>{i < index && !skipped ? <GuideMark name="check" /> : String(i + 1).padStart(2, "0")}</span>
+    </li>;
+  })}</ol>;
+}
+function GuideFocus({ res, g, go, steps }) {
+  const [expanded, setExpanded] = useState(true);
+  const [frame, setFrame] = useState(null);
+  const card = useRef(null), control = useRef(null), locate = useRef(null);
+  useEffect(() => {
+    let lastControl = null, wasBlocked = true, lastFrame = "";
+    const update = (recenter = false) => {
+      // La boucle reste active entre deux replays : garder le guide en retrait
+      // pendant toute la série, pas seulement durant chaque combat.
+      const loopActive = res.target === "fosse-loop" && document.querySelector('[data-guide="fosse-loop"]')?.getAttribute("aria-pressed") === "true";
+      // La préparation d'attaque Arène a son propre fond modal. Le bouton de
+      // la liste reste dans le DOM derrière elle : ne pas l'encadrer à travers.
+      const blocked = loopActive || document.body.classList.contains("fa-busy") || document.body.classList.contains("opening-active") ||
+        Array.from(document.querySelectorAll('.overlay, .modal-backdrop, dialog[open]')).some(guideVisible);
+      // Le masquage des jauges est purement visuel et disparaît à la sortie.
+      document.body.classList.toggle("guide-coaching", expanded && !blocked);
+      const loopGuide = res.target === "fosse-loop" ? GU.loopGuidance({
+        active: loopActive,
+        freeSelected: document.querySelector('[data-guide="fosse-bet-free"]')?.getAttribute("aria-pressed") === "true",
+        freeFights: g.freeFights,
+      }) : null;
+      const el = blocked ? null : guideControl(loopGuide?.target || res.target, res.view, g.view);
+      control.current = el;
+      const height = card.current?.getBoundingClientRect().height || 270;
+      const viewport = { width: document.documentElement.clientWidth, height: window.innerHeight };
+      let layout = GU.focusLayout(el?.getBoundingClientRect(), viewport, height);
+      if (!blocked && expanded && el && (recenter || lastControl !== el || wasBlocked)) {
+        const r = el.getBoundingClientRect();
+        // Centrage une seule fois par contrôle : le joueur peut ensuite défiler librement.
+        const move = r.top + r.height / 2 - layout.targetY;
+        if (Math.abs(move) > 3) window.scrollBy({ top: move, behavior: "instant" });
+        layout = GU.focusLayout(el.getBoundingClientRect(), viewport, height);
+      }
+      lastControl = el; wasBlocked = blocked;
+      const box = el?.getBoundingClientRect();
+      const spot = layout.hole;
+      const x = box ? box.left + box.width / 2 : -1, y = box ? box.top + box.height / 2 : -1;
+      const actionableInView = !!spot && x >= spot.left && x <= spot.left + spot.width && y >= spot.top && y <= spot.top + spot.height;
+      const bronzeReady = res.step.id === "d_paid" && res.target === "fosse-bet-bronze" && el?.dataset.guide === "fosse-fight";
+      const instructionKey = bronzeReady ? "GUIDE_PAID_START" : loopGuide?.instructionKey;
+      const next = { ...layout, actionableInView, blocked, loopActive, instructionKey, found: !!el, label: el ? (el.getAttribute("aria-label") || el.innerText || "").trim().slice(0, 90) : "" };
+      if (!el && !blocked && g.view === "arene" && res.target === "arene-attack" &&
+          guideVisible(document.querySelector('[data-fa="arene-no-opponents"]'))) next.waitKey = "AR2_NO_OPPONENTS";
+      const encoded = JSON.stringify(next);
+      if (encoded !== lastFrame) { lastFrame = encoded; setFrame(next); }
+    };
+    locate.current = () => {
+      update(true);
+      if (control.current && /^(BUTTON|A|INPUT|SELECT)$/.test(control.current.tagName)) control.current.focus({ preventScroll: true });
+    };
+    let observed = null;
+    const refresh = () => {
+      if (observed !== card.current) {
+        if (observed) measure?.unobserve(observed);
+        observed = card.current;
+        if (observed) measure?.observe(observed);
+      }
+      update();
+    };
+    const measure = typeof ResizeObserver === "function" ? new ResizeObserver(refresh) : null;
+    update();
+    const timer = setInterval(refresh, 300);
+    window.addEventListener("scroll", refresh, { passive: true });
+    window.addEventListener("resize", refresh);
+    return () => {
+      measure?.disconnect(); clearInterval(timer); window.removeEventListener("scroll", refresh); window.removeEventListener("resize", refresh);
+      document.body.classList.remove("guide-coaching"); locate.current = null;
+    };
+  }, [res.target, res.view, res.step.id, g.view, g.selected.length, g.freeFights, expanded]);
+  if (!frame || frame.blocked) return null;
+  const phase = String(res.index + 1).padStart(2, "0");
+  if (!expanded) return <button type="button" className="guide-focus-resume" onClick={() => setExpanded(true)}>
+    <GuideMark /><span>{I18N.t("GUIDE_FOCUS_RESUME")}</span><b>{phase}/{String(res.total).padStart(2, "0")}</b>
+  </button>;
+  const isTeam = res.target === "team-grid" || res.target === "team-enter";
+  const titleKey = res.target === "team-grid" ? "GUIDE_FOCUS_TEAM" : res.target === "team-enter" ? "GUIDE_FOCUS_READY" : GUIDE_FOCUS_TITLES[res.step.id];
+  const hole = frame.hole;
+  const goThere = res.view !== g.view;
+  const recenter = () => locate.current?.();
+  const actionable = goThere || (frame.found && !frame.actionableInView);
+  return <div className="guide-focus" data-fa="guide-focus">
+    {hole && <>
+      <div className="guide-focus-spot" aria-hidden="true" style={hole}><i /><i /><i /><i /></div>
+      <div className="guide-focus-pointer" aria-hidden="true" style={{ left: hole.left + hole.width / 2, top: hole.top - 4 }}>
+        <span>{I18N.t("GUIDE_FOCUS_ACTION")}</span><GuideMark name="down" />
+      </div>
+    </>}
+    <section className="guide-focus-card guide-console" ref={card} style={frame.card} aria-labelledby="guide-focus-title" aria-describedby="guide-focus-instruction">
+      <div className="guide-focus-topline">
+        <span className="guide-channel">{I18N.t("GUIDE_FOCUS_LABEL")}</span>
+        <span className="guide-focus-step">{I18N.t("GUIDE_STEP_SHORT", res.index + 1, res.total)}</span>
+        <button type="button" className="guide-icon-button" onClick={() => setExpanded(false)} aria-label={I18N.t("GUIDE_FOCUS_REDUCE")} title={I18N.t("GUIDE_FOCUS_REDUCE")}><GuideMark name="reduce" /></button>
+      </div>
+      <GuideTrail total={res.total} index={res.index} steps={steps} />
+      <div className="guide-focus-heading"><span className="guide-seal"><GuideMark name={isTeam ? "team" : GUIDE_STAGE_MARKS[res.step.id]} /></span><h2 id="guide-focus-title">{I18N.t(titleKey)}</h2></div>
+      <p id="guide-focus-instruction" aria-live="polite">{I18N.t(frame.instructionKey || GU.instructionKey(res))}</p>
+      {!isTeam && res.step.id === "d_paid" && res.rewarded && <p className="guide-focus-exception">{I18N.t("GUIDE_PAID_SKIP_RULE", GU.FAIL_SKIP)}</p>}
+      {res.step.id === "d_level" && steps?.some((step) => step.id === "d_paid" && step.skipped && !step.claimed && !step.done) && <p className="guide-focus-exception" role="status">{I18N.t("GUIDE_PAID_BYPASSED")}</p>}
+      {actionable ? (
+        <button type="button" className="guide-focus-action" onClick={goThere ? go : recenter} title={goThere ? undefined : I18N.t("GUIDE_FOCUS_LOCATE")}>
+          <GuideMark name={goThere ? "compass" : "target"} />
+          <span><strong>{I18N.t(goThere ? "GUIDE_FOCUS_OPEN" : "GUIDE_FOCUS_LOCATE")}</strong>{!goThere && frame.label && <small>{frame.label}</small>}</span>
+          <GuideMark name="arrow" />
+        </button>
+      ) : !frame.found ? (
+        <div className="guide-focus-action is-waiting"><GuideMark name={frame.waitKey ? "arena" : "compass"} /><span>{I18N.t(frame.waitKey || "GUIDE_FOCUS_WAIT")}</span></div>
+      ) : null}
+      <div className="guide-focus-footer">{res.rewarded && <span><GuideMark name="lock" />{I18N.t("GUIDE_FOCUS_REWARD", res.reward)}</span>}</div>
+    </section>
+  </div>;
+}
+
 function GuideBar() {
   const { g, actions, toast } = useFA();
   const [disc, setDisc] = useState(null);
@@ -245,7 +416,8 @@ function GuideBar() {
   // Mise en avant de l'élément à cliquer. Les écrans se re-rendent à leur
   // rythme : on ré-applique la classe toutes les 400 ms tant qu'une cible
   // existe, et on nettoie tout en partant.
-  const target = hidden || res.mode === "done" ? null : res.target;
+  const focused = !hidden && res.rewarded && res.mode === "do";
+  const target = hidden || res.mode === "done" || focused ? null : res.target;
   useEffect(() => {
     const apply = () => {
       document.querySelectorAll("[data-guide].guide-hl").forEach((el) => { if (el.getAttribute("data-guide") !== target) el.classList.remove("guide-hl"); });
@@ -304,7 +476,7 @@ function GuideBar() {
   const go = () => { if (res.view && res.view !== g.view) actions.setView(res.view); };
 
   const hintKey = GU.tabHintKey(g.view);
-  const showHint = hintOpen && hintKey && !hidden;
+  const showHint = hintOpen && hintKey && !hidden && !focused;
   if (hidden) return null;
   if (res.mode === "done" && !disc) return null; // rien à guider tant que l'état n'est pas connu
 
@@ -315,23 +487,25 @@ function GuideBar() {
     : I18N.t(GU.instructionKey(res)) + (res.mode === "do" && res.rewarded ? " " + I18N.t("GUIDE_REWARD", res.reward) : "");
   const onRightTab = res.view === g.view;
   return (
-    <div className="guide-wrap">
-      <div className={"guide-bar" + (res.mode === "claim" ? " claim" : "") + (res.mode === "done" ? " done" : "")} role="status">
-        <span className="guide-step">{res.mode === "done" ? I18N.t("GUIDE_LABEL") : I18N.t("GUIDE_STEP", res.index + 1, res.total)}</span>
+    <div className={"guide-wrap" + (focused ? " guide-wrap-focused" : "")}>
+      {focused && <GuideFocus res={res} g={g} go={go} steps={disc?.steps} />}
+      {!focused && <div className={"guide-bar guide-console" + (res.mode === "claim" ? " claim" : "") + (res.mode === "done" ? " done" : "")} role="status">
+        <GuideMark name={res.mode === "claim" ? "lock" : res.mode === "done" ? "check" : "compass"} className="guide-status-mark" /><span className="guide-step">{res.mode === "done" ? I18N.t("GUIDE_LABEL") : I18N.t("GUIDE_STEP", res.index + 1, res.total)}</span>
         <span className="guide-text">{res.mode === "done" ? I18N.t("GUIDE_DONE") : text}</span>
         {res.mode !== "done" && !onRightTab && (
-          <button className="btn sm btn-fire guide-go" onClick={go}>{I18N.t("GUIDE_GO")}</button>
+          <button className="guide-primary guide-go" onClick={go}>{I18N.t("GUIDE_GO")}</button>
         )}
         {/* Un rail qu'on peut masquer n'est pas un rail : pendant le parcours
             récompensé, le ✕ n'existe pas. Il revient pour les comptes hors
             parcours (vétérans) et sur le dernier message, à la fin. */}
         {(!res.rewarded || res.mode === "done") && (
-          <button className="guide-close" title={I18N.t("GUIDE_HIDE")} aria-label={I18N.t("GUIDE_HIDE")} onClick={hide}>✕</button>
+          <button className="guide-icon-button guide-close" title={I18N.t("GUIDE_HIDE")} aria-label={I18N.t("GUIDE_HIDE")} onClick={hide}><GuideMark name="reduce" /></button>
         )}
-      </div>
+      </div>}
       {showHint && (
-        <div className="guide-hint" role="note">
-          <span>💡 {I18N.t(hintKey)}</span>
+        <div className="guide-hint guide-console" role="note">
+          <GuideMark className="guide-status-mark" />
+          <span>{I18N.t(hintKey)}</span>
           <button className="guide-hint-ok" onClick={closeHint}>{I18N.t("GUIDE_OK")}</button>
         </div>
       )}
@@ -339,23 +513,21 @@ function GuideBar() {
           viennent de se déverrouiller). Même forme que le tutoriel d'entrée, pour
           que la première et la dernière fenêtre du parcours se répondent. */}
       {fin && (
-        <Modal onClose={fermerFin} accent="var(--fire)">
-          <div className="eyebrow" style={{ textAlign: "center" }}>{I18N.t("GUIDE_FIN_EYEBROW")}</div>
-          <div className="tut-icon">🏆</div>
-          <div className="h1" style={{ textAlign: "center" }}>{I18N.t("GUIDE_FIN_T")}</div>
-          <div className="tut-body muted">{I18N.t("GUIDE_FIN_B")}</div>
-          {/* Ce qu'il reste du volet crypto, lu de la même règle que l'écran
-              Quêtes (account-ui.discoveryNextAction). Rien à dire si tout est
-              fait — un écran ne décrit jamais une étape déjà franchie. */}
-          {resteCrypto && CRYPTO_KEY[resteCrypto] && (
-            <div className="guide-fin-reste">{I18N.t(CRYPTO_KEY[resteCrypto])}</div>
-          )}
+        <Modal onClose={fermerFin} className="guide-finish guide-console" titleId="guide-final-title" closeLabel={I18N.t("GUIDE_FIN_OK")}>
+          <header className="guide-finish-header">
+            <span className="guide-channel">{I18N.t("GUIDE_FIN_EYEBROW")}</span>
+            <span className="guide-seal"><GuideMark name="arena" /></span>
+            <h2 id="guide-final-title">{I18N.t("GUIDE_FIN_T")}</h2>
+          </header>
+          <GuideTrail total={res.total} index={res.total} steps={disc?.steps} />
+          <p className="guide-finish-copy">{I18N.t("GUIDE_FIN_B")}</p>
+          {resteCrypto && CRYPTO_KEY[resteCrypto] && <div className="guide-fin-reste"><GuideMark name="lock" /><span>{I18N.t(CRYPTO_KEY[resteCrypto])}</span></div>}
           <div className="guide-fin-arene">{I18N.t("GUIDE_FIN_ARENE")}</div>
-          <button className="btn btn-fire block" style={{ marginTop: 16 }} onClick={fermerFin}>{I18N.t("GUIDE_FIN_OK")}</button>
+          <button type="button" className="guide-primary guide-finish-enter" onClick={fermerFin}>{I18N.t("GUIDE_FIN_OK")} <GuideMark name="arrow" /></button>
         </Modal>
       )}
     </div>
   );
 }
 
-Object.assign(window, { GuideBar });
+Object.assign(window, { GuideBar, GuideMark });

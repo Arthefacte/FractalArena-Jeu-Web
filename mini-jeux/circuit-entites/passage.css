@@ -1,0 +1,7 @@
+.cover { position: relative; }
+#read-echo { display: block; margin-top: 14px; color: #ffdfaa; background: #10191deb; border-color: #a58153; }
+#echo-message { overflow-wrap: anywhere; font-size: 1.25rem; }
+#lens-inscription { position: absolute; z-index: 1; top: 61%; right: 5%; max-width: min(38%, 35ch); padding: 8px 12px; background: #09161bed; border-inline-start: 2px solid #f2d398; color: #fff3d5; font: 600 14px/1.45 Plex,sans-serif; overflow-wrap: anywhere; pointer-events: none; }
+@media(max-width:640px){#lens-inscription { max-width: 80%; top: 54%; }}
+#resume-circuit { display: inline-block; margin-top: 14px; color: #ffda99; }
+#resume-circuit:focus-visible { outline: 2px solid currentColor; }

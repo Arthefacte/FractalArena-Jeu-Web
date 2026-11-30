@@ -1,5 +1,6 @@
 /* Généré par tools/precompile.mjs depuis screens.jsx — NE PAS ÉDITER. */
 (function () {
+function _extends() { return _extends = Object.assign ? Object.assign.bind() : function (n) { for (var e = 1; e < arguments.length; e++) { var t = arguments[e]; for (var r in t) ({}).hasOwnProperty.call(t, r) && (n[r] = t[r]); } return n; }, _extends.apply(null, arguments); }
 /* ============================================================
    FRACTAL ARENA — Team / Forge / Boosts / Wallet / Perso / Options
    ============================================================ */
@@ -76,19 +77,11 @@ function QuizPrestige() {
   if (!profil) return null;
   const options = [["none", I18N.t("QUIZ_NONE"), ""], ["knowledge", I18N.t("QUIZ_TITLE_KNOWLEDGE"), profil.knowledge_title || ""], ["contribution", I18N.t("QUIZ_TITLE_CONTRIB"), profil.contribution_title || ""]];
   return /*#__PURE__*/React.createElement("div", {
-    className: "panel oct",
-    style: {
-      border: "1px solid var(--line)",
-      padding: 20,
-      marginTop: 16
-    }
-  }, /*#__PURE__*/React.createElement("div", {
-    className: "eyebrow",
-    style: {
-      color: "var(--elec)",
-      marginBottom: 12
-    }
-  }, I18N.t("QUIZ_PRESTIGE")), /*#__PURE__*/React.createElement("div", {
+    className: "profile-insignia profile-quiz-insignia"
+  }, /*#__PURE__*/React.createElement(ProfileInsigniaHead, {
+    kind: "title",
+    heading: I18N.t("QUIZ_PRESTIGE")
+  }), /*#__PURE__*/React.createElement("div", {
     className: "flex between center",
     style: {
       marginBottom: 4
@@ -200,539 +193,253 @@ function Team() {
   function toggle(b) {
     if (g.selected.includes(b.id)) actions.toggleSelect(b.id);else if (busyIds.has(b.id)) toast(I18N.t("EXP_ERR_bete_en_expedition"), "bad");else if (selCount >= 3) toast(I18N.t("TEAM_FULL"), "bad");else actions.toggleSelect(b.id);
   }
-  return /*#__PURE__*/React.createElement("div", {
-    className: "container"
-  }, /*#__PURE__*/React.createElement("div", {
-    className: "flex between center wrap",
-    style: {
-      marginBottom: 22,
-      gap: 12
-    }
-  }, /*#__PURE__*/React.createElement("div", null, /*#__PURE__*/React.createElement("div", {
-    className: "eyebrow"
-  }, I18N.t("TEAM_COUNT", g.roster.length)), /*#__PURE__*/React.createElement("div", {
-    className: "h1",
-    style: {
-      marginBottom: 0
-    }
-  }, I18N.t("TEAM_TITLE")), /*#__PURE__*/React.createElement("div", {
-    className: "muted mono",
-    style: {
-      fontSize: 13,
-      marginTop: 4
-    }
-  }, I18N.t("TEAM_HINT")), (g.playerName || g.ordinalName) && /*#__PURE__*/React.createElement("div", {
-    className: "mono",
-    style: {
-      fontSize: 13,
-      marginTop: 6,
-      color: "var(--elec)"
-    }
-  }, /*#__PURE__*/React.createElement(LpBadge, {
-    tier: g.lpTier,
-    fa: g.lpFa,
-    size: 18
-  }), g.lpTier ? " " : "", g.playerName || g.ordinalName)), /*#__PURE__*/React.createElement("div", {
-    className: "flex gap12 center"
+  return /*#__PURE__*/React.createElement(window.DesignTeam, {
+    sorted: sorted,
+    busyIds: busyIds,
+    designate: designate
+  }, /*#__PURE__*/React.createElement("section", {
+    className: "team-champion-card",
+    "aria-labelledby": "team-champion-title"
+  }, /*#__PURE__*/React.createElement("header", {
+    className: "team-champion-header"
   }, /*#__PURE__*/React.createElement("span", {
-    className: "pill",
-    style: {
-      color: selCount === 3 ? "var(--success)" : "var(--text-dim)",
-      fontSize: 13
-    }
-  }, I18N.t("TEAM_SELECTED", selCount)), /*#__PURE__*/React.createElement("button", {
-    className: "btn btn-elec lg",
-    "data-guide": "team-enter",
-    disabled: selCount !== 3,
-    onClick: () => actions.setView("fosse")
-  }, I18N.t("TEAM_ENTER"), " \u2192"))), (() => {
-    const TU = window.FA_TOTEM_UI;
-    const t = g.totem;
-    return /*#__PURE__*/React.createElement("div", {
-      className: "totem-slot",
-      onClick: () => actions.setView("lien"),
-      style: {
-        cursor: "pointer",
-        display: "flex",
-        gap: 12,
-        alignItems: "center",
-        border: "1px solid var(--gold, #F7931A)",
-        borderRadius: 12,
-        padding: 10,
-        marginBottom: 12
-      }
-    }, /*#__PURE__*/React.createElement("img", {
-      alt: "Totem",
-      src: t ? TU.totemArt(t) : "assets/HASHBYTE.webp",
-      onError: e => {
-        e.currentTarget.onerror = null;
-        e.currentTarget.src = t ? TU.totemArtFallback(t.type) : "assets/HASHBYTE.webp";
-      },
-      style: {
-        width: 56,
-        height: 56,
-        borderRadius: 8,
-        filter: t && t.tier > 0 ? "none" : "grayscale(1) opacity(0.5)"
-      }
-    }), /*#__PURE__*/React.createElement("div", null, /*#__PURE__*/React.createElement("div", {
-      style: {
-        fontWeight: 700
-      }
-    }, I18N.t("LINK_CAPTAIN"), " \xB7 ", t ? t.type : "—", " \xB7 ", t ? TU.tierName(t.tier) : TU.tierName(0)), /*#__PURE__*/React.createElement("div", {
-      style: {
-        fontSize: 12,
-        opacity: 0.8
-      }
-    }, t ? TU.auraSummary(t.aura) : I18N.t("LINK_DORMANT_HINT"))), /*#__PURE__*/React.createElement("div", {
-      style: {
-        marginLeft: "auto",
-        opacity: 0.6
-      }
-    }, "\u203A"));
-  })(), /*#__PURE__*/React.createElement("div", {
-    className: "grid-cards",
-    "data-guide": "team-grid"
-  }, sorted.map(b => {
-    const busy = busyIds.has(b.id);
-    const isChamp = g.championBeastId === b.id;
-    return /*#__PURE__*/React.createElement("div", {
-      key: b.id,
-      style: {
-        display: "flex",
-        flexDirection: "column",
-        ...(busy ? {
-          opacity: 0.55,
-          filter: "saturate(0.4)"
-        } : {})
-      }
-    }, /*#__PURE__*/React.createElement(CreatureCard, {
-      beast: b,
-      selectable: !busy,
-      selected: g.selected.includes(b.id),
-      onClick: () => toggle(b),
-      showXp: true,
-      badge: busy ? /*#__PURE__*/React.createElement("div", {
-        style: {
-          position: "absolute",
-          bottom: 8,
-          left: 8,
-          right: 8,
-          textAlign: "center",
-          background: "rgba(6,9,18,0.85)",
-          border: "1px solid var(--elec)",
-          color: "var(--elec)",
-          fontSize: 11,
-          padding: "3px 6px",
-          borderRadius: 6
-        },
-        className: "mono"
-      }, "\u23F3 ", I18N.t("TEAM_BUSY_EXP")) : isChamp ? /*#__PURE__*/React.createElement("div", {
-        style: {
-          position: "absolute",
-          top: 8,
-          left: 8,
-          fontSize: 16,
-          color: "var(--gold, #F7931A)",
-          textShadow: "0 0 8px rgba(247,147,26,0.8)"
-        }
-      }, "\u2605") : null
-    }), /*#__PURE__*/React.createElement(RelicSlot, {
-      beast: b
-    }), /*#__PURE__*/React.createElement(CoreSlot, {
-      beast: b
-    }), /*#__PURE__*/React.createElement(TalentSlot, {
-      beast: b
-    }), /*#__PURE__*/React.createElement("div", {
-      className: "relic-slot mono",
-      style: {
-        cursor: isChamp ? "default" : "pointer",
-        color: isChamp ? "var(--gold, #F7931A)" : "var(--text-dim)"
-      },
-      onClick: () => designate(b)
-    }, isChamp ? "★ " + I18N.t("CHAMP_IS") : "☆ " + I18N.t("CHAMP_DESIGNATE")));
+    className: "team-extra-icon team-champion-art",
+    "aria-hidden": "true"
+  }, /*#__PURE__*/React.createElement("img", {
+    src: "assets/team-loadout/journal-champion.webp",
+    width: "44",
+    height: "44",
+    alt: "",
+    decoding: "async"
   })), /*#__PURE__*/React.createElement("div", {
-    className: "panel oct",
-    style: {
-      border: "1px solid var(--line)",
-      padding: 20,
-      marginTop: 20,
-      maxWidth: 560
-    }
-  }, /*#__PURE__*/React.createElement("div", {
-    className: "flex between center wrap",
-    style: {
-      gap: 8
-    }
-  }, /*#__PURE__*/React.createElement("span", {
-    className: "h2"
-  }, "\u2694\uFE0F ", I18N.t("CHAMP_USES_TITLE")), g.championUses.totals && g.championUses.totals.uses > 0 && /*#__PURE__*/React.createElement("span", {
-    className: "pill mono",
-    style: {
-      color: "var(--gold)"
-    }
-  }, I18N.t("CHAMP_TOTAL_LINE", g.championUses.totals.uses, g.championUses.totals.commission))), (() => {
-    // Chiffres exhaustifs du serveur (days), noms depuis les 20 dernières lignes.
-    const agg = window.FA_CHAMPION_UI.mergeDays(g.championUses.days, g.championUses.uses);
-    if (!agg.length) return /*#__PURE__*/React.createElement("div", {
-      className: "muted mono",
-      style: {
-        fontSize: 11,
-        marginTop: 8
-      }
+    className: "team-extra-copy"
+  }, /*#__PURE__*/React.createElement("small", null, I18N.t("CHAMP_IS")), /*#__PURE__*/React.createElement("h2", {
+    id: "team-champion-title"
+  }, I18N.t("TEAM_CHAMPION_JOURNAL")))), g.championUses?.totals?.uses > 0 && /*#__PURE__*/React.createElement("div", {
+    className: "team-champion-total"
+  }, /*#__PURE__*/React.createElement(FaText, {
+    text: I18N.t("CHAMP_TOTAL_LINE", g.championUses.totals.uses, g.championUses.totals.commission)
+  })), (() => {
+    const agg = window.FA_CHAMPION_UI.mergeDays(g.championUses?.days, g.championUses?.uses);
+    if (!agg.length) return /*#__PURE__*/React.createElement("p", {
+      className: "team-champion-empty"
     }, I18N.t("CHAMP_USES_EMPTY"));
-    return agg.map(a => /*#__PURE__*/React.createElement("div", {
-      key: a.day,
-      style: {
-        marginTop: 10,
-        borderBottom: "1px solid var(--line)",
-        paddingBottom: 8
-      }
-    }, /*#__PURE__*/React.createElement("div", {
-      className: "mono",
-      style: {
-        fontSize: 11,
-        color: "var(--text-dim)"
-      }
-    }, a.day), /*#__PURE__*/React.createElement("div", {
-      style: {
-        fontSize: 13
-      }
-    }, /*#__PURE__*/React.createElement(FaText, {
+    return /*#__PURE__*/React.createElement("ul", {
+      className: "team-champion-days"
+    }, agg.map(a => /*#__PURE__*/React.createElement("li", {
+      key: a.day
+    }, /*#__PURE__*/React.createElement("time", {
+      dateTime: a.day
+    }, a.day), /*#__PURE__*/React.createElement("span", null, /*#__PURE__*/React.createElement(FaText, {
       text: I18N.t("CHAMP_USES_LINE", a.fights, a.commission, a.points)
-    })), a.names.length > 0 && /*#__PURE__*/React.createElement("div", {
-      className: "muted mono",
-      style: {
-        fontSize: 11,
-        marginTop: 2
-      }
-    }, I18N.t("CHAMP_USES_BY", a.names.join(", ")))));
+    })), a.names.length > 0 && /*#__PURE__*/React.createElement("small", null, I18N.t("CHAMP_USES_BY", a.names.join(", "))))));
   })()));
 }
-function RelicSlot({
-  beast
+function EquipmentSlot({
+  beast,
+  family
 }) {
   const {
     g,
-    actions,
-    toast
+    actions
   } = useFA();
-  const [open, setOpen] = useState(false);
-  const [busy, setBusy] = useState(false);
-  const [detail, setDetail] = useState(null);
-  const RV = window.RelicViewer;
-  // L'écran d'équipe montre des vignettes de reliques : on amorce les modèles ici
-  // plutôt qu'au boot, et seulement quand le navigateur est libre.
-  useEffect(() => {
-    const M = window.FA_RELIC_MODELS;
-    if (M && M.preloadWhenIdle) M.preloadWhenIdle();
-  }, []);
-  const equipped = beast.relic_id ? (g.equipment || []).find(e => e.id === beast.relic_id) : null;
-  const eff = equipped ? D.relicEffect(equipped.type, equipped.rarity) : null;
-  // reliques équipables = non portées, ou déjà sur CETTE bête. Le tableau
-  // `equipment` mêle reliques et cores : on ne garde que les reliques.
-  const available = (g.equipment || []).filter(D.isRelicItem).filter(inst => {
-    const holder = g.roster.find(b => b.relic_id === inst.id);
-    return !holder || holder.id === beast.id;
-  });
-  async function doEquip(relicId) {
+  const [open, setOpen] = useState(false),
+    [busy, setBusy] = useState(false);
+  const [detail, setDetail] = useState(null),
+    [error, setError] = useState("");
+  const dialog = React.useRef(null),
+    trigger = React.useRef(null),
+    titleId = React.useId();
+  const isCore = family === "core",
+    prefix = isCore ? "CORE" : "RELIC";
+  const slot = family + "_id";
+  const SymbolIcon = isCore ? CoreIcon : RelicIcon;
+  const Viewer = isCore ? window.CoreViewer : window.RelicViewer;
+  const typeOf = item => isCore ? item.core_id : item.type;
+  const label = item => I18N.t(prefix + "_" + typeOf(item).toUpperCase());
+  const effect = item => isCore ? window.FA_CORE_UI.coreDesc(item, I18N.t) : D.relicStatDelta(D.relicEffect(item.type, item.rarity));
+  const available = (g.equipment || []).filter(isCore ? D.isCoreItem : D.isRelicItem).filter(item => !g.roster.some(other => other.id !== beast.id && other[slot] === item.id)).sort((a, b) => Number(b.id === beast[slot]) - Number(a.id === beast[slot]));
+  const equipped = available.find(item => item.id === beast[slot]);
+  const brand = I18N.t(isCore ? "TEAM_LOADOUT_CORE" : "TEAM_LOADOUT_RELIC");
+  const groupArt = isCore ? "assets/team-loadout/cores.webp?v=556" : "assets/team-loadout/reliques.webp?v=559";
+  const color = item => D.RARITY_COLORS[item.rarity || "Common"] || "#a7b5c0";
+  React.useEffect(() => {
+    if (!open || !dialog.current) return;
+    const el = dialog.current;
+    el.showModal();
+    el.querySelector(".loadout-close").focus();
+    return () => {
+      if (el.open) el.close();
+      trigger.current?.focus({
+        preventScroll: true
+      });
+    };
+  }, [open]);
+  const close = () => {
+    if (!busy) {
+      setOpen(false);
+      setDetail(null);
+      setError("");
+    }
+  };
+  async function change(id) {
     if (busy) return;
     setBusy(true);
-    const r = await actions.relicEquip(beast.id, relicId);
-    setBusy(false);
-    setOpen(false);
-    if (!r || !r.ok) toast(I18N.localizeServerError(r && r.reason), "bad");
-  }
-  return /*#__PURE__*/React.createElement(React.Fragment, null, /*#__PURE__*/React.createElement("div", {
-    className: "relic-slot mono",
-    onClick: () => setOpen(true),
-    style: {
-      cursor: "pointer",
-      fontSize: 11,
-      marginTop: 6,
-      padding: "4px 8px",
-      border: "1px solid var(--line)",
-      borderRadius: 8,
-      display: "flex",
-      gap: 6,
-      alignItems: "center"
+    setError("");
+    let res;
+    try {
+      res = await (isCore ? actions.coreEquip : actions.relicEquip)(beast.id, id);
+    } catch (_) {
+      res = null;
+    } finally {
+      setBusy(false);
     }
-  }, equipped ? /*#__PURE__*/React.createElement(React.Fragment, null, /*#__PURE__*/React.createElement(RelicIcon, {
-    type: equipped.type,
+    if (!res?.ok) {
+      setError(I18N.localizeServerError(res?.reason || "Erreur réseau"));
+      return;
+    }
+    setOpen(false);
+    setDetail(null);
+  }
+  return /*#__PURE__*/React.createElement(React.Fragment, null, /*#__PURE__*/React.createElement("button", {
+    type: "button",
+    ref: trigger,
+    className: "relic-slot loadout-slot",
+    "data-family": family,
+    "aria-haspopup": "dialog",
+    "aria-expanded": open,
+    onClick: () => setOpen(true)
+  }, /*#__PURE__*/React.createElement("span", {
+    className: "loadout-slot-mark",
+    "aria-hidden": "true"
+  }, equipped ? /*#__PURE__*/React.createElement(SymbolIcon, {
+    type: typeOf(equipped),
     rarity: equipped.rarity,
-    size: 18
-  }), /*#__PURE__*/React.createElement("span", {
-    style: {
-      color: D.RARITY_COLORS[equipped.rarity]
-    }
-  }, I18N.t("RELIC_" + equipped.type.toUpperCase())), /*#__PURE__*/React.createElement("span", {
-    style: {
-      color: "var(--text-dim)"
-    }
-  }, D.relicStatDelta(eff))) : /*#__PURE__*/React.createElement("span", {
-    style: {
-      color: "var(--text-faint)"
-    }
-  }, "\u25C7 ", I18N.t("RELIC_NONE"))), open && /*#__PURE__*/React.createElement(Modal, {
-    onClose: () => setOpen(false)
-  }, /*#__PURE__*/React.createElement("div", {
-    className: "h2",
-    style: {
-      fontSize: 14,
-      marginBottom: 10
-    }
-  }, I18N.t("RELIC_EQUIP"), " \u2014 ", D.displayName(beast)), /*#__PURE__*/React.createElement("div", {
-    style: {
-      display: "flex",
-      flexDirection: "column",
-      gap: 6,
-      maxHeight: "50vh",
-      overflow: "auto"
-    }
-  }, available.length === 0 && /*#__PURE__*/React.createElement("div", {
-    className: "mono muted",
-    style: {
-      fontSize: 12
-    }
-  }, I18N.t("RELIC_INVENTORY"), ": \u2014"), available.map(inst => {
-    const on = beast.relic_id === inst.id;
-    const e = D.relicEffect(inst.type, inst.rarity);
-    return /*#__PURE__*/React.createElement("div", {
-      key: inst.id,
-      style: {
-        display: "flex",
-        gap: 6
-      }
-    }, /*#__PURE__*/React.createElement("button", {
-      className: cx("btn sm eq-row", "r-" + String(inst.rarity || "Common").toLowerCase(), on && "on"),
-      disabled: busy,
-      onClick: () => doEquip(on ? null : inst.id),
-      style: {
-        justifyContent: "flex-start",
-        gap: 8,
-        textAlign: "left",
-        flex: 1,
-        minWidth: 0
-      }
-    }, /*#__PURE__*/React.createElement(RelicIcon, {
-      type: inst.type,
-      rarity: inst.rarity,
-      size: 18
-    }), " ", I18N.t("RELIC_" + inst.type.toUpperCase()), " \xB7 ", rarityLabel(inst.rarity), " \xB7 ", D.relicStatDelta(e), " ", on ? "✓" : ""), /*#__PURE__*/React.createElement("button", {
-      className: "btn sm",
-      style: {
-        flex: "none"
-      },
-      title: D.relicStatDelta(e),
-      onClick: () => setDetail(inst)
-    }, "\u24D8"));
-  })), /*#__PURE__*/React.createElement("button", {
-    className: "btn sm block",
-    style: {
-      marginTop: 10
+    size: 30
+  }) : /*#__PURE__*/React.createElement("img", {
+    className: "loadout-group-art",
+    src: groupArt,
+    width: "48",
+    height: "48",
+    alt: ""
+  })), /*#__PURE__*/React.createElement("span", {
+    className: "loadout-slot-copy"
+  }, /*#__PURE__*/React.createElement("small", null, brand), /*#__PURE__*/React.createElement("strong", null, equipped ? label(equipped) : I18N.t(prefix + "_NONE"))), /*#__PURE__*/React.createElement("span", {
+    className: "loadout-arrow",
+    "aria-hidden": "true"
+  }, "\u203A")), open && ReactDOM.createPortal(/*#__PURE__*/React.createElement("dialog", {
+    ref: dialog,
+    className: "loadout-picker",
+    "data-family": family,
+    "aria-labelledby": titleId,
+    onCancel: e => {
+      e.preventDefault();
+      close();
     },
-    disabled: busy || !beast.relic_id,
-    onClick: () => doEquip(null)
-  }, I18N.t("RELIC_UNEQUIP"))), detail && /*#__PURE__*/React.createElement(Modal, {
-    onClose: () => setDetail(null),
-    accent: D.RARITY_COLORS[detail.rarity]
-  }, /*#__PURE__*/React.createElement("div", {
-    style: {
-      textAlign: "center",
-      padding: 8
+    onKeyDown: e => {
+      if (e.key === "Escape") {
+        e.preventDefault();
+        e.stopPropagation();
+        close();
+      }
     }
-  }, RV ? /*#__PURE__*/React.createElement(RV, {
-    type: detail.type,
-    rarity: detail.rarity,
-    size: 220
-  }) : /*#__PURE__*/React.createElement(RelicIcon, {
-    type: detail.type,
-    rarity: detail.rarity,
-    size: 48
-  }), /*#__PURE__*/React.createElement("div", {
-    style: {
-      fontWeight: 700,
-      fontSize: 16,
-      marginTop: 10
-    }
-  }, I18N.t("RELIC_" + detail.type.toUpperCase())), /*#__PURE__*/React.createElement("div", {
-    style: {
-      color: D.RARITY_COLORS[detail.rarity],
-      fontWeight: 600,
-      marginTop: 4
-    }
-  }, rarityLabel(detail.rarity)), /*#__PURE__*/React.createElement("div", {
-    className: "mono muted",
-    style: {
-      fontSize: 13,
-      marginTop: 8
-    }
-  }, D.relicStatDelta(D.relicEffect(detail.type, detail.rarity))))));
+  }, /*#__PURE__*/React.createElement("header", {
+    className: "loadout-head"
+  }, /*#__PURE__*/React.createElement("span", {
+    className: "loadout-sigil",
+    "aria-hidden": "true"
+  }, /*#__PURE__*/React.createElement("img", {
+    className: "loadout-group-art",
+    src: groupArt,
+    width: "48",
+    height: "48",
+    alt: ""
+  })), /*#__PURE__*/React.createElement("div", null, /*#__PURE__*/React.createElement("span", {
+    className: "loadout-overline"
+  }, D.displayName(beast)), /*#__PURE__*/React.createElement("h2", {
+    id: titleId
+  }, I18N.t(isCore ? "CORE_EQUIP" : "TEAM_LOADOUT_SELECT_RELIC"))), /*#__PURE__*/React.createElement("button", {
+    type: "button",
+    className: "loadout-close",
+    "aria-label": I18N.t("CLOSE"),
+    disabled: busy,
+    onClick: close
+  }, "\xD7")), /*#__PURE__*/React.createElement("section", {
+    className: "loadout-body",
+    "aria-label": I18N.t("RELIC_INVENTORY"),
+    "aria-busy": busy
+  }, !available.length && /*#__PURE__*/React.createElement("p", {
+    className: "loadout-empty"
+  }, I18N.t(isCore ? "TEAM_LOADOUT_EMPTY_CORE" : "TEAM_LOADOUT_EMPTY_RELIC")), available.map(item => {
+    const on = equipped?.id === item.id,
+      expanded = detail === item.id;
+    return /*#__PURE__*/React.createElement("div", {
+      className: "loadout-item",
+      key: item.id,
+      "data-equipped": on,
+      style: {
+        "--item-accent": color(item)
+      }
+    }, /*#__PURE__*/React.createElement("div", {
+      className: "loadout-item-row"
+    }, /*#__PURE__*/React.createElement("span", {
+      className: "loadout-item-art",
+      "aria-hidden": "true"
+    }, /*#__PURE__*/React.createElement(SymbolIcon, {
+      type: typeOf(item),
+      rarity: item.rarity,
+      size: 47
+    })), /*#__PURE__*/React.createElement("div", {
+      className: "loadout-item-copy"
+    }, /*#__PURE__*/React.createElement("strong", null, label(item)), /*#__PURE__*/React.createElement("small", null, rarityLabel(item.rarity || "Common")), /*#__PURE__*/React.createElement("p", null, effect(item))), /*#__PURE__*/React.createElement("div", {
+      className: "loadout-item-actions"
+    }, on ? /*#__PURE__*/React.createElement("span", {
+      className: "loadout-active"
+    }, I18N.t("TEAM_LOADOUT_EQUIPPED")) : /*#__PURE__*/React.createElement("button", {
+      className: "loadout-equip",
+      type: "button",
+      disabled: busy,
+      "aria-label": I18N.t("RELIC_EQUIP") + " : " + label(item),
+      onClick: () => change(item.id)
+    }, I18N.t("RELIC_EQUIP")), /*#__PURE__*/React.createElement("button", {
+      className: "loadout-inspect",
+      type: "button",
+      title: I18N.t("TEAM_LOADOUT_PREVIEW"),
+      "aria-label": I18N.t("TEAM_LOADOUT_PREVIEW") + " : " + label(item),
+      "aria-expanded": expanded,
+      onClick: () => setDetail(expanded ? null : item.id)
+    }, "3D"))), expanded && Viewer && /*#__PURE__*/React.createElement("div", {
+      className: "loadout-preview"
+    }, /*#__PURE__*/React.createElement(Viewer, {
+      type: typeOf(item),
+      rarity: item.rarity || "Common",
+      size: 180
+    })));
+  })), /*#__PURE__*/React.createElement("footer", {
+    className: "loadout-foot"
+  }, error && /*#__PURE__*/React.createElement("p", {
+    role: "alert"
+  }, error), equipped && /*#__PURE__*/React.createElement("button", {
+    type: "button",
+    className: "loadout-remove",
+    disabled: busy,
+    onClick: () => change(null)
+  }, I18N.t(prefix + "_UNEQUIP")), /*#__PURE__*/React.createElement("button", {
+    type: "button",
+    className: "loadout-return",
+    disabled: busy,
+    onClick: close
+  }, I18N.t("CLOSE")))), document.body));
 }
-
-/* --- Slot core sous la carte : effet déclenché en combat, un par bête ---
-   Même présentation que RelicSlot. Un core d'inventaire porte `core_id` (le
-   type, ex. fury_core) ; la bête porte `core_id` = id de l'INSTANCE équipée. */
-function CoreSlot({
-  beast
-}) {
-  const {
-    g,
-    actions,
-    toast
-  } = useFA();
-  const [open, setOpen] = useState(false);
-  const [busy, setBusy] = useState(false);
-  const [detail, setDetail] = useState(null);
-  const CV = window.CoreViewer;
-  // Même amorçage paresseux que RelicSlot : les vignettes/viewers de cores
-  // chargent leurs modèles quand le navigateur est libre.
-  useEffect(() => {
-    const M = window.FA_CORE_MODELS;
-    if (M && M.preloadWhenIdle) M.preloadWhenIdle();
-  }, []);
-  const equipped = beast.core_id ? (g.equipment || []).find(e => e.id === beast.core_id) : null;
-  // cores équipables = non portés, ou déjà sur CETTE bête
-  const available = (g.equipment || []).filter(D.isCoreItem).filter(inst => {
-    const holder = g.roster.find(b => b.core_id === inst.id);
-    return !holder || holder.id === beast.id;
-  });
-  async function doEquip(coreId) {
-    if (busy) return;
-    setBusy(true);
-    const r = await actions.coreEquip(beast.id, coreId);
-    setBusy(false);
-    setOpen(false);
-    if (!r || !r.ok) toast(I18N.localizeServerError(r && r.reason), "bad");
-  }
-  const coreLabel = inst => I18N.t("CORE_" + inst.core_id.toUpperCase());
-  // Le texte suit LA RARETÉ de l'instance (core-ui.js) : le chiffre du catalogue
-  // affiché tel quel faisait passer une Rare pour une Commune.
-  const coreDesc = inst => window.FA_CORE_UI.coreDesc(inst, I18N.t);
-  return /*#__PURE__*/React.createElement(React.Fragment, null, /*#__PURE__*/React.createElement("div", {
-    className: "relic-slot mono",
-    onClick: () => setOpen(true),
-    style: {
-      cursor: "pointer",
-      fontSize: 11,
-      marginTop: 6,
-      padding: "4px 8px",
-      border: "1px solid var(--line)",
-      borderRadius: 8,
-      display: "flex",
-      gap: 6,
-      alignItems: "center"
-    }
-  }, equipped ? /*#__PURE__*/React.createElement(React.Fragment, null, /*#__PURE__*/React.createElement(CoreIcon, {
-    type: equipped.core_id,
-    rarity: equipped.rarity || "Common",
-    size: 16
-  }), /*#__PURE__*/React.createElement("span", {
-    style: {
-      color: D.RARITY_COLORS[equipped.rarity] || "var(--text)"
-    }
-  }, coreLabel(equipped))) : /*#__PURE__*/React.createElement("span", {
-    style: {
-      color: "var(--text-faint)"
-    }
-  }, "\u2B21 ", I18N.t("CORE_NONE"))), open && /*#__PURE__*/React.createElement(Modal, {
-    onClose: () => setOpen(false)
-  }, /*#__PURE__*/React.createElement("div", {
-    className: "h2",
-    style: {
-      fontSize: 14,
-      marginBottom: 10
-    }
-  }, I18N.t("CORE_EQUIP"), " \u2014 ", D.displayName(beast)), /*#__PURE__*/React.createElement("div", {
-    style: {
-      display: "flex",
-      flexDirection: "column",
-      gap: 6,
-      maxHeight: "50vh",
-      overflow: "auto"
-    }
-  }, available.length === 0 && /*#__PURE__*/React.createElement("div", {
-    className: "mono muted",
-    style: {
-      fontSize: 12
-    }
-  }, I18N.t("RELIC_INVENTORY"), ": \u2014"), available.map(inst => {
-    const on = beast.core_id === inst.id;
-    return /*#__PURE__*/React.createElement("div", {
-      key: inst.id,
-      style: {
-        display: "flex",
-        gap: 6
-      }
-    }, /*#__PURE__*/React.createElement("button", {
-      className: cx("btn sm eq-row", "r-" + String(inst.rarity || "Common").toLowerCase(), on && "on"),
-      disabled: busy,
-      onClick: () => doEquip(on ? null : inst.id),
-      style: {
-        justifyContent: "flex-start",
-        gap: 8,
-        textAlign: "left",
-        flex: 1,
-        minWidth: 0
-      }
-    }, /*#__PURE__*/React.createElement(CoreIcon, {
-      type: inst.core_id,
-      rarity: inst.rarity || "Common",
-      size: 16
-    }), " ", coreLabel(inst), " \xB7 ", /*#__PURE__*/React.createElement("span", {
-      style: {
-        color: D.RARITY_COLORS[inst.rarity] || "var(--text)",
-        fontWeight: 600
-      }
-    }, rarityLabel(inst.rarity || "Common")), " ", on ? "✓" : ""), /*#__PURE__*/React.createElement("button", {
-      className: "btn sm",
-      style: {
-        flex: "none"
-      },
-      title: coreDesc(inst),
-      onClick: () => setDetail(inst)
-    }, "\u24D8"));
-  })), /*#__PURE__*/React.createElement("button", {
-    className: "btn sm block",
-    style: {
-      marginTop: 10
-    },
-    disabled: busy || !beast.core_id,
-    onClick: () => doEquip(null)
-  }, I18N.t("CORE_UNEQUIP"))), detail && /*#__PURE__*/React.createElement(Modal, {
-    onClose: () => setDetail(null),
-    accent: D.RARITY_COLORS[detail.rarity]
-  }, /*#__PURE__*/React.createElement("div", {
-    style: {
-      textAlign: "center",
-      padding: 8
-    }
-  }, CV ? /*#__PURE__*/React.createElement(CV, {
-    type: detail.core_id,
-    rarity: detail.rarity || "Common",
-    size: 220
-  }) : /*#__PURE__*/React.createElement(CoreIcon, {
-    type: detail.core_id,
-    rarity: detail.rarity || "Common",
-    size: 48
-  }), /*#__PURE__*/React.createElement("div", {
-    style: {
-      fontWeight: 700,
-      fontSize: 16,
-      marginTop: 10
-    }
-  }, coreLabel(detail)), /*#__PURE__*/React.createElement("div", {
-    style: {
-      color: D.RARITY_COLORS[detail.rarity] || "var(--text)",
-      fontWeight: 600,
-      marginTop: 4
-    }
-  }, rarityLabel(detail.rarity || "Common")), /*#__PURE__*/React.createElement("div", {
-    className: "mono muted",
-    style: {
-      fontSize: 13,
-      marginTop: 8
-    }
-  }, coreDesc(detail)))));
+function RelicSlot(props) {
+  return /*#__PURE__*/React.createElement(EquipmentSlot, _extends({}, props, {
+    family: "relic"
+  }));
+}
+function CoreSlot(props) {
+  return /*#__PURE__*/React.createElement(EquipmentSlot, _extends({}, props, {
+    family: "core"
+  }));
 }
 
 /* --- Bande talents sous la carte : 3 paliers L25/50/75, 1 choix parmi 2 --- */
@@ -740,155 +447,479 @@ function TalentSlot({
   beast
 }) {
   const {
+    g,
     actions,
     toast
   } = useFA();
   const [open, setOpen] = useState(false);
   const [busy, setBusy] = useState(false);
+  const [error, setError] = useState("");
+  const dialog = React.useRef(null),
+    trigger = React.useRef(null),
+    titleId = React.useId();
   const TAL = window.FA_TALENTS,
     TUI = window.FA_TALENTS_UI;
-  const slots = TUI.slotState(beast);
+  const progressive = TUI.progressive(g?.rarityXpV2);
+  const slots = TUI.slotState(beast, progressive);
   const nUnlocked = slots.filter(sl => sl.unlocked).length;
   const nChosen = slots.filter(sl => sl.unlocked && sl.chosen).length;
+  const activeCount = I18N.t("TAL_ACTIVE_COUNT", nChosen, slots.length);
+  React.useEffect(() => {
+    if (!open || !dialog.current) return;
+    const el = dialog.current;
+    el.showModal();
+    el.querySelector(".loadout-close").focus();
+    return () => {
+      if (el.open) el.close();
+      trigger.current?.focus({
+        preventScroll: true
+      });
+    };
+  }, [open]);
+  const close = () => {
+    if (!busy) {
+      setOpen(false);
+      setError("");
+    }
+  };
   const pick = async (tierKey, talentId) => {
     if (busy) return;
     setBusy(true);
-    const r = await actions.chooseTalent(beast.id, Number(tierKey), talentId);
-    setBusy(false);
-    if (!r.ok) {
-      toast(I18N.localizeServerError(r.reason), "bad");
+    setError("");
+    let r;
+    try {
+      r = await actions.chooseTalent(beast.id, Number(tierKey), talentId);
+    } catch (_) {
+      r = null;
+    } finally {
+      setBusy(false);
+    }
+    if (!r?.ok) {
+      setError(I18N.localizeServerError(r?.reason || "Erreur réseau"));
       return;
     }
     toast(I18N.t("TAL_TITLE") + " ✓", "good");
   };
-  return /*#__PURE__*/React.createElement(React.Fragment, null, /*#__PURE__*/React.createElement("div", {
-    className: "relic-slot mono",
-    onClick: () => setOpen(true),
-    title: I18N.t("TAL_TITLE"),
-    style: {
-      cursor: "pointer",
-      fontSize: 11,
-      marginTop: 6,
-      padding: "4px 8px",
-      border: "1px solid var(--line)",
-      borderRadius: 8,
-      display: "flex",
-      gap: 6,
-      alignItems: "center"
+  return /*#__PURE__*/React.createElement(React.Fragment, null, /*#__PURE__*/React.createElement("button", {
+    type: "button",
+    ref: trigger,
+    className: "loadout-slot talent-entry",
+    "data-family": "talent",
+    "aria-haspopup": "dialog",
+    "aria-expanded": open,
+    onClick: () => setOpen(true)
+  }, /*#__PURE__*/React.createElement("span", {
+    className: "loadout-slot-mark",
+    "aria-hidden": "true"
+  }, /*#__PURE__*/React.createElement("img", {
+    className: "loadout-group-art talent-entry-art",
+    src: "assets/team-loadout/talents.webp",
+    width: "48",
+    height: "48",
+    alt: "",
+    decoding: "async"
+  })), /*#__PURE__*/React.createElement("span", {
+    className: "loadout-slot-copy"
+  }, /*#__PURE__*/React.createElement("small", null, I18N.t("TAL_TITLE")), /*#__PURE__*/React.createElement("strong", null, nUnlocked ? activeCount : progressive ? I18N.t("TAL_TIER_REQUIREMENT", rarityLabel(TUI.minRarity["25"]), 25) : I18N.t("TAL_NONE_UNLOCKED"))), /*#__PURE__*/React.createElement("span", {
+    className: "loadout-arrow",
+    "aria-hidden": "true"
+  }, "\u203A")), open && ReactDOM.createPortal(/*#__PURE__*/React.createElement("dialog", {
+    ref: dialog,
+    className: "loadout-picker talent-vault",
+    "aria-labelledby": titleId,
+    onCancel: e => {
+      e.preventDefault();
+      close();
+    },
+    onKeyDown: e => {
+      if (e.key === "Escape") {
+        e.preventDefault();
+        e.stopPropagation();
+        close();
+      }
     }
-  }, nUnlocked === 0 ? /*#__PURE__*/React.createElement("span", {
-    className: "muted"
-  }, "\u2726 ", I18N.t("TAL_NONE_UNLOCKED")) : /*#__PURE__*/React.createElement("span", null, "\u2726 ", I18N.t("TAL_TITLE"), " ", nChosen, "/", nUnlocked)), open && /*#__PURE__*/React.createElement(Modal, {
-    onClose: () => setOpen(false),
-    accent: D.RARITY_COLORS[beast.rarity],
-    wide: true
-  }, /*#__PURE__*/React.createElement("h3", null, I18N.t("TAL_TITLE"), " \u2014 ", D.displayName(beast)), slots.map(({
+  }, /*#__PURE__*/React.createElement("header", {
+    className: "loadout-head"
+  }, /*#__PURE__*/React.createElement("span", {
+    className: "loadout-sigil",
+    "aria-hidden": "true"
+  }, /*#__PURE__*/React.createElement("img", {
+    className: "loadout-group-art talent-entry-art",
+    src: "assets/team-loadout/talents.webp",
+    width: "48",
+    height: "48",
+    alt: "",
+    decoding: "async"
+  })), /*#__PURE__*/React.createElement("div", null, /*#__PURE__*/React.createElement("span", {
+    className: "loadout-overline"
+  }, D.displayName(beast)), /*#__PURE__*/React.createElement("h2", {
+    id: titleId
+  }, I18N.t("TAL_TITLE"))), /*#__PURE__*/React.createElement("button", {
+    type: "button",
+    className: "loadout-close",
+    "aria-label": I18N.t("CLOSE"),
+    disabled: busy,
+    onClick: close
+  }, "\xD7")), /*#__PURE__*/React.createElement("div", {
+    className: "talent-overview"
+  }, /*#__PURE__*/React.createElement("span", null, I18N.t("TAL_TIER_REQUIREMENT", rarityLabel(beast.rarity), beast.level)), /*#__PURE__*/React.createElement("strong", {
+    "aria-live": "polite"
+  }, activeCount)), /*#__PURE__*/React.createElement("div", {
+    className: "loadout-body talent-stages",
+    "aria-busy": busy
+  }, slots.map(({
     key,
     unlocked,
     chosen
-  }) => {
+  }, index) => {
     const {
       cost,
       freeRespec
     } = TUI.chooseCost(beast, key);
-    return /*#__PURE__*/React.createElement("div", {
+    const rarity = progressive ? TUI.minRarity[key] : null;
+    return /*#__PURE__*/React.createElement("section", {
       key: key,
-      className: "panel",
+      className: "talent-stage",
+      "data-state": chosen ? "active" : unlocked ? "ready" : "locked",
       style: {
-        marginBottom: 8,
-        opacity: unlocked ? 1 : 0.55
+        "--talent-tier": D.RARITY_COLORS[rarity] || "#c1d6db"
       }
-    }, /*#__PURE__*/React.createElement("div", {
-      className: "flex between center"
-    }, /*#__PURE__*/React.createElement("b", null, I18N.t("TAL_TIER", key)), !unlocked && /*#__PURE__*/React.createElement("span", {
-      className: "muted"
-    }, I18N.t("TAL_TIER_LOCKED", key)), unlocked && !chosen && /*#__PURE__*/React.createElement("span", {
-      className: "muted"
-    }, I18N.t("TAL_PICK_FREE")), unlocked && chosen && (freeRespec ? /*#__PURE__*/React.createElement("span", {
-      className: "muted"
-    }, I18N.t("TAL_RESPEC_FREE")) : /*#__PURE__*/React.createElement("span", {
-      className: "muted"
-    }, /*#__PURE__*/React.createElement(FaText, {
-      text: I18N.t("TAL_RESPEC_COST", cost),
-      s: 12
-    })))), unlocked && /*#__PURE__*/React.createElement("div", {
-      className: "flex wrap",
-      style: {
-        gap: 6,
-        marginTop: 6
-      }
+    }, /*#__PURE__*/React.createElement("header", {
+      className: "talent-stage-head"
+    }, /*#__PURE__*/React.createElement("span", {
+      className: "talent-seal",
+      "aria-hidden": "true"
+    }, /*#__PURE__*/React.createElement(TalentMark, {
+      locked: !unlocked
+    })), /*#__PURE__*/React.createElement("div", null, /*#__PURE__*/React.createElement("h3", null, I18N.t("TAL_STAGE", index + 1)), /*#__PURE__*/React.createElement("div", {
+      className: "talent-conditions"
+    }, rarity && /*#__PURE__*/React.createElement(React.Fragment, null, /*#__PURE__*/React.createElement("span", {
+      className: "talent-rarity"
+    }, rarityLabel(rarity)), /*#__PURE__*/React.createElement("span", null, I18N.t("TAL_AND"))), /*#__PURE__*/React.createElement("span", {
+      className: "talent-level"
+    }, I18N.t("TAL_TIER", key)))), /*#__PURE__*/React.createElement("span", {
+      className: "talent-state"
+    }, I18N.t(chosen ? "TAL_ACTIVE" : unlocked ? "TAL_READY" : "TAL_LOCKED"))), unlocked && /*#__PURE__*/React.createElement(React.Fragment, null, /*#__PURE__*/React.createElement("div", {
+      className: "talent-choices"
     }, TAL.talentsFor(beast.type, Number(key)).map(t => {
       const on = chosen === t.id;
       return /*#__PURE__*/React.createElement("button", {
         key: t.id,
+        type: "button",
         disabled: busy || on,
-        className: cx("btn sm", on && "on"),
-        onClick: () => pick(key, t.id),
-        style: {
-          flex: 1,
-          minWidth: 150,
-          textAlign: "left"
-        }
-      }, /*#__PURE__*/React.createElement("b", null, I18N.t("TAL_" + t.id)), on ? " ✓" : "", /*#__PURE__*/React.createElement("div", {
-        className: "muted",
-        style: {
-          fontSize: 11,
-          marginTop: 2
-        }
-      }, TUI.talentDesc(t, beast.rarity, I18N.t)));
-    })));
+        className: "talent-option",
+        "data-selected": on,
+        onClick: () => pick(key, t.id)
+      }, /*#__PURE__*/React.createElement("strong", null, I18N.t("TAL_" + t.id), on && /*#__PURE__*/React.createElement("small", null, I18N.t("TAL_ACTIVE"))), /*#__PURE__*/React.createElement("span", null, TUI.talentDesc(t, beast.rarity, I18N.t)));
+    })), /*#__PURE__*/React.createElement("p", {
+      className: "talent-cost"
+    }, !chosen ? I18N.t("TAL_PICK_FREE") : freeRespec ? I18N.t("TAL_RESPEC_FREE") : /*#__PURE__*/React.createElement(FaText, {
+      text: I18N.t("TAL_RESPEC_COST", cost),
+      s: 12
+    }))));
+  })), error && /*#__PURE__*/React.createElement("div", {
+    className: "loadout-foot"
+  }, /*#__PURE__*/React.createElement("p", {
+    role: "alert"
+  }, error))), document.body));
+}
+function TalentMark({
+  locked
+}) {
+  return /*#__PURE__*/React.createElement("svg", {
+    width: "23",
+    height: "23",
+    viewBox: "0 0 24 24",
+    fill: "none",
+    stroke: "currentColor",
+    strokeWidth: "1.4",
+    strokeLinejoin: "round",
+    "aria-hidden": "true"
+  }, locked ? /*#__PURE__*/React.createElement(React.Fragment, null, /*#__PURE__*/React.createElement("rect", {
+    x: "6",
+    y: "10",
+    width: "12",
+    height: "10",
+    rx: "2"
+  }), /*#__PURE__*/React.createElement("path", {
+    d: "M9 10V7a3 3 0 0 1 6 0v3m-3 4v3"
+  })) : /*#__PURE__*/React.createElement(React.Fragment, null, /*#__PURE__*/React.createElement("path", {
+    d: "M12 2l8 5v10l-8 5-8-5V7l8-5z"
+  }), /*#__PURE__*/React.createElement("path", {
+    d: "M12 6l2 4 4 2-4 2-2 4-2-4-4-2 4-2 2-4z"
   })));
 }
 
 /* ---------------- FORGE ---------------- */
 function Forge() {
   const {
+    citadelle,
+    g
+  } = useFA();
+  const [station, setStation] = useState("entity"),
+    [operation, setOperation] = useState(citadelle ? "rangs" : "summon");
+  const local = !!window.FA_PREVIEW_FORGE;
+  const rarityXp = local || D.rarityXpActive(g?.rarityXpV2);
+  const forgeV2 = local || window.FA_LOCAL_CONNECTED === true;
+  const relicUpgrade = local || window.FA_LOCAL_CONNECTED === true;
+  const operations = station === "entity" ? ["summon", "fusion", "rangs", forgeV2 ? "specialize" : "reroll", ...(local ? ["hybrid"] : [])] : ["summon", "fragments", "fusion", "disenchant"];
+  const current = operations.includes(operation) ? operation : "summon";
+  const keys = {
+    summon: "PLAY_INVOKE",
+    fusion: station !== "entity" && relicUpgrade ? "FG_RELIC_UPGRADE_TAB" : station === "entity" && rarityXp ? "FG_FUSION" : "PLAY_FUSION",
+    hybrid: "PLAY_FUSION",
+    rangs: "FG_RANGS",
+    reroll: "PLAY_REROLL",
+    specialize: "NI_SPEC_TITLE",
+    fragments: station === "core" ? "EXP_FORGE_CORE_TITLE" : "EXP_FORGE_TITLE",
+    disenchant: "PLAY_DISENCHANT"
+  };
+  return /*#__PURE__*/React.createElement("div", {
+    className: "design-forge-workspace"
+  }, window.FA_LOCAL_PREVIEW && !(local && station === "entity" && ["fusion", "rangs", "specialize", "hybrid"].includes(current)) && /*#__PURE__*/React.createElement(window.DesignForgeDemo, {
+    kind: station,
+    operation: current === "summon" ? "invoke" : current === "rangs" || current === "fragments" ? "fusion" : current
+  }), /*#__PURE__*/React.createElement("div", {
+    className: "play-forge-stations"
+  }, [["entity", "PLAY_ENTITY_STATION"], ["relic", "PLAY_RELIC_STATION"], ["core", "PLAY_CORE_STATION"]].map(([v, key], i) => /*#__PURE__*/React.createElement("button", {
+    key: v,
+    className: "play-station " + (station === v ? "is-active" : ""),
+    "aria-pressed": station === v,
+    onClick: () => {
+      setStation(v);
+      setOperation("summon");
+    }
+  }, /*#__PURE__*/React.createElement("span", null, "0", i + 1), /*#__PURE__*/React.createElement("strong", null, I18N.t(key)), /*#__PURE__*/React.createElement(window.DesignIcon, null)))), /*#__PURE__*/React.createElement("section", {
+    className: "design-forge-operation",
+    "data-station": station,
+    "data-operation": current
+  }, /*#__PURE__*/React.createElement("div", {
+    className: "tabs"
+  }, operations.map(op => /*#__PURE__*/React.createElement("button", {
+    key: op,
+    className: "tab " + (current === op ? "is-active" : ""),
+    "aria-pressed": current === op,
+    onClick: () => setOperation(op)
+  }, I18N.t(keys[op])))), /*#__PURE__*/React.createElement("div", {
+    className: "design-forge-content"
+  }, station === "entity" && current === "fusion" && (rarityXp ? /*#__PURE__*/React.createElement(ForgeRarity, null) : /*#__PURE__*/React.createElement(ForgeFusion, null)), local && station === "entity" && current === "hybrid" && /*#__PURE__*/React.createElement(ForgeHybridPreview, null), station === "entity" && current === "rangs" && (forgeV2 ? /*#__PURE__*/React.createElement(ForgeRankPreview, null) : /*#__PURE__*/React.createElement(ForgeRangs, null)), forgeV2 && station === "entity" && current === "specialize" && /*#__PURE__*/React.createElement(ForgeSpecializePreview, null), station === "entity" && current === "reroll" && /*#__PURE__*/React.createElement(ForgeReroll, null), station === "entity" && current === "summon" && /*#__PURE__*/React.createElement(ForgeSummon, null), station === "relic" && (current === "fusion" ? relicUpgrade ? /*#__PURE__*/React.createElement(RelicUpgradeBench, null) : /*#__PURE__*/React.createElement(RelicFusionBench, null) : current === "disenchant" ? /*#__PURE__*/React.createElement(ForgeEquipement, null) : /*#__PURE__*/React.createElement(ForgeReliques, {
+    operation: current
+  })), station === "core" && (current === "fusion" && relicUpgrade ? /*#__PURE__*/React.createElement(RelicUpgradeBench, {
+    key: "core-upgrade",
+    family: "core"
+  }) : /*#__PURE__*/React.createElement(ForgeCores, {
+    operation: current
+  })))));
+}
+function ForgeHybridPreview() {
+  const {
     g,
     actions,
     toast
   } = useFA();
-  const [tab, setTab] = useState("fusion");
-  // Reliques (✦) et Cores (⬡) sont DEUX onglets : empilées dans le même, les deux
-  // forges de fragments (rangs C/B/A/S, coûts 100/250/600/1000, barres cyan, même
-  // bouton « Forger ») étaient indiscernables — un clic sur la mauvaise ligne
-  // forgeait un core au lieu d'une relique (vécu 20/09 puis 25/09).
-  // Un onglet par FAMILLE d'opération. La fusion de RANG a le sien (« rangs ») : elle a
-  // les mêmes cartes, les mêmes coûts à trois zéros et un bouton « Fusionner » — empilée
-  // sous la fusion de rareté (2 → 1), le joueur déclenchait la mauvaise opération.
-  const tabs = [{
-    k: "fusion",
-    c: "var(--forge)"
-  }, {
-    k: "rangs",
-    c: "var(--success)"
-  }, {
-    k: "reroll",
-    c: "var(--elec)"
-  }, {
-    k: "summon",
-    c: "var(--fire)"
-  }, {
-    k: "reliques",
-    c: "var(--gold)"
-  }, {
-    k: "cores",
-    c: "var(--elec)"
-  }];
+  const [ids, setIds] = useState([]),
+    [busy, setBusy] = useState(false),
+    [result, setResult] = useState(null);
+  const eligible = g.roster.filter(b => Object.hasOwn(D.FUSION_ART_TYPES, b.type));
+  const first = eligible.find(b => b.id === ids[0]),
+    second = eligible.find(b => b.id === ids[1]);
+  const allowed = b => !first || b.id === first.id || b.type !== first.type;
+  function toggle(b) {
+    if (busy || !allowed(b)) return;
+    setResult(null);
+    setIds(ids.includes(b.id) ? ids.filter(id => id !== b.id) : ids.length < 2 ? [...ids, b.id] : ids);
+  }
+  async function makeHybrid() {
+    if (busy || !first || !second || first.type === second.type) return;
+    setBusy(true);
+    const r = await actions.hybridize(first.id, second.id);
+    if (!r.ok) {
+      setBusy(false);
+      toast(I18N.t("NI_HYBRID_ERROR"), "bad");
+      return;
+    }
+    const done = () => {
+      setBusy(false);
+      setIds([]);
+      setResult(r.beast);
+    };
+    if (window.FA_FORGE_CINE) window.FA_FORGE_CINE.play({
+      mode: "fuse",
+      kind: "entity",
+      success: true,
+      result: r.beast,
+      color: D.RANK_COLORS[r.beast.rank],
+      onDone: done
+    });else done();
+  }
+  return /*#__PURE__*/React.createElement("div", null, /*#__PURE__*/React.createElement("p", {
+    className: "mono muted"
+  }, I18N.t("NI_HYBRID_HINT")), /*#__PURE__*/React.createElement("button", {
+    className: "btn btn-forge",
+    type: "button",
+    onClick: makeHybrid,
+    disabled: busy || !first || !second
+  }, I18N.t("NI_HYBRID_GO")), result && /*#__PURE__*/React.createElement("div", {
+    className: "forge-entity-result",
+    "data-forged": "true",
+    "data-hybrid-result": true
+  }, /*#__PURE__*/React.createElement("div", {
+    className: "eyebrow forge-result-stamp"
+  }, I18N.t("NI_HYBRID_DONE")), /*#__PURE__*/React.createElement(CreatureCard, {
+    beast: result,
+    result: true
+  })), /*#__PURE__*/React.createElement("div", {
+    className: "grid-cards"
+  }, eligible.map(b => {
+    const role = ids.indexOf(b.id);
+    return /*#__PURE__*/React.createElement("div", {
+      key: b.id,
+      style: {
+        opacity: allowed(b) ? 1 : .35
+      }
+    }, /*#__PURE__*/React.createElement(CreatureCard, {
+      beast: b,
+      selectable: allowed(b),
+      selected: role >= 0,
+      onClick: allowed(b) ? () => toggle(b) : undefined,
+      badge: role >= 0 ? /*#__PURE__*/React.createElement("span", {
+        className: "pill forge-hybrid-mark"
+      }, I18N.t(role === 0 ? "NI_HYBRID_PRIMARY" : "NI_HYBRID_SECONDARY")) : null
+    }));
+  })));
+}
+function ForgeRarity() {
+  const {
+    g,
+    actions,
+    toast
+  } = useFA();
+  const [id, setId] = useState(null),
+    [busy, setBusy] = useState(false),
+    [result, setResult] = useState(null);
+  const rarityGrid = React.useRef(null);
+  const beast = g.roster.find(b => b.id === id),
+    quote = D.rarityXpQuote;
+  const q = quote(beast, g.rarityXpV2);
+  const atCap = beast?.rarity === "Legendary" && beast.level >= D.ECON.MAX_LEVEL_CAP;
+  const balance = (g.liquid ?? 0) + (g.locked ?? 0);
+  const locale = {
+    FR: "fr-FR",
+    EN: "en",
+    ZH: "zh-CN"
+  }[I18N.getLang()] || "fr-FR";
+  const amount = n => new Intl.NumberFormat(locale).format(n);
+  async function accelerate() {
+    if (!q || busy || balance < q.cost) return;
+    setBusy(true);
+    const inputCard = rarityGrid.current?.querySelector(".entity-skin.sel")?.cloneNode(true);
+    let r;
+    try {
+      r = await actions.rarityXp(id, q.cost, q.stamp);
+    } catch (_) {
+      r = {
+        ok: false,
+        reason: "rarity_xp_error"
+      };
+    }
+    if (!r.ok) {
+      setBusy(false);
+      toast(I18N.localizeServerError(r.reason), "bad");
+      return;
+    }
+    const done = () => {
+      setResult(r.beast);
+      setBusy(false);
+    };
+    if (window.FA_FORGE_CINE) window.FA_FORGE_CINE.play({
+      mode: "rarity",
+      kind: "entity",
+      success: true,
+      inputCard,
+      result: r.beast,
+      color: D.RARITY_COLORS[r.beast.rarity],
+      onDone: done
+    });else done();
+  }
   return /*#__PURE__*/React.createElement("div", {
-    className: "container"
-  }, /*#__PURE__*/React.createElement(SectionHead, {
-    eyebrow: I18N.t("FG_SUB"),
-    title: I18N.t("FG_TITLE")
-  }), /*#__PURE__*/React.createElement("div", {
-    className: "subtabs"
-  }, tabs.map(t => /*#__PURE__*/React.createElement("button", {
-    key: t.k,
-    className: cx("subtab", tab === t.k && "on"),
+    className: "forge-rarity-workshop"
+  }, /*#__PURE__*/React.createElement("div", {
+    className: "forge-summon-bay forge-rarity-bay"
+  }, /*#__PURE__*/React.createElement("section", {
+    className: "forge-summon-console",
+    "aria-labelledby": "forge-rarity-title"
+  }, /*#__PURE__*/React.createElement("header", null, /*#__PURE__*/React.createElement("span", {
+    className: "forge-summon-kicker"
+  }, I18N.t("PLAY_ENTITY_STATION"), " / ", I18N.t("FG_FUSION")), /*#__PURE__*/React.createElement("h2", {
+    id: "forge-rarity-title"
+  }, I18N.t("FG_RARITY_TITLE")), /*#__PURE__*/React.createElement("p", null, I18N.t("FG_RARITY_DESC", D.ECON.MAX_LEVEL_UPGRADE, D.ECON.MAX_LEVEL_CAP))), /*#__PURE__*/React.createElement("div", {
+    className: "forge-rarity-path",
+    "aria-label": I18N.t("FG_FUSION")
+  }, D.RARITY_LIST.map(r => /*#__PURE__*/React.createElement("span", {
+    key: r,
+    "data-next": q?.rarityUpgrade && q.next === r,
+    "data-current": beast?.rarity === r,
+    "aria-current": beast?.rarity === r ? "step" : undefined,
     style: {
-      "--c": t.c
-    },
-    onClick: () => setTab(t.k)
-  }, I18N.t("FG_" + t.k.toUpperCase())))), tab === "fusion" && /*#__PURE__*/React.createElement(ForgeFusion, null), tab === "rangs" && /*#__PURE__*/React.createElement(ForgeRangs, null), tab === "reroll" && /*#__PURE__*/React.createElement(ForgeReroll, null), tab === "summon" && /*#__PURE__*/React.createElement(ForgeSummon, null), tab === "reliques" && /*#__PURE__*/React.createElement(ForgeReliques, null), tab === "cores" && /*#__PURE__*/React.createElement(ForgeCores, null));
+      "--rarity-ink": D.RARITY_COLORS[r]
+    }
+  }, rarityLabel(r)))), /*#__PURE__*/React.createElement("div", {
+    className: "forge-summon-controls",
+    "data-rarity-quote": q ? "true" : undefined
+  }, q ? /*#__PURE__*/React.createElement(React.Fragment, null, /*#__PURE__*/React.createElement("strong", {
+    className: "forge-rarity-entity"
+  }, D.displayName(beast)), /*#__PURE__*/React.createElement("dl", {
+    className: "forge-rarity-details"
+  }, /*#__PURE__*/React.createElement("div", null, /*#__PURE__*/React.createElement("dt", null, I18N.t("FG_RARITY_XP")), /*#__PURE__*/React.createElement("dd", null, "+", amount(q.xp), " XP")), /*#__PURE__*/React.createElement("div", null, /*#__PURE__*/React.createElement("dt", null, I18N.t("FG_RARITY_TARGET")), /*#__PURE__*/React.createElement("dd", null, I18N.t("FG_RARITY_LEVEL", beast.level, q.threshold)))), /*#__PURE__*/React.createElement("p", null, I18N.t(q.rarityUpgrade ? "NI_RARITY_XP_RESET" : "NI_RARITY_XP_CAP"))) : atCap ? /*#__PURE__*/React.createElement("p", {
+    className: "forge-rarity-complete"
+  }, I18N.t("NI_RARITY_XP_CAP_DONE", beast.level), " \xB7 ", I18N.t("FG_RARITY_PICK")) : /*#__PURE__*/React.createElement("p", null, I18N.t("FG_RARITY_PICK")), /*#__PURE__*/React.createElement("p", {
+    className: "forge-summon-balance"
+  }, /*#__PURE__*/React.createElement("span", null, I18N.t("FG_ENTITY_SUMMON_BALANCE")), /*#__PURE__*/React.createElement("strong", null, /*#__PURE__*/React.createElement(TokenIcon, null), " ", amount(balance))), (q || busy) && /*#__PURE__*/React.createElement("button", {
+    type: "button",
+    className: "btn forge-summon-trigger",
+    disabled: !q || busy || balance < q.cost,
+    onClick: accelerate
+  }, busy ? I18N.t("FG_RARITY_BUSY") : /*#__PURE__*/React.createElement(React.Fragment, null, /*#__PURE__*/React.createElement("span", null, I18N.t("FG_RARITY_BUY")), q && /*#__PURE__*/React.createElement("strong", null, /*#__PURE__*/React.createElement(TokenIcon, null), " ", amount(q.cost)))), q && balance < q.cost && /*#__PURE__*/React.createElement("p", {
+    className: "forge-summon-short",
+    role: "status"
+  }, I18N.t("FG_RARITY_SHORT", amount(q.cost - balance))))), /*#__PURE__*/React.createElement("div", {
+    className: "forge-entity-result forge-summon-stage",
+    "data-forged": !!result,
+    "aria-busy": busy
+  }, result ? /*#__PURE__*/React.createElement("div", {
+    "data-rarity-result": true
+  }, /*#__PURE__*/React.createElement("div", {
+    className: "eyebrow forge-result-stamp",
+    role: "status"
+  }, result.level === D.ECON.MAX_LEVEL_CAP ? I18N.t("NI_RARITY_XP_CAP_DONE", result.level) : I18N.t("NI_RARITY_XP_DONE", rarityLabel(result.rarity))), /*#__PURE__*/React.createElement(CreatureCard, {
+    beast: result,
+    result: true
+  })) : /*#__PURE__*/React.createElement("div", {
+    className: "forge-summon-plate"
+  }, /*#__PURE__*/React.createElement("img", {
+    src: "assets/nav-icons/forge.png",
+    alt: "",
+    width: "42",
+    height: "42"
+  }), /*#__PURE__*/React.createElement("strong", null, I18N.t(busy ? "FG_RARITY_BUSY" : "FG_RARITY_CHAMBER")), /*#__PURE__*/React.createElement("span", null, q?.rarityUpgrade ? /*#__PURE__*/React.createElement(React.Fragment, null, rarityLabel(beast.rarity), " \u2192 ", rarityLabel(q.next)) : I18N.t(q ? "NI_RARITY_XP_CAP" : "FG_RARITY_NO_SACRIFICE"))))), /*#__PURE__*/React.createElement("h3", {
+    className: "forge-rarity-roster-title"
+  }, I18N.t("FG_RARITY_PICK")), /*#__PURE__*/React.createElement("div", {
+    className: "grid-cards",
+    ref: rarityGrid
+  }, g.roster.map(b => /*#__PURE__*/React.createElement("div", {
+    key: b.id,
+    style: {
+      opacity: quote(b) ? 1 : .5
+    }
+  }, /*#__PURE__*/React.createElement(CreatureCard, {
+    beast: b,
+    selectable: !busy && !!quote(b),
+    selected: id === b.id,
+    onClick: !busy && quote(b) ? () => {
+      setResult(null);
+      setId(id === b.id ? null : b.id);
+    } : undefined
+  })))));
 }
 function ForgeFusion() {
   const {
@@ -940,6 +971,8 @@ function ForgeFusion() {
         mode: "fuse",
         success: r.success,
         tier: r.result?.rarity,
+        result: r.beast,
+        kind: "entity",
         color: D.RARITY_COLORS[r.result?.rarity] || "#46e6ff",
         premium: r.result?.premium,
         onDone: showFuseResult
@@ -1000,7 +1033,10 @@ function ForgeFusion() {
       border: pay === "or" ? "1px solid var(--gold)" : undefined
     },
     onClick: () => g.ticketsGold >= 1 && setPay(pay === "or" ? "fa" : "or")
-  }, "\uD83C\uDF9F ", I18N.t("FG_GOLD"), " ", pay === "or" ? "✓" : ""), /*#__PURE__*/React.createElement("span", {
+  }, /*#__PURE__*/React.createElement(TicketIcon, {
+    kind: "gold",
+    s: 30
+  }), " ", I18N.t("FG_GOLD"), " ", pay === "or" ? "✓" : ""), /*#__PURE__*/React.createElement("span", {
     className: "pill",
     style: {
       color: "var(--elec)",
@@ -1009,7 +1045,9 @@ function ForgeFusion() {
       border: pay === "argent" ? "1px solid var(--elec)" : undefined
     },
     onClick: () => setPay(pay === "argent" ? "fa" : "argent")
-  }, I18N.t("FG_SILVER_PRICE", silverCost), " ", pay === "argent" ? "✓" : ""), /*#__PURE__*/React.createElement("button", {
+  }, /*#__PURE__*/React.createElement(TicketIcon, {
+    s: 30
+  }), " ", I18N.t("FG_SILVER_PRICE", silverCost), " ", pay === "argent" ? "✓" : ""), /*#__PURE__*/React.createElement("button", {
     className: cx("btn", pay === "or" ? "btn-gold" : "btn-forge"),
     disabled: btn.disabled,
     onClick: () => doFuse(pay)
@@ -1193,6 +1231,236 @@ function RankFuseWarningModal({
     onClick: onConfirm
   }, busy ? "…" : I18N.t("FG_RANK_ALERT_CONFIRM"))));
 }
+function ForgeRankPreview() {
+  const {
+      g,
+      actions,
+      toast,
+      citadelle
+    } = useFA(),
+    F = window.FA_FORGE_UI;
+  const [keptId, setKeptId] = useState(() => citadelle ? (g.roster.find(b => b.type === "LEDGER" && F.rankRecipe(b)) || g.roster.find(b => F.rankRecipe(b)))?.id : null),
+    [donorIds, setDonorIds] = useState([]),
+    [confirm, setConfirm] = useState(false),
+    [busy, setBusy] = useState(false),
+    [result, setResult] = useState(null),
+    [pay, setPay] = useState(null);
+  const kept = g.roster.find(b => b.id === keptId),
+    recipe = F.rankRecipe(kept);
+  const donors = g.roster.filter(b => donorIds.includes(b.id) && F.rankCompatible(recipe, b, keptId));
+  const payment = F.rankPayment(g, recipe, pay);
+  const ready = !!recipe && donors.length === recipe.donors && !!payment?.affordable;
+  const currency = method => I18N.t("NI_RANK_PAY_" + method.toUpperCase());
+  const select = b => {
+    setKeptId(b.id);
+    setDonorIds([]);
+    setResult(null);
+    setPay(null);
+  };
+  const toggle = b => {
+    setResult(null);
+    setDonorIds(ids => ids.includes(b.id) ? ids.filter(id => id !== b.id) : ids.length < recipe.donors ? [...ids, b.id] : ids);
+  };
+  async function advance() {
+    if (!ready || busy) return;
+    setBusy(true);
+    let r;
+    try {
+      r = await actions.rankFuse([keptId, ...donors.map(b => b.id)], keptId, pay, payment.cost);
+    } catch (_) {
+      r = {
+        ok: false,
+        reason: "rarity_xp_error"
+      };
+    }
+    if (!r.ok) {
+      setBusy(false);
+      toast(I18N.localizeServerError(r.reason), "bad");
+      return;
+    }
+    setConfirm(false);
+    setDonorIds([]);
+    setPay(null);
+    const done = () => {
+      setResult(r.beast);
+      setBusy(false);
+      if (r.equipmentDetached.length) toast(I18N.t("FG_RANK_EQUIP_BACK", r.equipmentDetached.length), "good");
+    };
+    if (window.FA_FORGE_CINE) window.FA_FORGE_CINE.play({
+      mode: "rank",
+      kind: "entity",
+      success: true,
+      result: r.beast,
+      color: D.RANK_COLORS[r.newRank],
+      onDone: done
+    });else done();
+  }
+  const same = recipe ? g.roster.filter(b => F.rankCompatible(recipe, b, keptId)).length : 0;
+  const routeTiles = Object.entries(D.PREVIEW_RANK_DONORS);
+  function rankSeal(rank) {
+    return /*#__PURE__*/React.createElement("span", {
+      className: "rank-workshop-seal",
+      style: {
+        "--rank-tone": D.RANK_COLORS[rank]
+      }
+    }, rank);
+  }
+  function slot(card, label, kind) {
+    return /*#__PURE__*/React.createElement("div", {
+      className: "rank-workshop-slot",
+      "data-slot": kind,
+      "data-filled": !!card
+    }, /*#__PURE__*/React.createElement("span", {
+      className: "rank-workshop-slot-label"
+    }, label), card ? /*#__PURE__*/React.createElement(React.Fragment, null, /*#__PURE__*/React.createElement("img", {
+      src: window.NewInterface?.entityCardArt(card) || D.artFor(card),
+      alt: ""
+    }), /*#__PURE__*/React.createElement("strong", {
+      title: D.displayName(card)
+    }, D.displayName(card)), /*#__PURE__*/React.createElement("small", null, rarityLabel(card.rarity))) : /*#__PURE__*/React.createElement("strong", null, I18N.t("FG_RANK_SLOT_EMPTY")));
+  }
+  return /*#__PURE__*/React.createElement("div", {
+    "data-rank-preview": true,
+    className: "rank-workshop"
+  }, /*#__PURE__*/React.createElement("header", {
+    className: "rank-workshop-banner"
+  }, /*#__PURE__*/React.createElement("div", null, /*#__PURE__*/React.createElement("span", {
+    className: "forge-summon-kicker"
+  }, I18N.t("PLAY_ENTITY_STATION"), " / ", I18N.t("FG_RANGS")), /*#__PURE__*/React.createElement("h2", null, I18N.t("FG_RANK_WORKSHOP")), /*#__PURE__*/React.createElement("p", null, I18N.t("NI_RANK_RULE"))), /*#__PURE__*/React.createElement("div", {
+    className: "rank-workshop-route"
+  }, routeTiles.map(([rank, count]) => /*#__PURE__*/React.createElement("div", {
+    key: rank,
+    "data-active": recipe?.rank === rank
+  }, /*#__PURE__*/React.createElement("div", null, rankSeal(rank), /*#__PURE__*/React.createElement("span", {
+    "aria-hidden": "true"
+  }, "\u2192"), rankSeal(F.rankNext(rank))), /*#__PURE__*/React.createElement("small", null, I18N.t(count === 1 ? "FG_RANK_DONOR_ONE" : "FG_RANK_DONOR_MANY", count)))))), /*#__PURE__*/React.createElement("div", {
+    className: "rank-workshop-deck"
+  }, /*#__PURE__*/React.createElement("section", {
+    className: "rank-workshop-dock",
+    "aria-label": I18N.t("NI_CITADEL_FORGE")
+  }, /*#__PURE__*/React.createElement("h3", null, I18N.t("FG_RANK_WORKBENCH")), /*#__PURE__*/React.createElement("div", {
+    className: "rank-workshop-slots"
+  }, slot(kept, I18N.t("FG_RANK_SLOT_KEEP"), "keep"), Array.from({
+    length: recipe?.donors ?? 1
+  }, (_, i) => /*#__PURE__*/React.createElement(React.Fragment, {
+    key: i
+  }, slot(donors[i], I18N.t("FG_RANK_SLOT_DONOR"), "donor")))), recipe && /*#__PURE__*/React.createElement("p", {
+    className: "rank-workshop-count"
+  }, I18N.t("NI_RANK_PROGRESS", donors.length, recipe.donors))), /*#__PURE__*/React.createElement("section", {
+    className: "rank-workshop-console",
+    "data-rank-recipe": recipe ? true : undefined
+  }, /*#__PURE__*/React.createElement("h3", null, I18N.t("FG_RANK_ON_PROMOTION")), recipe ? /*#__PURE__*/React.createElement(React.Fragment, null, /*#__PURE__*/React.createElement("div", {
+    className: "rank-workshop-command"
+  }, /*#__PURE__*/React.createElement("strong", null, D.displayName(kept)), /*#__PURE__*/React.createElement("span", null, rankSeal(recipe.rank), /*#__PURE__*/React.createElement("span", {
+    "aria-hidden": "true"
+  }, "\u2192"), rankSeal(recipe.next))), /*#__PURE__*/React.createElement("p", null, I18N.t("FG_RANK_SUCCESS"), " ", /*#__PURE__*/React.createElement("strong", null, "100 %")), same < recipe.donors && /*#__PURE__*/React.createElement("p", {
+    className: "rank-workshop-short",
+    role: "status"
+  }, I18N.t("FG_RANK_DONORS_MISSING", recipe.donors - same)), /*#__PURE__*/React.createElement("fieldset", null, /*#__PURE__*/React.createElement("legend", null, I18N.t("NI_RANK_PAY_PICK")), /*#__PURE__*/React.createElement("div", {
+    className: "rank-workshop-pay"
+  }, Object.keys(recipe.prices).map(method => {
+    const offer = F.rankPayment(g, recipe, method);
+    return /*#__PURE__*/React.createElement("label", {
+      key: method,
+      "data-selected": method === pay,
+      "data-available": offer.affordable
+    }, /*#__PURE__*/React.createElement("input", {
+      type: "radio",
+      name: "preview-rank-pay",
+      "data-rank-pay": method,
+      checked: pay === method,
+      disabled: busy || !offer.affordable,
+      onChange: () => setPay(method)
+    }), method === "fa" ? /*#__PURE__*/React.createElement(TokenIcon, {
+      s: 21
+    }) : /*#__PURE__*/React.createElement(TicketIcon, {
+      kind: method,
+      s: 30
+    }), /*#__PURE__*/React.createElement("span", null, /*#__PURE__*/React.createElement("strong", null, fmt(offer.cost), " ", currency(method)), /*#__PURE__*/React.createElement("small", null, I18N.t("NI_RANK_PAY_BALANCE", fmt(offer.balance)))));
+  })))) : /*#__PURE__*/React.createElement("p", null, I18N.t("NI_CITADEL_PICK")), /*#__PURE__*/React.createElement("button", {
+    className: "btn rank-workshop-submit",
+    type: "button",
+    disabled: !ready || busy,
+    onClick: () => setConfirm(true)
+  }, I18N.t("FG_RANK_BTN")))), result && /*#__PURE__*/React.createElement("div", {
+    className: "forge-entity-result",
+    "data-forged": "true",
+    "data-rank-result": true
+  }, /*#__PURE__*/React.createElement("div", {
+    className: "eyebrow forge-result-stamp"
+  }, I18N.t("FG_RANK_OK", result.rank, D.displayName(result))), /*#__PURE__*/React.createElement(CreatureCard, {
+    beast: result,
+    result: true,
+    showXp: true
+  })), /*#__PURE__*/React.createElement("header", {
+    className: "rank-workshop-stock-head"
+  }, /*#__PURE__*/React.createElement("h3", null, I18N.t("NI_CITADEL_COLLECTION")), window.FA_LOCAL_PREVIEW && /*#__PURE__*/React.createElement("button", {
+    type: "button",
+    className: "btn ghost",
+    "data-rank-stock": true,
+    disabled: busy,
+    onClick: () => actions.rankTestStock(kept?.rarity || D.RARITY_LIST[0])
+  }, I18N.t("NI_RANK_STOCK"))), /*#__PURE__*/React.createElement("div", {
+    className: "grid-cards rank-workshop-stock"
+  }, g.roster.map(b => {
+    const isKept = b.id === keptId,
+      isDonor = donorIds.includes(b.id),
+      eligible = F.rankCompatible(recipe, b, keptId);
+    return /*#__PURE__*/React.createElement("div", {
+      key: b.id,
+      "data-rank-card": b.id,
+      "data-rank-tier": b.rank,
+      "data-rank-role": isKept ? "kept" : isDonor ? "donor" : undefined
+    }, /*#__PURE__*/React.createElement(CreatureCard, {
+      beast: b,
+      selected: isKept || isDonor
+    }), /*#__PURE__*/React.createElement("div", {
+      className: "rank-workshop-card-actions"
+    }, isKept ? /*#__PURE__*/React.createElement("span", {
+      className: "pill"
+    }, I18N.t("FG_KEPT")) : F.rankRecipe(b) && /*#__PURE__*/React.createElement("button", {
+      type: "button",
+      className: "btn ghost",
+      "data-rank-keep": true,
+      disabled: busy,
+      onClick: () => select(b)
+    }, I18N.t("FG_RANK_KEEP")), eligible && /*#__PURE__*/React.createElement("button", {
+      type: "button",
+      className: "btn ghost",
+      "data-rank-donor": true,
+      "aria-pressed": isDonor,
+      disabled: busy || !isDonor && donors.length >= recipe.donors,
+      onClick: () => toggle(b)
+    }, I18N.t(isDonor ? "NI_RANK_REMOVE" : "NI_RANK_ADD")), b.rank === "S" && /*#__PURE__*/React.createElement("span", {
+      className: "pill"
+    }, I18N.t("NI_RANK_CAP"))));
+  })), confirm && ready && /*#__PURE__*/React.createElement(Modal, {
+    onClose: () => {
+      if (!busy) setConfirm(false);
+    },
+    accent: "var(--alert)",
+    wide: true
+  }, /*#__PURE__*/React.createElement("h2", null, I18N.t("FG_RANK_ALERT_TITLE")), /*#__PURE__*/React.createElement("p", null, I18N.t("FG_RANK_KEPT_LINE", D.displayName(kept), kept.rank, recipe.next, kept.level, kept.xp || 0, rarityLabel(kept.rarity))), /*#__PURE__*/React.createElement("p", null, I18N.t("NI_RANK_CONSUME", donors.length)), /*#__PURE__*/React.createElement("ul", null, donors.map(b => /*#__PURE__*/React.createElement("li", {
+    key: b.id
+  }, D.displayName(b), " \xB7 ", I18N.t("FG_RANK"), " ", b.rank))), /*#__PURE__*/React.createElement("p", {
+    "data-rank-confirm-cost": true
+  }, I18N.t("NI_RANK_PAY_TOTAL", fmt(payment.cost) + " " + currency(pay))), /*#__PURE__*/React.createElement("p", {
+    className: "mono muted"
+  }, I18N.t("NI_RANK_EQUIP")), /*#__PURE__*/React.createElement("div", {
+    className: "flex gap8 wrap"
+  }, /*#__PURE__*/React.createElement("button", {
+    type: "button",
+    className: "btn",
+    disabled: busy,
+    onClick: () => setConfirm(false)
+  }, I18N.t("FG_RANK_ALERT_BACK")), /*#__PURE__*/React.createElement("button", {
+    type: "button",
+    className: "btn btn-forge",
+    "data-rank-confirm": true,
+    disabled: busy,
+    onClick: advance
+  }, I18N.t("FG_RANK_ALERT_CONFIRM")))));
+}
 function ForgeRangs() {
   const {
     g,
@@ -1265,6 +1533,8 @@ function ForgeRangs() {
         mode: "rank",
         success: true,
         tier: r.newRank || "C",
+        result: r.beast,
+        kind: "entity",
         color: D.RANK_COLORS[r.newRank] || "#FACC15",
         onDone: showResult
       });
@@ -1523,6 +1793,263 @@ function RerollPreviewModal({
     onClick: onKeep
   }, I18N.t("REROLL_KEEP_OLD"))));
 }
+function ForgeSpecializePreview() {
+  const {
+      g,
+      actions,
+      toast
+    } = useFA(),
+    F = D;
+  const [id, setId] = useState(null),
+    [from, setFrom] = useState("def"),
+    [to, setTo] = useState("spd"),
+    [points, setPoints] = useState(1);
+  const [review, setReview] = useState(null),
+    [busy, setBusy] = useState(false),
+    editor = React.useRef(null);
+  const card = g.roster.find(b => b.id === id),
+    bounds = F.specializeQuote(card, from, to, 1);
+  const amount = Math.max(1, Math.min(points, bounds?.available || 1));
+  const balance = (g.liquid ?? 0) + (window.FA_LOCAL_CONNECTED ? g.locked ?? 0 : 0);
+  const quote = F.specializeQuote(card, from, to, amount),
+    canPay = !!quote?.next && balance >= quote.cost;
+  const t = (...args) => I18N.t(...args),
+    stat = k => t("MUT_STAT_" + k.toUpperCase());
+  const marks = {
+    hp: "♥",
+    atk: "↗",
+    def: "⬡",
+    spd: "»",
+    mag: "✧"
+  };
+  const art = b => window.NewInterface?.entityCardArt(b) || D.artFor(b);
+  const compare = (before, after, effective = false) => /*#__PURE__*/React.createElement("div", {
+    className: "spec-deltas",
+    "data-spec-deltas": effective ? "effective" : "base"
+  }, F.specializeStats.map(k => {
+    const value = beast => effective ? F.eff(beast, k) : beast["base_" + k];
+    const a = value(before),
+      b = value(after),
+      d = b - a;
+    return /*#__PURE__*/React.createElement("div", {
+      key: k,
+      "data-spec-stat": k,
+      "data-change": d > 0 ? "gain" : d < 0 ? "loss" : "same"
+    }, /*#__PURE__*/React.createElement("small", null, /*#__PURE__*/React.createElement("span", {
+      "aria-hidden": "true"
+    }, marks[k]), " ", stat(k)), /*#__PURE__*/React.createElement("span", {
+      className: "spec-stat-values"
+    }, d !== 0 && /*#__PURE__*/React.createElement(React.Fragment, null, /*#__PURE__*/React.createElement("span", null, fmt(a)), /*#__PURE__*/React.createElement("span", {
+      "aria-hidden": "true"
+    }, "\u2192")), /*#__PURE__*/React.createElement("strong", null, fmt(b))), d !== 0 && /*#__PURE__*/React.createElement("b", {
+      className: "spec-delta"
+    }, d > 0 ? "+" : "−", fmt(Math.abs(d))));
+  }));
+  const comparison = (before, after) => /*#__PURE__*/React.createElement("div", {
+    className: "spec-comparisons"
+  }, /*#__PURE__*/React.createElement("section", {
+    className: "spec-comparison",
+    "data-stat-view": "effective"
+  }, /*#__PURE__*/React.createElement("h4", null, t("NI_SPEC_EFFECTIVE", fmt(before.level))), compare(before, after, true)), /*#__PURE__*/React.createElement("section", {
+    className: "spec-comparison",
+    "data-stat-view": "base"
+  }, /*#__PURE__*/React.createElement("h4", null, t("NI_SPEC_COMPARE")), compare(before, after)));
+  function pick(b) {
+    setId(b.id);
+    setPoints(1);
+    if (!F.specializeQuote(b, from, to, 1)?.next) {
+      const viable = F.specializeStats.flatMap(dst => F.specializeStats.map(src => [src, dst])).find(([src, dst]) => F.specializeQuote(b, src, dst, 1)?.next);
+      if (viable) {
+        setFrom(viable[0]);
+        setTo(viable[1]);
+      }
+    }
+    editor.current?.focus({
+      preventScroll: true
+    });
+    editor.current?.scrollIntoView({
+      block: "nearest"
+    });
+  }
+  async function apply() {
+    if (busy || !review) return;
+    setBusy(true);
+    try {
+      const r = await actions.specialize(review.card.id, review.from, review.to, review.amount, review.quote.token);
+      setReview(null);
+      toast(r.ok ? t("NI_SPEC_DONE") : I18N.localizeServerError(r.reason), r.ok ? "good" : "bad");
+      if (r.ok) setPoints(1);
+    } finally {
+      setBusy(false);
+    }
+  }
+  return /*#__PURE__*/React.createElement("div", {
+    "data-spec-preview": true,
+    className: "spec-workshop"
+  }, /*#__PURE__*/React.createElement("header", {
+    className: "spec-banner"
+  }, /*#__PURE__*/React.createElement("div", {
+    className: "spec-emblem",
+    "aria-hidden": "true"
+  }, /*#__PURE__*/React.createElement("img", {
+    src: "assets/nav-icons/citadel/forge.webp?v=503",
+    alt: "",
+    width: "72",
+    height: "72"
+  })), /*#__PURE__*/React.createElement("div", null, /*#__PURE__*/React.createElement("span", {
+    className: "forge-summon-kicker"
+  }, t("PLAY_ENTITY_STATION"), " / ", t("NI_SPEC_TITLE")), /*#__PURE__*/React.createElement("h2", null, t("NI_SPEC_WORKSHOP")), /*#__PURE__*/React.createElement("p", null, t("NI_SPEC_HINT", D.PREVIEW_SPECIALIZE_LIMIT)))), /*#__PURE__*/React.createElement("div", {
+    className: "spec-deck"
+  }, /*#__PURE__*/React.createElement("section", {
+    className: "spec-roster",
+    "aria-label": t("NI_CITADEL_COLLECTION")
+  }, /*#__PURE__*/React.createElement("header", null, /*#__PURE__*/React.createElement("h3", null, t("NI_CITADEL_COLLECTION")), /*#__PURE__*/React.createElement("span", {
+    className: "spec-count"
+  }, fmt(g.roster.length))), /*#__PURE__*/React.createElement("div", {
+    className: "spec-roster-list"
+  }, g.roster.map(b => /*#__PURE__*/React.createElement("button", {
+    key: b.id,
+    type: "button",
+    "data-spec-card": b.id,
+    "data-spec-pick": true,
+    "aria-pressed": id === b.id,
+    disabled: busy,
+    onClick: () => pick(b)
+  }, /*#__PURE__*/React.createElement("img", {
+    src: art(b),
+    alt: "",
+    width: "52",
+    height: "62",
+    loading: "lazy"
+  }), /*#__PURE__*/React.createElement("span", {
+    className: "spec-entity-label"
+  }, /*#__PURE__*/React.createElement("strong", null, D.displayName(b)), /*#__PURE__*/React.createElement("small", null, rarityLabel(b.rarity), " \xB7 ", t("NI_SPEC_LEVEL", fmt(b.level)))), /*#__PURE__*/React.createElement("span", {
+    className: "rank-workshop-seal",
+    style: {
+      "--rank-tone": D.RANK_COLORS[b.rank]
+    }
+  }, b.rank), /*#__PURE__*/React.createElement("span", {
+    className: "spec-roster-check",
+    "aria-hidden": "true"
+  }, id === b.id ? "✓" : "›")))), !g.roster.length && /*#__PURE__*/React.createElement("p", null, t("NI_SPEC_EMPTY"))), /*#__PURE__*/React.createElement("section", {
+    ref: editor,
+    tabIndex: -1,
+    className: "spec-console",
+    "aria-label": t("NI_SPEC_TITLE"),
+    "data-filled": !!card
+  }, !card ? /*#__PURE__*/React.createElement("div", {
+    className: "spec-idle"
+  }, /*#__PURE__*/React.createElement("span", {
+    "aria-hidden": "true"
+  }, "\u2212 \u21E2 +"), /*#__PURE__*/React.createElement("h3", null, t("NI_SPEC_SELECT")), /*#__PURE__*/React.createElement("p", null, t("NI_SPEC_PICK"))) : /*#__PURE__*/React.createElement(React.Fragment, null, /*#__PURE__*/React.createElement("header", {
+    className: "spec-active"
+  }, /*#__PURE__*/React.createElement("img", {
+    src: art(card),
+    alt: "",
+    width: "60",
+    height: "72"
+  }), /*#__PURE__*/React.createElement("div", null, /*#__PURE__*/React.createElement("span", {
+    className: "forge-summon-kicker"
+  }, t("NI_SPEC_TITLE")), /*#__PURE__*/React.createElement("h3", null, D.displayName(card)), /*#__PURE__*/React.createElement("small", null, rarityLabel(card.rarity), " \xB7 ", t("NI_SPEC_LEVEL", fmt(card.level))))), /*#__PURE__*/React.createElement("div", {
+    className: "spec-transfer"
+  }, /*#__PURE__*/React.createElement("label", {
+    "data-side": "from"
+  }, /*#__PURE__*/React.createElement("span", null, /*#__PURE__*/React.createElement("i", {
+    "aria-hidden": "true"
+  }, "\u2212"), " ", t("NI_SPEC_FROM")), /*#__PURE__*/React.createElement("select", {
+    "data-spec-from": true,
+    value: from,
+    onChange: e => {
+      setFrom(e.target.value);
+      if (e.target.value === to) setTo(from);
+      setPoints(1);
+    }
+  }, F.specializeStats.map(k => /*#__PURE__*/React.createElement("option", {
+    key: k,
+    value: k
+  }, stat(k))))), /*#__PURE__*/React.createElement("span", {
+    className: "spec-flow",
+    "aria-hidden": "true"
+  }, "\u27F6"), /*#__PURE__*/React.createElement("label", {
+    "data-side": "to"
+  }, /*#__PURE__*/React.createElement("span", null, /*#__PURE__*/React.createElement("i", {
+    "aria-hidden": "true"
+  }, "+"), " ", t("NI_SPEC_TO")), /*#__PURE__*/React.createElement("select", {
+    "data-spec-to": true,
+    value: to,
+    onChange: e => {
+      setTo(e.target.value);
+      if (e.target.value === from) setFrom(to);
+      setPoints(1);
+    }
+  }, F.specializeStats.map(k => /*#__PURE__*/React.createElement("option", {
+    key: k,
+    value: k
+  }, stat(k)))))), /*#__PURE__*/React.createElement("div", {
+    className: "spec-amount"
+  }, bounds?.available > 0 ? /*#__PURE__*/React.createElement(React.Fragment, null, /*#__PURE__*/React.createElement("label", {
+    htmlFor: "preview-spec-amount"
+  }, t("NI_SPEC_AMOUNT")), /*#__PURE__*/React.createElement("output", {
+    htmlFor: "preview-spec-amount"
+  }, fmt(amount), " / ", fmt(bounds.available)), /*#__PURE__*/React.createElement("input", {
+    id: "preview-spec-amount",
+    "data-spec-points": true,
+    type: "range",
+    min: "1",
+    max: bounds.available,
+    value: amount,
+    onChange: e => setPoints(Number(e.target.value))
+  })) : /*#__PURE__*/React.createElement("span", {
+    role: "status"
+  }, t("NI_SPEC_LIMIT"))), comparison(card, quote?.next || card), quote?.next && /*#__PURE__*/React.createElement("div", {
+    className: "spec-payment"
+  }, /*#__PURE__*/React.createElement("div", null, /*#__PURE__*/React.createElement("span", {
+    "data-spec-cost": true
+  }, /*#__PURE__*/React.createElement(TokenIcon, {
+    s: 21
+  }), " ", t("NI_RANK_PAY_TOTAL", fmt(quote.cost) + " FA")), !canPay && /*#__PURE__*/React.createElement("small", {
+    role: "status"
+  }, t("INSUFFICIENT", fmt(balance), fmt(quote.cost)))), /*#__PURE__*/React.createElement("button", {
+    type: "button",
+    className: "btn rank-workshop-submit",
+    "data-spec-review": true,
+    disabled: !canPay || busy,
+    onClick: () => setReview({
+      card,
+      from,
+      to,
+      amount,
+      quote
+    })
+  }, t("NI_SPEC_REVIEW")))))), review && /*#__PURE__*/React.createElement(Modal, {
+    onClose: () => {
+      if (!busy) setReview(null);
+    },
+    accent: "var(--gold)"
+  }, /*#__PURE__*/React.createElement("div", {
+    className: "spec-workshop spec-confirm"
+  }, /*#__PURE__*/React.createElement("h2", null, t("NI_SPEC_TITLE"), " \xB7 ", D.displayName(review.card)), comparison(review.card, review.quote.next), /*#__PURE__*/React.createElement("div", {
+    className: "spec-payment"
+  }, /*#__PURE__*/React.createElement("span", {
+    "data-spec-confirm-cost": true
+  }, /*#__PURE__*/React.createElement(TokenIcon, {
+    s: 21
+  }), " ", t("NI_RANK_PAY_TOTAL", fmt(review.quote.cost) + " FA")), /*#__PURE__*/React.createElement("div", {
+    className: "flex wrap gap8"
+  }, /*#__PURE__*/React.createElement("button", {
+    type: "button",
+    className: "btn ghost",
+    "data-spec-cancel": true,
+    disabled: busy,
+    onClick: () => setReview(null)
+  }, t("NI_SPEC_CANCEL")), /*#__PURE__*/React.createElement("button", {
+    type: "button",
+    className: "btn rank-workshop-submit",
+    "data-spec-confirm": true,
+    disabled: busy,
+    onClick: apply
+  }, t("NI_SPEC_APPLY")))))));
+}
 function ForgeReroll() {
   const {
     g,
@@ -1547,7 +2074,12 @@ function ForgeReroll() {
       toast(I18N.localizeServerError(r.reason), "bad");
       return;
     }
-    setPreview(r.preview);
+    window.FA_FORGE_PRESENTATION.play({
+      mode: "reroll",
+      result: beast,
+      kind: "entity",
+      onDone: () => setPreview(r.preview)
+    });
   }
   async function onValidate() {
     setRerollBusy(true);
@@ -1566,7 +2098,12 @@ function ForgeReroll() {
       toast(I18N.localizeServerError(r.reason), "bad");
       return;
     }
-    setPreview(r.preview);
+    window.FA_FORGE_PRESENTATION.play({
+      mode: "reroll",
+      result: beast,
+      kind: "entity",
+      onDone: () => setPreview(r.preview)
+    });
   }
   async function onKeep() {
     setRerollBusy(true);
@@ -1668,19 +2205,38 @@ function ForgeSummon() {
   const [last, setLast] = useState(null);
   const [rolling, setRolling] = useState(false);
   const cost = D.ECON.MINT_COST;
-  const balOk = g.liquid + g.locked >= cost;
+  const balance = (g.liquid ?? 0) + (g.locked ?? 0);
+  const balOk = balance >= cost;
+  const locale = {
+    FR: "fr-FR",
+    EN: "en",
+    ZH: "zh-CN"
+  }[I18N.getLang()] || "fr-FR";
+  const amount = n => new Intl.NumberFormat(locale).format(n);
+  const percent = p => new Intl.NumberFormat(locale, {
+    style: "percent",
+    maximumFractionDigits: 2
+  }).format(p);
   async function doSummon() {
     if (!balOk || rolling) return;
     setRolling(true);
     setLast(null);
-    const r = await actions.summon();
-    setRolling(false);
+    let r;
+    try {
+      r = await actions.summon();
+    } catch {
+      setRolling(false);
+      toast(I18N.t("FG_ENTITY_SUMMON_ERROR"), "bad");
+      return;
+    }
     if (!r.ok) {
+      setRolling(false);
       toast(I18N.localizeServerError(r.reason), "bad");
       return;
     }
     const reveal = () => {
       setLast(r.beast);
+      setRolling(false);
       toast(I18N.t(r.beast.summon_roll_max ? "FG_SUMMON_OK_MAX" : "FG_SUMMON_OK", D.displayName(r.beast), I18N.t("FG_RANK") + " " + (r.beast.rank || "C")), "good");
     };
     if (window.FA_FORGE_CINE) {
@@ -1688,114 +2244,81 @@ function ForgeSummon() {
         mode: "summon",
         success: true,
         tier: r.beast.rank || "C",
+        result: r.beast,
+        kind: "entity",
         color: D.RANK_COLORS[r.beast.rank || "C"] || "#46e6ff",
         onDone: reveal
       });
     } else reveal();
   }
-  const odds = [["C", 55], ["B", 28], ["A", 13], ["S", 4]];
   return /*#__PURE__*/React.createElement("div", {
-    style: {
-      display: "grid",
-      gridTemplateColumns: "1fr 320px",
-      gap: 26,
-      alignItems: "start"
-    },
-    className: "summon-grid"
-  }, /*#__PURE__*/React.createElement("div", null, /*#__PURE__*/React.createElement("div", {
-    className: "mono muted",
-    style: {
-      fontSize: 13,
-      marginBottom: 16
-    }
-  }, I18N.t("FG_SUMMON_HINT")), /*#__PURE__*/React.createElement("div", {
-    className: "panel oct",
-    style: {
-      border: "1px solid var(--line)",
-      padding: 22
-    }
-  }, /*#__PURE__*/React.createElement("div", {
-    style: {
-      display: "flex",
-      flexDirection: "column",
-      gap: 10
-    }
-  }, odds.map(([r, p]) => /*#__PURE__*/React.createElement("div", {
+    className: "forge-summon-bay"
+  }, /*#__PURE__*/React.createElement("section", {
+    className: "forge-summon-console",
+    "aria-labelledby": "forge-summon-title"
+  }, /*#__PURE__*/React.createElement("header", null, /*#__PURE__*/React.createElement("span", {
+    className: "forge-summon-kicker"
+  }, I18N.t("PLAY_ENTITY_STATION"), " / ", I18N.t("PLAY_INVOKE")), /*#__PURE__*/React.createElement("h2", {
+    id: "forge-summon-title"
+  }, I18N.t("FG_ENTITY_SUMMON_TITLE")), /*#__PURE__*/React.createElement("p", null, I18N.t("FG_ENTITY_SUMMON_DESC", rarityLabel("Common")))), /*#__PURE__*/React.createElement("div", {
+    className: "forge-summon-ranks"
+  }, /*#__PURE__*/React.createElement("h3", null, I18N.t("FG_ENTITY_SUMMON_ODDS")), /*#__PURE__*/React.createElement("ul", null, D.RANK_ODDS.map(([r, p]) => /*#__PURE__*/React.createElement("li", {
     key: r,
-    className: "flex between center"
+    style: {
+      "--rank-ink": D.RANK_COLORS[r]
+    }
   }, /*#__PURE__*/React.createElement("span", {
-    className: "flex center gap8"
-  }, /*#__PURE__*/React.createElement("span", {
+    className: "forge-summon-rank-seal",
+    "aria-hidden": "true"
+  }, r), /*#__PURE__*/React.createElement("span", null, I18N.t("FG_RANK"), " ", r), /*#__PURE__*/React.createElement("strong", null, percent(p)), /*#__PURE__*/React.createElement("i", {
+    "aria-hidden": "true",
     style: {
-      width: 10,
-      height: 10,
-      background: D.RANK_COLORS[r],
-      display: "inline-block",
-      clipPath: "polygon(50% 0,100% 50%,50% 100%,0 50%)"
+      "--rank-fill": `${p * 100}%`
     }
-  }), /*#__PURE__*/React.createElement("span", {
-    style: {
-      color: D.RANK_COLORS[r],
-      fontWeight: 600
-    }
-  }, I18N.t("FG_RANK"), " ", r)), /*#__PURE__*/React.createElement("span", {
-    className: "mono",
-    style: {
-      color: "var(--text-dim)"
-    }
-  }, p, "%")))), /*#__PURE__*/React.createElement("div", {
-    className: "divider"
-  }), /*#__PURE__*/React.createElement("button", {
-    className: "btn btn-fire block lg",
+  }))))), /*#__PURE__*/React.createElement("div", {
+    className: "forge-summon-controls"
+  }, /*#__PURE__*/React.createElement("p", {
+    className: "forge-summon-balance"
+  }, /*#__PURE__*/React.createElement("span", null, I18N.t("FG_ENTITY_SUMMON_BALANCE")), /*#__PURE__*/React.createElement("strong", null, /*#__PURE__*/React.createElement(TokenIcon, null), " ", amount(balance))), /*#__PURE__*/React.createElement("button", {
+    type: "button",
+    className: "btn forge-summon-trigger",
     disabled: !balOk || rolling,
     onClick: doSummon
-  }, rolling ? "…" : /*#__PURE__*/React.createElement(FaText, {
-    text: I18N.t("FG_SUMMON_BTN", cost)
-  })))), /*#__PURE__*/React.createElement("div", {
-    className: "panel oct",
-    style: {
-      border: "1px solid var(--line)",
-      padding: 18,
-      minHeight: 300,
-      display: "grid",
-      placeItems: "center"
-    }
+  }, rolling ? I18N.t("FG_ENTITY_SUMMON_BUSY") : /*#__PURE__*/React.createElement(React.Fragment, null, /*#__PURE__*/React.createElement("span", null, I18N.t("FG_SUMMON")), /*#__PURE__*/React.createElement("strong", null, /*#__PURE__*/React.createElement(TokenIcon, null), " ", amount(cost)))), !balOk && !rolling && /*#__PURE__*/React.createElement("p", {
+    className: "forge-summon-short",
+    role: "status"
+  }, I18N.t("FG_ENTITY_SUMMON_SHORT", amount(cost - balance))))), /*#__PURE__*/React.createElement("div", {
+    className: "forge-entity-result forge-summon-stage",
+    "data-forged": !!last,
+    "aria-busy": rolling
   }, rolling ? /*#__PURE__*/React.createElement("div", {
-    className: "mono",
-    style: {
-      color: "var(--fire)",
-      fontSize: 13,
-      letterSpacing: 2
-    }
-  }, "FORGING\u2026") : last ? /*#__PURE__*/React.createElement("div", {
+    className: "forge-summon-plate",
+    role: "status"
+  }, /*#__PURE__*/React.createElement("img", {
+    src: "assets/nav-icons/forge.png",
+    alt: "",
+    width: "40",
+    height: "40"
+  }), /*#__PURE__*/React.createElement("strong", null, I18N.t("FG_ENTITY_SUMMON_BUSY"))) : last ? /*#__PURE__*/React.createElement("div", {
     style: {
       width: "100%"
     }
   }, /*#__PURE__*/React.createElement("div", {
-    className: "eyebrow",
-    style: {
-      textAlign: "center",
-      marginBottom: 10,
-      color: D.RANK_COLORS[last.rank || "C"]
-    }
-  }, I18N.t("MINT_TITLE")), /*#__PURE__*/React.createElement(CreatureCard, {
-    beast: last
-  }), typeof last.summon_roll_pct === "number" && /*#__PURE__*/React.createElement("div", {
-    className: "mono",
-    style: {
-      textAlign: "center",
-      marginTop: 10,
-      fontSize: 12,
-      color: last.summon_roll_max ? "var(--gold)" : "var(--text-dim)"
-    }
-  }, last.summon_roll_max ? I18N.t("FG_SUMMON_ROLL_MAX") : I18N.t("FG_SUMMON_ROLL", last.summon_roll_pct))) : /*#__PURE__*/React.createElement("div", {
-    className: "mono",
-    style: {
-      color: "var(--text-faint)",
-      fontSize: 12,
-      textAlign: "center"
-    }
-  }, "\u2B21", /*#__PURE__*/React.createElement("br", null), I18N.t("FG_SUMMON"))));
+    className: "eyebrow forge-result-stamp"
+  }, /*#__PURE__*/React.createElement("img", {
+    src: "assets/LOGO_cut.webp",
+    alt: ""
+  }), I18N.t("MINT_TITLE")), /*#__PURE__*/React.createElement(CreatureCard, {
+    beast: last,
+    result: true
+  })) : /*#__PURE__*/React.createElement("div", {
+    className: "forge-summon-plate"
+  }, /*#__PURE__*/React.createElement("img", {
+    src: "assets/nav-icons/forge.png",
+    alt: "",
+    width: "42",
+    height: "42"
+  }), /*#__PURE__*/React.createElement("strong", null, I18N.t("FG_ENTITY_SUMMON_CHAMBER")), /*#__PURE__*/React.createElement("span", null, I18N.t("FG_ENTITY_SUMMON_EMPTY")))));
 }
 
 // Fragments d'expédition → relique (rang du fragment = rareté de la relique).
@@ -1809,123 +2332,96 @@ function ForgeFragments({
     toast
   } = useFA();
   const XU = window.FA_EXPEDITIONS_UI;
-  const [crafting, setCrafting] = useState(false);
-  const frags = g.expFragments || {
-    C: 0,
-    B: 0,
-    A: 0,
-    S: 0
-  };
-  async function doCraft(rk) {
-    if (crafting) return;
-    setCrafting(true);
-    let r = await actions.expeditionsCraftRelic(rk);
-    if (!r.ok && r.reason === "retry") r = await actions.expeditionsCraftRelic(rk);
-    setCrafting(false);
-    // reason "auth" : app.jsx a déjà affiché AUTH_EXPIRED — pas de second toast.
-    if (!r.ok) {
-      if (r.reason !== "auth") toast(XU.errText(r.reason), "bad");
-      return;
+  const [crafting, setCrafting] = useState(null);
+  const frags = g.expFragments || {};
+  const amount = new Intl.NumberFormat({
+    FR: "fr-FR",
+    EN: "en",
+    ZH: "zh-CN"
+  }[I18N.getLang()] || "fr-FR");
+  const rarities = Object.keys(window.FA_FORGE_UI.RANK_OF_RARITY);
+  async function doCraft(rank) {
+    if (crafting || (frags[rank] || 0) < XU.FRAGMENT_COSTS[rank]) return;
+    setCrafting(rank);
+    let revealing = false;
+    try {
+      let r = await actions.expeditionsCraftRelic(rank);
+      if (!r.ok && r.reason === "retry") r = await actions.expeditionsCraftRelic(rank);
+      if (!r.ok || !r.relic) {
+        if (r.reason !== "auth") toast(XU.errText(r.reason || "generic"), "bad");
+        return;
+      }
+      if (onForged) {
+        onForged(r.relic, () => setCrafting(null));
+        revealing = true;
+      }
+    } catch (_) {
+      toast(XU.errText("generic"), "bad");
+    } finally {
+      if (!revealing) setCrafting(null);
     }
-    // Le reveal (toast + panneau) appartient au parent, DANS le onDone de la
-    // cinématique — même séquencement que doSummon.
-    if (onForged) onForged(r.relic);
   }
-  return /*#__PURE__*/React.createElement("div", {
-    className: "panel oct",
-    style: {
-      border: "1px solid var(--line)",
-      padding: 22,
-      marginTop: 26
-    }
-  }, /*#__PURE__*/React.createElement("div", {
-    className: "eyebrow",
-    style: {
-      marginBottom: 4
-    }
-  }, "\u2726 ", I18N.t("EXP_FORGE_TITLE")), /*#__PURE__*/React.createElement("div", {
-    className: "mono muted",
-    style: {
-      fontSize: 12,
-      marginBottom: 14
-    }
-  }, I18N.t("EXP_FORGE_SUB")), /*#__PURE__*/React.createElement("div", {
-    style: {
-      display: "flex",
-      flexDirection: "column",
-      gap: 12
-    }
-  }, ["C", "B", "A", "S"].map(rk => {
-    const have = frags[rk] || 0;
-    const need = XU.FRAGMENT_COSTS[rk];
-    const col = D.RANK_COLORS[rk];
+  return /*#__PURE__*/React.createElement("section", {
+    className: "relic-fragment-workshop",
+    "aria-labelledby": "relic-fragment-title"
+  }, /*#__PURE__*/React.createElement("header", {
+    className: "relic-fragment-banner"
+  }, /*#__PURE__*/React.createElement("span", {
+    className: "relic-fragment-badge",
+    "aria-hidden": "true"
+  }, /*#__PURE__*/React.createElement("img", {
+    src: "assets/relic-shard.webp",
+    alt: "",
+    width: "52",
+    height: "52"
+  })), /*#__PURE__*/React.createElement("div", null, /*#__PURE__*/React.createElement("div", {
+    className: "forge-summon-kicker"
+  }, I18N.t("PLAY_RELIC_STATION")), /*#__PURE__*/React.createElement("h2", {
+    id: "relic-fragment-title"
+  }, I18N.t("EXP_FORGE_TITLE")), /*#__PURE__*/React.createElement("p", null, I18N.t("FG_RELIC_FRAG_INTRO")))), /*#__PURE__*/React.createElement("div", {
+    className: "relic-fragment-racks"
+  }, rarities.map((rarity, index) => {
+    const rank = window.FA_FORGE_UI.RANK_OF_RARITY[rarity];
+    const have = frags[rank] || 0,
+      need = XU.FRAGMENT_COSTS[rank];
     const ready = have >= need;
-    return /*#__PURE__*/React.createElement("div", {
-      key: rk,
+    const name = rarityLabel(rarity);
+    return /*#__PURE__*/React.createElement("article", {
+      key: rank,
+      className: "relic-fragment-rack",
+      "data-rank": rank,
+      "data-ready": ready,
       style: {
-        display: "flex",
-        flexDirection: "column",
-        gap: 6
+        "--fragment-tone": D.RARITY_COLORS[rarity]
       }
     }, /*#__PURE__*/React.createElement("div", {
+      className: "relic-fragment-identity"
+    }, /*#__PURE__*/React.createElement("b", {
+      className: "relic-fragment-rank"
+    }, rank), /*#__PURE__*/React.createElement("span", {
+      className: "relic-fragment-diamonds",
+      "aria-hidden": "true"
+    }, "◆".repeat(index + 1))), /*#__PURE__*/React.createElement("h3", null, name), /*#__PURE__*/React.createElement("div", {
+      className: "relic-fragment-amount"
+    }, /*#__PURE__*/React.createElement("strong", null, amount.format(have)), /*#__PURE__*/React.createElement("span", null, "/ ", amount.format(need))), /*#__PURE__*/React.createElement("div", {
+      className: "relic-fragment-meter",
+      role: "progressbar",
+      "aria-label": name,
+      "aria-valuemin": 0,
+      "aria-valuemax": need,
+      "aria-valuenow": Math.min(have, need)
+    }, /*#__PURE__*/React.createElement("i", {
       style: {
-        display: "flex",
-        alignItems: "center",
-        gap: 10
+        width: Math.min(100, have / need * 100) + "%"
       }
-    }, /*#__PURE__*/React.createElement("span", {
-      className: "exq-hex",
-      style: {
-        width: 26,
-        height: 26,
-        fontSize: 13,
-        color: col,
-        borderColor: col,
-        background: "rgba(255,255,255,.04)",
-        padding: 0,
-        overflow: "hidden"
-      }
-    }, /*#__PURE__*/React.createElement("img", {
-      src: "assets/relic-shard.webp",
-      alt: "",
-      style: {
-        display: "block",
-        width: "100%",
-        height: "100%",
-        objectFit: "cover"
-      }
-    })), /*#__PURE__*/React.createElement("b", {
-      style: {
-        flex: 1,
-        minWidth: 0,
-        fontSize: 13
-      }
-    }, I18N.t("EXP_FRAG_LINE", rk, have)), /*#__PURE__*/React.createElement("b", {
-      className: "mono",
-      style: {
-        flex: "none",
-        color: ready ? col : "var(--text-dim)"
-      }
-    }, have, " / ", need)), /*#__PURE__*/React.createElement("div", {
-      style: {
-        display: "grid",
-        gridTemplateColumns: "minmax(0,1fr) auto",
-        gap: 10,
-        alignItems: "center"
-      }
-    }, /*#__PURE__*/React.createElement(Bar, {
-      frac: Math.min(1, have / need),
-      kind: "xp"
-    }), /*#__PURE__*/React.createElement("button", {
-      className: "btn sm",
-      disabled: !ready || crafting,
-      onClick: () => doCraft(rk),
-      style: ready ? {
-        borderColor: col,
-        color: col,
-        fontWeight: 700
-      } : {}
-    }, I18N.t("FG_FRAG_BTN_RELIC"))));
+    })), ready || crafting === rank ? /*#__PURE__*/React.createElement("button", {
+      type: "button",
+      className: "btn relic-fragment-action",
+      disabled: !!crafting,
+      onClick: () => doCraft(rank)
+    }, I18N.t(crafting === rank ? "FG_RELIC_FRAG_WORKING" : "FG_FRAG_BTN_RELIC")) : /*#__PURE__*/React.createElement("p", {
+      className: "relic-fragment-short"
+    }, I18N.t("FG_RELIC_FRAG_MISSING", amount.format(need - have))));
   })));
 }
 
@@ -1937,129 +2433,101 @@ function ForgeCoreFragments({
   onForged
 }) {
   const {
-    g,
-    actions,
-    toast
-  } = useFA();
-  const XU = window.FA_EXPEDITIONS_UI;
-  const [crafting, setCrafting] = useState(false);
-  const frags = g.expCoreFragments || {
-    C: 0,
-    B: 0,
-    A: 0,
-    S: 0
-  };
-  async function doCraft(rk) {
+      g,
+      actions,
+      toast
+    } = useFA(),
+    XU = window.FA_EXPEDITIONS_UI;
+  const [crafting, setCrafting] = useState(null);
+  const frags = g.expCoreFragments || {};
+  const art = name => "assets/core-fragments/" + name + ".webp?v=565";
+  async function doCraft(rank) {
     if (crafting) return;
-    setCrafting(true);
-    let r = await actions.expeditionsCraftCore(rk);
-    if (!r.ok && r.reason === "retry") r = await actions.expeditionsCraftCore(rk);
-    setCrafting(false);
-    // reason "auth" : app.jsx a déjà affiché AUTH_EXPIRED — pas de second toast.
+    setCrafting(rank);
+    let r;
+    try {
+      r = await actions.expeditionsCraftCore(rank);
+      if (!r.ok && r.reason === "retry") r = await actions.expeditionsCraftCore(rank);
+    } catch (_) {
+      r = {
+        ok: false,
+        reason: "network"
+      };
+    } finally {
+      setCrafting(null);
+    }
     if (!r.ok) {
       if (r.reason !== "auth") toast(XU.errText(r.reason), "bad");
       return;
     }
-    if (r.core && r.core.core_id) {
+    if (r.core?.core_id) {
       toast(I18N.t("EXP_FORGE_CORE_OK", I18N.t("CORE_" + r.core.core_id.toUpperCase()), rarityLabel(r.core.rarity || "Common")), "good");
-      if (onForged) onForged(r.core);
+      onForged?.(r.core);
     }
   }
-  return /*#__PURE__*/React.createElement("div", {
-    className: "panel oct",
-    style: {
-      border: "1px solid var(--line)",
-      padding: 22,
-      marginTop: 26
-    }
-  }, /*#__PURE__*/React.createElement("div", {
-    className: "eyebrow",
-    style: {
-      marginBottom: 4
-    }
-  }, "\u2B21 ", I18N.t("EXP_FORGE_CORE_TITLE")), /*#__PURE__*/React.createElement("div", {
-    className: "mono muted",
-    style: {
-      fontSize: 12,
-      marginBottom: 14
-    }
-  }, I18N.t("EXP_FORGE_CORE_SUB")), /*#__PURE__*/React.createElement("div", {
-    style: {
-      display: "flex",
-      flexDirection: "column",
-      gap: 12
-    }
-  }, ["C", "B", "A", "S"].map(rk => {
-    const have = frags[rk] || 0;
-    const need = XU.CORE_FRAGMENT_COSTS[rk];
-    const col = D.RANK_COLORS[rk];
-    const ready = have >= need;
-    return /*#__PURE__*/React.createElement("div", {
-      key: rk,
+  return /*#__PURE__*/React.createElement("section", {
+    className: "core-fragment-lab",
+    "aria-label": I18N.t("EXP_FORGE_CORE_TITLE"),
+    "aria-busy": !!crafting
+  }, /*#__PURE__*/React.createElement("header", {
+    className: "core-fragment-lab-head"
+  }, /*#__PURE__*/React.createElement("div", null, /*#__PURE__*/React.createElement("span", {
+    className: "section-label"
+  }, I18N.t("PLAY_CORE_STATION")), /*#__PURE__*/React.createElement("h2", null, I18N.t("EXP_FORGE_CORE_TITLE")), /*#__PURE__*/React.createElement("p", null, I18N.t("CORE_FRAGMENT_RULE"))), /*#__PURE__*/React.createElement("ul", {
+    className: "core-fragment-specimens",
+    "aria-label": I18N.t("CORE_FRAGMENT_SAMPLES")
+  }, D.CORE_KEYS.map(id => /*#__PURE__*/React.createElement("li", {
+    key: id,
+    title: I18N.t("CORE_" + id.toUpperCase())
+  }, /*#__PURE__*/React.createElement("img", {
+    src: art(id),
+    width: "38",
+    height: "38",
+    alt: I18N.t("CORE_" + id.toUpperCase())
+  }))))), /*#__PURE__*/React.createElement("div", {
+    className: "core-fragment-ranks"
+  }, D.RANK_LIST.map((rank, i) => {
+    const have = frags[rank] || 0,
+      need = XU.CORE_FRAGMENT_COSTS[rank];
+    const rarity = D.RARITY_LIST[i],
+      ready = have >= need;
+    return /*#__PURE__*/React.createElement("article", {
+      key: rank,
+      className: "core-fragment-rank",
+      "data-ready": ready,
       style: {
-        display: "flex",
-        flexDirection: "column",
-        gap: 6
+        "--fragment-accent": D.RARITY_COLORS[rarity]
       }
     }, /*#__PURE__*/React.createElement("div", {
-      style: {
-        display: "flex",
-        alignItems: "center",
-        gap: 10
-      }
+      className: "core-fragment-tier"
     }, /*#__PURE__*/React.createElement("span", {
-      className: "exq-hex",
-      style: {
-        width: 26,
-        height: 26,
-        fontSize: 13,
-        color: col,
-        borderColor: col,
-        background: "rgba(255,255,255,.04)",
-        padding: 0,
-        overflow: "hidden"
-      }
+      className: "core-fragment-art"
     }, /*#__PURE__*/React.createElement("img", {
-      src: "assets/core-shard.webp?v=402",
-      alt: "",
+      src: art("pile"),
+      width: "58",
+      height: "49",
+      alt: ""
+    })), /*#__PURE__*/React.createElement("div", null, /*#__PURE__*/React.createElement("h3", null, I18N.t("FG_RANK"), " ", rank), /*#__PURE__*/React.createElement("span", null, rarityLabel(rarity))), /*#__PURE__*/React.createElement("b", {
+      className: "core-fragment-count"
+    }, fmt(have), " ", /*#__PURE__*/React.createElement("span", null, "/ ", fmt(need)))), /*#__PURE__*/React.createElement("div", {
+      className: "core-fragment-meter",
+      role: "progressbar",
+      "aria-label": I18N.t("FG_RANK") + " " + rank,
+      "aria-valuenow": Math.min(have, need),
+      "aria-valuemin": 0,
+      "aria-valuemax": need,
+      "aria-valuetext": fmt(have) + " / " + fmt(need)
+    }, /*#__PURE__*/React.createElement("i", {
       style: {
-        display: "block",
-        width: "100%",
-        height: "100%",
-        objectFit: "cover"
+        width: Math.min(100, have / need * 100) + "%"
       }
-    })), /*#__PURE__*/React.createElement("b", {
-      style: {
-        flex: 1,
-        minWidth: 0,
-        fontSize: 13
-      }
-    }, I18N.t("EXP_FRAG_CORE_LINE", rk, have)), /*#__PURE__*/React.createElement("b", {
-      className: "mono",
-      style: {
-        flex: "none",
-        color: ready ? col : "var(--text-dim)"
-      }
-    }, have, " / ", need)), /*#__PURE__*/React.createElement("div", {
-      style: {
-        display: "grid",
-        gridTemplateColumns: "minmax(0,1fr) auto",
-        gap: 10,
-        alignItems: "center"
-      }
-    }, /*#__PURE__*/React.createElement(Bar, {
-      frac: Math.min(1, have / need),
-      kind: "xp"
-    }), /*#__PURE__*/React.createElement("button", {
-      className: "btn sm",
-      disabled: !ready || crafting,
-      onClick: () => doCraft(rk),
-      style: ready ? {
-        borderColor: col,
-        color: col,
-        fontWeight: 700
-      } : {}
-    }, I18N.t("FG_FRAG_BTN_CORE"))));
+    })), /*#__PURE__*/React.createElement("button", {
+      type: "button",
+      className: "btn",
+      disabled: !ready || !!crafting,
+      onClick: () => doCraft(rank),
+      "aria-label": I18N.t("FG_FRAG_BTN_CORE") + " · " + I18N.t("FG_RANK") + " " + rank
+    }, I18N.t(crafting === rank ? "CORE_FRAGMENT_CRAFTING" : ready ? "FG_FRAG_BTN_CORE" : "CORE_FRAGMENT_MISSING", fmt(need - have))));
   })));
 }
 
@@ -2067,233 +2535,477 @@ function ForgeCoreFragments({
    Fusion 3 reliques de même rareté → rareté supérieure, ou recyclage
    (détruit la relique contre des fragments, sans frais). Sélection et états
    des boutons délégués aux helpers purs de forge-ui.js (miroir serveur). */
+function RelicUpgradeBench({
+  family = "relic"
+}) {
+  const core = family === "core";
+  const GearIcon = core ? CoreIcon : RelicIcon;
+  const gearType = item => core ? item.core_id : item.type;
+  const {
+    g,
+    actions,
+    toast,
+    equipSummonPhase
+  } = useFA();
+  const [id, setId] = useState(null),
+    [busy, setBusy] = useState(false),
+    [result, setResult] = useState(null);
+  const relics = (g.equipment || []).filter(core ? D.isCoreItem : D.isRelicItem);
+  const relic = relics.find(item => item.id === id);
+  const price = relic && D.RELIC_UPGRADE_COSTS[relic.rarity];
+  const next = price ? D.RARITY_UPGRADE[relic.rarity] : null;
+  const balance = (g.liquid || 0) + (g.locked || 0);
+  const locked = busy || !!equipSummonPhase;
+  const title = item => I18N.t((core ? "CORE_" : "RELIC_") + gearType(item).toUpperCase());
+  const summary = rarity => core ? window.FA_CORE_UI.coreDesc({
+    ...relic,
+    rarity
+  }, I18N.t) : D.relicStatDelta(D.relicEffect(relic.type, rarity));
+  async function upgrade() {
+    if (!price || price > balance || locked) return;
+    setBusy(true);
+    setResult(null);
+    let presenting = false;
+    try {
+      const answer = await (core ? actions.coreUpgrade : actions.relicUpgrade)(relic.id, relic.rarity, price);
+      if (!answer.ok || !answer[family]) {
+        if (!answer.cancelled) toast(I18N.localizeServerError(answer.reason || "Erreur serveur"), "bad");
+        return;
+      }
+      const reveal = () => {
+        setResult(answer[family]);
+        setBusy(false);
+      };
+      if (window.FA_FORGE_PRESENTATION) {
+        window.FA_FORGE_PRESENTATION.play({
+          mode: "equipment-upgrade",
+          success: true,
+          kind: family,
+          inputItem: relic,
+          result: answer[family],
+          onDone: reveal
+        });
+        presenting = true;
+      } else reveal();
+    } catch (_) {
+      toast(I18N.localizeServerError("Erreur réseau"), "bad");
+    } finally {
+      if (!presenting) setBusy(false);
+    }
+  }
+  return /*#__PURE__*/React.createElement("section", {
+    className: "relic-fragment-workshop relic-upgrade-bench",
+    "data-upgrade-family": family,
+    "aria-labelledby": "relic-upgrade-title"
+  }, /*#__PURE__*/React.createElement("header", {
+    className: "relic-fragment-banner"
+  }, /*#__PURE__*/React.createElement("span", {
+    className: "relic-fragment-badge",
+    "aria-hidden": "true"
+  }, /*#__PURE__*/React.createElement("img", {
+    src: "assets/nav-icons/citadel/forge.webp?v=503",
+    alt: "",
+    width: "46",
+    height: "46"
+  })), /*#__PURE__*/React.createElement("div", null, /*#__PURE__*/React.createElement("div", {
+    className: "forge-summon-kicker"
+  }, I18N.t(core ? "PLAY_CORE_STATION" : "PLAY_RELIC_STATION")), /*#__PURE__*/React.createElement("h2", {
+    id: "relic-upgrade-title"
+  }, I18N.t(core ? "FG_CORE_UPGRADE_TITLE" : "FG_RELIC_UPGRADE_TITLE")), /*#__PURE__*/React.createElement("p", null, I18N.t(core ? "FG_CORE_UPGRADE_RULE" : "FG_RELIC_UPGRADE_RULE")))), /*#__PURE__*/React.createElement("div", {
+    className: "relic-fusion-body"
+  }, result && /*#__PURE__*/React.createElement("div", {
+    className: "relic-fragment-result",
+    "data-relic-upgraded": family,
+    role: "status",
+    style: {
+      "--fragment-tone": D.RARITY_COLORS[result.rarity]
+    }
+  }, /*#__PURE__*/React.createElement(GearIcon, {
+    type: gearType(result),
+    rarity: result.rarity,
+    size: 38
+  }), /*#__PURE__*/React.createElement("div", null, /*#__PURE__*/React.createElement("div", {
+    className: "forge-summon-kicker"
+  }, I18N.t(core ? "FG_CORE_UPGRADE_DONE" : "FG_RELIC_UPGRADE_DONE")), /*#__PURE__*/React.createElement("strong", null, title(result)), " ", /*#__PURE__*/React.createElement("span", null, rarityLabel(result.rarity)))), relic && /*#__PURE__*/React.createElement("div", {
+    className: "relic-upgrade-preview"
+  }, /*#__PURE__*/React.createElement("div", {
+    className: "relic-upgrade-comparison"
+  }, [relic.rarity, ...(next ? [next] : [])].map((r, i) => /*#__PURE__*/React.createElement("div", {
+    className: "relic-upgrade-stat",
+    key: r,
+    style: {
+      "--socket-tone": D.RARITY_COLORS[r]
+    }
+  }, /*#__PURE__*/React.createElement(GearIcon, {
+    type: gearType(relic),
+    rarity: r,
+    size: 38
+  }), /*#__PURE__*/React.createElement("div", null, /*#__PURE__*/React.createElement("small", null, I18N.t(i ? "FG_RELIC_UPGRADE_NEXT" : "FG_RELIC_UPGRADE_NOW")), /*#__PURE__*/React.createElement("strong", null, title(relic), " \xB7 ", rarityLabel(r)), /*#__PURE__*/React.createElement("div", {
+    className: "mono"
+  }, summary(r)))))), core && next && summary(relic.rarity) === summary(next) && /*#__PURE__*/React.createElement("p", {
+    className: "relic-upgrade-max"
+  }, I18N.t("FG_CORE_UPGRADE_FIXED")), next ? /*#__PURE__*/React.createElement("div", {
+    className: "relic-fusion-submit"
+  }, balance < price && /*#__PURE__*/React.createElement("span", null, I18N.t("INSUFFICIENT", fmt(balance), fmt(price))), /*#__PURE__*/React.createElement("button", {
+    className: "btn btn-gold",
+    type: "button",
+    "data-relic-upgrade": family,
+    disabled: locked || balance < price,
+    onClick: upgrade
+  }, busy ? I18N.t("FG_RELIC_FRAG_WORKING") : /*#__PURE__*/React.createElement(FaText, {
+    text: I18N.t("FG_RELIC_UPGRADE_BUY", fmt(price))
+  }))) : /*#__PURE__*/React.createElement("div", {
+    className: "relic-upgrade-max"
+  }, I18N.t("FG_RELIC_FUSE_MAX"))), /*#__PURE__*/React.createElement(EquipmentSummonSync, {
+    phase: equipSummonPhase,
+    retry: actions.retryEquipmentSummonSync
+  }), /*#__PURE__*/React.createElement("h3", {
+    className: "forge-summon-kicker"
+  }, I18N.t(core ? "FG_CORE_INVENTORY" : "RELIC_INVENTORY"), " (", relics.length, ")"), !relics.length ? /*#__PURE__*/React.createElement("p", {
+    className: "relic-fusion-empty"
+  }, I18N.t(core ? "FG_CORE_UPGRADE_EMPTY" : "FG_RELIC_FUSE_EMPTY")) : /*#__PURE__*/React.createElement("div", {
+    className: "relic-fusion-inventory"
+  }, relics.map(item => {
+    const carrier = g.roster.find(b => b[core ? "core_id" : "relic_id"] === item.id);
+    return /*#__PURE__*/React.createElement("button", {
+      className: "relic-fusion-material",
+      type: "button",
+      key: item.id,
+      "data-rarity": item.rarity,
+      "aria-pressed": id === item.id,
+      disabled: locked,
+      style: {
+        "--socket-tone": D.RARITY_COLORS[item.rarity]
+      },
+      onClick: () => {
+        setId(item.id);
+        setResult(null);
+      }
+    }, /*#__PURE__*/React.createElement(GearIcon, {
+      type: gearType(item),
+      rarity: item.rarity,
+      size: 32
+    }), /*#__PURE__*/React.createElement("span", null, /*#__PURE__*/React.createElement("b", null, title(item)), /*#__PURE__*/React.createElement("span", null, rarityLabel(item.rarity)), carrier && /*#__PURE__*/React.createElement("small", null, D.displayName(carrier))));
+  }))));
+}
+function RelicFusionBench() {
+  const {
+    g,
+    actions,
+    toast,
+    equipSummonPhase
+  } = useFA();
+  const [ids, setIds] = useState([]),
+    [busy, setBusy] = useState(false),
+    [result, setResult] = useState(null);
+  const relics = (g.equipment || []).filter(D.isRelicItem);
+  const eligible = relics.filter(item => D.RARITY_UPGRADE[item.rarity] && D.RELIC_FUSE_COSTS[item.rarity]);
+  const sel = ids.map(id => eligible.find(item => item.id === id)).filter(Boolean);
+  const balance = (g.liquid || 0) + (g.locked || 0);
+  const fuse = window.FA_FORGE_UI.relicFuseState({
+    sel,
+    balance,
+    busy: busy || !!equipSummonPhase
+  });
+  const holder = item => item && g.roster.find(b => b.relic_id === item.id);
+  const name = item => I18N.t("RELIC_" + item.type.toUpperCase());
+  const capacity = sel.length;
+  const choose = item => {
+    const next = window.FA_FORGE_UI.equipSelToggle(sel, item);
+    if (next) setIds(next.map(entry => entry.id));
+  };
+  const rarity = sel[0]?.rarity;
+  async function submit() {
+    if (fuse.disabled) return;
+    setBusy(true);
+    let presenting = false;
+    try {
+      const r = await actions.relicFuse(sel.map(item => item.id));
+      if (!r.ok || !r.relic) {
+        if (!r.cancelled) toast(I18N.localizeServerError(r.reason || "Erreur serveur"), "bad");
+        return;
+      }
+      setIds([]);
+      setResult(null);
+      const reveal = () => {
+        setResult(r.relic);
+        setBusy(false);
+      };
+      if (window.FA_FORGE_PRESENTATION) {
+        window.FA_FORGE_PRESENTATION.play({
+          mode: "fuse",
+          success: true,
+          kind: "relic",
+          result: r.relic,
+          onDone: reveal
+        });
+        presenting = true;
+      } else reveal();
+    } catch (_) {
+      toast(I18N.localizeServerError("Erreur réseau"), "bad");
+    } finally {
+      if (!presenting) setBusy(false);
+    }
+  }
+  return /*#__PURE__*/React.createElement("section", {
+    className: "relic-fragment-workshop relic-fusion-bench",
+    "aria-labelledby": "relic-fuse-title"
+  }, /*#__PURE__*/React.createElement("header", {
+    className: "relic-fragment-banner"
+  }, /*#__PURE__*/React.createElement("span", {
+    className: "relic-fragment-badge",
+    "aria-hidden": "true"
+  }, /*#__PURE__*/React.createElement("img", {
+    src: "assets/nav-icons/citadel/forge.webp?v=503",
+    alt: "",
+    width: "46",
+    height: "46"
+  })), /*#__PURE__*/React.createElement("div", null, /*#__PURE__*/React.createElement("div", {
+    className: "forge-summon-kicker"
+  }, I18N.t("PLAY_RELIC_STATION")), /*#__PURE__*/React.createElement("h2", {
+    id: "relic-fuse-title"
+  }, I18N.t("FG_RELIC_FUSE_TITLE")), /*#__PURE__*/React.createElement("p", null, I18N.t("FG_RELIC_FUSE_RULE")))), /*#__PURE__*/React.createElement("div", {
+    className: "relic-fusion-body"
+  }, /*#__PURE__*/React.createElement("div", {
+    className: "relic-fusion-schematic"
+  }, /*#__PURE__*/React.createElement("div", {
+    className: "relic-fusion-inputs",
+    "aria-label": I18N.t("FG_RELIC_FUSE_INPUTS")
+  }, [0, 1, 2].map(i => {
+    const item = sel[i];
+    return item ? /*#__PURE__*/React.createElement("button", {
+      type: "button",
+      key: i,
+      className: "relic-fusion-socket",
+      disabled: busy || !!equipSummonPhase,
+      onClick: () => choose(item),
+      "aria-label": I18N.t("FG_RELIC_FUSE_REMOVE", name(item)),
+      style: {
+        "--socket-tone": D.RARITY_COLORS[item.rarity]
+      }
+    }, /*#__PURE__*/React.createElement(RelicIcon, {
+      type: item.type,
+      rarity: item.rarity,
+      size: 30
+    })) : /*#__PURE__*/React.createElement("span", {
+      key: i,
+      className: "relic-fusion-socket",
+      "aria-hidden": "true"
+    }, i + 1);
+  })), /*#__PURE__*/React.createElement("span", {
+    className: "relic-fusion-arrow",
+    "aria-hidden": "true"
+  }, "\u2192"), /*#__PURE__*/React.createElement("div", {
+    className: "relic-fusion-output",
+    style: {
+      "--socket-tone": D.RARITY_COLORS[fuse.nextRarity]
+    }
+  }, /*#__PURE__*/React.createElement("span", null, I18N.t("FG_RELIC_FUSE_OUTPUT")), /*#__PURE__*/React.createElement("strong", null, fuse.nextRarity ? rarityLabel(fuse.nextRarity) : I18N.t("FG_RELIC_FUSE_HIGHER")))), /*#__PURE__*/React.createElement("div", {
+    className: "relic-fusion-status",
+    "aria-live": "polite"
+  }, /*#__PURE__*/React.createElement("b", null, I18N.t("FG_RELIC_FUSE_SELECTED", capacity)), sel.some(holder) && /*#__PURE__*/React.createElement("small", null, I18N.t("FG_RELIC_FUSE_EQUIPPED"))), capacity > 0 && /*#__PURE__*/React.createElement("div", {
+    className: "relic-fusion-submit"
+  }, !fuse.showInsufficient && capacity < 3 && /*#__PURE__*/React.createElement("span", null, I18N.t("FG_RELIC_FUSE_MORE", 3 - capacity)), fuse.showInsufficient && /*#__PURE__*/React.createElement("span", null, I18N.t("INSUFFICIENT", balance, fuse.cost)), /*#__PURE__*/React.createElement("button", {
+    type: "button",
+    className: "btn btn-gold",
+    disabled: fuse.disabled,
+    onClick: submit
+  }, busy ? I18N.t("FG_RELIC_FRAG_WORKING") : /*#__PURE__*/React.createElement(FaText, {
+    text: I18N.t("FG_EQ_FUSE_BTN", fmt(fuse.cost))
+  }))), /*#__PURE__*/React.createElement(EquipmentSummonSync, {
+    phase: equipSummonPhase,
+    retry: actions.retryEquipmentSummonSync
+  }), /*#__PURE__*/React.createElement("h3", {
+    className: "forge-summon-kicker"
+  }, I18N.t("RELIC_INVENTORY"), " ", /*#__PURE__*/React.createElement("span", null, "(", relics.length, ")")), !relics.length ? /*#__PURE__*/React.createElement("p", {
+    className: "relic-fusion-empty"
+  }, I18N.t("FG_RELIC_FUSE_EMPTY")) : /*#__PURE__*/React.createElement("div", {
+    className: "relic-fusion-inventory"
+  }, relics.map(item => {
+    const selected = ids.includes(item.id),
+      canFuse = eligible.includes(item),
+      assigned = holder(item);
+    const compatible = canFuse && (!rarity || item.rarity === rarity);
+    return /*#__PURE__*/React.createElement("button", {
+      type: "button",
+      key: item.id,
+      className: "relic-fusion-material",
+      "aria-pressed": selected,
+      "data-rarity": item.rarity,
+      disabled: busy || !!equipSummonPhase || !compatible || capacity === 3 && !selected,
+      style: {
+        "--socket-tone": D.RARITY_COLORS[item.rarity]
+      },
+      onClick: () => choose(item)
+    }, /*#__PURE__*/React.createElement(RelicIcon, {
+      type: item.type,
+      rarity: item.rarity,
+      size: 32
+    }), /*#__PURE__*/React.createElement("span", null, /*#__PURE__*/React.createElement("b", null, name(item)), /*#__PURE__*/React.createElement("span", null, rarityLabel(item.rarity)), assigned && /*#__PURE__*/React.createElement("small", null, D.displayName(assigned)), !canFuse && /*#__PURE__*/React.createElement("small", null, I18N.t("FG_RELIC_FUSE_MAX"))));
+  })), result && /*#__PURE__*/React.createElement("div", {
+    className: "relic-fragment-result",
+    role: "status",
+    style: {
+      "--fragment-tone": D.RARITY_COLORS[result.rarity]
+    }
+  }, /*#__PURE__*/React.createElement(RelicIcon, {
+    type: result.type,
+    rarity: result.rarity,
+    size: 42
+  }), /*#__PURE__*/React.createElement("div", null, /*#__PURE__*/React.createElement("div", {
+    className: "forge-summon-kicker"
+  }, I18N.t("RELIC_FORGED")), /*#__PURE__*/React.createElement("strong", null, name(result)), " ", /*#__PURE__*/React.createElement("span", null, rarityLabel(result.rarity)), /*#__PURE__*/React.createElement("div", {
+    className: "mono"
+  }, D.relicStatDelta(D.relicEffect(result.type, result.rarity)))))));
+}
 function ForgeEquipement() {
   const {
     g,
     actions,
-    toast
+    toast,
+    equipSummonPhase
   } = useFA();
-  const FUI = window.FA_FORGE_UI;
-  const [sel, setSel] = useState([]);
-  const [busy, setBusy] = useState(false);
-  const [confirmDis, setConfirmDis] = useState(false);
-  const balance = g.liquid + g.locked;
-  // `equipment` mêle reliques et cores : la forge d'équipement ne montre QUE les reliques.
-  // L'invocation d'un core a migré dans l'onglet Forge → Cores (ForgeCoreSummon) :
-  // elle n'avait rien à faire au bas de la fusion de reliques.
+  const [selectedId, setSelectedId] = useState(null),
+    [armed, setArmed] = useState(false);
+  const [busy, setBusy] = useState(false),
+    [result, setResult] = useState(null);
   const relics = (g.equipment || []).filter(D.isRelicItem);
-  const fuse = FUI.relicFuseState({
-    sel,
-    balance,
-    busy
+  const item = relics.find(x => x.id === selectedId);
+  const locked = busy || !!equipSummonPhase;
+  const quote = window.FA_FORGE_UI.disenchantState({
+    sel: item ? [item] : [],
+    busy: locked
   });
-  const dis = FUI.disenchantState({
-    sel,
-    balance,
-    busy
-  });
-  const selRarity = sel.length ? sel[0].rarity : null;
-  function clic(item) {
-    if (busy) return;
-    const next = FUI.equipSelToggle(sel, item);
-    // null sur une relique = plafond atteint (les cores ne sont pas rendus ici).
-    if (next === null) {
-      toast(I18N.t("FG_EQ_SEL_MAX"), "bad");
-      return;
-    }
-    setSel(next);
-    setConfirmDis(false);
-  }
-  async function doFuse() {
-    if (fuse.disabled) return;
+  const holder = relic => g.roster.find(b => b.relic_id === relic.id);
+  const name = relic => I18N.t("RELIC_" + relic.type.toUpperCase());
+  const gain = (qty, rank) => I18N.t("FG_RECYCLE_RELIC_GAIN", fmt(qty), rank);
+  async function recycle() {
+    if (!armed || quote.disabled) return;
     setBusy(true);
-    const r = await actions.relicFuse(sel.map(x => x.id));
-    setBusy(false);
-    if (!r.ok) {
-      toast(I18N.localizeServerError(r.reason), "bad");
-      return;
+    let presenting = false;
+    try {
+      const r = await actions.equipDisenchant(item.id);
+      if (!r.ok) {
+        if (!r.cancelled) toast(I18N.localizeServerError(r.reason || "Erreur serveur"), "bad");
+        return;
+      }
+      setSelectedId(null);
+      setArmed(false);
+      setResult(null);
+      const reveal = () => {
+        setResult({
+          qty: r.fragments,
+          rank: r.rank || quote.rank,
+          rarity: item.rarity
+        });
+        setBusy(false);
+      };
+      if (window.FA_FORGE_PRESENTATION) {
+        window.FA_FORGE_PRESENTATION.play({
+          mode: "disenchant",
+          kind: "relic",
+          onDone: reveal
+        });
+        presenting = true;
+      } else reveal();
+    } catch (_) {
+      toast(I18N.localizeServerError("Erreur réseau"), "bad");
+    } finally {
+      if (!presenting) setBusy(false);
     }
-    setSel([]);
-    setConfirmDis(false);
-    const reveal = () => toast(I18N.t("FG_SUMMON_OK", I18N.t("RELIC_" + r.relic.type.toUpperCase()), rarityLabel(r.relic.rarity)), "good");
-    // Même Moment Forge que la fusion d'entités et l'invocation (retour fondateur 06/11/2026 :
-    // « la même petite animation quand on achète une relique ou qu'on la forge »). Le résultat
-    // est rendu dans onDone → garanti dans tous les cas, jamais sous l'animation.
-    if (window.FA_FORGE_CINE) {
-      window.FA_FORGE_CINE.play({
-        mode: "fuse",
-        success: true,
-        tier: r.relic.rarity,
-        color: D.RARITY_COLORS[r.relic.rarity] || "#46e6ff",
-        onDone: reveal
-      });
-    } else reveal();
   }
-  async function doDisenchant() {
-    if (dis.disabled) return;
-    setBusy(true);
-    const r = await actions.equipDisenchant(sel[0].id);
-    setBusy(false);
-    setConfirmDis(false);
-    if (!r.ok) {
-      toast(I18N.localizeServerError(r.reason), "bad");
-      return;
-    }
-    setSel([]);
-    // Le recyclage rend des FRAGMENTS, plus de FA (décision fondateur 15/11/2026) : on
-    // annonce ce qui a réellement été crédité, jamais un montant qui n'existe plus.
-    toast(I18N.t("FG_EQ_DIS_OK", fmt(r.fragments || 0)), "good");
-  }
-  return /*#__PURE__*/React.createElement("div", {
-    className: "panel oct",
+  return /*#__PURE__*/React.createElement("section", {
+    className: "relic-fragment-workshop relic-recycle-bench",
+    "aria-labelledby": "relic-recycle-title"
+  }, /*#__PURE__*/React.createElement("header", {
+    className: "relic-fragment-banner"
+  }, /*#__PURE__*/React.createElement("span", {
+    className: "relic-fragment-badge",
+    "aria-hidden": "true"
+  }, /*#__PURE__*/React.createElement("img", {
+    src: "assets/relic-shard.webp",
+    alt: "",
+    width: "48",
+    height: "48"
+  })), /*#__PURE__*/React.createElement("div", null, /*#__PURE__*/React.createElement("div", {
+    className: "forge-summon-kicker"
+  }, I18N.t("PLAY_RELIC_STATION")), /*#__PURE__*/React.createElement("h2", {
+    id: "relic-recycle-title"
+  }, I18N.t("PLAY_DISENCHANT")), /*#__PURE__*/React.createElement("p", null, I18N.t("FG_RECYCLE_RELIC_RULE")))), /*#__PURE__*/React.createElement("div", {
+    className: "relic-fusion-body"
+  }, item && quote.rank && /*#__PURE__*/React.createElement("div", {
+    className: "relic-recycle-console",
     style: {
-      border: "1px solid var(--line)",
-      padding: 22,
-      marginTop: 26
+      "--socket-tone": D.RARITY_COLORS[item.rarity]
     }
   }, /*#__PURE__*/React.createElement("div", {
-    className: "eyebrow",
-    style: {
-      marginBottom: 4
-    }
-  }, I18N.t("FG_EQ_TITLE")), /*#__PURE__*/React.createElement("div", {
-    className: "mono muted",
-    style: {
-      fontSize: 12,
-      marginBottom: 14
-    }
-  }, I18N.t("FG_EQ_SUB")), relics.length === 0 ? /*#__PURE__*/React.createElement("div", {
-    className: "mono muted",
-    style: {
-      fontSize: 13
-    }
-  }, I18N.t("RELIC_NONE")) : /*#__PURE__*/React.createElement("div", {
-    className: "grid-cards"
-  }, relics.map(inst => {
-    const selected = sel.some(x => x.id === inst.id);
-    const holder = g.roster.find(b => b.relic_id === inst.id);
-    return /*#__PURE__*/React.createElement("div", {
-      key: inst.id,
-      className: "panel oct",
-      onClick: () => clic(inst),
-      style: {
-        border: `1px solid ${selected ? "var(--gold)" : D.RARITY_COLORS[inst.rarity]}`,
-        padding: 12,
-        display: "flex",
-        flexDirection: "column",
-        gap: 6,
-        cursor: "pointer",
-        boxShadow: selected ? "0 0 14px rgba(247,147,26,.35)" : "none",
-        opacity: selRarity && inst.rarity !== selRarity ? 0.55 : 1
-      }
-    }, /*#__PURE__*/React.createElement("div", {
-      className: "flex center gap8"
-    }, /*#__PURE__*/React.createElement(RelicIcon, {
-      type: inst.type,
-      rarity: inst.rarity,
-      size: 24
-    }), /*#__PURE__*/React.createElement("span", {
-      style: {
-        fontWeight: 700,
-        fontSize: 13
-      }
-    }, I18N.t("RELIC_" + inst.type.toUpperCase()))), /*#__PURE__*/React.createElement("span", {
-      style: {
-        color: D.RARITY_COLORS[inst.rarity],
-        fontWeight: 600,
-        fontSize: 12
-      }
-    }, rarityLabel(inst.rarity)), holder && /*#__PURE__*/React.createElement("span", {
-      className: "pill",
-      style: {
-        color: "var(--gold)",
-        fontSize: 11
-      }
-    }, "\u2694 ", D.displayName(holder)));
-  })), /*#__PURE__*/React.createElement("div", {
-    className: "divider"
-  }), fuse.maxRarity && /*#__PURE__*/React.createElement("div", {
-    className: "mono",
-    style: {
-      fontSize: 12,
-      color: "var(--alert)",
-      marginBottom: 8
-    }
-  }, I18N.t("FG_EQ_MAX_RARITY")), fuse.cost != null && !fuse.maxRarity && /*#__PURE__*/React.createElement("div", {
-    className: "mono muted",
-    style: {
-      fontSize: 12,
-      marginBottom: 8
-    }
-  }, I18N.t("FG_EQ_FUSE_HINT", rarityLabel(selRarity), rarityLabel(fuse.nextRarity))), dis.fragments != null && /*#__PURE__*/React.createElement("div", {
-    className: "mono muted",
-    style: {
-      fontSize: 12,
-      marginBottom: 8
-    }
-  }, I18N.t("FG_EQ_DIS_BREAKDOWN", fmt(dis.fragments || 0))), fuse.showInsufficient && /*#__PURE__*/React.createElement("div", {
-    className: "mono",
-    style: {
-      fontSize: 12,
-      color: "var(--alert)",
-      marginBottom: 8
-    }
-  }, I18N.t("INSUFFICIENT", fmt(balance), fmt(fuse.cost))), /*#__PURE__*/React.createElement("div", {
-    style: {
-      display: "grid",
-      gridTemplateColumns: "minmax(0,1fr) minmax(0,1fr)",
-      gap: 10
-    },
-    className: "summon-grid"
-  }, /*#__PURE__*/React.createElement("button", {
-    className: "btn btn-gold",
-    disabled: fuse.disabled,
-    onClick: doFuse
-  }, busy ? "…" : /*#__PURE__*/React.createElement(FaText, {
-    text: I18N.t("FG_EQ_FUSE_BTN", fmt(fuse.cost || 0))
-  })), !confirmDis ? /*#__PURE__*/React.createElement("button", {
+    className: "relic-recycle-recipe"
+  }, /*#__PURE__*/React.createElement(RelicIcon, {
+    type: item.type,
+    rarity: item.rarity,
+    size: 36
+  }), /*#__PURE__*/React.createElement("span", null, /*#__PURE__*/React.createElement("b", null, name(item)), /*#__PURE__*/React.createElement("small", null, rarityLabel(item.rarity))), /*#__PURE__*/React.createElement("span", {
+    className: "relic-fusion-arrow",
+    "aria-hidden": "true"
+  }, "\u2192"), /*#__PURE__*/React.createElement("strong", null, gain(quote.fragments, quote.rank))), holder(item) && /*#__PURE__*/React.createElement("p", {
+    className: "relic-recycle-warning"
+  }, I18N.t("FG_RECYCLE_RELIC_EQUIPPED", D.displayName(holder(item)))), armed && /*#__PURE__*/React.createElement("p", {
+    className: "relic-recycle-warning",
+    role: "status"
+  }, I18N.t("FG_RECYCLE_RELIC_CONFIRM", name(item))), /*#__PURE__*/React.createElement("div", {
+    className: "relic-recycle-controls"
+  }, armed && /*#__PURE__*/React.createElement("button", {
+    type: "button",
     className: "btn",
-    disabled: dis.disabled,
-    onClick: () => setConfirmDis(true)
-  }, busy ? "…" : /*#__PURE__*/React.createElement(FaText, {
-    text: I18N.t("FG_EQ_DIS_BTN", fmt(dis.fragments || 0))
-  })) :
-  /*#__PURE__*/
-  // Le désenchantement DÉTRUIT la relique : confirmation obligatoire.
-  React.createElement("div", {
-    style: {
-      display: "flex",
-      flexDirection: "column",
-      gap: 6
-    }
-  }, /*#__PURE__*/React.createElement("span", {
-    className: "mono",
-    style: {
-      fontSize: 12,
-      color: "var(--alert)"
-    }
-  }, I18N.t("FG_EQ_DIS_CONFIRM")), /*#__PURE__*/React.createElement("div", {
-    style: {
-      display: "grid",
-      gridTemplateColumns: "minmax(0,1fr) minmax(0,1fr)",
-      gap: 8
-    }
-  }, /*#__PURE__*/React.createElement("button", {
-    className: "btn",
-    onClick: () => setConfirmDis(false)
+    disabled: locked,
+    onClick: () => setArmed(false)
   }, I18N.t("CANCEL")), /*#__PURE__*/React.createElement("button", {
-    className: "btn",
-    disabled: dis.disabled,
+    type: "button",
+    className: "btn relic-recycle-action",
+    disabled: quote.disabled,
+    onClick: armed ? recycle : () => setArmed(true)
+  }, busy ? I18N.t("FG_RELIC_FRAG_WORKING") : I18N.t(armed ? "FG_RECYCLE_RELIC_APPLY" : "FG_RECYCLE_RELIC_REVIEW")))), /*#__PURE__*/React.createElement(EquipmentSummonSync, {
+    phase: equipSummonPhase,
+    retry: actions.retryEquipmentSummonSync
+  }), result && /*#__PURE__*/React.createElement("div", {
+    className: "relic-fragment-result",
+    role: "status",
+    "data-relic-recycled": true,
     style: {
-      background: "var(--alert)",
-      borderColor: "#ff8ba4",
-      color: "#14030a",
-      fontWeight: 700
+      "--fragment-tone": D.RARITY_COLORS[result.rarity]
+    }
+  }, /*#__PURE__*/React.createElement("img", {
+    src: "assets/relic-shard.webp",
+    alt: "",
+    width: "40",
+    height: "40"
+  }), /*#__PURE__*/React.createElement("div", null, /*#__PURE__*/React.createElement("div", {
+    className: "forge-summon-kicker"
+  }, I18N.t("FG_RECYCLE_RELIC_DONE")), /*#__PURE__*/React.createElement("strong", null, gain(result.qty, result.rank)))), /*#__PURE__*/React.createElement("h3", {
+    className: "forge-summon-kicker"
+  }, I18N.t("RELIC_INVENTORY"), " (", relics.length, ")"), !relics.length ? /*#__PURE__*/React.createElement("p", {
+    className: "relic-fusion-empty"
+  }, I18N.t("FG_RELIC_FUSE_EMPTY")) : /*#__PURE__*/React.createElement("div", {
+    className: "relic-fusion-inventory"
+  }, relics.map(relic => /*#__PURE__*/React.createElement("button", {
+    type: "button",
+    key: relic.id,
+    className: "relic-fusion-material",
+    "aria-pressed": item?.id === relic.id,
+    style: {
+      "--socket-tone": D.RARITY_COLORS[relic.rarity]
     },
-    onClick: doDisenchant
-  }, busy ? "…" : /*#__PURE__*/React.createElement(FaText, {
-    text: I18N.t("FG_EQ_DIS_BTN", fmt(dis.fragments || 0))
-  }))))));
+    disabled: locked,
+    onClick: () => {
+      setSelectedId(item?.id === relic.id ? null : relic.id);
+      setArmed(false);
+      setResult(null);
+    }
+  }, /*#__PURE__*/React.createElement(RelicIcon, {
+    type: relic.type,
+    rarity: relic.rarity,
+    size: 32
+  }), /*#__PURE__*/React.createElement("span", null, /*#__PURE__*/React.createElement("b", null, name(relic)), /*#__PURE__*/React.createElement("span", null, rarityLabel(relic.rarity)), holder(relic) && /*#__PURE__*/React.createElement("small", null, D.displayName(holder(relic)))))))));
 }
 
 /* ---------------- ONGLET CORES ----------------
@@ -2377,6 +3089,29 @@ function CoreResultBox({
 // enterrée sous la fusion de reliques. Miroir de CORE_SUMMON_ODDS côté serveur.
 // Même disposition que l'invocation de relique : odds à gauche, résultat dans la
 // petite case de droite — jamais de modale plein écran.
+function EquipmentSummonSync({
+  phase,
+  retry
+}) {
+  if (phase !== "sync" && phase !== "retry") return null;
+  return /*#__PURE__*/React.createElement("div", {
+    className: "mono muted",
+    style: {
+      marginTop: 8,
+      fontSize: 12
+    }
+  }, /*#__PURE__*/React.createElement("div", {
+    role: "status"
+  }, I18N.t(phase === "sync" ? "FG_EQUIP_SYNC_BUSY" : "FG_EQUIP_SYNC_WAIT")), phase === "retry" && /*#__PURE__*/React.createElement("button", {
+    type: "button",
+    className: "btn sm",
+    onClick: retry,
+    style: {
+      marginTop: 8,
+      whiteSpace: "normal"
+    }
+  }, I18N.t("FG_EQUIP_SYNC_RETRY")));
+}
 function ForgeCoreSummon({
   last,
   onSummoned
@@ -2384,120 +3119,148 @@ function ForgeCoreSummon({
   const {
     g,
     actions,
-    toast
+    toast,
+    equipSummonPhase
   } = useFA();
   const [coreBusy, setCoreBusy] = useState(false);
   const balance = g.liquid + g.locked;
   const coreCost = D.ECON.CORE_SUMMON_COST;
   const coreBalOk = balance >= coreCost;
-  const coreOdds = [["Common", 70], ["Rare", 20], ["Epic", 8], ["Legendary", 2]];
   async function doCoreSummon() {
-    if (!coreBalOk || coreBusy) return;
+    if (!coreBalOk || coreBusy || equipSummonPhase) return;
     setCoreBusy(true);
-    const r = await actions.coreSummon();
-    setCoreBusy(false);
-    if (!r.ok) {
-      toast(I18N.localizeServerError(r.reason), "bad");
+    let r;
+    try {
+      r = await actions.coreSummon();
+    } catch (_) {
+      r = {
+        ok: false,
+        reason: "Erreur réseau"
+      };
+    }
+    if (!r.ok || !r.core) {
+      setCoreBusy(false);
+      if (!r.cancelled) toast(I18N.localizeServerError(r.reason || "Erreur serveur"), "bad");
       return;
     }
     const name = r.core && r.core.core_id ? I18N.t("CORE_" + r.core.core_id.toUpperCase()) : I18N.t("CORE_SUMMON_TITLE");
     const reveal = () => {
+      setCoreBusy(false);
       toast(I18N.t("CORE_SUMMON_OK", name), "good");
-      // Reveal dans la case de résultat du parent (même séquencement que la relique).
       if (r.core && r.core.core_id && onSummoned) onSummoned(r.core);
     };
-    // Invocation de core : MÊME Moment Forge que la relique (retour fondateur 06/11/2026 —
-    // « elle n'y est pas pour les cores, la petite animation quand on achète »). Le toast et
-    // la case de résultat restent dans onDone : jamais un silence après un débit.
-    if (window.FA_FORGE_CINE) {
-      window.FA_FORGE_CINE.play({
-        mode: "summon",
-        success: true,
-        tier: r.core.rarity,
-        color: D.RARITY_COLORS[r.core.rarity] || "#46e6ff",
-        onDone: reveal
-      });
-    } else reveal();
+    if (window.FA_FORGE_PRESENTATION) window.FA_FORGE_PRESENTATION.play({
+      mode: "summon",
+      kind: "core",
+      result: r.core,
+      onDone: reveal
+    });else reveal();
   }
-  return /*#__PURE__*/React.createElement("div", {
-    style: {
-      display: "grid",
-      gridTemplateColumns: "1fr 320px",
-      gap: 26,
-      alignItems: "start"
-    },
-    className: "summon-grid"
-  }, /*#__PURE__*/React.createElement("div", {
-    className: "panel oct",
-    style: {
-      border: "1px solid var(--line)",
-      padding: 22
-    }
-  }, /*#__PURE__*/React.createElement("div", {
-    className: "eyebrow",
-    style: {
-      marginBottom: 4
-    }
-  }, "\u2B21 ", I18N.t("CORE_SUMMON_TITLE")), /*#__PURE__*/React.createElement("div", {
-    className: "mono muted",
-    style: {
-      fontSize: 12,
-      marginBottom: 14
-    }
+  const amount = new Intl.NumberFormat({
+    FR: "fr-FR",
+    EN: "en",
+    ZH: "zh-CN"
+  }[I18N.getLang()] || "fr-FR");
+  const pct = new Intl.NumberFormat(amount.resolvedOptions().locale, {
+    style: "percent"
+  });
+  const inventory = (g.equipment || []).filter(D.isCoreItem);
+  const coreName = inst => I18N.t("CORE_" + inst.core_id.toUpperCase());
+  const coreEffect = inst => window.FA_CORE_UI.coreDesc(inst, I18N.t);
+  const CV = window.CoreViewer;
+  return /*#__PURE__*/React.createElement(React.Fragment, null, /*#__PURE__*/React.createElement("div", {
+    className: "forge-summon-bay forge-relic-bay forge-core-bay"
+  }, /*#__PURE__*/React.createElement("section", {
+    className: "forge-summon-console",
+    "aria-labelledby": "core-summon-title"
+  }, /*#__PURE__*/React.createElement("header", null, /*#__PURE__*/React.createElement("span", {
+    className: "forge-summon-kicker"
+  }, I18N.t("PLAY_CORE_STATION"), " / ", I18N.t("PLAY_INVOKE")), /*#__PURE__*/React.createElement("h2", {
+    id: "core-summon-title"
+  }, I18N.t("CORE_SUMMON_TITLE"))), /*#__PURE__*/React.createElement("p", {
+    className: "forge-core-note"
   }, I18N.t("CORE_SUMMON_HINT")), /*#__PURE__*/React.createElement("div", {
-    className: "panel oct",
+    className: "forge-summon-ranks"
+  }, /*#__PURE__*/React.createElement("h3", null, I18N.t("RELIC_SUMMON_ODDS")), /*#__PURE__*/React.createElement("ul", null, D.MINT_ODDS.map(([rarity, p]) => /*#__PURE__*/React.createElement("li", {
+    key: rarity,
+    "data-core-odds": rarity,
     style: {
-      border: "1px solid var(--line)",
-      padding: 18,
-      maxWidth: 420
+      "--rank-ink": D.RARITY_COLORS[rarity],
+      "--rank-fill": p * 100 + "%"
+    }
+  }, /*#__PURE__*/React.createElement("span", {
+    className: "forge-relic-gem",
+    "aria-hidden": "true"
+  }), /*#__PURE__*/React.createElement("span", null, rarityLabel(rarity)), /*#__PURE__*/React.createElement("strong", null, pct.format(p)), /*#__PURE__*/React.createElement("i", {
+    "aria-hidden": "true"
+  }))))), /*#__PURE__*/React.createElement("div", {
+    className: "forge-summon-controls"
+  }, /*#__PURE__*/React.createElement("p", {
+    className: "forge-summon-balance"
+  }, /*#__PURE__*/React.createElement("span", null, I18N.t("FG_ENTITY_SUMMON_BALANCE")), /*#__PURE__*/React.createElement("strong", null, /*#__PURE__*/React.createElement(TokenIcon, null), " ", amount.format(balance), " FA")), /*#__PURE__*/React.createElement("button", {
+    type: "button",
+    className: "btn forge-summon-trigger",
+    "data-core-summon": true,
+    disabled: !coreBalOk || coreBusy || !!equipSummonPhase,
+    onClick: doCoreSummon
+  }, /*#__PURE__*/React.createElement("span", null, I18N.t(coreBusy ? "FG_ENTITY_SUMMON_BUSY" : "FG_SUMMON")), !coreBusy && /*#__PURE__*/React.createElement("strong", null, /*#__PURE__*/React.createElement(TokenIcon, null), " ", amount.format(coreCost), " FA")), /*#__PURE__*/React.createElement(EquipmentSummonSync, {
+    phase: equipSummonPhase,
+    retry: actions.retryEquipmentSummonSync
+  }), !equipSummonPhase && !coreBalOk && /*#__PURE__*/React.createElement("p", {
+    className: "forge-summon-short",
+    role: "status"
+  }, I18N.t("FG_RARITY_SHORT", amount.format(coreCost - balance))))), /*#__PURE__*/React.createElement("div", {
+    className: "forge-entity-result forge-summon-stage",
+    "data-forged": !!last,
+    "aria-busy": coreBusy
+  }, last ? /*#__PURE__*/React.createElement("div", {
+    className: "forge-relic-reveal",
+    "data-core-result": true,
+    style: {
+      "--relic-tone": D.RARITY_COLORS[last.rarity]
     }
   }, /*#__PURE__*/React.createElement("div", {
+    className: "forge-summon-kicker",
+    role: "status"
+  }, I18N.t("FG_CORE_DONE")), /*#__PURE__*/React.createElement("div", {
+    className: "forge-relic-preview"
+  }, CV ? /*#__PURE__*/React.createElement(CV, {
+    type: last.core_id,
+    rarity: last.rarity,
+    size: 160
+  }) : /*#__PURE__*/React.createElement(CoreIcon, {
+    type: last.core_id,
+    rarity: last.rarity,
+    size: 64
+  })), /*#__PURE__*/React.createElement("h3", null, coreName(last)), /*#__PURE__*/React.createElement("p", null, rarityLabel(last.rarity)), /*#__PURE__*/React.createElement("div", {
+    className: "forge-relic-effect"
+  }, coreEffect(last))) : /*#__PURE__*/React.createElement("div", {
+    className: "forge-summon-plate"
+  }, /*#__PURE__*/React.createElement("img", {
+    src: "assets/nav-icons/citadel/forge.webp?v=503",
+    alt: "",
+    width: "52",
+    height: "52"
+  }), /*#__PURE__*/React.createElement("strong", null, I18N.t(coreBusy ? "FG_ENTITY_SUMMON_BUSY" : "FG_CORE_CHAMBER"))))), /*#__PURE__*/React.createElement("section", {
+    className: "forge-relic-inventory forge-core-inventory",
+    "aria-label": I18N.t("FG_CORE_INVENTORY")
+  }, /*#__PURE__*/React.createElement("div", {
+    className: "forge-summon-kicker"
+  }, I18N.t("FG_CORE_INVENTORY"), " (", inventory.length, ")"), inventory.length ? /*#__PURE__*/React.createElement("div", {
+    className: "relic-fusion-inventory"
+  }, inventory.map(item => /*#__PURE__*/React.createElement("article", {
+    className: "relic-fusion-material",
+    key: item.id,
     style: {
-      display: "flex",
-      flexDirection: "column",
-      gap: 10
+      "--socket-tone": D.RARITY_COLORS[item.rarity]
     }
-  }, coreOdds.map(([r, p]) => /*#__PURE__*/React.createElement("div", {
-    key: r,
-    className: "flex between center"
-  }, /*#__PURE__*/React.createElement("span", {
-    className: "flex center gap8"
-  }, /*#__PURE__*/React.createElement("span", {
-    style: {
-      width: 10,
-      height: 10,
-      background: D.RARITY_COLORS[r],
-      display: "inline-block",
-      clipPath: "polygon(50% 0,100% 50%,50% 100%,0 50%)"
-    }
-  }), /*#__PURE__*/React.createElement("span", {
-    style: {
-      color: D.RARITY_COLORS[r],
-      fontWeight: 600
-    }
-  }, rarityLabel(r))), /*#__PURE__*/React.createElement("span", {
-    className: "mono",
-    style: {
-      color: "var(--text-dim)"
-    }
-  }, p, "%")))), /*#__PURE__*/React.createElement("div", {
-    className: "divider"
-  }), /*#__PURE__*/React.createElement("button", {
-    className: "btn btn-gold block lg",
-    disabled: !coreBalOk || coreBusy,
-    onClick: doCoreSummon
-  }, coreBusy ? "…" : /*#__PURE__*/React.createElement(FaText, {
-    text: I18N.t("CORE_SUMMON_BTN", coreCost)
-  })), !coreBalOk && /*#__PURE__*/React.createElement("div", {
-    className: "mono",
-    style: {
-      fontSize: 12,
-      color: "var(--alert)",
-      marginTop: 8
-    }
-  }, I18N.t("INSUFFICIENT", balance, coreCost)))), /*#__PURE__*/React.createElement(CoreResultBox, {
-    core: last
-  }));
+  }, /*#__PURE__*/React.createElement(CoreIcon, {
+    type: item.core_id,
+    rarity: item.rarity,
+    size: 32
+  }), /*#__PURE__*/React.createElement("span", null, /*#__PURE__*/React.createElement("b", null, coreName(item)), /*#__PURE__*/React.createElement("span", null, rarityLabel(item.rarity)), /*#__PURE__*/React.createElement("small", null, coreEffect(item)))))) : /*#__PURE__*/React.createElement("p", {
+    className: "relic-fusion-empty"
+  }, I18N.t("FG_CORE_NONE"))));
 }
 
 /* Forge d'équipement des CORES — miroir de ForgeEquipement (reliques) : fusion de
@@ -2510,12 +3273,14 @@ function ForgeCoreSummon({
    le core forgé reste invisible (il ne s'affiche que sur l'entité qui le porte).
    Sélection/états des boutons délégués aux helpers purs (testables Node). */
 function ForgeCoreEquipement({
-  onForged
+  onForged,
+  operation
 }) {
   const {
     g,
     actions,
-    toast
+    toast,
+    equipSummonPhase
   } = useFA();
   const FUI = window.FA_FORGE_UI;
   const [sel, setSel] = useState([]);
@@ -2532,7 +3297,7 @@ function ForgeCoreEquipement({
   const dis = FUI.disenchantState({
     sel,
     balance,
-    busy
+    busy: busy || !!equipSummonPhase
   });
   const selRarity = sel.length ? sel[0].rarity : null;
   const coreName = c => I18N.t("CORE_" + String(c.core_id || "").toUpperCase());
@@ -2559,21 +3324,16 @@ function ForgeCoreEquipement({
     }
     setSel([]);
     setConfirmDis(false);
-    const reveal = () => {
-      toast(I18N.t("FG_CORE_EQ_FUSE_OK", coreName(r.core), rarityLabel(r.core.rarity)), "good");
-      // Le core fusionné remplace le précédent dans la petite case de résultat.
-      if (onForged) onForged(r.core);
-    };
-    // Même cinématique que la fusion de reliques et de cores invoqués (06/11/2026).
-    if (window.FA_FORGE_CINE) {
-      window.FA_FORGE_CINE.play({
-        mode: "fuse",
-        success: true,
-        tier: r.core.rarity,
-        color: D.RARITY_COLORS[r.core.rarity] || "#46e6ff",
-        onDone: reveal
-      });
-    } else reveal();
+    window.FA_FORGE_PRESENTATION.play({
+      mode: "fuse",
+      success: true,
+      kind: "core",
+      result: r.core,
+      onDone: () => {
+        toast(I18N.t("FG_CORE_EQ_FUSE_OK", coreName(r.core), rarityLabel(r.core.rarity)), "good");
+        if (onForged) onForged(r.core);
+      }
+    });
   }
   async function doDisenchant() {
     if (dis.disabled) return;
@@ -2586,8 +3346,13 @@ function ForgeCoreEquipement({
       return;
     }
     setSel([]);
-    // Cores : même contrat depuis le 15/11 — des fragments, plus de FA.
-    toast(I18N.t("FG_CORE_EQ_DIS_OK", fmt(r.fragments || 0)), "good");
+    window.FA_FORGE_PRESENTATION.play({
+      mode: "disenchant",
+      kind: "core",
+      onDone: () => {
+        toast(I18N.t("FG_CORE_EQ_DIS_OK", fmt(r.fragments || 0)), "good");
+      }
+    });
   }
   return /*#__PURE__*/React.createElement("div", {
     className: "panel oct",
@@ -2607,7 +3372,10 @@ function ForgeCoreEquipement({
       fontSize: 12,
       marginBottom: 14
     }
-  }, I18N.t("FG_CORE_EQ_SUB")), cores.length === 0 ? /*#__PURE__*/React.createElement("div", {
+  }, I18N.t("FG_CORE_EQ_SUB")), operation === "disenchant" && /*#__PURE__*/React.createElement(EquipmentSummonSync, {
+    phase: equipSummonPhase,
+    retry: actions.retryEquipmentSummonSync
+  }), cores.length === 0 ? /*#__PURE__*/React.createElement("div", {
     className: "mono muted",
     style: {
       fontSize: 13
@@ -2667,26 +3435,26 @@ function ForgeCoreEquipement({
     }, "\u2694 ", D.displayName(holder)));
   }))), /*#__PURE__*/React.createElement("div", {
     className: "divider"
-  }), fuse.maxRarity && /*#__PURE__*/React.createElement("div", {
+  }), operation === "fusion" && fuse.maxRarity && /*#__PURE__*/React.createElement("div", {
     className: "mono",
     style: {
       fontSize: 12,
       color: "var(--alert)",
       marginBottom: 8
     }
-  }, I18N.t("FG_CORE_EQ_MAX_RARITY")), fuse.cost != null && !fuse.maxRarity && /*#__PURE__*/React.createElement("div", {
+  }, I18N.t("FG_CORE_EQ_MAX_RARITY")), operation === "fusion" && fuse.cost != null && !fuse.maxRarity && /*#__PURE__*/React.createElement("div", {
     className: "mono muted",
     style: {
       fontSize: 12,
       marginBottom: 8
     }
-  }, I18N.t("FG_CORE_EQ_FUSE_HINT", rarityLabel(selRarity), rarityLabel(fuse.nextRarity))), dis.fragments != null && /*#__PURE__*/React.createElement("div", {
+  }, I18N.t("FG_CORE_EQ_FUSE_HINT", rarityLabel(selRarity), rarityLabel(fuse.nextRarity))), operation === "disenchant" && dis.fragments != null && /*#__PURE__*/React.createElement("div", {
     className: "mono muted",
     style: {
       fontSize: 12,
       marginBottom: 8
     }
-  }, I18N.t("FG_EQ_DIS_BREAKDOWN", fmt(dis.fragments || 0))), fuse.showInsufficient && /*#__PURE__*/React.createElement("div", {
+  }, I18N.t("FG_EQ_DIS_BREAKDOWN", fmt(dis.fragments || 0))), operation === "fusion" && fuse.showInsufficient && /*#__PURE__*/React.createElement("div", {
     className: "mono",
     style: {
       fontSize: 12,
@@ -2700,13 +3468,13 @@ function ForgeCoreEquipement({
       gap: 10
     },
     className: "summon-grid"
-  }, /*#__PURE__*/React.createElement("button", {
+  }, operation === "fusion" && /*#__PURE__*/React.createElement("button", {
     className: "btn btn-gold",
     disabled: fuse.disabled,
     onClick: doFuse
   }, busy ? "…" : /*#__PURE__*/React.createElement(FaText, {
     text: I18N.t("FG_CORE_EQ_FUSE_BTN", fmt(fuse.cost || 0))
-  })), !confirmDis ? /*#__PURE__*/React.createElement("button", {
+  })), operation === "disenchant" && (!confirmDis ? /*#__PURE__*/React.createElement("button", {
     className: "btn",
     disabled: dis.disabled,
     onClick: () => setConfirmDis(true)
@@ -2748,47 +3516,208 @@ function ForgeCoreEquipement({
     onClick: doDisenchant
   }, busy ? "…" : /*#__PURE__*/React.createElement(FaText, {
     text: I18N.t("FG_CORE_EQ_DIS_BTN", fmt(dis.fragments || 0))
-  }))))));
+  })))))));
 }
 
 // Écran de l'onglet Cores, calqué sur l'onglet Reliques : invocation, forge par
 // fragments (⬡), puis forge d'équipement (fusion/désenchantement + inventaire).
 // Les TROIS chemins qui produisent un core écrivent dans la MÊME case de résultat.
-function ForgeCores() {
-  const [last, setLast] = useState(null);
-  return /*#__PURE__*/React.createElement("div", null, /*#__PURE__*/React.createElement(ForgeCoreSummon, {
-    last: last,
-    onSummoned: setLast
-  }), /*#__PURE__*/React.createElement(ForgeCoreFragments, {
-    onForged: setLast
-  }), /*#__PURE__*/React.createElement(ForgeCoreEquipement, {
-    onForged: setLast
-  }));
-}
-function ForgeReliques() {
+function CoreRecycleBay() {
   const {
     g,
     actions,
-    toast
+    toast,
+    equipSummonPhase
+  } = useFA();
+  const [id, setId] = useState(null),
+    [confirm, setConfirm] = useState(false),
+    [busy, setBusy] = useState(false);
+  const receipt = React.useRef(null);
+  React.useEffect(() => {
+    if (id && window.matchMedia("(max-width: 670px)").matches) receipt.current?.scrollIntoView({
+      block: "nearest"
+    });
+  }, [id]);
+  const cores = (g.equipment || []).filter(D.isCoreItem);
+  const selected = cores.find(core => core.id === id);
+  const dis = window.FA_FORGE_UI.disenchantState({
+    sel: selected ? [selected] : [],
+    busy: busy || !!equipSummonPhase
+  });
+  const coreName = core => I18N.t("CORE_" + core.core_id.toUpperCase());
+  const holder = core => g.roster.find(beast => beast.core_id === core.id);
+  const accent = core => D.RARITY_COLORS[core?.rarity] || "#9ca3af";
+  const reward = (fragments, rank) => I18N.t("CORE_RECYCLE_YIELD", fmt(fragments), rank);
+  async function recycle() {
+    if (!confirm || dis.disabled) return;
+    setBusy(true);
+    try {
+      const result = await actions.equipDisenchant(selected.id);
+      setConfirm(false);
+      if (!result.ok) {
+        if (!result.cancelled) toast(I18N.localizeServerError(result.reason), "bad");
+        return;
+      }
+      setId(null);
+      const done = () => toast(I18N.t("FG_CORE_EQ_DIS_OK", fmt(result.fragments || 0)), "good");
+      if (window.FA_FORGE_PRESENTATION) window.FA_FORGE_PRESENTATION.play({
+        mode: "disenchant",
+        kind: "core",
+        onDone: done
+      });else done();
+    } catch (_) {
+      toast(I18N.localizeServerError("generic"), "bad");
+    } finally {
+      setBusy(false);
+    }
+  }
+  return /*#__PURE__*/React.createElement("section", {
+    className: "core-fragment-lab core-recycle-bay",
+    "aria-label": I18N.t("PLAY_DISENCHANT")
+  }, /*#__PURE__*/React.createElement("header", {
+    className: "core-fragment-lab-head"
+  }, /*#__PURE__*/React.createElement("div", null, /*#__PURE__*/React.createElement("span", {
+    className: "section-label"
+  }, I18N.t("PLAY_CORE_STATION")), /*#__PURE__*/React.createElement("h2", null, I18N.t("PLAY_DISENCHANT")), /*#__PURE__*/React.createElement("p", null, I18N.t("CORE_RECYCLE_RULE")))), /*#__PURE__*/React.createElement(EquipmentSummonSync, {
+    phase: equipSummonPhase,
+    retry: actions.retryEquipmentSummonSync
+  }), /*#__PURE__*/React.createElement("div", {
+    className: "core-recycle-layout"
+  }, /*#__PURE__*/React.createElement("div", {
+    className: "core-recycle-inventory"
+  }, /*#__PURE__*/React.createElement("h3", null, I18N.t("FG_CORE_INVENTORY"), " ", /*#__PURE__*/React.createElement("small", null, fmt(cores.length))), !cores.length && /*#__PURE__*/React.createElement("p", null, I18N.t("FG_CORE_NONE")), /*#__PURE__*/React.createElement("div", {
+    className: "core-recycle-items"
+  }, cores.map(core => {
+    const owned = holder(core),
+      active = core.id === id;
+    return /*#__PURE__*/React.createElement("button", {
+      type: "button",
+      className: "core-recycle-item",
+      key: core.id,
+      disabled: busy,
+      "aria-pressed": active,
+      style: {
+        "--fragment-accent": accent(core)
+      },
+      onClick: () => {
+        setId(active ? null : core.id);
+        setConfirm(false);
+      }
+    }, /*#__PURE__*/React.createElement("span", {
+      className: "core-recycle-portrait"
+    }, /*#__PURE__*/React.createElement(CoreIcon, {
+      type: core.core_id,
+      rarity: core.rarity,
+      size: 48
+    })), /*#__PURE__*/React.createElement("span", {
+      className: "core-recycle-copy"
+    }, /*#__PURE__*/React.createElement("strong", null, coreName(core)), /*#__PURE__*/React.createElement("small", null, rarityLabel(core.rarity)), /*#__PURE__*/React.createElement("span", null, window.FA_CORE_UI.coreDesc(core, I18N.t)), owned && /*#__PURE__*/React.createElement("em", null, I18N.t("CORE_RECYCLE_EQUIPPED", D.displayName(owned)))));
+  }))), /*#__PURE__*/React.createElement("aside", {
+    ref: receipt,
+    className: "core-recycle-receipt",
+    "aria-label": I18N.t("CORE_RECYCLE_RETURN"),
+    "aria-busy": busy,
+    style: {
+      "--fragment-accent": accent(selected)
+    }
+  }, /*#__PURE__*/React.createElement("span", {
+    className: "section-label"
+  }, I18N.t("CORE_RECYCLE_RETURN")), selected && dis.fragments != null ? /*#__PURE__*/React.createElement(React.Fragment, null, /*#__PURE__*/React.createElement("div", {
+    className: "core-recycle-yield",
+    "aria-live": "polite"
+  }, /*#__PURE__*/React.createElement("img", {
+    src: "assets/core-fragments/pile.webp?v=565",
+    width: "64",
+    height: "50",
+    alt: ""
+  }), /*#__PURE__*/React.createElement("div", null, /*#__PURE__*/React.createElement("strong", null, reward(dis.fragments, dis.rank)), /*#__PURE__*/React.createElement("small", null, coreName(selected), " \xB7 ", rarityLabel(selected.rarity)))), holder(selected) && /*#__PURE__*/React.createElement("p", {
+    className: "core-recycle-warning"
+  }, I18N.t("CORE_RECYCLE_EQUIPPED", D.displayName(holder(selected)))), confirm ? /*#__PURE__*/React.createElement(React.Fragment, null, /*#__PURE__*/React.createElement("p", {
+    className: "core-recycle-warning",
+    role: "status"
+  }, I18N.t("FG_CORE_EQ_DIS_CONFIRM")), /*#__PURE__*/React.createElement("div", {
+    className: "core-recycle-actions"
+  }, /*#__PURE__*/React.createElement("button", {
+    type: "button",
+    className: "btn",
+    disabled: busy,
+    onClick: () => setConfirm(false)
+  }, I18N.t("CANCEL")), /*#__PURE__*/React.createElement("button", {
+    type: "button",
+    className: "btn core-recycle-danger",
+    disabled: dis.disabled,
+    onClick: recycle
+  }, I18N.t("CORE_RECYCLE_CONFIRM")))) : /*#__PURE__*/React.createElement("button", {
+    type: "button",
+    className: "btn core-recycle-primary",
+    disabled: dis.disabled,
+    onClick: () => setConfirm(true)
+  }, I18N.t("CORE_RECYCLE_ACTION"))) : /*#__PURE__*/React.createElement("p", null, I18N.t("CORE_RECYCLE_SELECT")))));
+}
+function ForgeCores({
+  operation = "summon"
+}) {
+  const [last, setLast] = useState(null);
+  return /*#__PURE__*/React.createElement("div", null, operation === "summon" && /*#__PURE__*/React.createElement(ForgeCoreSummon, {
+    last: last,
+    onSummoned: setLast
+  }), operation === "fragments" && /*#__PURE__*/React.createElement(ForgeCoreFragments, {
+    onForged: setLast
+  }), ["fragments", "fusion"].includes(operation) && last && /*#__PURE__*/React.createElement(CoreResultBox, {
+    core: last
+  }), operation === "fusion" && /*#__PURE__*/React.createElement(ForgeCoreEquipement, {
+    operation: operation,
+    key: operation,
+    onForged: setLast
+  }), operation === "disenchant" && /*#__PURE__*/React.createElement(CoreRecycleBay, null));
+}
+function ForgeReliques({
+  operation = "summon"
+}) {
+  const {
+    g,
+    actions,
+    toast,
+    equipSummonPhase
   } = useFA();
   const [last, setLast] = useState(null);
   const [rolling, setRolling] = useState(false);
   const [detail, setDetail] = useState(null);
+  const [crafted, setCrafted] = useState(null);
   const RV = window.RelicViewer;
   const cost = D.ECON.RELIC_SUMMON_COST;
-  const balOk = g.liquid + g.locked >= cost;
+  const balance = (g.liquid ?? 0) + (g.locked ?? 0);
+  const balOk = balance >= cost;
+  const locale = {
+    FR: "fr-FR",
+    EN: "en",
+    ZH: "zh-CN"
+  }[I18N.getLang()] || "fr-FR";
+  const amount = new Intl.NumberFormat(locale);
+  const pct = new Intl.NumberFormat(locale, {
+    style: "percent"
+  });
   async function doSummon() {
-    if (!balOk || rolling) return;
+    if (!balOk || rolling || equipSummonPhase) return;
     setRolling(true);
-    setLast(null);
-    const r = await actions.relicSummon();
-    setRolling(false);
-    if (!r.ok) {
-      toast(I18N.localizeServerError(r.reason), "bad");
+    let r;
+    try {
+      r = await actions.relicSummon();
+    } catch (_) {
+      r = {
+        ok: false,
+        reason: "Erreur réseau"
+      };
+    }
+    if (!r.ok || !r.relic) {
+      setRolling(false);
+      if (!r.cancelled) toast(I18N.localizeServerError(r.reason || "Erreur serveur"), "bad");
       return;
     }
+    setLast(null);
     const revealRelic = () => {
       setLast(r.relic);
+      setRolling(false);
       toast(I18N.t("FG_SUMMON_OK", I18N.t("RELIC_" + r.relic.type.toUpperCase()), rarityLabel(r.relic.rarity)), "good");
     };
     if (window.FA_FORGE_CINE) {
@@ -2796,134 +3725,91 @@ function ForgeReliques() {
         mode: "summon",
         success: true,
         tier: r.relic.rarity,
+        result: r.relic,
+        kind: "relic",
         color: D.RARITY_COLORS[r.relic.rarity] || "#46e6ff",
         onDone: revealRelic
       });
     } else revealRelic();
   }
-  const odds = [["Common", 70], ["Rare", 20], ["Epic", 8], ["Legendary", 2]];
-  return /*#__PURE__*/React.createElement("div", null, /*#__PURE__*/React.createElement("div", {
+  return /*#__PURE__*/React.createElement("div", null, operation === "summon" && /*#__PURE__*/React.createElement("div", {
+    className: "forge-summon-bay forge-relic-bay"
+  }, /*#__PURE__*/React.createElement("section", {
+    className: "forge-summon-console",
+    "aria-labelledby": "forge-relic-title"
+  }, /*#__PURE__*/React.createElement("header", null, /*#__PURE__*/React.createElement("span", {
+    className: "forge-summon-kicker"
+  }, I18N.t("PLAY_RELIC_STATION"), " / ", I18N.t("PLAY_INVOKE")), /*#__PURE__*/React.createElement("h2", {
+    id: "forge-relic-title"
+  }, I18N.t("RELIC_SUMMON"))), /*#__PURE__*/React.createElement("div", {
+    className: "forge-summon-ranks"
+  }, /*#__PURE__*/React.createElement("h3", null, I18N.t("RELIC_SUMMON_ODDS")), /*#__PURE__*/React.createElement("ul", null, D.MINT_ODDS.map(([rarity, chance]) => /*#__PURE__*/React.createElement("li", {
+    key: rarity,
+    "data-relic-odds": rarity,
     style: {
-      display: "grid",
-      gridTemplateColumns: "1fr 320px",
-      gap: 26,
-      alignItems: "start"
-    },
-    className: "summon-grid"
-  }, /*#__PURE__*/React.createElement("div", null, /*#__PURE__*/React.createElement("div", {
-    className: "panel oct",
-    style: {
-      border: "1px solid var(--line)",
-      padding: 22
+      "--rank-ink": D.RARITY_COLORS[rarity],
+      "--rank-fill": chance * 100 + "%"
     }
-  }, /*#__PURE__*/React.createElement("div", {
-    style: {
-      display: "flex",
-      flexDirection: "column",
-      gap: 10
-    }
-  }, odds.map(([r, p]) => /*#__PURE__*/React.createElement("div", {
-    key: r,
-    className: "flex between center"
   }, /*#__PURE__*/React.createElement("span", {
-    className: "flex center gap8"
-  }, /*#__PURE__*/React.createElement("span", {
-    style: {
-      width: 10,
-      height: 10,
-      background: D.RARITY_COLORS[r],
-      display: "inline-block",
-      clipPath: "polygon(50% 0,100% 50%,50% 100%,0 50%)"
-    }
-  }), /*#__PURE__*/React.createElement("span", {
-    style: {
-      color: D.RARITY_COLORS[r],
-      fontWeight: 600
-    }
-  }, rarityLabel(r))), /*#__PURE__*/React.createElement("span", {
-    className: "mono",
-    style: {
-      color: "var(--text-dim)"
-    }
-  }, p, "%")))), /*#__PURE__*/React.createElement("div", {
-    className: "divider"
-  }), /*#__PURE__*/React.createElement("button", {
-    className: "btn btn-gold block lg",
-    disabled: !balOk || rolling,
+    className: "forge-relic-gem",
+    "aria-hidden": "true"
+  }), /*#__PURE__*/React.createElement("span", null, rarityLabel(rarity)), /*#__PURE__*/React.createElement("strong", null, pct.format(chance)), /*#__PURE__*/React.createElement("i", {
+    "aria-hidden": "true"
+  }))))), /*#__PURE__*/React.createElement("div", {
+    className: "forge-summon-controls"
+  }, /*#__PURE__*/React.createElement("p", {
+    className: "forge-summon-balance"
+  }, /*#__PURE__*/React.createElement("span", null, I18N.t("FG_ENTITY_SUMMON_BALANCE")), /*#__PURE__*/React.createElement("strong", null, /*#__PURE__*/React.createElement(TokenIcon, null), " ", amount.format(balance), " FA")), /*#__PURE__*/React.createElement("button", {
+    type: "button",
+    className: "btn forge-summon-trigger",
+    "data-relic-summon": true,
+    disabled: !balOk || rolling || !!equipSummonPhase,
     onClick: doSummon
-  }, rolling ? "…" : /*#__PURE__*/React.createElement(FaText, {
-    text: I18N.t("FG_SUMMON_BTN", cost)
-  })))), /*#__PURE__*/React.createElement("div", {
-    className: "panel oct",
+  }, /*#__PURE__*/React.createElement("span", null, I18N.t(rolling ? "FG_ENTITY_SUMMON_BUSY" : "FG_SUMMON")), !rolling && /*#__PURE__*/React.createElement("strong", null, /*#__PURE__*/React.createElement(TokenIcon, null), " ", amount.format(cost), " FA")), /*#__PURE__*/React.createElement(EquipmentSummonSync, {
+    phase: equipSummonPhase,
+    retry: actions.retryEquipmentSummonSync
+  }), !equipSummonPhase && !balOk && /*#__PURE__*/React.createElement("p", {
+    className: "forge-summon-short",
+    role: "status"
+  }, I18N.t("FG_RARITY_SHORT", amount.format(cost - balance))))), /*#__PURE__*/React.createElement("div", {
+    className: "forge-entity-result forge-summon-stage",
+    "data-forged": !!last,
+    "aria-busy": rolling
+  }, last ? /*#__PURE__*/React.createElement("div", {
+    className: "forge-relic-reveal",
+    "data-relic-result": true,
     style: {
-      border: "1px solid var(--line)",
-      padding: 18,
-      minHeight: 300,
-      display: "grid",
-      placeItems: "center"
-    }
-  }, rolling ? /*#__PURE__*/React.createElement("div", {
-    className: "mono",
-    style: {
-      color: "var(--gold)",
-      fontSize: 13,
-      letterSpacing: 2
-    }
-  }, "FORGING\u2026") : last ? /*#__PURE__*/React.createElement("div", {
-    style: {
-      width: "100%",
-      textAlign: "center"
+      "--relic-tone": D.RARITY_COLORS[last.rarity]
     }
   }, /*#__PURE__*/React.createElement("div", {
-    className: "eyebrow",
-    style: {
-      marginBottom: 10,
-      color: D.RARITY_COLORS[last.rarity]
-    }
+    className: "forge-summon-kicker",
+    role: "status"
   }, I18N.t("RELIC_FORGED")), /*#__PURE__*/React.createElement("div", {
-    style: {
-      margin: "0 auto 12px",
-      display: "flex",
-      justifyContent: "center"
-    }
+    className: "forge-relic-preview"
   }, RV ? /*#__PURE__*/React.createElement(RV, {
     type: last.type,
     rarity: last.rarity,
-    size: 200
+    size: 160
   }) : /*#__PURE__*/React.createElement(RelicIcon, {
     type: last.type,
     rarity: last.rarity,
-    size: 48
-  })), /*#__PURE__*/React.createElement("div", {
-    style: {
-      fontWeight: 700,
-      fontSize: 16
-    }
-  }, I18N.t("RELIC_" + last.type.toUpperCase())), /*#__PURE__*/React.createElement("div", {
-    style: {
-      color: D.RARITY_COLORS[last.rarity],
-      fontWeight: 600,
-      marginTop: 4
-    }
-  }, rarityLabel(last.rarity)), /*#__PURE__*/React.createElement("div", {
-    className: "mono muted",
-    style: {
-      fontSize: 13,
-      marginTop: 8
-    }
+    size: 68
+  })), /*#__PURE__*/React.createElement("h3", null, I18N.t("RELIC_" + last.type.toUpperCase())), /*#__PURE__*/React.createElement("p", null, rarityLabel(last.rarity)), /*#__PURE__*/React.createElement("div", {
+    className: "forge-relic-effect"
   }, D.relicStatDelta(D.relicEffect(last.type, last.rarity)))) : /*#__PURE__*/React.createElement("div", {
-    className: "mono",
-    style: {
-      color: "var(--text-faint)",
-      fontSize: 12,
-      textAlign: "center"
-    }
-  }, "\u2B21", /*#__PURE__*/React.createElement("br", null), I18N.t("RELIC_SUMMON")))), /*#__PURE__*/React.createElement(ForgeFragments, {
-    onForged: relic => {
+    className: "forge-summon-plate"
+  }, /*#__PURE__*/React.createElement("img", {
+    src: "assets/nav-icons/citadel/forge.webp?v=503",
+    alt: "",
+    width: "52",
+    height: "52"
+  }), /*#__PURE__*/React.createElement("strong", null, I18N.t(rolling ? "FG_ENTITY_SUMMON_BUSY" : "RELIC_SUMMON_CHAMBER"))))), operation === "fragments" && /*#__PURE__*/React.createElement(ForgeFragments, {
+    onForged: (relic, done) => {
       // Reveal APRÈS la cinématique (même séquencement que doSummon) : le
       // panneau et le toast n'apparaissent pas sous l'animation.
       const reveal = () => {
-        setLast(relic);
+        setCrafted(relic);
+        done();
         toast(I18N.t("FG_SUMMON_OK", I18N.t("RELIC_" + relic.type.toUpperCase()), rarityLabel(relic.rarity)), "good");
       };
       if (window.FA_FORGE_CINE) {
@@ -2931,12 +3817,29 @@ function ForgeReliques() {
           mode: "summon",
           success: true,
           tier: relic.rarity,
+          result: relic,
+          kind: "relic",
           color: D.RARITY_COLORS[relic.rarity] || "#46e6ff",
           onDone: reveal
         });
       } else reveal();
     }
-  }), /*#__PURE__*/React.createElement("div", {
+  }), operation === "fragments" && crafted && /*#__PURE__*/React.createElement("div", {
+    className: "relic-fragment-result",
+    role: "status",
+    style: {
+      "--fragment-tone": D.RARITY_COLORS[crafted.rarity]
+    }
+  }, /*#__PURE__*/React.createElement(RelicIcon, {
+    type: crafted.type,
+    rarity: crafted.rarity,
+    size: 42
+  }), /*#__PURE__*/React.createElement("div", null, /*#__PURE__*/React.createElement("div", {
+    className: "forge-summon-kicker"
+  }, I18N.t("RELIC_FORGED")), /*#__PURE__*/React.createElement("strong", null, I18N.t("RELIC_" + crafted.type.toUpperCase())), " ", /*#__PURE__*/React.createElement("span", null, rarityLabel(crafted.rarity)), /*#__PURE__*/React.createElement("div", {
+    className: "mono"
+  }, D.relicStatDelta(D.relicEffect(crafted.type, crafted.rarity))))), /*#__PURE__*/React.createElement("div", {
+    className: "forge-relic-inventory",
     style: {
       marginTop: 26
     }
@@ -2995,7 +3898,7 @@ function ForgeReliques() {
         fontSize: 11
       }
     }, "\u2694 ", D.displayName(holder)));
-  }))), /*#__PURE__*/React.createElement(ForgeEquipement, null), detail && /*#__PURE__*/React.createElement(Modal, {
+  }))), detail && /*#__PURE__*/React.createElement(Modal, {
     onClose: () => setDetail(null),
     accent: D.RARITY_COLORS[detail.rarity]
   }, /*#__PURE__*/React.createElement("div", {
@@ -3074,25 +3977,32 @@ function BoostArmSwitch({
 function Boutique() {
   const [tab, setTab] = useState("fa");
   return /*#__PURE__*/React.createElement("div", {
-    className: "container"
-  }, /*#__PURE__*/React.createElement(SectionHead, {
-    eyebrow: I18N.t("BO_SUB"),
-    title: I18N.t("BO_TITLE")
-  }), /*#__PURE__*/React.createElement("div", {
-    className: "subtabs"
+    className: "container boost-shop"
+  }, /*#__PURE__*/React.createElement("div", {
+    className: "subtabs boost-currencies"
   }, /*#__PURE__*/React.createElement("button", {
-    className: cx("subtab", tab === "fa" && "on"),
+    type: "button",
+    "aria-pressed": tab === "fa",
+    className: cx("subtab boost-currency", tab === "fa" && "on"),
     style: {
       "--c": "var(--gold)"
     },
     onClick: () => setTab("fa")
-  }, I18N.t("SH_TAB_FA")), /*#__PURE__*/React.createElement("button", {
-    className: cx("subtab", tab === "fb" && "on"),
+  }, /*#__PURE__*/React.createElement("img", {
+    src: "assets/fa-badge.webp",
+    alt: ""
+  }), I18N.t("SH_TAB_FA")), /*#__PURE__*/React.createElement("button", {
+    type: "button",
+    "aria-pressed": tab === "fb",
+    className: cx("subtab boost-currency", tab === "fb" && "on"),
     style: {
       "--c": "var(--elec)"
     },
     onClick: () => setTab("fb")
-  }, I18N.t("SH_TAB_FB"))), tab === "fa" ? /*#__PURE__*/React.createElement(BoostsPane, null) : /*#__PURE__*/React.createElement(FbShopPanel, null));
+  }, /*#__PURE__*/React.createElement("img", {
+    src: "assets/fb-badge.webp",
+    alt: ""
+  }), I18N.t("SH_TAB_FB"))), tab === "fa" ? /*#__PURE__*/React.createElement(BoostsPane, null) : /*#__PURE__*/React.createElement(FbShopPanel, null));
 }
 
 // Onglet « Achat en FA » : les quatre packs de charges, tels quels — aucun prix, aucune règle
@@ -3135,7 +4045,11 @@ function BoostsPane() {
       toast(I18N.localizeServerError(r.reason), "bad");
       return;
     }
-    toast(I18N.t("BO_BOUGHT"), "good");
+    window.FA_FORGE_PRESENTATION.play({
+      mode: "purchase",
+      kind: "boost",
+      onDone: () => toast(I18N.t("BO_BOUGHT"), "good")
+    });
   }
   async function arm(key) {
     if (togglingKey) return;
@@ -3148,109 +4062,49 @@ function BoostsPane() {
     }
     toast(I18N.t(r.armed ? "BO_ARMED_ON" : "BO_ARMED_OFF"), r.armed ? "good" : "info");
   }
-  return /*#__PURE__*/React.createElement("div", null, /*#__PURE__*/React.createElement("div", {
-    className: "muted",
-    style: {
-      fontSize: 13,
-      marginBottom: 14
-    }
-  }, I18N.t("BO_ARM_HINT")), /*#__PURE__*/React.createElement("div", {
-    style: {
-      display: "grid",
-      gridTemplateColumns: "repeat(auto-fit,minmax(260px,1fr))",
-      gap: 16
-    }
-  }, items.map(it => {
-    const def = D.BOOSTS[it.key];
-    const remaining = g.boosts[it.key] || 0;
-    const armed = g.boostsArmed[it.key] === true;
-    const lit = armed && remaining > 0;
-    // Sans charge, rien à activer (le serveur le refuse aussi : no_charges).
-    // Le Catalyseur exige en plus un compte vérifié on-chain.
-    const armDisabled = togglingKey !== null || remaining <= 0 && !armed || it.key === "catalyst" && !g.onchainVerified && !armed;
-    return /*#__PURE__*/React.createElement("div", {
-      key: it.key,
-      className: "panel oct",
-      style: {
-        border: `1px solid ${lit ? it.color : "var(--line)"}`,
-        padding: 20,
-        display: "flex",
-        flexDirection: "column",
-        gap: 12,
-        boxShadow: lit ? `0 0 24px color-mix(in srgb, ${it.color} 22%, transparent)` : "none"
-      }
-    }, /*#__PURE__*/React.createElement("div", {
-      className: "flex between center"
-    }, /*#__PURE__*/React.createElement("span", {
-      className: "h2",
-      style: {
-        color: it.color,
-        fontSize: 17
-      }
-    }, it.name), /*#__PURE__*/React.createElement("span", {
-      className: "pill",
-      style: {
-        color: remaining > 0 ? it.color : "var(--text-dim)",
-        borderColor: remaining > 0 ? it.color : "var(--line)"
-      }
-    }, I18N.t("BO_CHARGES", remaining))), /*#__PURE__*/React.createElement("div", {
-      className: "muted",
-      style: {
-        fontSize: 13,
-        lineHeight: 1.5,
-        minHeight: 56
-      }
-    }, it.desc), /*#__PURE__*/React.createElement("label", {
-      className: "flex between center",
-      style: {
-        padding: "8px 0",
-        borderTop: "1px solid var(--line-soft)"
-      }
-    }, /*#__PURE__*/React.createElement("span", {
-      className: "mono",
-      style: {
-        fontSize: 12,
-        color: armed ? it.color : "var(--text-dim)"
-      }
-    }, I18N.t(armed ? "BO_STATE_ARMED" : "BO_STATE_OFF")), /*#__PURE__*/React.createElement(BoostArmSwitch, {
-      armed: armed,
-      color: it.color,
-      disabled: armDisabled,
-      onToggle: () => arm(it.key)
-    })), it.key === "catalyst" && !g.onchainVerified && /*#__PURE__*/React.createElement("div", {
-      className: "mono",
-      style: {
-        fontSize: 11,
-        color: "var(--alert)"
-      }
-    }, I18N.t("BO_NEED_VERIFIED")), /*#__PURE__*/React.createElement("div", {
-      className: "mono",
-      style: {
-        fontSize: 11,
-        color: "var(--text-dim)"
-      }
-    }, `${def.charges} charges / pack`), /*#__PURE__*/React.createElement("button", {
-      className: "btn block",
-      style: {
-        "--c": it.color,
-        marginTop: "auto"
-      },
-      disabled: !!buyingKey,
-      onClick: () => buy(it.key)
-    }, buyingKey === it.key ? "…" : /*#__PURE__*/React.createElement(FaText, {
-      text: I18N.t("BO_BUY", def.cost)
-    })));
-  })));
+  return /*#__PURE__*/React.createElement(window.DesignBoosts, {
+    items,
+    buy,
+    arm,
+    buyingKey,
+    togglingKey
+  });
 }
 
 /* ---------------- WALLET ---------------- */
+const walletSigils = {
+  deposit: "M12 3v11m-4-4 4 4 4-4M4 14v5l2 2h12l2-2v-5m-13 3h10",
+  withdraw: "M12 15V4m-4 4 4-4 4 4M4 14v5l2 2h12l2-2v-5m-13 3h10",
+  history: "M5 4h12l2 2v14H5zM8 8h7m-7 4h7m-7 4h4m-9-9h2m-2 6h2",
+  link: "M9 16l7-7m-7 3-2 2v3l2 2h3l2-2m-4-9 2-2h3l3 3v3l-2 2",
+  limits: "M4 6h16M4 12h16M4 18h16M8 4v4m8 2v4m-5 2v4",
+  economy: "M3 19h18M5 16v-3h3v3m2 0v-6h3v6m2 0V6h3v10"
+};
+function WalletSigil({
+  type
+}) {
+  return /*#__PURE__*/React.createElement("svg", {
+    className: "wallet-sigil",
+    viewBox: "0 0 24 24",
+    fill: "none",
+    stroke: "currentColor",
+    strokeWidth: "1.5",
+    strokeLinecap: "square",
+    strokeLinejoin: "round",
+    "aria-hidden": "true"
+  }, /*#__PURE__*/React.createElement("path", {
+    d: walletSigils[type]
+  }));
+}
 function Wallet() {
+  const [ledgerTab, setLedgerTab] = useState("movements");
   const {
     g,
     actions,
     toast
   } = useFA();
   const [modal, setModal] = useState(null);
+  const vault = true;
   // Où partiront réellement les jetons. Un compte créé sans wallet retire vers le
   // portefeuille qu'il a lié, jamais vers son adresse de compte (le serveur en détient
   // la seed). Cette adresse n'était affichée nulle part : le joueur devait faire
@@ -3310,136 +4164,23 @@ function Wallet() {
   // jour du seuil) : on affiche le dernier jour compté, pas le lendemain.
   const potFenetre = potPaye ? null : potClos ? I18N.t("POT_CYCLE_CLOSED", new Date(potElig.cycle_closed_at).toLocaleDateString(), potElig.days_qualified) : potR && potR.pot && potR.pot.debut ? potR.pot.fin ? I18N.t("POT_WINDOW", new Date(potR.pot.debut).toLocaleDateString(), new Date(Date.parse(potR.pot.fin) - 86400000).toLocaleDateString()) : I18N.t("POT_WINDOW_OPEN", new Date(potR.pot.debut).toLocaleDateString()) : null;
   return /*#__PURE__*/React.createElement("div", {
-    className: "container"
-  }, /*#__PURE__*/React.createElement(SectionHead, {
-    eyebrow: "FRACTALARENA",
-    title: I18N.t("WL_TITLE")
-  }), /*#__PURE__*/React.createElement("div", {
-    style: {
-      display: "grid",
-      gridTemplateColumns: "1fr 1fr",
-      gap: 16
-    },
-    className: "wallet-grid"
+    className: "account-wallet" + (vault ? " wallet-vault" : "")
   }, /*#__PURE__*/React.createElement("div", {
-    className: "panel oct",
-    style: {
-      border: "1px solid var(--line)",
-      padding: 22
-    }
-  }, /*#__PURE__*/React.createElement("div", {
-    className: "eyebrow",
-    style: {
-      color: "var(--gold)"
-    }
-  }, I18N.t("WL_LIQUID")), /*#__PURE__*/React.createElement("div", {
-    className: "mono",
-    style: {
-      fontSize: 36,
-      fontWeight: 700,
-      color: "var(--gold)",
-      margin: "6px 0",
-      display: "flex",
-      alignItems: "center",
-      gap: 10
-    }
+    className: "account-toolrow"
+  }, vault && /*#__PURE__*/React.createElement("h2", {
+    className: "wallet-vault-heading"
+  }, /*#__PURE__*/React.createElement("span", {
+    className: "wallet-emblem",
+    "aria-hidden": "true"
   }, /*#__PURE__*/React.createElement("img", {
-    src: "assets/TOKEN.png",
-    alt: "FRACTALARENA",
-    width: "30",
-    height: "30",
-    style: {
-      borderRadius: 6,
-      border: "1px solid var(--line)",
-      flexShrink: 0
-    }
-  }), fmt(g.liquid)), /*#__PURE__*/React.createElement("div", {
-    className: "muted mono",
-    style: {
-      fontSize: 12
-    }
-  }, I18N.t("WL_LIQUID_DESC"))), /*#__PURE__*/React.createElement("div", {
-    className: "panel oct",
-    style: {
-      border: "1px solid var(--line)",
-      padding: 22
-    }
-  }, /*#__PURE__*/React.createElement("div", {
-    className: "eyebrow",
-    style: {
-      color: "var(--fire)"
-    }
-  }, I18N.t("WL_LOCKED")), /*#__PURE__*/React.createElement("div", {
-    className: "mono",
-    style: {
-      fontSize: 36,
-      fontWeight: 700,
-      color: "var(--fire)",
-      margin: "6px 0",
-      display: "flex",
-      alignItems: "center",
-      gap: 10
-    }
-  }, /*#__PURE__*/React.createElement("img", {
-    src: "assets/TOKEN.png",
-    alt: "FRACTALARENA",
-    width: "30",
-    height: "30",
-    style: {
-      borderRadius: 6,
-      border: "1px solid var(--line)",
-      flexShrink: 0
-    }
-  }), fmt(g.locked)), /*#__PURE__*/React.createElement("div", {
-    className: "muted mono",
-    style: {
-      fontSize: 12
-    }
-  }, I18N.t("WL_LOCKED_DESC")))), fbInfo && /*#__PURE__*/React.createElement("div", {
-    className: "panel oct",
-    style: {
-      border: "1px solid var(--line)",
-      padding: "12px 14px",
-      marginTop: 18,
-      display: "flex",
-      alignItems: "center",
-      gap: 12,
-      flexWrap: "wrap"
-    }
-  }, /*#__PURE__*/React.createElement("img", {
-    src: window.FA_ASSET_URL("assets/fb-badge.webp"),
-    alt: "FB",
-    width: 76,
-    height: 76,
-    className: "fb-card-badge",
-    style: {
-      flexShrink: 0
-    }
-  }), /*#__PURE__*/React.createElement("div", {
-    style: {
-      flex: 1,
-      minWidth: 130
-    }
-  }, /*#__PURE__*/React.createElement("div", {
-    className: "eyebrow",
-    style: {
-      color: "var(--elec)"
-    }
-  }, I18N.t("FB_CASE")), /*#__PURE__*/React.createElement("div", {
-    className: "mono",
-    style: {
-      fontSize: 22,
-      fontWeight: 700,
-      color: "var(--elec)",
-      marginTop: 2
-    }
-  }, fbTexte(fbInfo.fb_sats))), /*#__PURE__*/React.createElement("button", {
-    className: "btn btn-elec",
-    style: {
-      whiteSpace: "nowrap"
-    },
-    onClick: () => setModal("fb")
-  }, "+ ", I18N.t("FB_CASE_OPEN"))), /*#__PURE__*/React.createElement("div", {
+    src: "assets/nav-icons/citadel/wallet.webp?v=503",
+    alt: "",
+    width: "40",
+    height: "40",
+    draggable: false
+  })), /*#__PURE__*/React.createElement("strong", null, I18N.t("DA_VAULT"))), /*#__PURE__*/React.createElement("span", {
+    className: "account-status"
+  }, /*#__PURE__*/React.createElement("i", null), I18N.t(window.FA_LOCAL_PREVIEW ? 'DA_ACCOUNT_UNLOADED' : 'DA_FINANCE_EYEBROW')), /*#__PURE__*/React.createElement("div", {
     className: "flex gap16",
     style: {
       marginTop: 18
@@ -3450,45 +4191,59 @@ function Wallet() {
       flex: 1
     },
     onClick: () => setModal("deposit")
-  }, "\u2193 ", I18N.t("WL_DEPOSIT")), /*#__PURE__*/React.createElement("button", {
+  }, vault ? /*#__PURE__*/React.createElement(WalletSigil, {
+    type: "deposit"
+  }) : "↓", " ", I18N.t("WL_DEPOSIT")), /*#__PURE__*/React.createElement("button", {
     className: "btn btn-gold lg",
     style: {
       flex: 1
     },
     onClick: () => setModal("withdraw")
-  }, "\u2191 ", I18N.t("WL_WITHDRAW"))), /*#__PURE__*/React.createElement("button", {
+  }, vault ? /*#__PURE__*/React.createElement(WalletSigil, {
+    type: "withdraw"
+  }) : "↑", " ", I18N.t("WL_WITHDRAW")))), /*#__PURE__*/React.createElement("div", {
+    className: "account-balances"
+  }, [['liquid', 'WL_LIQUID', 'DA_LIQUID_DESC', g.liquid], ['locked', 'WL_LOCKED', 'DA_LOCKED_DESC', g.locked], ['bitcoin', 'FB_CASE', 'DA_FB_DESC', fbInfo?.fb_sats != null ? fbTexte(fbInfo.fb_sats).split(" ")[0] : null]].map(([tone, label, desc, value]) => /*#__PURE__*/React.createElement("article", {
+    className: 'card account-balance account-balance-' + tone,
+    key: tone
+  }, /*#__PURE__*/React.createElement("div", {
+    className: "section-label"
+  }, /*#__PURE__*/React.createElement("img", {
+    className: "account-balance-coin",
+    src: window.FA_ASSET_URL('assets/' + (tone === 'bitcoin' ? 'fb-badge' : tone === 'locked' ? 'fa-padlock' : 'fa-badge') + '.webp'),
+    alt: ""
+  }), I18N.t(label)), /*#__PURE__*/React.createElement("div", {
+    className: "account-amount",
+    "data-unavailable": window.FA_LOCAL_PREVIEW || value == null ? "" : undefined
+  }, /*#__PURE__*/React.createElement("strong", null, window.FA_LOCAL_PREVIEW || value == null ? '—' : tone === 'bitcoin' ? value : fmt(value)), ' ', /*#__PURE__*/React.createElement("span", null, tone === 'bitcoin' ? 'FB' : 'FA')), /*#__PURE__*/React.createElement("p", null, I18N.t(desc)), tone === 'bitcoin' && /*#__PURE__*/React.createElement("button", {
+    className: "button button-quiet",
+    onClick: () => setModal('fb')
+  }, I18N.t('FB_CASE_OPEN'), " \u2197")))), /*#__PURE__*/React.createElement("div", {
+    className: "account-ledger-layout"
+  }, /*#__PURE__*/React.createElement("section", {
+    className: "card account-ledger"
+  }, /*#__PURE__*/React.createElement("div", {
+    className: "tabs"
+  }, [['movements', 'DA_MOVEMENTS'], ['economy', 'DA_ECONOMY']].map(([key, label]) => /*#__PURE__*/React.createElement("button", {
+    key: key,
+    className: 'tab ' + (ledgerTab === key ? 'active' : ''),
+    "aria-pressed": ledgerTab === key,
+    onClick: () => setLedgerTab(key)
+  }, vault && /*#__PURE__*/React.createElement(WalletSigil, {
+    type: key === "movements" ? "history" : "economy"
+  }), " ", I18N.t(label)))), ledgerTab === 'movements' ? /*#__PURE__*/React.createElement(React.Fragment, null, /*#__PURE__*/React.createElement(HistoryModal, {
+    key: g.wallet || "no-wallet",
+    inline: true,
+    vault: vault
+  }), /*#__PURE__*/React.createElement("button", {
     className: "btn block",
     style: {
       marginTop: 10
     },
     onClick: () => setModal("history")
-  }, "\uD83E\uDDFE ", I18N.t("WL_HISTORY")), /*#__PURE__*/React.createElement("div", {
-    className: "panel oct",
-    style: {
-      border: "1px solid var(--line)",
-      padding: "12px 14px",
-      marginTop: 16
-    }
-  }, /*#__PURE__*/React.createElement("div", {
-    className: "flex between center",
-    style: {
-      gap: 10,
-      flexWrap: "wrap"
-    }
-  }, /*#__PURE__*/React.createElement("span", {
-    className: "mono muted",
-    style: {
-      fontSize: 12
-    }
-  }, "\u2191 ", I18N.t("WL_WD_DEST")), peutRetirer ? /*#__PURE__*/React.createElement(CopyAddr, {
-    addr: dest
-  }) : /*#__PURE__*/React.createElement("span", {
-    className: "mono",
-    style: {
-      fontSize: 12,
-      color: "var(--fire)"
-    }
-  }, I18N.t("WL_WD_DEST_NONE")))), potR && /*#__PURE__*/React.createElement("div", {
+  }, vault ? /*#__PURE__*/React.createElement(WalletSigil, {
+    type: "history"
+  }) : "🧾", " ", I18N.t(vault ? "DA_VIEW_HISTORY" : "WL_HISTORY"))) : /*#__PURE__*/React.createElement(React.Fragment, null, /*#__PURE__*/React.createElement("h2", null, I18N.t('DA_ECONOMY')), /*#__PURE__*/React.createElement("p", null, I18N.t('DA_ECONOMY_BODY')), potR && /*#__PURE__*/React.createElement("div", {
     className: "panel oct",
     style: {
       border: "1px solid var(--line)",
@@ -3567,13 +4322,56 @@ function Wallet() {
     }
   }, I18N.t("POT_WL_DEST")), /*#__PURE__*/React.createElement(CopyAddr, {
     addr: potR.destination
-  }))), modal === "fb" && /*#__PURE__*/React.createElement(FbCaseModal, {
+  }))), /*#__PURE__*/React.createElement("button", {
+    className: "button button-quiet",
+    onClick: () => window.dispatchEvent(new Event('fa:toggle-pools'))
+  }, I18N.t('BB_TICK_TITLE'), " \u2197"))), /*#__PURE__*/React.createElement("aside", {
+    className: "account-aside"
+  }, /*#__PURE__*/React.createElement("section", {
+    className: "card wallet-destination"
+  }, /*#__PURE__*/React.createElement("h2", null, vault && /*#__PURE__*/React.createElement(WalletSigil, {
+    type: "link"
+  }), I18N.t('DA_WITHDRAW_DEST')), /*#__PURE__*/React.createElement("div", {
+    className: "panel oct",
+    style: {
+      border: "1px solid var(--line)",
+      padding: "12px 14px",
+      marginTop: 16
+    }
+  }, /*#__PURE__*/React.createElement("div", {
+    className: "flex between center",
+    style: {
+      gap: 10,
+      flexWrap: "wrap"
+    }
+  }, /*#__PURE__*/React.createElement("span", {
+    className: "mono muted",
+    style: {
+      fontSize: 12
+    }
+  }, "\u2191 ", I18N.t("WL_WD_DEST")), peutRetirer ? /*#__PURE__*/React.createElement(CopyAddr, {
+    addr: dest
+  }) : /*#__PURE__*/React.createElement("span", {
+    className: "mono",
+    style: {
+      fontSize: 12,
+      color: "var(--fire)"
+    }
+  }, I18N.t("WL_WD_DEST_NONE"))))), /*#__PURE__*/React.createElement("section", {
+    className: "card account-rules"
+  }, vault && /*#__PURE__*/React.createElement("h2", null, /*#__PURE__*/React.createElement(WalletSigil, {
+    type: "limits"
+  }), I18N.t("DA_TRANSFER_LIMITS")), [['DA_MIN_DEPOSIT', D.ECON.DEPOSIT_MIN], ['DA_MIN_WITHDRAW', D.ECON.WITHDRAW_MIN], ['DA_MAX_WITHDRAW', D.ECON.WITHDRAW_MAX]].map(([key, value]) => /*#__PURE__*/React.createElement("div", {
+    className: "stat",
+    key: key
+  }, /*#__PURE__*/React.createElement("span", null, I18N.t(key)), /*#__PURE__*/React.createElement("strong", null, fmt(value), " FA")))))), modal === "fb" && /*#__PURE__*/React.createElement(FbCaseModal, {
     onClose: () => setModal(null)
   }), modal === "deposit" && /*#__PURE__*/React.createElement(DepositModal, {
     onClose: () => setModal(null)
   }), modal === "withdraw" && /*#__PURE__*/React.createElement(WithdrawModal, {
     onClose: () => setModal(null)
   }), modal === "history" && /*#__PURE__*/React.createElement(HistoryModal, {
+    vault: vault,
     onClose: () => setModal(null)
   }));
 }
@@ -3595,33 +4393,53 @@ const WL_H_STATUS = {
 // (dépôts/retraits) restent en unités entières, inchangés.
 const fbFB = sats => (Number(sats || 0) / 1e8).toFixed(4) + " FB";
 function HistoryModal({
-  onClose
+  onClose,
+  inline = false,
+  vault = false
 }) {
+  const Frame = inline ? ({
+    children
+  }) => /*#__PURE__*/React.createElement("div", {
+    className: "design-history"
+  }, children) : Modal;
   const {
-    actions
+    actions,
+    g
   } = useFA();
   const [st, setSt] = useState({
     loading: true,
     entries: null,
     pot: null
   });
+  const [retry, setRetry] = useState(0);
   useEffect(() => {
     let vivant = true;
+    setSt({
+      loading: true,
+      entries: null,
+      pot: null
+    });
     actions.fetchWalletHistory().then(r => {
       if (vivant) setSt({
         loading: false,
         entries: r.ok ? r.entries : null,
         pot: r && r.pot || null
       });
+    }).catch(() => {
+      if (vivant) setSt({
+        loading: false,
+        entries: null,
+        pot: null
+      });
     });
     return () => {
       vivant = false;
     };
-  }, []);
-  return /*#__PURE__*/React.createElement(Modal, {
+  }, [retry]);
+  return /*#__PURE__*/React.createElement(Frame, {
     onClose: onClose,
     accent: "var(--elec)"
-  }, /*#__PURE__*/React.createElement(SectionHead, {
+  }, (!vault || !inline) && /*#__PURE__*/React.createElement(SectionHead, {
     eyebrow: "\uD83E\uDDFE LEDGER",
     title: I18N.t("WL_HISTORY")
   }), st.pot && (st.pot.paid_count > 0 || st.pot.pending_count > 0) && /*#__PURE__*/React.createElement("div", {
@@ -3646,26 +4464,33 @@ function HistoryModal({
       marginTop: 2
     }
   }, I18N.t("WL_POT_PENDING", fbFB(st.pot.pending_sats), st.pot.pending_count))), st.loading && /*#__PURE__*/React.createElement("div", {
-    className: "muted",
-    style: {
-      textAlign: "center",
-      padding: 18
-    }
-  }, "\u2026"), !st.loading && !st.entries && /*#__PURE__*/React.createElement("div", {
+    className: "wallet-history-state",
+    role: "status"
+  }, /*#__PURE__*/React.createElement(WalletSigil, {
+    type: "history"
+  }), /*#__PURE__*/React.createElement("span", null, I18N.t("WL_H_LOADING"))), !st.loading && !st.entries && (vault ? /*#__PURE__*/React.createElement(React.Fragment, null, /*#__PURE__*/React.createElement("div", {
+    className: "wallet-history-state",
+    role: "status"
+  }, /*#__PURE__*/React.createElement(WalletSigil, {
+    type: "history"
+  }), /*#__PURE__*/React.createElement("span", null, I18N.t(!g.authToken ? "DA_HISTORY_CONNECT" : "WL_H_ERROR"))), g.authToken && /*#__PURE__*/React.createElement("button", {
+    type: "button",
+    className: "btn wallet-history-retry",
+    onClick: () => setRetry(n => n + 1)
+  }, I18N.t("WL_H_RETRY"))) : /*#__PURE__*/React.createElement("div", {
     className: "muted",
     style: {
       fontSize: 12,
       textAlign: "center",
       padding: 18
     }
-  }, I18N.t("WL_H_ERROR")), !st.loading && st.entries && st.entries.length === 0 && /*#__PURE__*/React.createElement("div", {
-    className: "muted",
-    style: {
-      fontSize: 12,
-      textAlign: "center",
-      padding: 18
-    }
-  }, I18N.t("WL_H_EMPTY")), !st.loading && st.entries && st.entries.length > 0 && /*#__PURE__*/React.createElement("div", {
+  }, I18N.t("WL_H_ERROR"))), !st.loading && st.entries && st.entries.length === 0 && /*#__PURE__*/React.createElement("div", {
+    className: "wallet-history-state",
+    role: "status"
+  }, /*#__PURE__*/React.createElement(WalletSigil, {
+    type: "history"
+  }), /*#__PURE__*/React.createElement("span", null, I18N.t("WL_H_EMPTY"))), !st.loading && st.entries && st.entries.length > 0 && /*#__PURE__*/React.createElement("div", {
+    className: "account-history-rows",
     style: {
       maxHeight: "55vh",
       overflowY: "auto"
@@ -3676,6 +4501,7 @@ function HistoryModal({
     const echoue = e.status === "failed";
     return /*#__PURE__*/React.createElement("div", {
       key: i,
+      className: "account-history-row",
       style: {
         borderBottom: "1px solid var(--line)",
         padding: "9px 2px"
@@ -3776,29 +4602,43 @@ function FbShopPanel() {
   } = useFA();
   const [info, setInfo] = useState(null); // { fb_sats, items }
   const [achat, setAchat] = useState(null);
+  const [loadState, setLoadState] = useState("loading");
+  const [request, retry] = useState(0);
+  const localCatalog = window.FA_LOCAL_CONNECTED === true || window.FA_LOCAL_PREVIEW === true;
 
   // Le solde et le prix viennent du SERVEUR (GET /fb) : l'écran n'invente aucun chiffre.
   // Le DÉPÔT n'a qu'une porte : l'écran Wallet, qui porte l'adresse, le minimum et la détection.
   // Cet onglet sert à DÉPENSER le FB déjà déposé, donc il ne réaffiche aucun formulaire.
   useEffect(() => {
-    let vivant = true;
+    const ctrl = new AbortController();
+    setInfo(null);
+    setLoadState("loading");
     (async () => {
       try {
-        const r = await fetch(`${API_URL}/fb?wallet=${encodeURIComponent(g.wallet)}`, {
+        const r = localCatalog ? await fetch("fb-catalog-local.json", {
+          signal: ctrl.signal
+        }) : await fetch(`${API_URL}/fb?wallet=${encodeURIComponent(g.wallet)}`, {
           headers: {
             Authorization: `Bearer ${g.authToken}`
-          }
+          },
+          signal: ctrl.signal
         });
+        if (!r.ok) throw new Error("shop_unavailable");
         const d = await r.json();
-        if (vivant && r.ok) setInfo(d);
-      } catch (e) {/* écran utilisable quand même : on retente au prochain envoi */}
+        if (!Array.isArray(d?.items)) throw new Error("invalid_catalog");
+        if (!ctrl.signal.aborted) {
+          setInfo(d);
+          setLoadState("ready");
+        }
+      } catch (_) {
+        if (!ctrl.signal.aborted) setLoadState("error");
+      }
     })();
-    return () => {
-      vivant = false;
-    };
-  }, [g.wallet, g.authToken]);
+    return () => ctrl.abort();
+  }, [g.wallet, g.authToken, localCatalog, request]);
   const fb = sats => (Number(sats || 0) / 1e8).toFixed(4) + " FB";
   async function acheter(item) {
+    if (localCatalog || !info || achat !== null) return;
     setAchat(item);
     try {
       const resp = await fetch(`${API_URL}/fb/buy`, {
@@ -3834,17 +4674,21 @@ function FbShopPanel() {
       setAchat(null);
     }
   }
-  return /*#__PURE__*/React.createElement("div", null, /*#__PURE__*/React.createElement("div", {
+  return /*#__PURE__*/React.createElement("div", {
+    className: "fb-shop-panel"
+  }, /*#__PURE__*/React.createElement("div", {
     className: "eyebrow",
     style: {
       color: "var(--gold)"
     }
-  }, I18N.t("FB_CASE")), /*#__PURE__*/React.createElement("div", {
+  }, I18N.t("FB_CASE")), localCatalog ? /*#__PURE__*/React.createElement("p", {
+    className: "fb-shop-notice"
+  }, I18N.t("FB_SHOP_LOCAL_VIEW")) : /*#__PURE__*/React.createElement(React.Fragment, null, info && /*#__PURE__*/React.createElement("div", {
     className: "h2",
     style: {
       margin: "4px 0 10px"
     }
-  }, I18N.t("FB_CASE_TITLE", fb(info && info.fb_sats))), /*#__PURE__*/React.createElement("div", {
+  }, I18N.t("FB_CASE_TITLE", fb(info.fb_sats))), /*#__PURE__*/React.createElement("div", {
     className: "panel oct",
     style: {
       border: "1px solid var(--line)",
@@ -3863,13 +4707,27 @@ function FbShopPanel() {
       marginTop: 12
     },
     onClick: () => actions.setView("wallet")
-  }, I18N.t("SH_FB_WALLET"))), /*#__PURE__*/React.createElement("div", {
+  }, I18N.t("SH_FB_WALLET")))), /*#__PURE__*/React.createElement("h2", {
     className: "eyebrow",
     style: {
       color: "var(--gold)",
       margin: "20px 0 8px"
     }
-  }, I18N.t("FB_SHOP")), (info && info.items ? info.items : []).map(it => {
+  }, I18N.t("FB_SHOP")), loadState === "loading" && /*#__PURE__*/React.createElement("p", {
+    role: "status"
+  }, I18N.t("Q_LOADING")), loadState === "error" && /*#__PURE__*/React.createElement("div", {
+    className: "fb-shop-notice"
+  }, /*#__PURE__*/React.createElement("p", {
+    role: "status"
+  }, I18N.t("FB_SHOP_UNAVAILABLE")), /*#__PURE__*/React.createElement("button", {
+    type: "button",
+    className: "button button-quiet",
+    onClick: () => retry(v => v + 1)
+  }, I18N.t("ACADEMY_RETRY"))), loadState === "ready" && !info.items.length && /*#__PURE__*/React.createElement("p", {
+    role: "status"
+  }, I18N.t("FB_SHOP_EMPTY")), /*#__PURE__*/React.createElement("div", {
+    className: "fb-shop-items"
+  }, (info && info.items ? info.items : []).map(it => {
     // Chaque objet a SON texte. Le 31/10/2026 la boutique affichait « XP ×2 permanent »
     // sur les DEUX lignes (libellé codé en dur, catalogue à un seul objet à l'époque) :
     // le joueur voyait deux fois le même article à 4 FB et à 10 FB, sans savoir ce qu'il
@@ -3888,32 +4746,28 @@ function FbShopPanel() {
       desc: I18N.t("FB_ITEM_GENERIC_DESC")
     };
     const fin = it.expires_at ? new Date(it.expires_at) : null;
-    return /*#__PURE__*/React.createElement("div", {
+    return /*#__PURE__*/React.createElement("article", {
       key: it.id,
-      className: "panel oct flex between center",
-      style: {
-        border: "1px solid var(--line)",
-        padding: "12px 14px",
-        gap: 12
-      }
-    }, /*#__PURE__*/React.createElement("div", null, /*#__PURE__*/React.createElement("div", {
-      style: {
-        fontSize: 13
-      }
-    }, T.name), /*#__PURE__*/React.createElement("div", {
+      className: "fb-shop-item"
+    }, /*#__PURE__*/React.createElement("div", null, /*#__PURE__*/React.createElement("h3", null, T.name), /*#__PURE__*/React.createElement("div", {
       className: "muted",
       style: {
         fontSize: 11,
         lineHeight: 1.4
       }
-    }, T.desc), it.owned && fin && /*#__PURE__*/React.createElement("div", {
+    }, T.desc), !localCatalog && it.owned && fin && /*#__PURE__*/React.createElement("div", {
       className: "mono",
       style: {
         fontSize: 10,
         color: "var(--success)",
         marginTop: 4
       }
-    }, I18N.t("FB_UNTIL", fin.toLocaleDateString("fr-FR")))), it.owned ? /*#__PURE__*/React.createElement("span", {
+    }, I18N.t("FB_UNTIL", fin.toLocaleDateString("fr-FR")))), localCatalog ? /*#__PURE__*/React.createElement("strong", {
+      className: "fb-shop-tag"
+    }, /*#__PURE__*/React.createElement("img", {
+      src: "assets/fb-badge.webp",
+      alt: ""
+    }), fb(it.price_sats).replace(/\.0000 FB$/, " FB")) : it.owned ? /*#__PURE__*/React.createElement("span", {
       className: "mono muted",
       style: {
         fontSize: 11,
@@ -3927,7 +4781,7 @@ function FbShopPanel() {
       disabled: achat !== null || info && info.fb_sats < it.price_sats,
       onClick: () => acheter(it)
     }, I18N.t("FB_BUY", fb(it.price_sats))));
-  }));
+  })));
 }
 function DepositModal({
   onClose,
@@ -3948,11 +4802,15 @@ function DepositModal({
   // part ailleurs. Elle était codée en dur ici jusqu'au 12/11/2026 : le jour où le wallet de
   // réception change, le client enverrait les joueurs vers une adresse morte et tous les
   // dépôts tomberaient en `wrong_recipient`. Sans réponse du serveur : rien plutôt que faux.
-  const [fbPool, setFbPool] = useState(null);
+  const [fbPool, setFbPool] = useState(undefined);
   // Rechargée à l'ouverture de la porte FB (et au montage si elle est déjà choisie) :
   // aucune adresse n'est écrite en dur, et l'échec réseau laisse `null` → envoi bloqué.
   async function chargerAdresseFB() {
-    if (!g.wallet || !g.authToken) return;
+    if (!g.wallet || !g.authToken) {
+      setFbPool(null);
+      return;
+    }
+    setFbPool(undefined);
     try {
       const r = await fetch(`${API_URL}/fb?wallet=${encodeURIComponent(g.wallet)}`, {
         headers: {
@@ -3969,6 +4827,8 @@ function DepositModal({
     if (isFB) chargerAdresseFB();
   }, [isFB]);
   const pool = isFB ? fbPool : FA_DEPOSIT_ADDRESS;
+  const tx = txid.trim().toLowerCase();
+  const validTxid = /^[0-9a-f]{64}$/.test(tx);
   function chooseAsset(next) {
     if (busy || asset === next) return;
     setAsset(next);
@@ -3976,9 +4836,8 @@ function DepositModal({
     if (next === "fb") chargerAdresseFB();
   }
   async function go() {
-    if (busy || !asset) return;
-    const tx = txid.trim().toLowerCase();
-    if (!/^[0-9a-f]{64}$/.test(tx)) {
+    if (busy || !asset || !pool) return;
+    if (!validTxid) {
       toast(I18N.t("WL_DEP_TXID_INVALID"), "bad");
       return;
     }
@@ -4044,105 +4903,72 @@ function DepositModal({
   }
   return /*#__PURE__*/React.createElement(Modal, {
     onClose: onClose,
-    accent: "var(--elec)"
-  }, /*#__PURE__*/React.createElement("div", {
-    className: "eyebrow",
-    style: {
-      color: "var(--elec)"
-    }
-  }, I18N.t("WL_DEPOSIT")), /*#__PURE__*/React.createElement("div", {
-    className: "h2",
-    style: {
-      margin: "4px 0 10px"
-    }
-  }, I18N.t("WL_DEP_CHOOSE")), /*#__PURE__*/React.createElement("div", {
+    accent: "var(--elec)",
+    className: "wallet-transfer wallet-transfer-deposit",
+    titleId: "wallet-deposit-title",
+    closeLabel: I18N.t("CLOSE")
+  }, /*#__PURE__*/React.createElement("header", {
+    className: "wallet-transfer-heading"
+  }, /*#__PURE__*/React.createElement("span", {
+    className: "wallet-transfer-kicker"
+  }, I18N.t("WL_DEPOSIT")), /*#__PURE__*/React.createElement("h2", {
+    id: "wallet-deposit-title"
+  }, I18N.t("WL_DEP_CHOOSE"))), /*#__PURE__*/React.createElement("div", {
+    className: "wallet-transfer-choices",
     role: "group",
-    "aria-label": I18N.t("WL_DEP_CHOOSE"),
-    style: {
-      display: "flex",
-      flexDirection: "column",
-      gap: 8,
-      marginBottom: 16
-    }
+    "aria-label": I18N.t("WL_DEP_CHOOSE")
   }, /*#__PURE__*/React.createElement("button", {
     type: "button",
-    className: `btn block ${asset === "fa" ? "btn-elec" : ""}`,
+    className: "wallet-transfer-choice",
+    "data-asset": "fa",
     "aria-pressed": asset === "fa",
     disabled: busy,
     onClick: () => chooseAsset("fa")
-  }, I18N.t("WL_DEP_FA")), /*#__PURE__*/React.createElement("button", {
+  }, /*#__PURE__*/React.createElement("img", {
+    src: window.FA_ASSET_URL("assets/fa-badge.webp"),
+    alt: ""
+  }), I18N.t("WL_DEP_FA")), /*#__PURE__*/React.createElement("button", {
     type: "button",
-    className: `btn block ${isFB ? "btn-elec" : ""}`,
+    className: "wallet-transfer-choice",
+    "data-asset": "fb",
     "aria-pressed": isFB,
     disabled: busy,
     onClick: () => chooseAsset("fb")
-  }, I18N.t("WL_DEP_FB"))), asset && /*#__PURE__*/React.createElement(React.Fragment, null, /*#__PURE__*/React.createElement("div", {
-    className: "h2",
-    style: {
-      margin: "4px 0 10px"
-    }
-  }, isFB ? I18N.t("WL_DEP_FB") : I18N.t("WL_DEP_FA")), /*#__PURE__*/React.createElement("div", {
-    className: "muted mono",
-    style: {
-      fontSize: 12,
-      lineHeight: 1.5,
-      marginBottom: 12
-    }
-  }, isFB ? I18N.t("FB_DEP_INFO") : I18N.t("WL_DEP_INFO")), /*#__PURE__*/React.createElement("div", {
-    className: "mono",
-    style: {
-      fontSize: 12,
-      lineHeight: 1.5,
-      marginBottom: 16,
-      color: "var(--elec)",
-      background: "rgba(0,0,0,0.25)",
-      border: "1px solid var(--elec)",
-      borderRadius: 6,
-      padding: "10px 12px"
-    }
+  }, /*#__PURE__*/React.createElement("img", {
+    src: window.FA_ASSET_URL("assets/fb-badge.webp"),
+    alt: ""
+  }), I18N.t("WL_DEP_FB"))), asset && /*#__PURE__*/React.createElement("section", {
+    className: "wallet-transfer-body",
+    "data-asset": asset
+  }, /*#__PURE__*/React.createElement("p", {
+    className: "wallet-transfer-copy"
+  }, isFB ? I18N.t("FB_DEP_INFO") : I18N.t("WL_DEP_INFO")), /*#__PURE__*/React.createElement("p", {
+    className: "wallet-transfer-note"
   }, isFB ? I18N.t("FB_DEP_CONFIRMS") : I18N.t("WL_DEP_CONFIRMS")), /*#__PURE__*/React.createElement("div", {
-    className: "panel oct",
-    style: {
-      border: "1px solid var(--line)",
-      padding: "12px 14px",
-      marginBottom: 16
-    }
+    className: "wallet-transfer-receipt"
   }, /*#__PURE__*/React.createElement("div", {
-    className: "flex between center",
-    style: {
-      gap: 10,
-      flexWrap: "wrap"
-    }
-  }, /*#__PURE__*/React.createElement("span", {
-    className: "mono muted",
-    style: {
-      fontSize: 12
-    }
-  }, isFB ? I18N.t("FB_DEP_ADDRESS") : I18N.t("WL_REWARD_POOL")), pool ? /*#__PURE__*/React.createElement(CopyAddr, {
+    className: "wallet-transfer-receipt-head"
+  }, /*#__PURE__*/React.createElement("strong", null, isFB ? I18N.t("FB_DEP_ADDRESS") : I18N.t("WL_REWARD_POOL")), pool ? /*#__PURE__*/React.createElement(CopyAddr, {
     addr: pool
-  }) : null), /*#__PURE__*/React.createElement("div", {
-    className: "mono",
-    style: {
-      fontSize: 12,
-      overflowWrap: "anywhere",
-      marginTop: 8
-    }
-  }, pool || "…")), /*#__PURE__*/React.createElement("input", {
+  }) : null), pool ? /*#__PURE__*/React.createElement("code", null, pool) : /*#__PURE__*/React.createElement("p", {
+    role: "status"
+  }, I18N.t(fbPool === undefined ? "WL_FB_ADDRESS_LOADING" : "WL_FB_ADDRESS_UNAVAILABLE"))), /*#__PURE__*/React.createElement("div", {
+    className: "wallet-transfer-input"
+  }, /*#__PURE__*/React.createElement("label", {
+    htmlFor: "wallet-deposit-txid"
+  }, I18N.t("WL_DEP_TXID")), /*#__PURE__*/React.createElement("input", {
+    id: "wallet-deposit-txid",
     className: "field",
-    style: {
-      fontSize: 12
-    },
-    disabled: busy,
+    disabled: busy || !pool,
     "aria-label": I18N.t("WL_DEP_TXID"),
     value: txid,
-    onChange: e => setTxid(e.target.value.replace(/[^0-9a-fA-F]/g, "").slice(0, 64)),
-    placeholder: I18N.t("WL_DEP_TXID_PH")
-  }), /*#__PURE__*/React.createElement("button", {
-    className: "btn btn-elec block lg",
-    style: {
-      marginTop: 18
-    },
-    disabled: busy || !pool,
+    onChange: e => setTxid(e.target.value),
+    placeholder: I18N.t("WL_DEP_TXID_PH"),
+    spellCheck: false,
+    autoComplete: "off"
+  })), /*#__PURE__*/React.createElement("button", {
+    className: "btn wallet-transfer-submit",
+    disabled: busy || !pool || !validTxid,
     onClick: go
   }, busy ? I18N.t("WL_DEP_DETECT") : I18N.t("WL_DEP_SEND"))));
 }
@@ -4154,7 +4980,7 @@ function WithdrawModal({
     actions,
     toast
   } = useFA();
-  const [amt, setAmt] = useState("500");
+  const [amt, setAmt] = useState(String(D.ECON.WITHDRAW_MIN));
   const [busy, setBusy] = useState(false);
   const [cdMsg, setCdMsg] = useState(""); // message cooldown persistant (1 retrait / 24h)
   async function go() {
@@ -4230,62 +5056,95 @@ function WithdrawModal({
   // chemin AVANT la saisie : le pont vers l'app UniSat, où le jeu reste
   // connecté et où le retrait se signe (cf. UnisatAppBridge, account.jsx).
   const pont = window.FA_ACCOUNT.cheminLiaison(window.FA_ACCOUNT.hasProvider(), window.FA_ACCOUNT.estNavigateurMobile()) === "unisat-app";
+  const dest = window.FA_ACCOUNT.withdrawDestination(g);
+  const linked = !!window.FA_ACCOUNT.withdrawSigner(g) && !!dest;
+  const liquid = Number(g.liquid);
+  const amount = Number(amt);
+  const min = D.ECON.WITHDRAW_MIN,
+    max = D.ECON.WITHDRAW_MAX;
+  const insufficient = Number.isFinite(liquid) && liquid < min;
+  const available = linked && g.liquid != null && Number.isFinite(liquid) && !insufficient;
   return /*#__PURE__*/React.createElement(Modal, {
     onClose: onClose,
-    accent: "var(--gold)"
-  }, /*#__PURE__*/React.createElement("div", {
-    className: "eyebrow",
-    style: {
-      color: "var(--gold)"
-    }
-  }, I18N.t("WL_WITHDRAW")), /*#__PURE__*/React.createElement("div", {
-    className: "h2",
-    style: {
-      margin: "4px 0 10px"
-    }
-  }, I18N.t("WL_LIQUID"), " : ", /*#__PURE__*/React.createElement("span", {
-    className: "mono",
-    style: {
-      color: "var(--gold)"
-    }
-  }, /*#__PURE__*/React.createElement(TokenIcon, {
-    s: 14
-  }), " ", fmt(g.liquid))), pont ? /*#__PURE__*/React.createElement(UnisatAppBridge, {
+    accent: "var(--gold)",
+    className: "wallet-transfer wallet-transfer-withdraw",
+    titleId: "wallet-withdraw-title",
+    closeLabel: I18N.t("CLOSE")
+  }, /*#__PURE__*/React.createElement("header", {
+    className: "wallet-transfer-heading"
+  }, /*#__PURE__*/React.createElement("span", {
+    className: "wallet-transfer-kicker"
+  }, I18N.t("DA_VAULT")), /*#__PURE__*/React.createElement("h2", {
+    id: "wallet-withdraw-title"
+  }, I18N.t("WL_WITHDRAW"))), /*#__PURE__*/React.createElement("div", {
+    className: "wallet-transfer-liquid"
+  }, /*#__PURE__*/React.createElement("span", null, I18N.t("WL_LIQUID")), /*#__PURE__*/React.createElement("strong", null, /*#__PURE__*/React.createElement(TokenIcon, {
+    s: 21
+  }), " ", g.liquid != null && Number.isFinite(liquid) ? fmt(liquid) : "—", " ", /*#__PURE__*/React.createElement("small", null, "FA"))), pont && available ? /*#__PURE__*/React.createElement(UnisatAppBridge, {
     mode: "withdraw"
-  }) : /*#__PURE__*/React.createElement(React.Fragment, null, /*#__PURE__*/React.createElement("div", {
-    className: "muted mono",
-    style: {
-      fontSize: 12,
-      lineHeight: 1.5,
-      marginBottom: 16
-    }
-  }, I18N.t("WL_WD_INFO")), cdMsg && /*#__PURE__*/React.createElement("div", {
-    className: "mono",
-    style: {
-      fontSize: 12,
-      lineHeight: 1.4,
-      marginBottom: 12,
-      padding: "8px 10px",
-      borderRadius: 8,
-      background: "rgba(255,90,90,0.12)",
-      color: "var(--alert)"
-    }
-  }, "\u23F3 ", cdMsg), /*#__PURE__*/React.createElement("input", {
+  }) : /*#__PURE__*/React.createElement("div", {
+    className: "wallet-transfer-body"
+  }, /*#__PURE__*/React.createElement("p", {
+    className: "wallet-transfer-copy"
+  }, I18N.t("WL_WD_INFO")), /*#__PURE__*/React.createElement("div", {
+    className: "wallet-transfer-receipt"
+  }, /*#__PURE__*/React.createElement("div", {
+    className: "wallet-transfer-receipt-head"
+  }, /*#__PURE__*/React.createElement("strong", null, I18N.t("WL_WD_DEST")), linked && /*#__PURE__*/React.createElement(CopyAddr, {
+    addr: dest
+  })), linked ? /*#__PURE__*/React.createElement("code", null, dest) : /*#__PURE__*/React.createElement("p", null, I18N.t("WL_WD_DEST_NONE"))), linked && insufficient && /*#__PURE__*/React.createElement("p", {
+    className: "wallet-transfer-note",
+    role: "status"
+  }, I18N.t("WL_WD_MIN_LIQUID", fmt(min))), cdMsg && /*#__PURE__*/React.createElement("p", {
+    className: "wallet-transfer-note wallet-transfer-error",
+    role: "status"
+  }, cdMsg), /*#__PURE__*/React.createElement("div", {
+    className: "wallet-transfer-input"
+  }, /*#__PURE__*/React.createElement("label", {
+    htmlFor: "wallet-withdraw-amount"
+  }, I18N.t("WL_WD_AMOUNT_FA")), /*#__PURE__*/React.createElement("input", {
+    id: "wallet-withdraw-amount",
     className: "field",
+    inputMode: "numeric",
     value: amt,
+    disabled: !available || busy,
     onChange: e => setAmt(e.target.value.replace(/[^0-9]/g, "")),
-    placeholder: "500"
-  }), /*#__PURE__*/React.createElement("button", {
-    className: "btn btn-gold block lg",
-    style: {
-      marginTop: 18
-    },
-    disabled: busy,
+    placeholder: String(min)
+  })), /*#__PURE__*/React.createElement("button", {
+    className: "btn wallet-transfer-submit",
+    disabled: busy || !available || !Number.isFinite(amount) || amount < min || amount > max || amount > liquid,
     onClick: go
   }, busy ? I18N.t("WL_WD_PROC") : I18N.t("WL_WD_SEND"))));
 }
 
 /* ---------------- PERSO / VANITY ---------------- */
+function ProfileInsigniaHead({
+  kind,
+  heading,
+  children
+}) {
+  const paths = {
+    title: "M12 2 21 7v10l-9 5-9-5V7Z M8 8h8m-4 0v8m-3 0h6",
+    loyalty: "m12 2 8 4v8l-8 8-8-8V6Z M12 6l1.4 3.6L17 11l-3.6 1.4L12 16l-1.4-3.6L7 11l3.6-1.4Z",
+    liquidity: "M12 2 4 7v10l8 5 8-5V7Z M12 6c2 3 4 5 4 7a4 4 0 0 1-8 0c0-2 2-4 4-7Z",
+    link: "m9 11 4-4a4 4 0 0 1 6 6l-2 2m-2-2-4 4a4 4 0 0 1-6-6l2-2m2 6 6-6"
+  };
+  return /*#__PURE__*/React.createElement("header", {
+    className: "profile-insignia-head"
+  }, /*#__PURE__*/React.createElement("span", {
+    className: "profile-insignia-sigil",
+    "aria-hidden": "true"
+  }, /*#__PURE__*/React.createElement("svg", {
+    viewBox: "0 0 24 24",
+    fill: "none",
+    stroke: "currentColor",
+    strokeWidth: "1.45",
+    strokeLinecap: "round",
+    strokeLinejoin: "round"
+  }, /*#__PURE__*/React.createElement("path", {
+    d: paths[kind]
+  }))), /*#__PURE__*/React.createElement("h2", null, heading), children);
+}
 function Perso() {
   const {
     g,
@@ -4294,10 +5153,13 @@ function Perso() {
   } = useFA();
   const [tab, setTab] = useState("rename");
   const [sel, setSel] = useState(null);
+  const selectedEntity = g.roster.find(b => b.id === sel);
   const [name, setName] = useState("");
+  const [renameStatus, setRenameStatus] = useState(null);
   const [title, setTitle] = useState(g.playerTitle || "");
   const [busy, setBusy] = useState(false);
   const [lpBusy, setLpBusy] = useState(false);
+  const loyaltyDays = Math.max(0, Math.min(360, Number(g.holderDays) || 0));
   // Payer un titre alors qu'un nom ordinal .fb est affiché : confirmation avant le débit
   // (un seul nom s'affiche — le nom ordinal est retiré par le serveur).
   const [confirmTitre, setConfirmTitre] = useState(false);
@@ -4323,15 +5185,22 @@ function Perso() {
     doLpRefresh(true);
   }, []);
   async function doRename() {
-    if (!sel || !name.trim() || busy) return;
+    if (!selectedEntity || !name.trim() || busy) return;
     setBusy(true);
+    setRenameStatus(null);
     const r = await actions.rename(sel, name.trim().slice(0, 24));
     setBusy(false);
     if (!r.ok) {
-      toast(I18N.localizeServerError(r.reason), "bad");
+      setRenameStatus({
+        error: true,
+        text: I18N.localizeServerError(r.reason)
+      });
       return;
     }
-    toast(I18N.t("PE_RENAMED"), "good");
+    setRenameStatus({
+      error: false,
+      text: I18N.t("PE_RENAMED")
+    });
     setName("");
   }
   async function doTitle(sansAvertissement) {
@@ -4354,210 +5223,205 @@ function Perso() {
     toast(I18N.t("PE_TITLE_SET"), "good");
   }
   return /*#__PURE__*/React.createElement("div", {
-    className: "container"
-  }, /*#__PURE__*/React.createElement(SectionHead, {
-    eyebrow: "VANITY SINK",
-    title: I18N.t("PE_TITLE")
-  }), /*#__PURE__*/React.createElement("div", {
-    className: "subtabs"
+    className: "account-profile-layout profile-workspace"
+  }, /*#__PURE__*/React.createElement(window.DesignIdentity, null), /*#__PURE__*/React.createElement("section", {
+    className: "card account-personalize"
+  }, /*#__PURE__*/React.createElement("div", {
+    className: "subtabs profile-switch"
   }, /*#__PURE__*/React.createElement("button", {
+    type: "button",
     className: cx("subtab", tab === "rename" && "on"),
-    style: {
-      "--c": "var(--elec)"
-    },
+    "aria-pressed": tab === "rename",
     onClick: () => setTab("rename")
   }, I18N.t("PE_RENAME")), /*#__PURE__*/React.createElement("button", {
+    type: "button",
     className: cx("subtab", tab === "title" && "on"),
-    style: {
-      "--c": "var(--fire)"
-    },
+    "aria-pressed": tab === "title",
     onClick: () => setTab("title")
-  }, I18N.t("PE_TITLE_TAB"))), tab === "rename" ? /*#__PURE__*/React.createElement("div", null, /*#__PURE__*/React.createElement("div", {
-    className: "flex gap12 center wrap",
-    style: {
-      marginBottom: 16
+  }, I18N.t("PE_TITLE_TAB"))), tab === "rename" ? /*#__PURE__*/React.createElement("div", {
+    className: "profile-rename"
+  }, /*#__PURE__*/React.createElement("div", {
+    className: "profile-picker-head"
+  }, /*#__PURE__*/React.createElement("h2", null, I18N.t("PE_PICK")), /*#__PURE__*/React.createElement("span", null, g.roster.length)), /*#__PURE__*/React.createElement("div", {
+    className: "profile-roster",
+    role: "group",
+    "aria-label": I18N.t("PE_PICK")
+  }, g.roster.map(b => {
+    const chosen = sel === b.id;
+    const art = window.NewInterface?.entityCardArt(b) || D.artFor(b);
+    return /*#__PURE__*/React.createElement("button", {
+      key: b.id,
+      type: "button",
+      className: "profile-entity",
+      "aria-pressed": chosen,
+      disabled: busy,
+      onClick: () => {
+        setSel(chosen ? null : b.id);
+        setRenameStatus(null);
+      },
+      style: {
+        "--profile-entity-accent": D.RARITY_COLORS[b.rarity]
+      }
+    }, /*#__PURE__*/React.createElement("span", {
+      className: "profile-entity-art"
+    }, /*#__PURE__*/React.createElement("img", {
+      src: art,
+      alt: "",
+      loading: "lazy",
+      decoding: "async",
+      draggable: "false",
+      onError: e => {
+        const fallback = D.ART[b.image_key];
+        if (fallback && !e.currentTarget.dataset.fb) {
+          e.currentTarget.dataset.fb = "1";
+          e.currentTarget.src = fallback;
+        }
+      }
+    })), /*#__PURE__*/React.createElement("span", {
+      className: "profile-entity-info"
+    }, /*#__PURE__*/React.createElement("strong", null, D.displayName(b)), /*#__PURE__*/React.createElement("small", null, I18N.t(b.rarity), b.rank && /*#__PURE__*/React.createElement(React.Fragment, null, " \xB7 ", I18N.t("FG_RANK"), " ", b.rank))), /*#__PURE__*/React.createElement("span", {
+      className: "profile-entity-mark",
+      "aria-hidden": "true"
+    }, chosen ? "✓" : "+"));
+  })), /*#__PURE__*/React.createElement("form", {
+    className: "profile-name-form",
+    onSubmit: e => {
+      e.preventDefault();
+      doRename();
     }
-  }, /*#__PURE__*/React.createElement("input", {
+  }, /*#__PURE__*/React.createElement("div", {
+    className: "profile-name-selection",
+    "aria-live": "polite"
+  }, selectedEntity && /*#__PURE__*/React.createElement("p", {
+    className: "profile-name-chosen"
+  }, D.displayName(selectedEntity))), /*#__PURE__*/React.createElement("label", {
+    htmlFor: "profile-new-entity-name"
+  }, I18N.t("PE_NEW_NAME")), /*#__PURE__*/React.createElement("div", null, /*#__PURE__*/React.createElement("input", {
+    id: "profile-new-entity-name",
     className: "field",
-    style: {
-      flex: 1,
-      minWidth: 200
-    },
     maxLength: 24,
     value: name,
-    onChange: e => setName(e.target.value),
-    placeholder: I18N.t("PE_NEW_NAME")
+    "aria-invalid": renameStatus?.error || undefined,
+    "aria-describedby": renameStatus ? "profile-rename-status" : undefined,
+    onChange: e => {
+      setName(e.target.value);
+      setRenameStatus(null);
+    },
+    disabled: busy
   }), /*#__PURE__*/React.createElement("button", {
+    type: "submit",
     className: "btn btn-elec",
-    disabled: !sel || !name.trim() || busy,
-    onClick: doRename
+    disabled: !selectedEntity || !name.trim() || busy
   }, busy ? "…" : /*#__PURE__*/React.createElement(FaText, {
     text: I18N.t("PE_RENAME_BTN", D.ECON.VANITY_RENAME)
-  }))), !sel && /*#__PURE__*/React.createElement("div", {
-    className: "mono muted",
-    style: {
-      fontSize: 12,
-      marginBottom: 12
+  }))), renameStatus && /*#__PURE__*/React.createElement("p", {
+    id: "profile-rename-status",
+    className: "profile-rename-status",
+    role: renameStatus.error ? "alert" : "status",
+    "data-error": renameStatus.error
+  }, renameStatus.text))) : /*#__PURE__*/React.createElement("div", {
+    className: "profile-title-grid"
+  }, /*#__PURE__*/React.createElement("form", {
+    className: "profile-insignia profile-title-form",
+    onSubmit: e => {
+      e.preventDefault();
+      doTitle();
     }
-  }, I18N.t("PE_PICK")), /*#__PURE__*/React.createElement("div", {
-    className: "grid-cards"
-  }, g.roster.map(b => /*#__PURE__*/React.createElement(CreatureCard, {
-    key: b.id,
-    beast: b,
-    selectable: true,
-    selected: sel === b.id,
-    onClick: () => setSel(sel === b.id ? null : b.id)
-  })))) : /*#__PURE__*/React.createElement("div", {
-    style: {
-      maxWidth: 520
-    }
+  }, /*#__PURE__*/React.createElement(ProfileInsigniaHead, {
+    kind: "title",
+    heading: I18N.t("PE_TITLE_TAB")
+  }), /*#__PURE__*/React.createElement("div", {
+    className: "profile-title-fields"
   }, /*#__PURE__*/React.createElement("div", {
-    className: "panel oct",
-    style: {
-      border: "1px solid var(--line)",
-      padding: 22
-    }
+    className: "profile-title-input"
   }, /*#__PURE__*/React.createElement("div", {
-    className: "mono muted",
-    style: {
-      fontSize: 12,
-      marginBottom: 10
-    }
-  }, I18N.t("PE_NEW_TITLE")), /*#__PURE__*/React.createElement("input", {
+    className: "profile-title-label"
+  }, /*#__PURE__*/React.createElement("label", {
+    htmlFor: "profile-new-title"
+  }, I18N.t("PE_NEW_TITLE")), /*#__PURE__*/React.createElement("span", {
+    "aria-hidden": "true"
+  }, title.length, "/32")), /*#__PURE__*/React.createElement("input", {
+    id: "profile-new-title",
     className: "field",
     maxLength: 32,
     value: title,
     onChange: e => setTitle(e.target.value),
-    placeholder: "Whale \xB7 Diamond Hands \xB7 \u2026"
-  }), /*#__PURE__*/React.createElement("button", {
-    className: "btn btn-fire block",
-    style: {
-      marginTop: 16
-    },
-    disabled: !title.trim() || busy,
-    onClick: () => doTitle()
-  }, busy ? "…" : /*#__PURE__*/React.createElement(FaText, {
-    text: I18N.t("PE_TITLE_BTN", D.ECON.VANITY_TITLE)
-  }))), /*#__PURE__*/React.createElement("div", {
-    className: "panel oct",
-    style: {
-      border: "1px solid var(--line)",
-      padding: 20,
-      marginTop: 16
-    }
-  }, /*#__PURE__*/React.createElement("div", {
-    className: "flex between center"
+    disabled: busy
+  })), /*#__PURE__*/React.createElement("button", {
+    type: "submit",
+    className: "btn profile-title-confirm",
+    disabled: !title.trim() || busy
+  }, busy ? "…" : /*#__PURE__*/React.createElement(React.Fragment, null, /*#__PURE__*/React.createElement(TokenIcon, {
+    s: 16
+  }), " ", I18N.t("PE_TITLE_BTN", fmt(D.ECON.VANITY_TITLE)))))), /*#__PURE__*/React.createElement("section", {
+    className: "profile-insignia profile-loyalty"
+  }, /*#__PURE__*/React.createElement(ProfileInsigniaHead, {
+    kind: "loyalty",
+    heading: I18N.t("PE_BADGE")
   }, /*#__PURE__*/React.createElement("span", {
-    className: "h2",
-    style: {
-      fontSize: 15,
-      color: g.holderDays >= 360 ? "var(--fire)" : "var(--text)"
-    }
-  }, "\u2726 ", I18N.t("PE_BADGE")), /*#__PURE__*/React.createElement("span", {
-    className: "pill"
-  }, Math.min(360, g.holderDays), "/360")), /*#__PURE__*/React.createElement("div", {
-    className: "muted",
-    style: {
-      fontSize: 11,
-      marginTop: 8,
-      lineHeight: 1.4,
-      fontStyle: "italic"
-    }
-  }, I18N.t("PE_BADGE_HINT")), /*#__PURE__*/React.createElement("div", {
-    className: "muted mono",
-    style: {
-      fontSize: 12,
-      marginTop: 8
-    }
-  }, I18N.t("PE_BADGE_DESC", g.holderDays)), /*#__PURE__*/React.createElement(Bar, {
-    frac: g.holderDays / 360,
-    kind: "xp",
-    className: ""
-  })), /*#__PURE__*/React.createElement("div", {
-    className: "panel oct",
-    style: {
-      border: "1px solid var(--line)",
-      padding: 20,
-      marginTop: 16
-    }
-  }, /*#__PURE__*/React.createElement("div", {
-    className: "flex between center"
-  }, /*#__PURE__*/React.createElement("span", {
-    className: "h2",
-    style: {
-      fontSize: 15
-    }
-  }, "\uD83D\uDCA7 ", I18N.t("LP_PANEL_TITLE")), g.lpTier ? /*#__PURE__*/React.createElement("span", {
-    className: "pill",
-    style: {
-      display: "inline-flex",
-      alignItems: "center",
-      gap: 6,
-      color: "var(--elec)"
-    }
+    className: "profile-insignia-value"
+  }, loyaltyDays, /*#__PURE__*/React.createElement("small", null, "/360"))), /*#__PURE__*/React.createElement("p", {
+    className: "profile-insignia-detail"
+  }, I18N.t("PE_BADGE_THRESHOLD")), /*#__PURE__*/React.createElement("div", {
+    className: "profile-loyalty-meter",
+    role: "progressbar",
+    "aria-label": I18N.t("PE_BADGE"),
+    "aria-valuemin": 0,
+    "aria-valuemax": 360,
+    "aria-valuenow": loyaltyDays
+  }, /*#__PURE__*/React.createElement(Bar, {
+    frac: loyaltyDays / 360,
+    kind: "xp"
+  })), /*#__PURE__*/React.createElement("p", {
+    className: "profile-insignia-copy"
+  }, I18N.t("PE_BADGE_HINT"))), /*#__PURE__*/React.createElement("section", {
+    className: "profile-insignia profile-liquidity",
+    "aria-busy": lpBusy
+  }, /*#__PURE__*/React.createElement(ProfileInsigniaHead, {
+    kind: "liquidity",
+    heading: I18N.t("LP_PANEL_TITLE")
+  }), g.lpTier && /*#__PURE__*/React.createElement("div", {
+    className: "profile-lp-tier"
   }, /*#__PURE__*/React.createElement(LpBadge, {
     tier: g.lpTier,
     fa: g.lpFa,
-    size: 18
-  }), I18N.t(g.lpTier === "G2" ? "LP_TIER_G2" : "LP_TIER_G1")) : /*#__PURE__*/React.createElement("span", {
-    className: "pill"
-  }, "\u2014")), /*#__PURE__*/React.createElement("div", {
-    className: "muted",
-    style: {
-      fontSize: 11,
-      marginTop: 8,
-      lineHeight: 1.4
-    }
-  }, I18N.t("LP_PANEL_HINT")), g.lpFa != null && /*#__PURE__*/React.createElement("div", {
-    className: "muted mono",
-    style: {
-      fontSize: 12,
-      marginTop: 8
-    }
+    size: 22
+  }), I18N.t(g.lpTier === "G2" ? "LP_TIER_G2" : "LP_TIER_G1")), g.lpFa != null && /*#__PURE__*/React.createElement("p", {
+    className: "profile-lp-amount"
   }, /*#__PURE__*/React.createElement(TokenIcon, {
-    s: 13
-  }), " ", fmt(g.lpFa)), !g.lpTier && /*#__PURE__*/React.createElement("div", {
-    className: "muted mono",
-    style: {
-      fontSize: 11,
-      marginTop: 8
-    }
-  }, I18N.t("LP_STATUS_NONE")), /*#__PURE__*/React.createElement("div", {
-    className: "muted mono",
-    style: {
-      fontSize: 10,
-      marginTop: 8,
-      lineHeight: 1.5
-    }
-  }, I18N.t("LP_SWEEP_HINT")), /*#__PURE__*/React.createElement("button", {
-    className: "btn btn-elec block",
-    style: {
-      marginTop: 12
-    },
+    s: 16
+  }), " ", fmt(g.lpFa), " ", /*#__PURE__*/React.createElement("small", null, "FA")), !g.lpTier && /*#__PURE__*/React.createElement("p", {
+    className: "profile-insignia-detail"
+  }, I18N.t("LP_STATUS_NONE")), /*#__PURE__*/React.createElement("details", {
+    className: "profile-lp-guide"
+  }, /*#__PURE__*/React.createElement("summary", null, I18N.t("PE_LP_REQUIREMENTS")), /*#__PURE__*/React.createElement("p", {
+    className: "profile-insignia-copy"
+  }, I18N.t("LP_PANEL_HINT"))), /*#__PURE__*/React.createElement("div", {
+    className: "profile-lp-actions"
+  }, /*#__PURE__*/React.createElement("button", {
+    type: "button",
+    className: "btn profile-lp-refresh",
     disabled: lpBusy,
     onClick: () => doLpRefresh(false)
-  }, lpBusy ? "…" : "↻ " + I18N.t("LP_REFRESH_BTN"))), /*#__PURE__*/React.createElement("div", {
-    className: "panel oct",
-    style: {
-      border: "1px solid var(--line)",
-      padding: 20,
-      marginTop: 16
-    }
-  }, /*#__PURE__*/React.createElement("div", {
-    className: "flex between center"
+  }, /*#__PURE__*/React.createElement("svg", {
+    viewBox: "0 0 24 24",
+    "aria-hidden": "true",
+    fill: "none",
+    stroke: "currentColor",
+    strokeWidth: "1.8"
+  }, /*#__PURE__*/React.createElement("path", {
+    d: "M20 7v5h-5M4 17v-5h5m11 0a8 8 0 0 0-14-5M4 12a8 8 0 0 0 14 5"
+  })), I18N.t("LP_REFRESH_BTN")), /*#__PURE__*/React.createElement("p", {
+    className: "profile-insignia-copy"
+  }, I18N.t("LP_SWEEP_HINT")))), /*#__PURE__*/React.createElement("section", {
+    className: "profile-insignia profile-link-points"
+  }, /*#__PURE__*/React.createElement(ProfileInsigniaHead, {
+    kind: "link",
+    heading: I18N.t("CHAMP_POINTS")
   }, /*#__PURE__*/React.createElement("span", {
-    className: "h2"
-  }, "\uD83D\uDD17 ", I18N.t("CHAMP_POINTS")), /*#__PURE__*/React.createElement("span", {
-    className: "pill",
-    style: {
-      color: "var(--elec)"
-    }
-  }, g.championPoints)), /*#__PURE__*/React.createElement("div", {
-    className: "muted mono",
-    style: {
-      fontSize: 11,
-      marginTop: 6
-    }
+    className: "profile-insignia-value"
+  }, fmt(g.championPoints || 0))), /*#__PURE__*/React.createElement("p", {
+    className: "profile-insignia-copy"
   }, I18N.t("CHAMP_POINTS_DESC"))), /*#__PURE__*/React.createElement(QuizPrestige, null)), confirmTitre && /*#__PURE__*/React.createElement(Modal, {
     onClose: () => setConfirmTitre(false),
     accent: "var(--fire)"
@@ -4590,7 +5454,7 @@ function Perso() {
   }, I18N.t("PE_TITLE_REPLACE_ORDINAL_BTN", D.ECON.VANITY_TITLE)), /*#__PURE__*/React.createElement("button", {
     className: "btn ghost",
     onClick: () => setConfirmTitre(false)
-  }, I18N.t("OP_ORDINAL_REPLACE_CANCEL")))));
+  }, I18N.t("OP_ORDINAL_REPLACE_CANCEL"))))));
 }
 
 /* ---------------- OPTIONS ---------------- */
@@ -4654,19 +5518,10 @@ function DeviceLinkPanel() {
   if (!g.authToken) return null;
   const svg = link && window.FA_DEVICE_LINK ? window.FA_DEVICE_LINK.svgQr(window.FA_DEVICE_LINK.linkUrl(window.location.origin, link.code)) : null;
   return /*#__PURE__*/React.createElement("div", {
-    className: "panel oct",
-    style: {
-      border: "1px solid var(--line)",
-      padding: 20,
-      marginBottom: 16
-    }
-  }, /*#__PURE__*/React.createElement("div", {
-    className: "eyebrow",
-    style: {
-      color: "var(--elec)",
-      marginBottom: 8
-    }
-  }, "\uD83D\uDCF1 ", I18N.t("OP_DEVLINK_TITLE")), /*#__PURE__*/React.createElement("div", {
+    className: "options-module options-device"
+  }, /*#__PURE__*/React.createElement("h2", {
+    className: "options-module-title"
+  }, I18N.t("OP_DEVLINK_TITLE")), /*#__PURE__*/React.createElement("div", {
     className: "mono",
     style: {
       fontSize: 11,
@@ -4792,25 +5647,11 @@ function Options() {
   const q = query.trim().toLowerCase();
   const filtered = q ? found.filter(ins => ins.name.toLowerCase().includes(q)) : found;
   return /*#__PURE__*/React.createElement("div", {
-    className: "container",
-    style: {
-      maxWidth: 560
-    }
-  }, /*#__PURE__*/React.createElement(SectionHead, {
-    title: I18N.t("OP_TITLE")
-  }), /*#__PURE__*/React.createElement("div", {
-    className: "panel oct",
-    style: {
-      border: "1px solid var(--line)",
-      padding: 20,
-      marginBottom: 16
-    }
+    className: "container options-console"
   }, /*#__PURE__*/React.createElement("div", {
-    className: "eyebrow",
-    style: {
-      color: "var(--fire)",
-      marginBottom: 12
-    }
+    className: "options-module options-identity"
+  }, /*#__PURE__*/React.createElement("h2", {
+    className: "options-module-title"
   }, I18N.t("OP_PROFILE")), /*#__PURE__*/React.createElement("div", {
     className: "flex between center",
     style: {
@@ -5045,13 +5886,10 @@ function Options() {
       color: "var(--text-dim)"
     }
   }, "v", window.FA_ASSET_V || "?"))), /*#__PURE__*/React.createElement(DeviceLinkPanel, null), g.wallet && /*#__PURE__*/React.createElement("div", {
-    className: "panel oct",
-    style: {
-      border: "1px solid var(--line)",
-      padding: 20,
-      marginBottom: 16
-    }
-  }, /*#__PURE__*/React.createElement("div", {
+    className: "options-module options-invite"
+  }, /*#__PURE__*/React.createElement("h2", {
+    className: "options-module-title"
+  }, I18N.t("OP_REFERRAL_BTN")), /*#__PURE__*/React.createElement("div", {
     className: "flex between center",
     style: {
       gap: 14
@@ -5069,32 +5907,32 @@ function Options() {
     },
     onClick: () => actions.setView("parrainage")
   }, "\u25C8 ", I18N.t("OP_REFERRAL_BTN")))), /*#__PURE__*/React.createElement("div", {
-    className: "panel oct",
-    style: {
-      border: "1px solid var(--line)",
-      padding: 22,
-      display: "flex",
-      flexDirection: "column",
-      gap: 20
-    }
-  }, /*#__PURE__*/React.createElement(Row, {
+    className: "options-module options-preferences"
+  }, /*#__PURE__*/React.createElement("h2", {
+    className: "options-module-title"
+  }, I18N.t("OP_PREFERENCES")), /*#__PURE__*/React.createElement(Row, {
     label: I18N.t("OP_LANG")
   }, /*#__PURE__*/React.createElement("div", {
     className: "lang-switch"
   }, langs.map(([code, lbl]) => /*#__PURE__*/React.createElement("button", {
     key: code,
     className: g.lang === code ? "on" : "",
+    "aria-pressed": g.lang === code,
     onClick: () => actions.setLang(code)
   }, lbl)))), /*#__PURE__*/React.createElement(Row, {
     label: I18N.t("OP_SOUND")
   }, /*#__PURE__*/React.createElement(Toggle, {
+    label: I18N.t("OP_SOUND"),
     on: g.options.sound,
     onClick: () => actions.setOption("sound", !g.options.sound)
+  })), /*#__PURE__*/React.createElement(Row, {
+    label: I18N.t("NI_FIXED")
+  }, /*#__PURE__*/React.createElement(Toggle, {
+    label: I18N.t("NI_FIXED"),
+    on: !!g.options.reducedMotion,
+    onClick: () => actions.setOption("reducedMotion", !g.options.reducedMotion)
   }))), /*#__PURE__*/React.createElement("div", {
-    className: "flex gap12",
-    style: {
-      marginTop: 18
-    }
+    className: "options-exit"
   }, /*#__PURE__*/React.createElement("button", {
     className: "btn ghost",
     style: {
@@ -5178,10 +6016,7 @@ function Row({
   children
 }) {
   return /*#__PURE__*/React.createElement("div", {
-    className: "flex between center",
-    style: {
-      gap: 16
-    }
+    className: "options-pref-row"
   }, /*#__PURE__*/React.createElement("span", {
     className: "mono",
     style: {
@@ -5191,31 +6026,19 @@ function Row({
   }, label), children);
 }
 function Toggle({
+  label,
   on,
   onClick
 }) {
-  return /*#__PURE__*/React.createElement("span", {
-    onClick: onClick,
-    style: {
-      cursor: "pointer",
-      width: 46,
-      height: 24,
-      background: on ? "var(--elec)" : "#1a2238",
-      position: "relative",
-      borderRadius: 12,
-      transition: "background .2s"
-    }
+  return /*#__PURE__*/React.createElement("button", {
+    type: "button",
+    className: "options-toggle",
+    role: "switch",
+    "aria-label": label,
+    "aria-checked": !!on,
+    onClick: onClick
   }, /*#__PURE__*/React.createElement("span", {
-    style: {
-      position: "absolute",
-      top: 3,
-      left: on ? 25 : 3,
-      width: 18,
-      height: 18,
-      borderRadius: "50%",
-      background: "#fff",
-      transition: "left .2s"
-    }
+    "aria-hidden": "true"
   }));
 }
 Object.assign(window, {
@@ -5226,5 +6049,10 @@ Object.assign(window, {
   Wallet,
   Perso,
   Options
+});
+Object.assign(window, {
+  DesignRelicSlot: RelicSlot,
+  DesignCoreSlot: CoreSlot,
+  DesignTalentSlot: TalentSlot
 });
 })();

@@ -173,6 +173,7 @@
 
   function play(opts) {
     opts = opts || {};
+    if (window.FA_FORGE_PRESENTATION) { window.FA_FORGE_PRESENTATION.play(opts); return; }
     const done = once(typeof opts.onDone === "function" ? opts.onDone : function () {});
     try {
       const ui = window.FA_FORGE_CINE_UI;

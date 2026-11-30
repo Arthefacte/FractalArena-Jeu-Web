@@ -1,0 +1,29 @@
+# Cartes des six originaux — v454 locale
+
+**Miner, monture du FA, 22 novembre 2026.** Sur les cartes C, B, A et S, le cadre en cuivre suit les six côtés de l’écusson FA, avec une marge latérale d’environ 3 px sur les WebP de 768 × 1024. Le collage reprend le logo officiel à sa taille et à sa position d’origine. La collection, le remplacement et la galerie chargent les cartes dans `assets/original-evolutions/miner-ecusson-fa/`. Les maîtres et les comparaisons en jeu figurent dans `output/local-game/miner-ecussons-20261122`.
+
+**Miner, rang C, 22 novembre 2026.** La carte de référence est celle du 7 novembre, où Miner porte une pince au bout de son bras articulé et une foreuse de l’autre côté. Le détourage provient du maître `output/originaux-cartes-2026-11-07/final/miner-C.png`. Son masque conserve les pixels du personnage et laisse le décor transparaître entre les deux mâchoires de la pince. Les socles et les combats utilisent `assets/entities/miner-articulated/Miner.webp` en image fixe et en relief. Le masque, la géométrie et les captures en jeu sont conservés dans `output/local-game/miner-bras-articule-20261122`.
+
+**Network, écusson FA du 22 novembre 2026.** Sur les quatre cartes en pied, le biseau supérieur suit les six côtés du logo FA original. La marge mesure environ 3 pixels sur le WebP de 768 × 1024. Les maîtres corrigés et le comparatif avec le FB se trouvent dans `output/network-ecussons-fa-20261122`.
+
+**Network, règle de rang précisée le 22 novembre 2026.** Le C est l’illustration naturelle `Network Full Body.png`, celle qui a servi au détourage. Pour sa carte, le corps entier est repris directement de cette image par une réduction proportionnelle. Les évolutions commencent au B avec les renforts d’épaules et d’avant-bras. Le A étend les tresses au thorax et aux jambes. Le S reprend le personnage musclé de la première carte B en pied dans le cadre S. Les images, les contrôles de composition et la planche de cette correction sont dans `output/network-evolution-original-20261122`.
+
+**Mise à jour du 22 novembre 2026.** La fiche de Network présente l’illustration en pied avec la Terre, issue de `Downloads/fusion-arts/Network Full Body.png`. Sa copie WebP de 960 × 1280 conserve le cadrage complet. La collection et la galerie de la fiche utilisent quatre nouvelles cartes créées à partir de ce même original dans `assets/original-evolutions/network-full-body/`. Le PNG source, les images avant collage des logos et la planche comparative se trouvent dans `output/network-en-pied-20261122` à la racine du projet. Les cartes de la livraison du 7 novembre restent archivées à leurs chemins initiaux.
+
+Après la clarification explicite de l'utilisateur, **24 nouvelles cartes** ont été créées pour les six entités originales, avec une évolution visible du personnage et du cadre de C à B à A à S. La silhouette de référence de Hbit est l'original bleu en code, jamais une fusion. Miner conserve ses quatre ventilateurs et sa foreuse, Block son corps cubique, Ledger son écran au visage féminin, Network son anatomie de câbles, Genesis son masque et son processeur ambré.
+
+Les 24 illustrations ont d'abord été générées sans logos. Les fichiers FA et FB originaux ont ensuite été collés directement, sans redessin, et vérifiés pixel par pixel. Maîtres, prompts, étapes sans logos, planches comparatives et preuves : `output/originaux-cartes-2026-11-07` à la racine du workspace. Chaque maître final fait 1152 × 1536 ; les WebP clients font 768 × 1024 et restent sous 400 Kio.
+
+`FA_DATA.artFor` dirige les originaux vers `assets/original-evolutions/{TYPE}_{RANG}.webp`. Les chemins de fusion et les anciennes cartes restent préservés. Collection, fiches et galerie C/B/A/S utilisent ce résolveur. Les silhouettes de scène et leurs profils 2,5D ne sont pas remplacés par ces cartes complètes. Les règles de rang, statistiques et valeurs économiques restent identiques.
+
+Compilation et 1 397 tests client réussis. Le contrôle navigateur `tools/local-game/verify-original-evolutions.cjs` couvre les 24 cartes, les six galeries et la bascule originaux/fusions sur mobile et ordinateur ; rapports et captures dans le dossier de livraison.
+
+## Étape précédente v453
+
+Les entités originales avaient déjà leurs cartes C/B/A/S dans `assets/{HASHBYTE,MINER,LEDGER,NETWORK,BLOCK,GENESIS}_{C,B,A,S}.webp`. `NewInterface.entityCardArt` utilisait pourtant leur silhouette de scène unique. La collection et les fiches n'affichaient donc pas ces visuels et cadres de rang.
+
+Le résolveur utilise désormais `FA_DATA.artFor`, avec le repli précédent seulement si la carte n'est pas identifiable. Les styles communs `rank-card`, `rank-card-image`, `has-rank-card` présentent la carte entière sans recadrer son cadre. Les classes particulières aux fusions sont préservées. Les boutons de rang de l'aperçu fonctionnent aussi pour les six originaux ; le roster de démonstration conserve le rang demandé.
+
+Le HashByte original est la silhouette bleue faite de code : `assets/entities/HashByte.webp`, source complète `assets/HASHBYTE.webp`. Il ne reçoit aucun `fusion_art`. La provenance des 24 anciennes cartes a été comparée au regroupement du 3 novembre : toutes les empreintes étaient inchangées. Aucun dessin ni détourage n'avait été généré pendant cette étape v453. La demande suivante a explicitement autorisé la nouvelle production décrite ci-dessus.
+
+Validation : 24 cartes distinctes dans le résolveur, affichage C/B/A/S à 390 et 1440 px, fiche et galerie du HashByte original, bascule des six originaux vers les trente fusions puis retour. Cadres contenus, aucun débordement ni erreur JavaScript. Rapports, captures, sources sauvegardées et provenance dans `output/local-game/original-ranks-20261107` à la racine du workspace. Script de contrôle : `tools/local-game/verify-original-rank-cards.cjs`.

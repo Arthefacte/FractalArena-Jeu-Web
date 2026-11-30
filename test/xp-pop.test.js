@@ -28,7 +28,7 @@ test("settleBattle fait poper l'XP sur chaque carte de l'équipe, victoire seule
 });
 
 test("la carte de combat côté joueur porte une jauge d'XP", () => {
-  assert.match(fosse, /xpMax: D\.xpToNext\(b\)/, "beastMeta doit embarquer xp/xpMax pour la jauge");
+  assert.match(fosse, /xpMax: D\.xpToNext\(b, rarityXpV2\)/, "la jauge suit la courbe active du serveur");
   const card = fosse.match(/function CombatCard\([\s\S]*?\n\}/);
   assert.ok(card, "CombatCard introuvable");
   assert.match(card[0], /side === "p1"[\s\S]*?kind="xp"/, "la jauge XP doit être rendue côté joueur (p1) seulement");

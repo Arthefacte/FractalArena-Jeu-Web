@@ -11,6 +11,7 @@ const test = require("node:test");
 const assert = require("node:assert/strict");
 const fs = require("node:fs");
 const path = require("node:path");
+const vm = require("node:vm");
 const GU = require("../guide-ui.js");
 
 const ROOT = path.join(__dirname, "..");
@@ -73,7 +74,7 @@ test("étape accomplie mais non réclamée : le guide envoie réclamer dans Quê
   assert.equal(GU.instructionKey(r), "GUIDE_CLAIM");
 });
 
-test("réclamée : on passe à la mise Bronze, puis au niveau 5, à la Campagne, la Tour, l'Arène", () => {
+test("réclamée : on passe à la mise Bronze, puis au niveau 3, à la Campagne, la Tour, l'Arène", () => {
   const g = { ...g0, selected: ["a", "b", "c"] };
   const seq = [];
   const ids = GU.STEPS.map((s) => s.id);
@@ -81,7 +82,85 @@ test("réclamée : on passe à la mise Bronze, puis au niveau 5, à la Campagne,
     const r = GU.computeGuide({ disc: etatFor(ids.slice(0, i), ids.slice(0, i)), g, view: "fosse" });
     seq.push(r.step.id + ":" + r.target);
   }
-  assert.deepEqual(seq, ["d_win:fosse-fight", "d_paid:fosse-bet-bronze", "d_level:fosse-fight", "d_camp:camp-fight", "d_tower:tour-start", "d_pvp:arene-attack"]);
+  assert.deepEqual(seq, ["d_win:fosse-fight", "d_paid:fosse-bet-bronze", "d_level:fosse-loop", "d_camp:camp-fight", "d_tower:tour-start", "d_pvp:arene-attack"]);
+});
+
+test("niveau 3 : présenter la boucle ne valide pas l'objectif à la place du serveur", () => {
+  const disc = etatFor(["d_win", "d_paid"], ["d_win", "d_paid"]);
+  disc.steps = disc.steps.map(s => s.id === "d_level" ? { ...s, target: 3, progress: 2 } : s);
+  // Même un roster local déjà rafraîchi au niveau 3 ne remplace pas le verdict.
+  const g = { ...g0, selected: ["a", "b", "c"], roster: g0.roster.map(b => ({ ...b, level: 3 })) };
+  const res = GU.computeGuide({ disc, g, view: "fosse" });
+  assert.equal(res.step.id, "d_level");
+  assert.equal(res.mode, "do");
+  assert.equal(res.target, "fosse-loop");
+  assert.equal(res.progress, 2);
+  assert.equal(GU.instructionKey(res), "GUIDE_D_LEVEL");
+  assert.deepEqual(GU.loopGuidance({ active: true }), {
+    target: "fosse-loop", instructionKey: "GUIDE_LEVEL_LOOP_ACTIVE",
+  }, "la boucle active explique sa poursuite et son arrêt, sans annoncer l'étape réussie");
+  assert.equal(GU.computeGuide({ disc, g, view: "fosse" }).mode, "do");
+});
+
+test("boucle de progression : gratuits épuisés → choix Bronze → activation de la boucle", () => {
+  assert.deepEqual(GU.loopGuidance({ freeSelected: true, freeFights: 0 }), {
+    target: "fosse-bet-bronze", instructionKey: "GUIDE_LEVEL_LOOP_BRONZE",
+  }, "ne pas renvoyer vers une boucle gratuite qui refuserait de démarrer");
+  assert.deepEqual(GU.loopGuidance({ freeSelected: false, freeFights: 0 }), {
+    target: "fosse-loop", instructionKey: "GUIDE_D_LEVEL",
+  }, "une fois une mise choisie, guider son activation sans déclencher de combat");
+  assert.deepEqual(GU.loopGuidance({ active: true, freeSelected: true, freeFights: 0 }), {
+    target: "fosse-loop", instructionKey: "GUIDE_LEVEL_LOOP_ACTIVE",
+  }, "pendant le dernier gratuit, le contrôle d'arrêt reste prioritaire");
+});
+
+test("boucle de progression : ne pas demander une mise si des gratuits restent ou si leur compte est inconnu", () => {
+  for (const state of [undefined, {}, { freeSelected: true }, { freeSelected: true, freeFights: null }, { freeSelected: true, freeFights: 1 }, { freeSelected: false, freeFights: 0 }]) {
+    assert.deepEqual(GU.loopGuidance(state), {
+      target: "fosse-loop", instructionKey: "GUIDE_D_LEVEL",
+    });
+  }
+});
+
+test("la boucle du niveau 3 garde le prérequis de trois entités et l'entrée dans la Fosse", () => {
+  const disc = etatFor(["d_win", "d_paid"], ["d_win", "d_paid"]);
+  const incomplet = GU.computeGuide({ disc, g: { ...g0, selected: ["a", "b"] }, view: "fosse" });
+  assert.equal(incomplet.target, "team-grid");
+  assert.equal(GU.instructionKey(incomplet), "GUIDE_PICK_TEAM");
+  const g = { ...g0, selected: ["a", "b", "c"] };
+  const equipe = GU.computeGuide({ disc, g, view: "team" });
+  assert.equal(equipe.target, "team-enter");
+  assert.equal(GU.instructionKey(equipe), "GUIDE_ENTER_FOSSE");
+  assert.equal(GU.computeGuide({ disc, g, view: "fosse" }).target, "fosse-loop");
+});
+
+test("niveau 3 validé côté serveur : récompense puis Campagne, sans rester sur la boucle", () => {
+  const g = { ...g0, selected: ["a", "b", "c"] };
+  const trois = ["d_win", "d_paid", "d_level"];
+  const disc = etatFor(trois, trois.slice(0, 2));
+  disc.steps = disc.steps.map(s => s.id === "d_level" ? { ...s, target: 3, progress: 3 } : s);
+  const res = GU.computeGuide({ disc, g, view: "fosse" });
+  assert.equal(res.mode, "claim");
+  assert.equal(res.step.id, "d_level");
+  assert.equal(res.reward, 100);
+  assert.equal(GU.instructionKey(res), "GUIDE_CLAIM");
+  const suite = GU.computeGuide({ disc: etatFor(trois, trois), g, view: "fosse" });
+  assert.equal(suite.step.id, "d_camp");
+  assert.equal(suite.view, "campaign");
+  assert.equal(suite.target, "camp-fight");
+});
+
+test("les consignes de boucle sont disponibles en FR, EN et ZH", () => {
+  const sandbox = { window: {} };
+  vm.runInNewContext(i18nSrc, sandbox);
+  for (const key of ["DISC_D_LEVEL", "GUIDE_D_LEVEL", "GUIDE_LEVEL_LOOP_ACTIVE", "GUIDE_LEVEL_LOOP_BRONZE"]) {
+    for (const lang of ["FR", "EN", "ZH"]) {
+      assert.equal(typeof sandbox.window.FA_I18N.T[key]?.[lang], "string", `${key}.${lang}`);
+      assert.ok(sandbox.window.FA_I18N.T[key][lang].trim().length > 0, `${key}.${lang} vide`);
+      assert.match(sandbox.window.FA_I18N.T[key][lang], /\b3\b/, `${key}.${lang} doit annoncer le niveau 3`);
+      assert.doesNotMatch(sandbox.window.FA_I18N.T[key][lang], /\b5\b/, `${key}.${lang} annonce encore le niveau 5`);
+    }
+  }
 });
 
 test("tout réclamé : mode done, plus de cible", () => {
@@ -175,11 +254,11 @@ test("index.html charge guide-ui.js avant les écrans et build/guide.js avant bu
 
 test("les cibles du guide existent dans les écrans (data-guide posés)", () => {
   const lire = (f) => fs.readFileSync(path.join(ROOT, f), "utf8");
-  const src = ["screens.jsx", "fosse.jsx", "tour.jsx", "arene.jsx", "campaign.jsx", "quests.jsx"].map(lire).join("\n");
-  for (const t of ["team-grid", "team-enter", "fosse-fight", "fosse-bet-bronze", "camp-fight", "tour-start", "arene-attack"]) {
+  const src = ["screens.jsx", "fosse.jsx", "tour.jsx", "arene.jsx", "campaign.jsx", "quests.jsx", "design-layout.jsx", "design-progress.jsx"].map(lire).join("\n");
+  for (const t of ["team-grid", "team-enter", "fosse-fight", "fosse-loop", "fosse-bet-bronze", "camp-fight", "tour-start", "arene-attack"]) {
     assert.ok(src.includes('data-guide="' + t + '"') || src.includes('"' + t + '"'), "cible absente des écrans : " + t);
   }
-  assert.ok(src.includes('"quest-claim-" + s.id'), "les boutons Réclamer du parcours doivent porter quest-claim-<id>");
+  assert.ok((/['"]quest-claim-['"]\s*\+\s*q.id/.test(src)), "les boutons Réclamer du parcours doivent porter quest-claim-<id>");
 });
 
 // ---- Rail de la première session (15/10/2026) ------------------------------
@@ -189,7 +268,7 @@ test("les cibles du guide existent dans les écrans (data-guide posés)", () => 
 // décisions prises ensemble — un verrou sans issue serait pire que pas de verrou.
 
 const appSrc = fs.readFileSync(path.join(ROOT, "app.jsx"), "utf8");
-const questsSrc = fs.readFileSync(path.join(ROOT, "quests.jsx"), "utf8");
+const questsSrc = fs.readFileSync(path.join(ROOT, "quests.jsx"), "utf8") + fs.readFileSync(path.join(ROOT,"design-progress.jsx"),"utf8");
 
 test("hors parcours : aucun verrou (un vétéran ne voit aucune différence)", () => {
   const r = GU.computeGuide({ disc: etatFor([], [], false), g: g0, view: "fosse" });
@@ -324,7 +403,10 @@ test("le passage d'office ne vole pas une étape en cours de réussite", () => {
   const niveau = GU.STEPS.find((s) => s.id === "d_level");
   assert.equal(niveau.skip, false,
     "une progression cumulative ne peut pas faire mur : elle ne se passe jamais d'office");
-  for (const s of GU.STEPS.filter((x) => x.id !== "d_level")) {
+  for (const id of ["d_win", "d_tower"]) {
+    assert.equal(GU.STEPS.find(s => s.id === id).skip, false, id + " requires a win");
+  }
+  for (const s of GU.STEPS.filter((x) => !["d_level", "d_win", "d_tower"].includes(x.id))) {
     assert.notEqual(s.skip, false, "les étapes à premier succès gardent le filet de sécurité : " + s.id);
   }
   assert.ok(guideSrc.includes("r.step.skip === false"), "le composant respecte l'exemption");
@@ -332,8 +414,8 @@ test("le passage d'office ne vole pas une étape en cours de réussite", () => {
     "une défaite ne compte que si la progression n'a pas bougé : gagner, perdre, gagner n'est pas trois échecs");
   // La progression comparée est celle du SERVEUR, exposée par le verdict.
   const disc = etatFor(["d_win", "d_paid"], ["d_win", "d_paid"]);
-  disc.steps = disc.steps.map((s) => (s.id === "d_level" ? { ...s, progress: 3 } : s));
+  disc.steps = disc.steps.map((s) => (s.id === "d_level" ? { ...s, target: 3, progress: 2 } : s));
   const r = GU.computeGuide({ disc, g: { ...g0, selected: ["a", "b", "c"] }, view: "fosse" });
   assert.equal(r.step.id, "d_level");
-  assert.equal(r.progress, 3, "le composant lit la progression du serveur, jamais un compteur local");
+  assert.equal(r.progress, 2, "le composant lit la progression du serveur, jamais un compteur local");
 });

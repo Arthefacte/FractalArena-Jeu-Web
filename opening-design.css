@@ -1,0 +1,311 @@
+/* Authored arena approach; the energy renderer supplies the moving light. */
+.opening-design-scene {
+  position: absolute; inset: 0; z-index: 0; isolation: isolate; overflow: hidden;
+  pointer-events: none; background: #080b0d;
+  opacity: var(--opening-scene-opacity, 1);
+}
+.opening-design-image {
+  position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover;
+  object-position: 50% 49%; transform-origin: 50% 42%;
+  transform: translateY(calc(var(--opening-camera-y, 1.2) * 1%)) scale(var(--opening-camera-scale, 1.035));
+  opacity: var(--opening-image-opacity, .69); will-change: transform, opacity;
+}
+.opening-design-shade {
+  position: absolute; inset: 0;
+  background:
+    linear-gradient(180deg, #03060942, transparent 25%, #03070a66 43%, #03070a24 65%, #03070bb8 100%),
+    radial-gradient(ellipse at 50% 58%, transparent 20%, #0205083b 67%, #020508a8 100%);
+}
+.opening-design-mist {
+  position: absolute; inset: 0; opacity: var(--opening-mist-opacity, .18);
+  background:
+    radial-gradient(ellipse at 50% 72%, #74929036, transparent 60%),
+    radial-gradient(ellipse at 47% 48%, #bd996a12, transparent 42%);
+}
+/* Match the artwork's cover crop and camera for seating and bridge lights. */
+.opening-stand-camera {
+  position: absolute; inset: 0; pointer-events: none;
+  transform-origin: 50% 42%;
+  transform: translateY(calc(var(--opening-camera-y, 1.2) * 1%)) scale(var(--opening-camera-scale, 1.035));
+  opacity: var(--opening-stands-opacity, 0);
+}
+.opening-stand-map {
+  --stand-map-width: max(100vw, calc(100vh * 1672 / 941));
+  --stand-map-height: max(100vh, calc(100vw * 941 / 1672));
+  position: absolute; width: var(--stand-map-width); height: var(--stand-map-height);
+  left: calc(50vw - var(--stand-map-width) * .5);
+  top: calc(49vh - var(--stand-map-height) * .49);
+}
+.opening-stand-flash {
+  position: absolute; left: var(--stand-x); top: var(--stand-y);
+  width: clamp(2px, .22vw, 4px); aspect-ratio: 1; border-radius: 50%;
+  background: #fff9e8; color: #b4eeff;
+  box-shadow: 0 0 3px #fff, 0 0 8px 2px #b4eeff99;
+  opacity: 0; transform: translate(-50%, -50%) scale(.4);
+  animation: opening-stand-glint var(--stand-period) linear var(--stand-delay) infinite;
+}
+.opening-stand-flash:nth-child(3n) { color: #ffd49a; box-shadow: 0 0 3px #fff, 0 0 8px 2px #ffd49a99; }
+.opening-stand-flash::before, .opening-stand-flash::after {
+  content: ''; position: absolute; left: 50%; top: 50%;
+  width: 12px; height: 1px; transform: translate(-50%, -50%);
+  background: linear-gradient(90deg, transparent, currentColor, transparent); opacity: .6;
+}
+.opening-stand-flash::after { transform: translate(-50%, -50%) rotate(90deg); width: 9px; }
+@keyframes opening-stand-glint {
+  0%, 93%, 98%, 100% { opacity: 0; transform: translate(-50%, -50%) scale(.4); }
+  94.2% { opacity: .95; transform: translate(-50%, -50%) scale(1); }
+  96% { opacity: .18; transform: translate(-50%, -50%) scale(.7); }
+}
+.opening-bridge-lights { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+.opening-bridge-lights--mobile { display: none; }
+.opening-bridge-lane { color: #ffbd69; }
+.opening-bridge-lane.is-cyan { color: #73e9f5; }
+.opening-bridge-pulse {
+  fill: none; stroke: currentColor; stroke-linecap: round;
+  animation: opening-bridge-approach 2.4s linear infinite;
+}
+.opening-bridge-pulse--trail {
+  --bridge-offset: 0px; stroke-width: 8; stroke-dasharray: 12 38; opacity: .14;
+}
+.opening-bridge-pulse--glow {
+  --bridge-offset: -4px; stroke-width: 4; stroke-dasharray: 8 42; opacity: .55;
+  filter: drop-shadow(0 0 4px currentColor);
+}
+.opening-bridge-pulse--core {
+  --bridge-offset: -9px; stroke: #fff1cf; stroke-width: 2; stroke-dasharray: 3 47; opacity: .95;
+}
+.opening-bridge-lane.is-cyan .opening-bridge-pulse--core { stroke: #dcfcff; }
+/* Negative offsets advance the short dashes along the near-to-far paths.
+   One period moves half the track: two separated pulses, never a solid rail. */
+@keyframes opening-bridge-approach {
+  from { stroke-dashoffset: var(--bridge-offset); }
+  to { stroke-dashoffset: calc(var(--bridge-offset) - 50px); }
+}
+.opening-unified[data-opening-active="false"] .opening-stand-flash,
+.opening-unified[data-opening-active="false"] .opening-bridge-pulse { animation-play-state: paused; }
+.opening-unified[data-opening-stage="protocol"] .opening-stand-camera { display: none; }
+.opening-design-paths {
+  position: absolute; left: 50%; top: 30%; width: min(116vw, 1660px); height: min(78vw, 1110px);
+  transform: translate(-50%, -50%); overflow: visible;
+  opacity: var(--opening-paths-opacity, 0); fill: none;
+  stroke: #c39459; stroke-width: .8; stroke-linecap: round;
+}
+.opening-design-paths path {
+  vector-effect: non-scaling-stroke; stroke-dasharray: 1;
+  stroke-dashoffset: calc(1 - var(--opening-path-progress, 0));
+}
+.opening-design-paths .opening-design-path-cyan { stroke: #6e9d9d; opacity: .68; }
+.opening-design-paths .opening-design-path-arc { opacity: .56; stroke-width: .65; }
+.opening-design-heart {
+  position: absolute; left: 50%; top: 30%; width: min(42vw, 480px); aspect-ratio: 1;
+  transform: translate(-50%, -50%) scale(var(--opening-core-scale, 1.25));
+  opacity: var(--opening-core-opacity, 0);
+  background: radial-gradient(ellipse, #b7803e36 0%, #a1743c12 23%, #688d8708 40%, transparent 67%);
+}
+.opening-design-particles { position: absolute; inset: 0; overflow: hidden; }
+.opening-design-particle {
+  position: absolute; border-radius: 50%; background: #c49b66;
+  box-shadow: 0 0 7px 1px #b7834326;
+}
+.opening-design-particle.is-cyan { background: #739d9c; box-shadow: 0 0 6px #739d9c1c; }
+.opening-design-copy {
+  position: absolute; z-index: 5; left: 50%; top: 65%; width: min(1020px, 88%);
+  transform: translate(-50%, -50%); text-align: center; color: #ede4d4;
+  text-shadow: 0 2px 28px #020508, 0 1px 7px #020508, 0 0 2px #020508;
+}
+.opening-design-line { margin: 0; text-wrap: balance; }
+.opening-design-line--first {
+  font: 400 clamp(14px, 1.18vw, 17px)/1.7 'JetBrains Mono', monospace;
+  letter-spacing: .085em; color: #c9c5ba;
+  opacity: var(--opening-first-opacity, 0); transform: translateY(calc(var(--opening-first-y, 9) * 1px));
+}
+.opening-design-line--second {
+  margin-top: 13px; font: 400 clamp(28px, 3.25vw, 49px)/1.3 'Chakra Petch', sans-serif;
+  letter-spacing: .035em;
+  opacity: var(--opening-second-opacity, 0); transform: translateY(calc(var(--opening-second-y, 12) * 1px));
+}
+html:lang(zh) .opening-design-line--first { letter-spacing: .14em; line-height: 1.9; }
+html:lang(zh) .opening-design-line--second { letter-spacing: .1em; line-height: 1.5; }
+@media (max-width: 640px) {
+  .opening-design-image { object-position: 50% 46%; }
+  .opening-stand-map {
+    --stand-map-width: max(100vw, calc(100vh * 941 / 1672));
+    --stand-map-height: max(100vh, calc(100vw * 1672 / 941));
+    top: calc(46vh - var(--stand-map-height) * .46);
+  }
+  .opening-stand-flash { left: var(--stand-mobile-x); top: var(--stand-mobile-y); }
+  .opening-bridge-lights--desktop { display: none; }
+  .opening-bridge-lights--mobile { display: block; }
+  .opening-design-paths { width: 168vw; height: 112vw; }
+  .opening-design-heart { width: 64vw; }
+  .opening-design-copy { top: 64%; width: min(88%, 440px); }
+  .opening-design-line--first { font-size: 14px; line-height: 1.85; letter-spacing: .045em; }
+  .opening-design-line--second { margin-top: 16px; font-size: clamp(25px, 7.4vw, 34px); line-height: 1.4; letter-spacing: .02em; }
+}
+@media (max-height: 520px) and (min-width: 641px) {
+  .opening-design-copy { top: 65%; }
+  .opening-design-line--first { font-size: 14px; }
+  .opening-design-line--second { margin-top: 6px; font-size: 28px; }
+}
+/* Keep the logo on the arena axis, between its pillars and above the title.
+   These overrides follow the original mobile stylesheet intentionally. */
+.opening-unified { --opening-logo-y: calc(21% - 2cm); }
+.opening-unified .cine-awakening-emblem {
+  inset: -2cm 0 auto; height: 42%;
+  transform: scale(.65); transform-origin: 50% 50%;
+}
+.opening-unified .cine-awakening-emblem > img {
+  top: 50%; width: min(36vh, 70vw); height: min(36vh, 70vw);
+}
+.opening-unified .cine-awakening-pulse {
+  background: radial-gradient(ellipse at 50% var(--opening-logo-y), #00e6f126, #00cdd310 20%, transparent 44%);
+}
+.opening-unified .cine-awakening-contact {
+  z-index: 4;
+  background: radial-gradient(ellipse at 50% var(--opening-logo-y), #fff4dce6, #a1f4ee80 5%, #efb45b30 12%, transparent 30%);
+}
+.opening-unified .cine-awakening-title {
+  /* Le nom occupe l'espace entre le grand emblème et les deux petits logos. */
+  top: 36%; font-size: clamp(36px, 5.6vw, 78px);
+  text-shadow: 0 2px 32px #02070b90;
+}
+.opening-unified .cine-awakening-tagline { top: 73%; }
+.opening-unified .cine-awakening-cta { top: 82%; }
+@media (min-width: 641px) and (min-aspect-ratio: 1/1) {
+  /* Leave room for the two original logo copies on the foreground pillars. */
+  .opening-unified .cine-awakening-title { font-size: clamp(36px, min(4vw, 6vh), 78px); }
+}
+@media (max-width: 640px) {
+  .opening-unified {
+    /* Portrait artwork: 941 × 1672, pillar gap centred at (470.5, 430).
+       Follow object-fit: cover, object-position: 50% 46%, and the camera
+       transform around 50% 42%, so the logo stays inside that gap. */
+    --opening-mobile-image-height: max(100vh, calc(100vw * 1672 / 941));
+    --opening-logo-y: calc(42vh + (4vh - var(--opening-mobile-image-height) * .202822967)
+      * var(--opening-logo-camera-scale, 1.21) + var(--opening-logo-camera-y, -.65) * 1vh);
+  }
+  .opening-unified .cine-awakening-emblem {
+    top: var(--opening-logo-y);
+    height: calc(var(--opening-mobile-image-height) * .42);
+    transform: translateY(-50%) scale(calc(.25 * var(--opening-logo-camera-scale, 1.21)));
+  }
+  .opening-unified .cine-awakening-title { top: 38%; font-size: clamp(28px, 8.5vw, 46px); }
+  .opening-unified .cine-awakening-tagline { top: 71%; }
+  .opening-unified .cine-awakening-cta { top: 80%; }
+}
+@media (max-height: 600px) and (min-width: 641px) {
+  .opening-unified .cine-awakening-title { top: 36%; font-size: clamp(28px, 7vh, 44px); }
+  .opening-unified .cine-awakening-tagline { top: 75%; }
+  .opening-unified .cine-awakening-cta { top: 87%; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .opening-design-image { transform: none; will-change: auto; }
+  .opening-stand-camera { display: none; }
+}
+html[data-opening-reduced="true"] .opening-design-image { transform: none; will-change: auto; }
+html[data-opening-reduced="true"] .opening-stand-camera { display: none; }
+
+/* Arena entrance: the controls sit on the gate's own brass and cyan hardware. */
+.cine-awakening.opening-unified .cine-awakening-tagline {
+  display:grid;grid-template-columns:minmax(12px,1fr) minmax(0,auto) minmax(12px,1fr);align-items:center;
+  gap:clamp(5px,1.6vw,13px);width:min(460px,calc(100% - 36px));padding:0;
+  color:#ffe9c4;font:700 clamp(13px,2.55vw,20px)/1.12 var(--font-display),sans-serif;
+  letter-spacing:.12em;text-shadow:0 1px 4px #070d0f;
+}
+.cine-awakening.opening-unified .cine-awakening-tagline .opening-decrypt {
+  min-width:0;padding:5px clamp(8px,2vw,16px) 6px;background:linear-gradient(90deg,#172025b0,#0b151deb 28%,#0e212ae8 73%,#0c1c24b0);
+  border-block:1px solid #a18c6c7a;box-shadow:0 3px 10px #0007;
+}
+.cine-awakening.opening-unified .cine-awakening-tagline::before,
+.cine-awakening.opening-unified .cine-awakening-tagline::after {
+  content:"";height:12px;justify-self:stretch;
+  background:linear-gradient(90deg,#b4865100,#eec492);
+  clip-path:polygon(0 45%,calc(100% - 19px) 45%,calc(100% - 14px) 13%,calc(100% - 10px) 50%,calc(100% - 14px) 87%,calc(100% - 19px) 55%,0 55%,0 45%,calc(100% - 9px) 50%,calc(100% - 4px) 0,100% 50%,calc(100% - 4px) 100%,calc(100% - 9px) 50%);
+}
+.cine-awakening.opening-unified .cine-awakening-tagline::after {transform:scaleX(-1);background:linear-gradient(90deg,#61c0c900,#9ee5e8);}
+@media(max-width:640px){.cine-awakening.opening-unified .cine-awakening-tagline {width:min(390px,calc(100% - 24px));letter-spacing:.085em;}}
+.cine-awakening.opening-unified .cine-awakening-cta{
+  --gate-shape:polygon(14px 0,calc(100% - 14px) 0,100% 14px,100% calc(100% - 14px),calc(100% - 14px) 100%,14px 100%,0 calc(100% - 14px),0 14px);
+  display:grid;place-items:center;isolation:isolate;border:0;border-radius:0;
+  width:min(344px,calc(100% - 48px));min-height:58px;padding:12px 44px 12px 37px;
+  color:#fff4db;font-size:clamp(14px,3.9vw,17px);line-height:1.15;letter-spacing:.06em;
+  background:none;box-shadow:none;text-shadow:0 2px 2px #050907;
+  filter:drop-shadow(0 5px 9px #000c) drop-shadow(0 0 7px #4bb8c444);
+  transition:filter .2s ease;
+}
+.cine-awakening.opening-unified .cine-awakening-cta::before{
+  content:"";position:absolute;inset:0;z-index:-1;clip-path:var(--gate-shape);pointer-events:none;
+  background:linear-gradient(98deg,#795235,#ffda9a 27%,#885c3d 49%,#478487 64%,#a4f7eb 91%,#4b9aa1);
+}
+.cine-awakening.opening-unified .cine-awakening-cta::after{
+  content:"";position:absolute;inset:2px;z-index:-1;clip-path:var(--gate-shape);pointer-events:none;
+  background:
+    linear-gradient(45deg,transparent 41%,#b5fff0 43% 55%,transparent 57%) right 15px top calc(50% - 3px)/7px 7px no-repeat,
+    linear-gradient(-45deg,transparent 41%,#b5fff0 43% 55%,transparent 57%) right 15px top calc(50% + 3px)/7px 7px no-repeat,
+    linear-gradient(90deg,#9d6f3d,#edc17b) left 10px center/3px 18px no-repeat,
+    linear-gradient(90deg,#427476,#a2e6e0) right 28px center/1px 25px no-repeat,
+    repeating-linear-gradient(0deg,transparent 0 3px,#e7efcf07 3px 4px),
+    linear-gradient(108deg,#433221,#1c2426 40%,#123337 89%,#264247);
+  box-shadow:inset 0 0 0 3px #0b1415c7,inset 0 5px 11px #f1d7a029,inset 0 -5px 11px #000a;
+}
+.cine-awakening.opening-unified .cine-awakening-cta:not(:disabled):hover,
+.cine-awakening.opening-unified .cine-awakening-cta:focus-visible{
+  background:none;box-shadow:none;filter:drop-shadow(0 5px 9px #000b) drop-shadow(0 0 10px #81e6dba0);
+}
+.cine-awakening.opening-unified .cine-awakening-cta:focus-visible{outline:2px solid #b4fff4;outline-offset:4px}
+.cine-awakening.opening-unified .cine-awakening-cta:not(:disabled):hover::before{filter:brightness(1.25)}
+.cine-awakening.opening-unified .cine-awakening-cta:not(:disabled):active{filter:brightness(.94) drop-shadow(0 3px 6px #000c)}
+@media(max-height:560px){
+  .cine-awakening.opening-unified .cine-awakening-cta{min-height:46px}
+}
+@media(prefers-reduced-motion:reduce){
+  .cine-awakening.opening-unified .cine-awakening-cta{transition:none}
+}
+
+/* Opening inscription: a quiet frame for the existing two-stage reveal. */
+.cine-awakening.opening-unified .opening-design-copy {
+  isolation:isolate;width:min(720px,calc(100% - 36px));
+  padding:clamp(17px,2.5vh,26px) clamp(16px,5vw,55px) clamp(16px,2.5vh,25px);
+}
+.cine-awakening.opening-unified .opening-design-copy::before,
+.cine-awakening.opening-unified .opening-design-copy::after {
+  content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;
+  opacity:max(var(--opening-first-opacity,0),var(--opening-second-opacity,0));
+}
+.cine-awakening.opening-unified .opening-design-copy::before {
+  background:radial-gradient(ellipse at center,#0b1317ed 22%,#0b1317cc 54%,#0b131700 76%);
+}
+.cine-awakening.opening-unified .opening-design-copy::after {
+  --l:#d4a46b;--r:#76c6c9;--long:30px;--short:12px;
+  background:
+    linear-gradient(var(--l),var(--l)) left 5px top 5px/var(--long) 1px,
+    linear-gradient(var(--l),var(--l)) left 5px top 5px/1px var(--short),
+    linear-gradient(var(--r),var(--r)) right 5px bottom 5px/var(--long) 1px,
+    linear-gradient(var(--r),var(--r)) right 5px bottom 5px/1px var(--short),
+    linear-gradient(90deg,#c09460aa,#38565c3b 57%,#83cbd077) center bottom 5px/calc(100% - 34px) 1px;
+  background-repeat:no-repeat;
+}
+.cine-awakening.opening-unified .opening-design-line--first {
+  color:#f4dfb9;font-family:var(--font-display),system-ui,sans-serif;font-weight:600;
+  font-size:clamp(13px,2.4vw,18px);line-height:1.4;letter-spacing:.055em;
+}
+.cine-awakening.opening-unified .opening-design-line--second {
+  margin-top:10px;font-size:clamp(26px,3.7vw,46px);line-height:1.18;
+  --metal-title-glow:0 1px 2px #061115,0 0 3px #edd5a880,0 0 10px #58aeb665;
+}
+@media(max-width:640px) {
+  .cine-awakening.opening-unified .opening-design-copy {width:min(448px,calc(100% - 32px));padding:16px 17px 17px}
+  .cine-awakening.opening-unified .opening-design-copy::before {background:radial-gradient(ellipse at center,#0b1317f4 23%,#0b1317cc 58%,#0b131700 84%)}
+  .cine-awakening.opening-unified .opening-design-line--second {font-size:clamp(24px,7.4vw,35px)}
+}
+@media(max-height:520px) and (min-width:641px) {
+  .cine-awakening.opening-unified .opening-design-copy {padding-block:14px}
+  .cine-awakening.opening-unified .opening-design-line--second {font-size:clamp(26px,6.75vh,39px)}
+}
+
+/* The name is a gate lintel: keep the scene visible around its angled metal housing. */
+.cine-awakening.opening-unified .cine-awakening-title {isolation:isolate;width:max-content;max-width:calc(100% - 32px);padding:13px clamp(26px,4.6vw,76px);line-height:1.15;letter-spacing:.055em;}
+.cine-awakening.opening-unified .cine-awakening-title::before {content:"";position:absolute;z-index:-2;inset:0;clip-path:polygon(16px 0,calc(100% - 16px) 0,100% 50%,calc(100% - 16px) 100%,16px 100%,0 50%);background:linear-gradient(102deg,#ba865d,#6c7d79 48%,#73a9ab);}
+.cine-awakening.opening-unified .cine-awakening-title::after {content:"";position:absolute;z-index:-1;inset:1px;clip-path:polygon(15px 0,calc(100% - 15px) 0,100% 50%,calc(100% - 15px) 100%,15px 100%,0 50%);background:linear-gradient(90deg,#efad6d,#f2cb93) left 20px center/10px 2px no-repeat,linear-gradient(90deg,#a8eef5,#62b6c2) right 20px center/10px 2px no-repeat,repeating-linear-gradient(125deg,#bdd7d406 0 1px,transparent 1px 6px),linear-gradient(105deg,#2b2223e8,#101c24ed 42%,#112832e8);}
+.cine-awakening.opening-unified .cine-awakening-title .opening-decrypt {vertical-align:baseline;}
+@media(max-width:640px){.cine-awakening.opening-unified .cine-awakening-title {max-width:calc(100% - 20px);padding:9px clamp(14px,4.3vw,28px);letter-spacing:.032em;}.cine-awakening.opening-unified .cine-awakening-title::after {background:repeating-linear-gradient(125deg,#bdd7d409 0 1px,transparent 1px 6px),linear-gradient(105deg,#2b2223ed,#101c24f4 42%,#112832ed);}}

@@ -1,0 +1,242 @@
+/* Footer stays focused on the player action without the preview toolbar. */
+.design-client .play-stage-footer.play-stage-footer-player { justify-content: flex-end; }
+
+/* Fractal's classic rooms: the vault's materials, with room-specific markings.
+   Scoped to the local classic shell. Cards, battle stages and forge FX keep
+   their own rendering, dimensions and states. */
+.design-client .design-main[data-forged-room] {
+  --room-accent:#9be3e1;
+  --room-copper:#efbd87;
+  --room-edge:color-mix(in srgb,var(--room-accent) 24%,#283840);
+  --room-surface:linear-gradient(145deg,color-mix(in srgb,var(--room-accent) 9%,#1a262d),#101b21 78%);
+  --room-deck:linear-gradient(180deg,#26383f,#14232b);
+  --room-active:linear-gradient(0deg,color-mix(in srgb,var(--room-accent) 16%,#1e2a2f),#152027);
+}
+.design-client .design-main[data-forged-room="fosse"] {--room-accent:#ffad7e;}
+.design-client .design-main[data-forged-room="arene"] {--room-accent:#fca8ab;}
+.design-client .design-main[data-forged-room="tour"] {--room-accent:#a7caff;}
+.design-client .design-main[data-forged-room="leaderboard"] {--room-accent:#f2d493;}
+.design-client .design-main[data-forged-room="campaign"] {--room-accent:#a7deb7;}
+.design-client .design-main[data-forged-room="quests"] {--room-accent:#e9cc8a;}
+.design-client .design-main[data-forged-room="expeditions"] {--room-accent:#eeb191;}
+.design-client .design-main[data-forged-room="minage"] {--room-accent:#a4ddcb;}
+.design-client .design-main[data-forged-room="academie"] {--room-accent:#a2d0ec;}
+.design-client .design-main[data-forged-room="forge"] {--room-accent:#ffc08b;}
+.design-client .design-main[data-forged-room="boosts"] {--room-accent:#d7bdff;}
+.design-client .design-main[data-forged-room="market"] {--room-accent:#efcf96;}
+.design-client .design-main[data-forged-room="lien"] {--room-accent:#b7bdf0;}
+.design-client .design-main[data-forged-room="perso"] {--room-accent:#9fd4e7;}
+.design-client .design-main[data-forged-room="parrainage"] {--room-accent:#a4dfc7;}
+.design-client .design-main[data-forged-room="options"] {--room-accent:#afc6da;}
+
+/* One entrance plate per room. The heading and help stay in their original order. */
+.design-client .design-main[data-forged-room] .page-heading {
+  min-height:174px;padding:22px;align-items:center;gap:12px;
+  border:1px solid var(--room-edge);border-left:3px solid var(--room-accent);
+  background:#111b21;box-shadow:0 10px 26px #05080b5c,inset 0 0 0 3px #060b0e8c;
+}
+.design-client .design-main[data-forged-room] .decor-heading {opacity:.84;mask-image:none;}
+.design-client .design-main[data-forged-room] .page-heading::after {
+  pointer-events:none;background:
+    linear-gradient(90deg,#10191ff7 0%,#10191fe8 29%,#10191f7b 70%,#10191f4d),
+    repeating-linear-gradient(135deg,transparent 0 18px,#d6e6ed0a 18px 19px);
+}
+.design-client .design-main[data-forged-room] .page-heading::before {
+  content:"";position:absolute;z-index:1;bottom:6px;right:6px;width:54px;height:6px;pointer-events:none;
+  background:repeating-linear-gradient(120deg,var(--room-accent) 0 3px,transparent 3px 8px);opacity:.54;
+}
+.forged-room-heading {
+  display:grid;grid-template-columns:auto minmax(0,1fr);align-content:center;align-items:center;gap:6px 16px;min-width:0;
+}
+.forged-room-heading>:is(.eyebrow,h1,p) {grid-column:2;min-width:0;}
+.forged-room-heading>h1 {margin:0;overflow-wrap:anywhere;}
+.design-client .forged-room-heading>.eyebrow {margin:0;color:var(--room-accent);}
+.forged-room-heading>.eyebrow>span {display:none;}
+.design-client .forged-room-heading>p {margin:3px 0 0;color:#c5d2d8;}
+.forged-room-emblem {
+  grid-column:1;grid-row:1/span 3;align-self:center;position:relative;display:grid;place-items:center;width:70px;height:70px;
+  background:linear-gradient(140deg,#43565f,#1a272f 58%,#273942);border:1px solid var(--room-edge);border-top-color:var(--room-accent);
+  clip-path:polygon(12px 0,100% 0,100% calc(100% - 12px),calc(100% - 12px) 100%,0 100%,0 12px);
+  box-shadow:inset 0 0 0 4px #10191da8,0 8px 20px #060809;
+}
+.forged-room-emblem .fa-directory-sigil {width:44px;height:44px;display:block;color:var(--room-accent);}
+.forged-room-emblem svg {width:100%;height:100%;stroke-width:1.55;filter:drop-shadow(0 3px 2px #0a1115);}
+.forged-room-emblem .sigil-metal {stroke:#c2d3d9;}
+.forged-room-emblem .sigil-light {stroke:var(--room-accent);stroke-width:1.85;}
+.design-client .design-main[data-forged-room] .help-control {
+  align-self:center;display:grid;place-items:center;width:44px;height:44px;padding:0;flex:none;
+  background:var(--room-deck);border:1px solid var(--room-edge);color:#c4d8df;
+}
+.design-client .design-main[data-forged-room] .help-control svg {width:18px;height:18px;}
+
+/* Workshop alloys on structural panels only (not collectible cards or overlays). */
+.design-client .design-main[data-forged-room] .design-view :is(
+ .fusion-preview-controls,.design-team-extras>.panel,.account-profile-layout>.card,.link-screen,.referral-screen,
+ .ni-preview-tools,.play-arena-top>.panel,.play-arena-match,.play-tower-landscape,.play-tower-ladder,
+ .account-ranking-layout .card,.account-ranking-nav,.world-section>.panel,
+ .progress-destinations,.design-exp-current,.progress-quest-index,.progress-quest-main,
+ .minage-unavailable,.minage-note,.forge-demo-banner,.design-forge-operation,.design-forge-content>.panel,[data-preview-forge],
+ .progress-boost-catalog,.progress-boost-detail,.account-market>.card,.account-market-layout>.card,.design-options .container>.panel
+) {
+  border:1px solid var(--room-edge);border-top-color:color-mix(in srgb,var(--room-accent) 65%,#283840);
+  border-radius:0;background:var(--room-surface);box-shadow:inset 0 0 0 3px #0c15197d;
+}
+.design-client .design-main[data-forged-room] .design-view :is(
+ .play-tower-ladder,.account-ranking-nav,.progress-destinations,.design-exp-current,.progress-quest-index,.progress-quest-main,
+ .progress-boost-catalog,.link-screen,.referral-screen
+) {min-width:0;padding:clamp(12px,2vw,21px);}
+.design-client .design-main[data-forged-room] .design-view :is(.link-screen,.referral-screen) {
+  margin:0 auto;max-width:720px;overflow-wrap:anywhere;
+}
+.design-client .design-main[data-forged-room] .design-view .progress-boost-symbol {
+  background:radial-gradient(ellipse at 50% 45%,#8772ac37,transparent 60%),repeating-linear-gradient(135deg,#24293a 0 1px,#18202a 1px 9px);
+  border:1px solid var(--room-edge);box-shadow:inset 0 0 0 4px #111a23;
+}
+.design-client .design-main[data-forged-room="team"] .design-team-stage {
+  border:1px solid var(--room-edge);border-top-color:var(--room-accent);box-shadow:0 9px 30px #06090c55,inset 0 0 0 3px #101b21;
+}
+.design-client .design-main[data-forged-room="campaign"] .world-item {
+  border-color:var(--room-edge);background:linear-gradient(180deg,#16322a22, #172823bc);
+}
+.design-client .design-main[data-forged-room="campaign"] .world-item:is(.active,:hover) {
+  background:linear-gradient(180deg,#1a413688,#14261fce);
+}
+.design-client .design-main[data-forged-room="expeditions"] .progress-destinations .exq-world,
+.design-client .design-main[data-forged-room="quests"] .progress-quest-item,
+.design-client .design-main[data-forged-room="academie"] .q-row {
+  background:linear-gradient(90deg,#1c2c33,#141f26);border-color:var(--room-edge);
+}
+.design-client .design-main[data-forged-room="expeditions"] .progress-destinations .exq-world {padding-inline:8px;}
+.design-client .design-main[data-forged-room] .design-view :is(.progress-quest-reward,.account-market-balance strong) {color:var(--room-copper);}
+
+/* Separate a selector from an action: teal/sector notch vs. bronze action. */
+.design-client .design-main[data-forged-room] .design-view :is(
+ .view-anim>.container>.subtabs,.account-market .subtabs,.design-forge-operation>.tabs
+) {display:flex;flex-wrap:wrap;gap:4px;margin-bottom:12px;border-bottom-color:var(--room-edge);}
+.design-client .design-main[data-forged-room] .design-view :is(
+ .tab,.subtab,.play-station,.progress-quest-category,.progress-boost-choice,.account-ranking-category,.account-catalogue-item
+) {border-color:var(--room-edge);color:#c2d0d6;}
+.design-client .design-main[data-forged-room] .design-view :is(
+ .tab.active,.tab.is-active,.subtab.on,.play-station.is-active,.progress-quest-category.active,
+ .progress-boost-choice.active,.account-ranking-category.active,.account-catalogue-item.active
+) {
+  border-color:var(--room-edge);background:var(--room-active);color:var(--room-accent);
+  box-shadow:inset 0 -2px var(--room-accent);
+}
+.design-client .design-main[data-forged-room] .design-view .subtab.on::after {background:var(--room-accent);}
+.design-client .design-main[data-forged-room] .design-view .play-station:not(.is-active) {background:var(--room-deck);}
+.design-client .design-main[data-forged-room] .design-view :is(
+ .ni-preview-tools,.forge-demo-banner,[data-preview-forge],.progress-actions,.play-stage-footer,
+ .account-market-layout,.link-screen,.referral-screen
+) :is(.button-primary,.button-quiet,.btn.ghost) {
+  min-height:42px;border:1px solid #546d78;color:#dbebef;background:var(--room-deck);
+}
+.design-client .design-main[data-forged-room] .design-view :is(
+ .ni-preview-tools,.forge-demo-banner,.progress-actions,.play-stage-footer
+) .button-primary {
+  background:linear-gradient(175deg,#f7d2a7,#cc9465 85%);border-color:#edbd91;color:#251b13;
+}
+.design-client .design-main[data-forged-room] :is(.help-control,.design-view button):focus-visible {
+  outline:2px solid var(--room-accent);outline-offset:2px;
+}
+.design-client .design-main[data-forged-room] .design-view :is(.tab,.subtab,.play-station,.progress-quest-category,.progress-boost-choice,.account-ranking-category):not(:disabled):hover {
+  color:var(--room-accent);border-color:var(--room-accent);
+}
+
+@media(max-width:700px) {
+  .design-client .design-main[data-forged-room] .page-heading {padding:16px 12px;min-height:144px;}
+  .forged-room-heading {column-gap:9px;}
+  .forged-room-emblem {width:49px;height:49px;}
+  .forged-room-emblem .fa-directory-sigil {width:32px;height:32px;}
+  .design-client .forged-room-heading>p {font-size:12px;line-height:1.45;}
+  .design-client .design-main[data-forged-room] .help-control {align-self:start;}
+  .design-client .design-main[data-forged-room] .design-view :is(.tab,.subtab,.play-station,.progress-quest-category,.progress-boost-choice,.account-ranking-category) {min-height:44px;}
+}
+@media(max-width:420px) {
+  .design-client .design-main[data-forged-room] .page-heading {gap:7px;}
+  .design-client .design-main[data-forged-room] .help-control {width:42px;height:44px;}
+  .design-client .forged-room-heading>h1 {font-size:clamp(24px,7.7vw,36px);}
+  .forged-room-heading {grid-template-columns:auto minmax(0,1fr);row-gap:5px;}
+  .forged-room-emblem {width:34px;height:34px;grid-row:1;align-self:start;}
+  .forged-room-emblem .fa-directory-sigil {width:23px;height:23px;}
+  .forged-room-heading>:is(h1,p) {grid-column:1/-1;}
+}
+
+
+/* Local tooling and selectors remain comfortable at compact widths. */
+.design-client .design-main[data-forged-room] .design-view .fusion-preview-controls {padding:12px 14px;}
+.design-client .design-main[data-forged-room="market"] .account-offers .subtab {
+  padding:8px 14px;min-height:44px;background-color:#101a20;
+}
+.design-client .design-main[data-forged-room="market"] .account-offers .subtabs:first-child .subtab {font-weight:700;}
+.design-client .design-main[data-forged-room="quests"] .progress-quest-index {align-self:start;}
+.design-client .design-main[data-forged-room="options"] .legal-hub {
+  border:1px solid var(--room-edge);background:var(--room-deck);padding:10px 13px;min-height:44px;
+}
+@media(min-width:780px) {
+  .design-client .design-main[data-forged-room="options"] .view-anim>.container {
+    display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:14px;align-items:start;max-width:none!important;
+  }
+  .design-client .design-main[data-forged-room="options"] .view-anim>.container>:is(.panel,.flex,.legal-hub) {min-width:0;margin:0!important;}
+  .design-client .design-main[data-forged-room="options"] .view-anim>.container>.panel:has(.lang-switch) {grid-column:2;grid-row:1;}
+}
+
+
+@media(max-width:600px) {
+  .design-client .design-main[data-forged-room="expeditions"] .progress-destinations > .exq-col {grid-column:1/-1;min-width:0;}
+  .design-client .design-main[data-forged-room="expeditions"] .progress-destinations .exq-worlds {gap:4px 6px;}
+}
+@media(max-width:420px) {
+  .design-client .design-main[data-forged-room] .page-heading>.help-control {
+    position:absolute;top:10px;right:10px;width:36px;height:36px;
+  }
+  .design-client .design-main[data-forged-room] .forged-room-heading {width:100%;}
+  .design-client .design-main[data-forged-room] .forged-room-heading>.eyebrow {padding-right:42px;}
+  .design-client .design-main[data-forged-room] .forged-room-heading>:is(h1,p) {grid-column:1/-1;}
+}
+
+
+/* Pit: feet and ambient shadows share the same projected ground anchor. */
+[data-fa-connected] .ni-combat[data-mode="fosse"] .ni-battlefield {
+  background-image:radial-gradient(ellipse at 50% 61%,#0a161700 29%,#050c164b 100%),var(--arena);
+}
+[data-fa-connected] .ni-combat:is([data-mode="fosse"],[data-mode="campaign"]) .ni-fighter {
+  --place: 23%; --ground: 36.8%; --ni-art-lift:-10%;
+}
+[data-fa-connected] .ni-combat:is([data-mode="fosse"],[data-mode="campaign"]) .ni-fighter.ni-pos-1 {
+  --place: 28%; --ground: 64.2%; width:min(30cqw,22cqh);
+}
+[data-fa-connected] .ni-combat:is([data-mode="fosse"],[data-mode="campaign"]) .ni-fighter.ni-pos-2 {
+  --place: 22%; --ground: 91.6%; width:min(36cqw,27cqh);
+}
+[data-fa-connected] .ni-combat:is([data-mode="fosse"],[data-mode="campaign"]) .ni-fighter[data-entity=Miner] { --ni-art-lift:-7.4%; }
+[data-fa-connected] .ni-combat:is([data-mode="fosse"],[data-mode="campaign"]) .ni-contact {
+  top:86.4%; left:10%; width:80%; height:9%;
+  opacity:.95; filter:blur(.8px);
+  background:radial-gradient(ellipse,#04080bee 4%,#060c10bc 32%,#060b124d 58%,transparent 76%);
+}
+[data-fa-connected] .ni-combat:is([data-mode="fosse"],[data-mode="campaign"]) .ni-contact::before {
+  content:""; position:absolute; inset:-30% -14% -7%; border-radius:50%;
+  transform:translate(10%,-24%) skewX(-21deg); filter:blur(3px);
+  background:radial-gradient(ellipse,#09131994 16%,#080e1555 42%,transparent 72%);
+}
+[data-fa-connected] .ni-combat:is([data-mode="fosse"],[data-mode="campaign"]) .p2 .ni-contact::before { transform:translate(-10%,-24%) skewX(21deg); }
+[data-fa-connected] .ni-combat:is([data-mode="fosse"],[data-mode="campaign"]) .ni-fighter-art {
+  filter:drop-shadow(0 2px 1px #070d13b5) saturate(.92);
+}
+[data-fa-connected] .ni-combat:is([data-mode="fosse"],[data-mode="campaign"]) .ni-fighter[data-entity=HashByte] .ni-contact,
+[data-fa-connected] .ni-combat:is([data-mode="fosse"],[data-mode="campaign"]) .ni-fighter[data-entity=LEDGER] .ni-contact { opacity:.57; filter:blur(2px); }
+
+/* Keep subtle depth cues when the GPU cannot create the relief renderer. */
+@media (prefers-reduced-motion:no-preference) {
+  [data-fa-connected]:not([data-reduced-motion="true"]) .ni-combat:is([data-mode="fosse"],[data-mode="campaign"]) .duel-motion[data-render="fallback"] .ni-fighter-art {
+    transform-origin: 50% 100%;
+    animation: fosse-fallback-breath 3.3s ease-in-out infinite alternate;
+  }
+  [data-fa-connected] .ni-combat:is([data-mode="fosse"],[data-mode="campaign"]) .ni-pos-1 .duel-motion[data-render="fallback"] .ni-fighter-art { animation-delay: -.8s; }
+  [data-fa-connected] .ni-combat:is([data-mode="fosse"],[data-mode="campaign"]) .ni-pos-2 .duel-motion[data-render="fallback"] .ni-fighter-art { animation-delay: -1.6s; }
+}
+@keyframes fosse-fallback-breath {
+  from { scale: 1 1; }
+  to { scale: 1.012 1.026; }
+}

@@ -27,10 +27,11 @@ function AB_Unit({ beast, live, side, pos, oppTypes }) {
       </div>
       <div title={affTip} style={{ fontSize: 10, marginTop: 2, color: "var(--text-dim)", whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>
         {aff && <span aria-label={I18N.t(aff.ariaKey)} style={{ color: aff.color, fontWeight: 700, marginRight: 2 }}>{aff.arrow}</span>}
-        {beast ? D.displayName(beast) : "—"} · {I18N.t("LINK_TIER")}{beast ? beast.level : 0}
+        {beast ? D.displayName(beast) : "—"} · {I18N.t("LINK_TIER")} {beast ? beast.level : 0}
       </div>
       <div style={{ marginTop: 2 }}><Bar frac={frac} kind="hp" /></div>
       <div style={{ fontSize: 9, color: "var(--text)" }}>{D.fmtStat(Math.round(hp))}/{D.fmtStat(Math.round(maxHp))}</div>
+      {beast && <div className="stat-row">{["atk","def","spd","mag"].map(k=><div className="stat" key={k}><div className="k">{k.toUpperCase()}</div><div className="v">{D.fmtStat(D.eff(beast,k))}</div></div>)}</div>}
     </div>
   );
 }
@@ -46,7 +47,9 @@ function AB_PostureBadge({ posture }) {
   return <span className="pill mono" style={{ fontSize: 9, padding: "1px 6px" }}>{I18N.t("POSTURE_" + key.toUpperCase())}</span>;
 }
 
-function AreneBattle({ events, p1Team, p2Team, won, delta, elo, onClose, opponentName, p1Posture, p2Posture }) {
+function AreneBattle({ events, p1Team, p2Team, won, delta, elo, onClose, opponentName, playerName, duelTitle, p1Posture, p2Posture, mode = "arene", preview = false }) {
+  const boardRef=useRef(null),p1Refs=useRef([]),p2Refs=useRef([]);
+  const replay = useRef(null); if (!replay.current) replay.current = window.FA_REPLAY.createReplayClock();
   const evs = Array.isArray(events) ? events : [];
   const [p1Live, setP1Live] = useState(evs[0]?.state?.p1 || null);
   const [p2Live, setP2Live] = useState(evs[0]?.state?.p2 || null);
@@ -62,6 +65,8 @@ function AreneBattle({ events, p1Team, p2Team, won, delta, elo, onClose, opponen
       if (ev.t === "round") { setLines((L) => [...L, "── " + I18N.t("AR_ROUND", ev.round) + " ──"]); delay = 260; }
       else if (ev.t === "atk" || ev.t === "sp" || ev.t === "crit") {
         if (ev.state) { setP1Live(ev.state.p1); setP2Live(ev.state.p2); }
+        window.FA_COMBAT_VISUALS?.attack(boardRef.current, ev, (ev.side === "p1" ? p1Refs : p2Refs).current[ev.idx], (ev.tside === "p1" ? p1Refs : p2Refs).current[ev.tidx], 1, replay.current);
+        delay = 550;
         const key = ev.crit ? "L_CRIT" : ev.t === "sp" ? "L_SP" : "L_ATK";
         setLines((L) => [...L, I18N.t(key, ev.name, ev.tname, ev.dmg)]);
       } else if (ev.t === "heal") {
@@ -69,10 +74,10 @@ function AreneBattle({ events, p1Team, p2Team, won, delta, elo, onClose, opponen
         setLines((L) => [...L, I18N.t("L_HEAL", ev.name, ev.heal)]); delay = 220;
       } else if (ev.t === "miss") { setLines((L) => [...L, I18N.t("L_MISS", ev.name)]); delay = 220; }
       else if (ev.t === "win" || ev.t === "lose") { if (ev.state) { setP1Live(ev.state.p1); setP2Live(ev.state.p2); } delay = 120; }
-      tRef.current = setTimeout(step, delay);
+      tRef.current = replay.current.schedule(step, delay);
     }
-    tRef.current = setTimeout(step, 300);
-    return () => { if (tRef.current) clearTimeout(tRef.current); };
+    tRef.current = replay.current.schedule(step, 300);
+    return () => { replay.current.dispose(); };
   }, []);
 
   useEffect(() => { if (logRef.current) logRef.current.scrollTop = logRef.current.scrollHeight; }, [lines]);
@@ -89,25 +94,27 @@ function AreneBattle({ events, p1Team, p2Team, won, delta, elo, onClose, opponen
   };
 
   return (
-    <div className="overlay" onClick={done ? onClose : undefined}>
-      <div className="modal" style={{ maxWidth: 520 }} onClick={(e) => e.stopPropagation()}>
-        <h3 style={{ textAlign: "center", margin: "4px 0 10px" }}>{I18N.t("AR2_BATTLE")}</h3>
-        <div style={{ textAlign: "center", marginBottom: 4 }}><AB_PostureBadge posture={p1Posture} /></div>
-        <div style={{ display: "flex", gap: 6, marginBottom: 8 }}>
-          {[0, 1, 2].map((i) => <AB_Unit key={"p1" + i} beast={p1Team[i]} live={liveOf(p1Team, "p1")(i)} side="p1" pos={i} oppTypes={(p2Team || []).map((b) => b && b.type)} />)}
+    <div className="overlay" data-ab-replay onClick={done ? onClose : undefined}>
+      <div className="modal ab-replay-dialog" role="dialog" aria-modal="true" aria-labelledby="ab-replay-title" onClick={(e) => e.stopPropagation()}>
+        <div className="ab-replay-heading">
+          <h3 id="ab-replay-title">{duelTitle||I18N.t(preview?"NI_TRIAL_TITLE":"AR2_BATTLE")}</h3>
+          {mode !== "fosse" && <AB_PostureBadge posture={p1Posture} />}
+          {preview && !done && <button className="btn ghost sm ab-replay-exit" type="button" aria-label={I18N.t('NI_TRIAL_STOP')} title={I18N.t('NI_TRIAL_STOP')} onClick={onClose}>
+            <span className="ab-replay-exit-text">{I18N.t('NI_TRIAL_STOP')}</span>
+            <span className="ab-replay-exit-icon" aria-hidden="true">×</span>
+          </button>}
         </div>
-        <div style={{ textAlign: "center", color: "var(--text-dim)", fontSize: 11, margin: "2px 0" }}>{opponentName || I18N.t("AR_VERSUS")}</div>
-        <div style={{ textAlign: "center", marginBottom: 4 }}><AB_PostureBadge posture={p2Posture} /></div>
-        <div style={{ display: "flex", gap: 6, marginBottom: 10 }}>
-          {[0, 1, 2].map((i) => <AB_Unit key={"p2" + i} beast={p2Team[i]} live={liveOf(p2Team, "p2")(i)} side="p2" pos={i} oppTypes={(p1Team || []).map((b) => b && b.type)} />)}
-        </div>
+        <window.CombatStage playerName={playerName} opponentName={opponentName} mode={mode} p1={p1Team} p2={p2Team} live1={p1Live} live2={p2Live} boardRef={boardRef} refs1={p1Refs} refs2={p2Refs}
+          cards1={[0,1,2].map(i=><AB_Unit key={i} beast={p1Team[i]} live={liveOf(p1Team,'p1')(i)} side="p1" pos={i} oppTypes={p2Team.map(b=>b&&b.type)}/>)}
+          cards2={[0,1,2].map(i=><AB_Unit key={i} beast={p2Team[i]} live={liveOf(p2Team,'p2')(i)} side="p2" pos={i} oppTypes={p1Team.map(b=>b&&b.type)}/>)} />
+        <div style={{textAlign:'center'}}>{opponentName || I18N.t('AR_VERSUS')}{mode !== "fosse" && <> · <AB_PostureBadge posture={p2Posture}/></>}</div>
         <div ref={logRef} className="log" style={{ maxHeight: 120, overflowY: "auto", marginBottom: 12 }}>
           {lines.map((l, i) => <div key={i} className="log-line">{l}</div>)}
         </div>
         {done && (
           <div style={{ textAlign: "center" }}>
             <div style={{ fontWeight: 800, fontSize: 18, color: won ? "var(--success)" : "var(--alert)" }}>
-              {won ? I18N.t("AR2_WON") : I18N.t("AR2_LOST")}
+              {duelTitle ? I18N.t("NI_DUEL_WINNER",won?playerName:opponentName) : won ? I18N.t("AR2_WON") : I18N.t("AR2_LOST")}
               {elo === false
                 /* Arène V2 : `elo: false` reste un état explicite du résultat serveur.
                    Il ne permet plus de déduire que l'adversaire n'a pas de défense. */

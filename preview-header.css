@@ -1,0 +1,160 @@
+/* Refinement of the original local game header. The Citadelle shell is separate. */
+html[data-fa-local] .app-shell:not(.citadelle-preview) {
+  --nav-brass:#d7ac73;--nav-frost:#a6e3e5;--nav-ink:#10181b;--nav-paper:#f4e7cf;
+  --nav-motif:repeating-linear-gradient(115deg,transparent 0 9px,#ffe7a707 9px 10px,transparent 10px 14px);
+}
+html[data-fa-local] .app-shell>.masthead{
+  position:relative;isolation:isolate;min-height:72px;height:auto;
+  gap:clamp(12px,2.3vw,40px);padding:8px clamp(12px,2.5vw,40px);
+  background:var(--nav-motif),radial-gradient(ellipse at 5% 0,#4a3627 0,transparent 35%),linear-gradient(100deg,#1d2325,#10171b 62%,#1c2a30);
+  border-bottom:1px solid #8d70516b;
+}
+html[data-fa-local] .app-shell>.masthead::after{
+  content:"";position:absolute;inset:auto 0 0;height:1px;pointer-events:none;
+  background:linear-gradient(90deg,#d7ac7399,transparent 32% 68%,#90c6ce70);
+}
+html[data-fa-local] .masthead .brand{min-height:48px;gap:clamp(6px,1.1vw,13px)}
+html[data-fa-local] .masthead .brand>span:last-child{filter:drop-shadow(0 2px 4px #020608);white-space:nowrap}
+html[data-fa-local] .masthead .design-brand-model{position:relative;isolation:isolate}
+html[data-fa-local] .masthead .design-brand-model::before{
+  content:"";position:absolute;z-index:-1;inset:4px 1px;
+  background:radial-gradient(ellipse,#6dbcba44,transparent 70%),linear-gradient(140deg,#4e3926,#26383b 55%,#131b20);
+  clip-path:polygon(26% 0,74% 0,100% 50%,74% 100%,26% 100%,0 50%);
+}
+html[data-fa-local] .masthead .primary-nav{align-items:center;gap:clamp(3px,.75vw,10px);min-width:0}
+html[data-fa-local] .masthead .primary-nav button{
+  position:relative;min-height:40px;padding:6px clamp(7px,1.05vw,15px);margin:0;
+  color:#d3d8d4;border:1px solid transparent;border-radius:0;font-weight:650;font-size:clamp(11px,1.33vw,14px);
+  transition:color .16s,border-color .16s,background-color .16s;
+}
+html[data-fa-local] .masthead .primary-nav button:hover{color:#fff2d8;border-color:#9e806768;background-color:#3f3b344a}
+html[data-fa-local] .masthead .primary-nav button.active{
+  color:var(--nav-paper);border-color:#ba946e77;
+  background:linear-gradient(120deg,#64462778,#253339 61%,#23434766);
+  box-shadow:inset 0 1px #fee2aa25,0 3px 7px #070c0e88;
+}
+html[data-fa-local] .masthead .primary-nav button.active::after{
+  bottom:-1px;left:24%;right:24%;height:2px;background:linear-gradient(90deg,var(--nav-brass),var(--nav-frost));
+  box-shadow:0 0 8px #9cdddb63;
+}
+html[data-fa-local] .masthead .header-tools{gap:clamp(6px,1vw,13px);flex:none}
+html[data-fa-local] .masthead .header-tools button{
+  min-height:40px;min-width:40px;justify-content:center;gap:6px;padding:0 7px;
+  color:var(--nav-paper);border:1px solid #b28d6374;border-radius:0;
+  background:linear-gradient(145deg,#43372a,#16262a 73%);box-shadow:inset 0 0 0 2px #111b20;
+}
+html[data-fa-local] .masthead .header-tools button:hover{border-color:var(--nav-frost);color:var(--nav-frost)}
+html[data-fa-local] .app-shell>.context-bar{
+  min-height:54px;padding:5px clamp(12px,2.5vw,40px);gap:10px;
+  border-bottom-color:#6e6255;align-items:center;
+  background:linear-gradient(95deg,#252720,#121c20 38%,#111a1d);
+}
+html[data-fa-local] .context-bar .context-nav{align-items:center;gap:7px;min-width:0}
+html[data-fa-local] .context-bar .context-nav button{
+  padding:4px 10px;min-height:38px;gap:7px;color:#c7d0ce;font-size:12px;font-weight:650;
+  border:1px solid transparent;margin:0;
+}
+html[data-fa-local] .context-bar .context-nav button:hover{color:#fff1d4;border-color:#b18c5e6a}
+html[data-fa-local] .context-bar .context-nav button.active{
+  color:var(--nav-frost);border-color:#77bcbd78;
+  background:linear-gradient(100deg,#29484a,#162326);box-shadow:inset 2px 0 var(--nav-frost);
+}
+html[data-fa-local] .context-bar .context-nav button .decor-nav{width:23px;height:23px;object-fit:contain}
+.design-client .context-bar .balance-summary.fa-balance-deck {
+  --deck-line:#54737a; display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr) minmax(0,1fr) auto;
+  align-items:stretch; flex:0 1 auto; gap:0; min-width:0; max-width:100%; align-self:center; padding:2px; text-align:start;
+  border:1px solid var(--deck-line); border-top-color:#ac8962; border-radius:4px 11px;
+  background:linear-gradient(135deg,#293d43,#142831 75%); box-shadow:0 4px 13px #07141a5c;
+  transition:border-color .16s ease,background .16s ease;
+}
+.design-client .context-bar .balance-summary.fa-balance-deck:hover { border-color:#eec18d; background:#284047; }
+.design-client .context-bar .fa-balance-deck>.fa-balance-cell {
+  --balance-ink:#f4bd86; min-width:0; display:grid; grid-template-columns:auto minmax(0,1fr); align-items:center;
+  gap:2px 6px; padding:4px clamp(5px,.8vw,10px); white-space:normal;
+}
+.design-client .context-bar .fa-balance-deck>.fa-balance-cell+.fa-balance-cell { border-inline-start:1px solid #52717a99; }
+.design-client .context-bar .fa-balance-deck>.fa-balance-cell[data-balance=fb] { --balance-ink:#a9e6dd; }
+.design-client .context-bar .fa-balance-deck>.fa-balance-cell[data-balance=locked] { --balance-ink:#d7e2f0; }
+.fa-balance-cell img { grid-column:1; grid-row:1/3; width:clamp(18px,2vw,26px); height:auto; object-fit:contain; filter:drop-shadow(0 2px 3px #060f16b8); }
+.fa-balance-label { grid-column:2; color:#d4e3e6; font:650 10px/1.15 var(--font-display,Rajdhani,sans-serif); }
+.design-client .context-bar .fa-balance-cell>b { grid-column:2; margin:0; color:var(--balance-ink); font:700 clamp(13px,1.3vw,16px)/1.14 var(--font-mono,monospace); font-variant-numeric:tabular-nums; overflow-wrap:anywhere; }
+.design-client .context-bar .fa-balance-cell small { grid-column:1/-1; display:block; margin-inline-start:auto; color:#b8eadc; padding:1px 4px; background:#163e40; border-radius:3px; font:650 9px/1.2 var(--font-mono,monospace); overflow-wrap:anywhere; }
+.design-client .context-bar .fa-balance-deck>.fa-balance-action { display:flex; align-items:center; justify-content:center; gap:3px; padding:0 5px; color:#e4b682; border-inline-start:1px solid #52717a99; white-space:normal; }
+.fa-balance-action>span { font:700 10px/1.2 var(--font-display,Rajdhani,sans-serif); }
+.fa-balance-action>svg { width:15px; height:15px; flex:none; }
+.design-client .context-bar .fa-balance-deck:focus-visible { outline:2px solid #aeefeb; outline-offset:2px; }
+@media(max-width:1149px) { .fa-balance-action>span { position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); white-space:nowrap; } }
+@media(max-width:850px) { .design-client .context-bar .balance-summary.fa-balance-deck { align-self:stretch; width:100%; } }
+@media(max-width:470px) {
+ .design-client .context-bar .fa-balance-deck>.fa-balance-cell { gap:2px 3px; padding:4px; }
+ .fa-balance-label { font-size:9px; }
+ .design-client .context-bar .fa-balance-deck>.fa-balance-action { padding-inline:2px; }
+}
+html[data-fa-local] .app-shell :is(.masthead,.context-bar) button:focus-visible{outline:2px solid var(--nav-frost);outline-offset:1px}
+@media (max-width:850px){
+  html[data-fa-local] .app-shell>.context-bar{align-items:stretch}
+  html[data-fa-local] .context-bar .context-nav{padding:0;min-height:38px;overflow-x:auto;flex-wrap:nowrap}
+  html[data-fa-local] .context-bar .balance-summary{align-self:flex-start}
+}
+@media (max-width:700px){
+  html[data-fa-local] .app-shell>.masthead{min-height:65px}
+  html[data-fa-local] .context-bar .context-nav button{padding-inline:8px;font-size:11px;flex:none}
+}
+@media (prefers-reduced-motion:reduce){
+  html[data-fa-local] .app-shell :is(.masthead,.context-bar) button{transition:none}
+}
+
+/* Two independent tracks: long contextual menus must never slide behind the wallet. */
+.design-client .app-shell>.context-bar {
+  display:grid;
+  grid-template-columns:minmax(0,1fr) minmax(286px,38%);
+  column-gap:12px;
+}
+.design-client .app-shell>.context-bar>.context-nav {
+  display:flex;
+  flex-wrap:wrap;
+  min-width:0;
+  overflow:visible;
+  align-items:center;
+  align-content:center;
+  gap:4px 7px;
+}
+.design-client .app-shell>.context-bar>.context-nav>button { flex:0 0 auto; max-width:100%; }
+.design-client button[data-construction] { cursor:not-allowed; }
+.design-client .nav-construction-label {
+  display:block; margin-top:2px; color:#f0bf88; font-size:9px; font-weight:650; line-height:1.15;
+}
+.design-client .app-shell>.context-bar>.balance-summary.fa-balance-deck {
+  width:100%;
+  align-self:center;
+}
+@media (max-width:850px) {
+  .design-client .app-shell>.context-bar { grid-template-columns:minmax(0,1fr); row-gap:6px; }
+}
+
+/* Display the official emblem while the model warms up or WebGL is unavailable. */
+html[data-fa-local] .masthead .design-brand-model:has(canvas:not([data-emblem-painted]))::after{
+  content:"";position:absolute;inset:0;pointer-events:none;background:url('assets/LOGO_cut.webp') center / contain no-repeat;
+}
+
+/* Same emblem family as the directory, redrawn optically for 23 px navigation. */
+html[data-fa-local] :is(.context-nav,.mobile-nav) .fa-directory-sigil {
+  width:24px;height:24px;flex:0 0 24px;display:grid;place-items:center;
+  color:#aec5cb;
+  background:linear-gradient(145deg,#34454d,#172731 72%);
+  border:1px solid #455e66;
+  clip-path:polygon(4px 0,100% 0,100% calc(100% - 4px),calc(100% - 4px) 100%,0 100%,0 4px);
+}
+html[data-fa-local] :is(.context-nav,.mobile-nav) .fa-directory-sigil svg {
+  display:block;width:19px;height:19px;
+}
+html[data-fa-local] :is(.context-nav,.mobile-nav) .sigil-metal {stroke:currentColor;stroke-width:1.95;}
+html[data-fa-local] :is(.context-nav,.mobile-nav) .sigil-light {stroke:#e5b682;stroke-width:2.15;}
+html[data-fa-local] :is(.context-nav,.mobile-nav) button:is(.active,:hover) .fa-directory-sigil {
+  color:#def6f5;border-color:#78b9c2;background:linear-gradient(145deg,#36525c,#1b3039 72%);
+}
+html[data-fa-local] :is(.context-nav,.mobile-nav) button.active .sigil-light {stroke:#9eecea;}
+
+
+/* The isolated Arena never asks for a real wallet. */
+html[data-fa-connected] .entry-wallet {display:none;}

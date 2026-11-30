@@ -29,21 +29,23 @@ test("la qualité du tirage est une DONNÉE : elle vit dans le corps de la carte
   // d'interaction (coche de sélection, badge de rôle) ; les données descendent dans le corps.
   const card = fonction(read("components.jsx"), "CreatureCard");
   assert.ok(card.length > 0, "CreatureCard introuvable dans components.jsx");
-  const art = card.slice(card.indexOf('className="art"'), card.indexOf('className="body"'));
-  const corps = card.slice(card.indexOf('className="body"'));
-  assert.ok(corps.includes("summon_roll_pct"), "le corps de la carte doit porter le % du tirage");
-  assert.ok(!art.includes("summon_roll_pct"), "le % du tirage ne doit PAS être posé sur l'art");
-  assert.match(card, /CARD_ROLL_TIP/, "l'explication du marqueur doit passer par l'i18n");
-  assert.match(card, /summon_roll_max/, "le plafond doit rester distingué (badge doré) dans le corps");
+  const art = card.slice(card.indexOf('className="art"'), card.indexOf('<EntityCardReadout'));
+  const corps = fonction(read("components.jsx"), "EntityCardReadout");
+  const gauge = fonction(read("components.jsx"), "CardRoll");
+  assert.ok(corps.includes("Number.isFinite(beast.summon_roll_pct)"), "le corps affiche la jauge seulement avec une donnée réelle");
+  assert.ok(!art.includes("summon_roll_pct"), "le % ne doit pas être posé sur l’art");
+  assert.match(gauge, /CARD_ROLL_TIP/, "l’explication passe par l’i18n");
+  assert.match(gauge, /summon_roll_max/, "le plafond reste distingué en or");
 });
 
 test("l'écran d'invocation annonce la qualité du tirage (toast + ligne sous la carte)", () => {
   const src = read("screens.jsx");
   const summon = fonction(src, "ForgeSummon");
-  assert.ok(summon.includes("summon_roll_pct"), "ForgeSummon doit lire le % renvoyé par le serveur");
-  assert.match(summon, /FG_SUMMON_ROLL\b/, "toute invocation affiche son % (pas seulement le plafond)");
-  assert.match(summon, /FG_SUMMON_OK_MAX/, "le toast d'invocation doit distinguer le plafond");
-  assert.match(summon, /FG_SUMMON_ROLL_MAX/, "le panneau de résultat doit nommer le plafond");
+  const gauge = fonction(read("components.jsx"), "CardRoll");
+  assert.match(summon, /<CreatureCard beast=\{last\} result/, "l’invocation utilise la même carte que la collection");
+  assert.match(summon, /FG_SUMMON_OK_MAX/, "le toast doit distinguer le tirage parfait");
+  assert.match(gauge, /FG_SUMMON_ROLL\b/, "la jauge indique tout tirage connu");
+  assert.match(gauge, /FG_SUMMON_ROLL_MAX/, "la jauge nomme le plafond");
 });
 
 test("la fusion informe qui donne ses stats, sans armer de confirmation", () => {

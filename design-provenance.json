@@ -1,0 +1,879 @@
+{
+  "sourceVersion": 367,
+  "clientVersion": 442,
+  "scope": "Non-narratif uniquement ; histoire conservée dans atelier-mobile.",
+  "files": [
+    {
+      "source": "atelier-mobile\\source-web\\assets\\entities\\Block.webp",
+      "target": "assets/entities/Block.webp",
+      "bytes": 230142,
+      "presentInV442": true
+    },
+    {
+      "source": "atelier-mobile\\source-web\\assets\\entities\\Genesis.webp",
+      "target": "assets/entities/Genesis.webp",
+      "bytes": 69884,
+      "presentInV442": true
+    },
+    {
+      "source": "atelier-mobile\\source-web\\assets\\entities\\HashByte.webp",
+      "target": "assets/entities/HashByte.webp",
+      "bytes": 180246,
+      "presentInV442": true
+    },
+    {
+      "source": "atelier-mobile\\source-web\\assets\\entities\\LEDGER.webp",
+      "target": "assets/entities/LEDGER.webp",
+      "bytes": 176490,
+      "presentInV442": true
+    },
+    {
+      "source": "atelier-mobile\\source-web\\assets\\entities\\Miner.webp",
+      "target": "assets/entities/Miner.webp",
+      "bytes": 178208,
+      "presentInV442": true
+    },
+    {
+      "source": "atelier-mobile\\source-web\\assets\\entities\\Network.webp",
+      "target": "assets/entities/Network.webp",
+      "bytes": 191648,
+      "presentInV442": true
+    },
+    {
+      "source": "atelier-mobile\\source-web\\assets\\entities\\Sentinel.webp",
+      "target": "assets/entities/Sentinel.webp",
+      "bytes": 199644,
+      "presentInV442": false
+    },
+    {
+      "source": "atelier-mobile\\source-web\\assets\\fonts\\fa-cjk-ui-400.woff",
+      "target": "assets/fonts/fa-cjk-ui-400.woff",
+      "bytes": 155820,
+      "presentInV442": true
+    },
+    {
+      "source": "atelier-mobile\\source-web\\assets\\fonts\\fa-cjk-ui-700.woff",
+      "target": "assets/fonts/fa-cjk-ui-700.woff",
+      "bytes": 158032,
+      "presentInV442": true
+    },
+    {
+      "source": "atelier-mobile\\source-web\\assets\\fonts\\ibm-plex-mono-latin-400-normal.woff2",
+      "target": "assets/fonts/ibm-plex-mono-latin-400-normal.woff2",
+      "bytes": 14708,
+      "presentInV442": true
+    },
+    {
+      "source": "atelier-mobile\\source-web\\assets\\fonts\\ibm-plex-mono-latin-600-normal.woff2",
+      "target": "assets/fonts/ibm-plex-mono-latin-600-normal.woff2",
+      "bytes": 15620,
+      "presentInV442": true
+    },
+    {
+      "source": "atelier-mobile\\source-web\\assets\\fonts\\ibm-plex-mono-latin-ext-400-normal.woff2",
+      "target": "assets/fonts/ibm-plex-mono-latin-ext-400-normal.woff2",
+      "bytes": 13348,
+      "presentInV442": true
+    },
+    {
+      "source": "atelier-mobile\\source-web\\assets\\fonts\\ibm-plex-mono-latin-ext-600-normal.woff2",
+      "target": "assets/fonts/ibm-plex-mono-latin-ext-600-normal.woff2",
+      "bytes": 14328,
+      "presentInV442": true
+    },
+    {
+      "source": "atelier-mobile\\source-web\\assets\\fonts\\ibm-plex-mono-LICENSE.txt",
+      "target": "assets/fonts/ibm-plex-mono-LICENSE.txt",
+      "bytes": 5392,
+      "presentInV442": true
+    },
+    {
+      "source": "atelier-mobile\\source-web\\assets\\fonts\\ibm-plex-sans-latin-400-normal.woff2",
+      "target": "assets/fonts/ibm-plex-sans-latin-400-normal.woff2",
+      "bytes": 22588,
+      "presentInV442": true
+    },
+    {
+      "source": "atelier-mobile\\source-web\\assets\\fonts\\ibm-plex-sans-latin-600-normal.woff2",
+      "target": "assets/fonts/ibm-plex-sans-latin-600-normal.woff2",
+      "bytes": 24252,
+      "presentInV442": true
+    },
+    {
+      "source": "atelier-mobile\\source-web\\assets\\fonts\\ibm-plex-sans-latin-700-normal.woff2",
+      "target": "assets/fonts/ibm-plex-sans-latin-700-normal.woff2",
+      "bytes": 22832,
+      "presentInV442": true
+    },
+    {
+      "source": "atelier-mobile\\source-web\\assets\\fonts\\ibm-plex-sans-latin-ext-400-normal.woff2",
+      "target": "assets/fonts/ibm-plex-sans-latin-ext-400-normal.woff2",
+      "bytes": 15980,
+      "presentInV442": true
+    },
+    {
+      "source": "atelier-mobile\\source-web\\assets\\fonts\\ibm-plex-sans-latin-ext-600-normal.woff2",
+      "target": "assets/fonts/ibm-plex-sans-latin-ext-600-normal.woff2",
+      "bytes": 16448,
+      "presentInV442": true
+    },
+    {
+      "source": "atelier-mobile\\source-web\\assets\\fonts\\ibm-plex-sans-latin-ext-700-normal.woff2",
+      "target": "assets/fonts/ibm-plex-sans-latin-ext-700-normal.woff2",
+      "bytes": 16188,
+      "presentInV442": true
+    },
+    {
+      "source": "atelier-mobile\\source-web\\assets\\fonts\\ibm-plex-sans-LICENSE.txt",
+      "target": "assets/fonts/ibm-plex-sans-LICENSE.txt",
+      "bytes": 4522,
+      "presentInV442": true
+    },
+    {
+      "source": "atelier-mobile\\source-web\\assets\\fonts\\noto-sans-sc-LICENSE.txt",
+      "target": "assets/fonts/noto-sans-sc-LICENSE.txt",
+      "bytes": 4407,
+      "presentInV442": true
+    },
+    {
+      "source": "atelier-mobile\\source-web\\assets\\fonts\\rajdhani-latin-600-normal.woff2",
+      "target": "assets/fonts/rajdhani-latin-600-normal.woff2",
+      "bytes": 15732,
+      "presentInV442": true
+    },
+    {
+      "source": "atelier-mobile\\source-web\\assets\\fonts\\rajdhani-latin-700-normal.woff2",
+      "target": "assets/fonts/rajdhani-latin-700-normal.woff2",
+      "bytes": 15688,
+      "presentInV442": true
+    },
+    {
+      "source": "atelier-mobile\\source-web\\assets\\fonts\\rajdhani-latin-ext-600-normal.woff2",
+      "target": "assets/fonts/rajdhani-latin-ext-600-normal.woff2",
+      "bytes": 13124,
+      "presentInV442": true
+    },
+    {
+      "source": "atelier-mobile\\source-web\\assets\\fonts\\rajdhani-latin-ext-700-normal.woff2",
+      "target": "assets/fonts/rajdhani-latin-ext-700-normal.woff2",
+      "bytes": 12964,
+      "presentInV442": true
+    },
+    {
+      "source": "atelier-mobile\\source-web\\assets\\fonts\\rajdhani-LICENSE.txt",
+      "target": "assets/fonts/rajdhani-LICENSE.txt",
+      "bytes": 4820,
+      "presentInV442": true
+    },
+    {
+      "source": "atelier-mobile\\source-web\\assets\\25d\\relief.js",
+      "target": "assets/25d/relief.js",
+      "bytes": 7531,
+      "presentInV442": true
+    },
+    {
+      "source": "atelier-mobile\\source-web\\assets\\25d\\equipe-relief.js",
+      "target": "assets/25d/equipe-relief.js",
+      "bytes": 12437,
+      "presentInV442": true
+    },
+    {
+      "source": "atelier-mobile\\source-web\\assets\\25d\\pedestal.js",
+      "target": "assets/25d/pedestal.js",
+      "bytes": 3229,
+      "presentInV442": false
+    },
+    {
+      "source": "atelier-mobile\\source-web\\assets\\25d\\combat-player.js",
+      "target": "assets/25d/combat-player.js",
+      "bytes": 4962,
+      "presentInV442": true
+    },
+    {
+      "source": "atelier-mobile\\source-web\\assets\\25d\\combat-effects.js",
+      "target": "assets/25d/combat-effects.js",
+      "bytes": 3436,
+      "presentInV442": true
+    },
+    {
+      "source": "atelier-mobile\\source-web\\assets\\25d\\team-scene-desktop.webp",
+      "target": "assets/25d/team-scene-desktop.webp",
+      "bytes": 366754,
+      "presentInV442": true
+    },
+    {
+      "source": "atelier-mobile\\source-web\\assets\\25d\\team-scene-mobile.webp",
+      "target": "assets/25d/team-scene-mobile.webp",
+      "bytes": 371168,
+      "presentInV442": true
+    },
+    {
+      "source": "atelier-mobile\\source-web\\assets\\BLOCK_A.webp",
+      "target": "assets/BLOCK_A.webp",
+      "bytes": 276102,
+      "presentInV442": true
+    },
+    {
+      "source": "atelier-mobile\\source-web\\assets\\BLOCK_B.webp",
+      "target": "assets/BLOCK_B.webp",
+      "bytes": 273992,
+      "presentInV442": true
+    },
+    {
+      "source": "atelier-mobile\\source-web\\assets\\BLOCK_C.webp",
+      "target": "assets/BLOCK_C.webp",
+      "bytes": 232146,
+      "presentInV442": true
+    },
+    {
+      "source": "atelier-mobile\\source-web\\assets\\BLOCK_S.webp",
+      "target": "assets/BLOCK_S.webp",
+      "bytes": 276924,
+      "presentInV442": true
+    },
+    {
+      "source": "atelier-mobile\\source-web\\assets\\GENESIS_A.webp",
+      "target": "assets/GENESIS_A.webp",
+      "bytes": 271684,
+      "presentInV442": true
+    },
+    {
+      "source": "atelier-mobile\\source-web\\assets\\GENESIS_B.webp",
+      "target": "assets/GENESIS_B.webp",
+      "bytes": 263686,
+      "presentInV442": true
+    },
+    {
+      "source": "atelier-mobile\\source-web\\assets\\GENESIS_C.webp",
+      "target": "assets/GENESIS_C.webp",
+      "bytes": 265920,
+      "presentInV442": true
+    },
+    {
+      "source": "atelier-mobile\\source-web\\assets\\GENESIS_S.webp",
+      "target": "assets/GENESIS_S.webp",
+      "bytes": 297932,
+      "presentInV442": true
+    },
+    {
+      "source": "atelier-mobile\\source-web\\assets\\HASHBYTE_A.webp",
+      "target": "assets/HASHBYTE_A.webp",
+      "bytes": 317736,
+      "presentInV442": true
+    },
+    {
+      "source": "atelier-mobile\\source-web\\assets\\HASHBYTE_B.webp",
+      "target": "assets/HASHBYTE_B.webp",
+      "bytes": 284340,
+      "presentInV442": true
+    },
+    {
+      "source": "atelier-mobile\\source-web\\assets\\HASHBYTE_C.webp",
+      "target": "assets/HASHBYTE_C.webp",
+      "bytes": 280456,
+      "presentInV442": true
+    },
+    {
+      "source": "atelier-mobile\\source-web\\assets\\HASHBYTE_S.webp",
+      "target": "assets/HASHBYTE_S.webp",
+      "bytes": 362070,
+      "presentInV442": true
+    },
+    {
+      "source": "atelier-mobile\\source-web\\assets\\LEDGER_A.webp",
+      "target": "assets/LEDGER_A.webp",
+      "bytes": 293684,
+      "presentInV442": true
+    },
+    {
+      "source": "atelier-mobile\\source-web\\assets\\LEDGER_B.webp",
+      "target": "assets/LEDGER_B.webp",
+      "bytes": 264742,
+      "presentInV442": true
+    },
+    {
+      "source": "atelier-mobile\\source-web\\assets\\LEDGER_C.webp",
+      "target": "assets/LEDGER_C.webp",
+      "bytes": 265598,
+      "presentInV442": true
+    },
+    {
+      "source": "atelier-mobile\\source-web\\assets\\LEDGER_S.webp",
+      "target": "assets/LEDGER_S.webp",
+      "bytes": 320374,
+      "presentInV442": true
+    },
+    {
+      "source": "atelier-mobile\\source-web\\assets\\MINER_A.webp",
+      "target": "assets/MINER_A.webp",
+      "bytes": 354906,
+      "presentInV442": true
+    },
+    {
+      "source": "atelier-mobile\\source-web\\assets\\MINER_B.webp",
+      "target": "assets/MINER_B.webp",
+      "bytes": 323782,
+      "presentInV442": true
+    },
+    {
+      "source": "atelier-mobile\\source-web\\assets\\MINER_C.webp",
+      "target": "assets/MINER_C.webp",
+      "bytes": 313650,
+      "presentInV442": true
+    },
+    {
+      "source": "atelier-mobile\\source-web\\assets\\MINER_S.webp",
+      "target": "assets/MINER_S.webp",
+      "bytes": 333974,
+      "presentInV442": true
+    },
+    {
+      "source": "atelier-mobile\\source-web\\assets\\NETWORK_A.webp",
+      "target": "assets/NETWORK_A.webp",
+      "bytes": 265534,
+      "presentInV442": true
+    },
+    {
+      "source": "atelier-mobile\\source-web\\assets\\NETWORK_B.webp",
+      "target": "assets/NETWORK_B.webp",
+      "bytes": 255878,
+      "presentInV442": true
+    },
+    {
+      "source": "atelier-mobile\\source-web\\assets\\NETWORK_C.webp",
+      "target": "assets/NETWORK_C.webp",
+      "bytes": 238424,
+      "presentInV442": true
+    },
+    {
+      "source": "atelier-mobile\\source-web\\assets\\NETWORK_S.webp",
+      "target": "assets/NETWORK_S.webp",
+      "bytes": 280784,
+      "presentInV442": true
+    },
+    {
+      "source": "atelier-mobile\\source-web\\assets\\backgrounds\\training-room-v1.webp",
+      "target": "assets/backgrounds/training-room-v1.webp",
+      "bytes": 248510,
+      "presentInV442": true
+    },
+    {
+      "source": "atelier-mobile\\source-web\\brand-model.js",
+      "target": "brand-model.js",
+      "bytes": 7922,
+      "presentInV442": true
+    },
+    {
+      "source": "atelier-mobile\\source-web\\cine-awakening.js",
+      "target": "cine-awakening.js",
+      "bytes": 4267,
+      "presentInV442": true
+    },
+    {
+      "source": "atelier-mobile\\source-web\\cine-awakening-audio.js",
+      "target": "cine-awakening-audio.js",
+      "bytes": 7115,
+      "presentInV442": true
+    },
+    {
+      "source": "atelier-mobile\\source-web\\boot-hash.js",
+      "target": "boot-hash.js",
+      "bytes": 2028,
+      "presentInV442": true
+    },
+    {
+      "source": "atelier-mobile\\source-web\\assets\\FA_intro.mp3",
+      "target": "assets/FA_intro.mp3",
+      "bytes": 1457642,
+      "presentInV442": true
+    },
+    {
+      "source": "atelier-mobile\\source-web\\assets\\jeton.glb",
+      "target": "assets/jeton.glb",
+      "bytes": 1401976,
+      "presentInV442": true
+    },
+    {
+      "source": "atelier-mobile\\source-web\\assets\\emblem-spin.webp",
+      "target": "assets/emblem-spin.webp",
+      "bytes": 522418,
+      "presentInV442": true
+    },
+    {
+      "source": "atelier-mobile\\source-web\\assets\\brand-masters\\fa-original.glb",
+      "target": "assets/brand-masters/fa-original.glb",
+      "bytes": 48487904,
+      "presentInV442": true
+    },
+    {
+      "source": "atelier-mobile\\source-web\\assets\\brand-masters\\fb-original.glb",
+      "target": "assets/brand-masters/fb-original.glb",
+      "bytes": 39759956,
+      "presentInV442": true
+    },
+    {
+      "source": "interface-originale-20261026\\assets\\opening-design-20261101\\arena-awakening-mobile.webp",
+      "target": "assets/opening-design-20261101/arena-awakening-mobile.webp",
+      "bytes": 360682,
+      "presentInV442": true
+    },
+    {
+      "source": "interface-originale-20261026\\assets\\opening-design-20261101\\arena-awakening.webp",
+      "target": "assets/opening-design-20261101/arena-awakening.webp",
+      "bytes": 323156,
+      "presentInV442": true
+    },
+    {
+      "source": "atelier-mobile\\source-web\\styles.css",
+      "target": "opening-base.css",
+      "bytes": 183268,
+      "presentInV442": true
+    },
+    {
+      "source": "atelier-mobile\\source-web\\mobile.css",
+      "target": "opening-mobile.css",
+      "bytes": 32359,
+      "presentInV442": true
+    },
+    {
+      "source": "interface-originale-20261026\\opening-assembly.js",
+      "target": "opening-assembly.js",
+      "bytes": 5330,
+      "presentInV442": true
+    },
+    {
+      "source": "interface-originale-20261026\\opening-boot-logo.js",
+      "target": "opening-boot-logo.js",
+      "bytes": 8634,
+      "presentInV442": true
+    },
+    {
+      "source": "interface-originale-20261026\\opening-boot-splash.js",
+      "target": "opening-boot-splash.js",
+      "bytes": 3399,
+      "presentInV442": true
+    },
+    {
+      "source": "interface-originale-20261026\\opening-cinematic.js",
+      "target": "opening-cinematic.js",
+      "bytes": 75427,
+      "presentInV442": true
+    },
+    {
+      "source": "interface-originale-20261026\\opening-decrypt-boot.css",
+      "target": "opening-decrypt-boot.css",
+      "bytes": 2092,
+      "presentInV442": true
+    },
+    {
+      "source": "interface-originale-20261026\\opening-decrypt-boot.js",
+      "target": "opening-decrypt-boot.js",
+      "bytes": 5682,
+      "presentInV442": true
+    },
+    {
+      "source": "interface-originale-20261026\\opening-decrypt.css",
+      "target": "opening-decrypt.css",
+      "bytes": 2246,
+      "presentInV442": true
+    },
+    {
+      "source": "interface-originale-20261026\\opening-decrypt.js",
+      "target": "opening-decrypt.js",
+      "bytes": 3260,
+      "presentInV442": true
+    },
+    {
+      "source": "interface-originale-20261026\\opening-design.css",
+      "target": "opening-design.css",
+      "bytes": 10443,
+      "presentInV442": true
+    },
+    {
+      "source": "interface-originale-20261026\\opening-design.js",
+      "target": "opening-design.js",
+      "bytes": 4004,
+      "presentInV442": true
+    },
+    {
+      "source": "interface-originale-20261026\\opening-energy.css",
+      "target": "opening-energy.css",
+      "bytes": 4566,
+      "presentInV442": true
+    },
+    {
+      "source": "interface-originale-20261026\\opening-energy.js",
+      "target": "opening-energy.js",
+      "bytes": 20016,
+      "presentInV442": true
+    },
+    {
+      "source": "interface-originale-20261026\\opening-loading.css",
+      "target": "opening-loading.css",
+      "bytes": 336,
+      "presentInV442": true
+    },
+    {
+      "source": "interface-originale-20261026\\opening-start.js",
+      "target": "opening-start.js",
+      "bytes": 6676,
+      "presentInV442": true
+    },
+    {
+      "source": "interface-originale-20261026\\opening.html",
+      "target": "opening.html",
+      "bytes": 4843,
+      "presentInV442": true
+    },
+    {
+      "source": "interface-originale-20261026\\opening.js",
+      "target": "opening.js",
+      "bytes": 2884,
+      "presentInV442": true
+    },
+    {
+      "source": "C:\\Users\\PC\\Documents\\Arthefacte Games\\_studio\\design\\PACK-CODEX-2026-09-28-QUALITE\\project\\atelier-mobile\\source-web\\assets\\backgrounds\\arene-desktop.avif",
+      "target": "assets/backgrounds/arene-desktop.avif",
+      "sha256": "ea34d1b1ab9a99169ecba25f9c8051d34826bd35fe21b6ce1ab69266d5217343",
+      "bytes": 2141984,
+      "presentInV442": true
+    },
+    {
+      "source": "C:\\Users\\PC\\Documents\\Arthefacte Games\\_studio\\design\\PACK-CODEX-2026-09-28-QUALITE\\project\\atelier-mobile\\source-web\\assets\\backgrounds\\arene-mobile.avif",
+      "target": "assets/backgrounds/arene-mobile.avif",
+      "sha256": "40a9fc61afefc32eb338522aaba084529c575b3d5d77ecc14d18bd7cef5c03d6",
+      "bytes": 555143,
+      "presentInV442": true
+    },
+    {
+      "source": "C:\\Users\\PC\\Documents\\Arthefacte Games\\_studio\\design\\PACK-CODEX-2026-09-28-QUALITE\\project\\atelier-mobile\\source-web\\assets\\backgrounds\\arene-mobile@2x.avif",
+      "target": "assets/backgrounds/arene-mobile@2x.avif",
+      "sha256": "48e924e1a2cb4dd815ad153ae2c8ff006d9ea8e056a45e15cbcd88b27aac2ae7",
+      "bytes": 1924781,
+      "presentInV442": true
+    },
+    {
+      "source": "C:\\Users\\PC\\Documents\\Arthefacte Games\\_studio\\design\\PACK-CODEX-2026-09-28-QUALITE\\project\\atelier-mobile\\source-web\\assets\\backgrounds\\boosts-desktop.avif",
+      "target": "assets/backgrounds/boosts-desktop.avif",
+      "sha256": "936cb88e0c14937fffec4cd842af9d71816bae6cd2ede95ed4786146bbe97dee",
+      "bytes": 2034050,
+      "presentInV442": true
+    },
+    {
+      "source": "C:\\Users\\PC\\Documents\\Arthefacte Games\\_studio\\design\\PACK-CODEX-2026-09-28-QUALITE\\project\\atelier-mobile\\source-web\\assets\\backgrounds\\boosts-mobile.avif",
+      "target": "assets/backgrounds/boosts-mobile.avif",
+      "sha256": "5b9acc41e226008b30a46473e0de2ef07b6c7f90c146fdb13ad92291eb31f2ca",
+      "bytes": 550665,
+      "presentInV442": true
+    },
+    {
+      "source": "C:\\Users\\PC\\Documents\\Arthefacte Games\\_studio\\design\\PACK-CODEX-2026-09-28-QUALITE\\project\\atelier-mobile\\source-web\\assets\\backgrounds\\boosts-mobile@2x.avif",
+      "target": "assets/backgrounds/boosts-mobile@2x.avif",
+      "sha256": "37ad0b131319e746bd9bc8ba29e3604069e879dab1eb32afcd44e837d2cd4e3a",
+      "bytes": 1847352,
+      "presentInV442": true
+    },
+    {
+      "source": "C:\\Users\\PC\\Documents\\Arthefacte Games\\_studio\\design\\PACK-CODEX-2026-09-28-QUALITE\\project\\atelier-mobile\\source-web\\assets\\backgrounds\\campaign-desktop.avif",
+      "target": "assets/backgrounds/campaign-desktop.avif",
+      "sha256": "99a5cab08625fc92a32a5108ff13d66d2e2ccaf4e6d1e9d9196e1e4328388799",
+      "bytes": 1904897,
+      "presentInV442": true
+    },
+    {
+      "source": "C:\\Users\\PC\\Documents\\Arthefacte Games\\_studio\\design\\PACK-CODEX-2026-09-28-QUALITE\\project\\atelier-mobile\\source-web\\assets\\backgrounds\\campaign-mobile.avif",
+      "target": "assets/backgrounds/campaign-mobile.avif",
+      "sha256": "64fbe017dfc7ae602b00b4e345687b8714f413f8a45d39c56892e39b813ce61a",
+      "bytes": 545237,
+      "presentInV442": true
+    },
+    {
+      "source": "C:\\Users\\PC\\Documents\\Arthefacte Games\\_studio\\design\\PACK-CODEX-2026-09-28-QUALITE\\project\\atelier-mobile\\source-web\\assets\\backgrounds\\campaign-mobile@2x.avif",
+      "target": "assets/backgrounds/campaign-mobile@2x.avif",
+      "sha256": "763192bf8c4eb662b300ab952904997737ac94e32c7d75d2aa4dffebef837c13",
+      "bytes": 1828995,
+      "presentInV442": true
+    },
+    {
+      "source": "C:\\Users\\PC\\Documents\\Arthefacte Games\\_studio\\design\\PACK-CODEX-2026-09-28-QUALITE\\project\\atelier-mobile\\source-web\\assets\\backgrounds\\compte-desktop.avif",
+      "target": "assets/backgrounds/compte-desktop.avif",
+      "sha256": "11e0ef0007c9e0b7f8e7885eca45a8fd5db837505bdd519191e5a6b9fe1af2db",
+      "bytes": 1942326,
+      "presentInV442": true
+    },
+    {
+      "source": "C:\\Users\\PC\\Documents\\Arthefacte Games\\_studio\\design\\PACK-CODEX-2026-09-28-QUALITE\\project\\atelier-mobile\\source-web\\assets\\backgrounds\\compte-mobile.avif",
+      "target": "assets/backgrounds/compte-mobile.avif",
+      "sha256": "c356ef1531b5f31c52bd765803d629e580e215f97c257a5abc99a42f6b5a2f1e",
+      "bytes": 538673,
+      "presentInV442": true
+    },
+    {
+      "source": "C:\\Users\\PC\\Documents\\Arthefacte Games\\_studio\\design\\PACK-CODEX-2026-09-28-QUALITE\\project\\atelier-mobile\\source-web\\assets\\backgrounds\\compte-mobile@2x.avif",
+      "target": "assets/backgrounds/compte-mobile@2x.avif",
+      "sha256": "b6e49bb95617e2e752c99601bee403bde7d441a7fe0d6b06563cd7483f224dfe",
+      "bytes": 1872225,
+      "presentInV442": true
+    },
+    {
+      "source": "C:\\Users\\PC\\Documents\\Arthefacte Games\\_studio\\design\\PACK-CODEX-2026-09-28-QUALITE\\project\\atelier-mobile\\source-web\\assets\\backgrounds\\expeditions-desktop.avif",
+      "target": "assets/backgrounds/expeditions-desktop.avif",
+      "sha256": "bf0db28142c7b689ac10c2ce727e1b4c4fa80b27fb1171d75b4343934e2cda81",
+      "bytes": 2180622,
+      "presentInV442": true
+    },
+    {
+      "source": "C:\\Users\\PC\\Documents\\Arthefacte Games\\_studio\\design\\PACK-CODEX-2026-09-28-QUALITE\\project\\atelier-mobile\\source-web\\assets\\backgrounds\\expeditions-mobile.avif",
+      "target": "assets/backgrounds/expeditions-mobile.avif",
+      "sha256": "583349371203507bfb87efe3c1cfdb2b85d30353d5f3d988267333fd3e12bb46",
+      "bytes": 539911,
+      "presentInV442": true
+    },
+    {
+      "source": "C:\\Users\\PC\\Documents\\Arthefacte Games\\_studio\\design\\PACK-CODEX-2026-09-28-QUALITE\\project\\atelier-mobile\\source-web\\assets\\backgrounds\\expeditions-mobile@2x.avif",
+      "target": "assets/backgrounds/expeditions-mobile@2x.avif",
+      "sha256": "5d988f76e36fa08d05b7ea0cec5ba4bc98742601d1b5e3b4cc82e00158f3ff82",
+      "bytes": 1812715,
+      "presentInV442": true
+    },
+    {
+      "source": "C:\\Users\\PC\\Documents\\Arthefacte Games\\_studio\\design\\PACK-CODEX-2026-09-28-QUALITE\\project\\atelier-mobile\\source-web\\assets\\backgrounds\\forge-desktop.avif",
+      "target": "assets/backgrounds/forge-desktop.avif",
+      "sha256": "b5bde32ea2f14a9b20176db8bece54d312dc384b667bb8b9374954e799b3a5fc",
+      "bytes": 1922474,
+      "presentInV442": true
+    },
+    {
+      "source": "C:\\Users\\PC\\Documents\\Arthefacte Games\\_studio\\design\\PACK-CODEX-2026-09-28-QUALITE\\project\\atelier-mobile\\source-web\\assets\\backgrounds\\forge-mobile.avif",
+      "target": "assets/backgrounds/forge-mobile.avif",
+      "sha256": "acff9b0b0b63c0604a42397ac39b098d6fe22baf0fad688d2366388149745a75",
+      "bytes": 527082,
+      "presentInV442": true
+    },
+    {
+      "source": "C:\\Users\\PC\\Documents\\Arthefacte Games\\_studio\\design\\PACK-CODEX-2026-09-28-QUALITE\\project\\atelier-mobile\\source-web\\assets\\backgrounds\\forge-mobile@2x.avif",
+      "target": "assets/backgrounds/forge-mobile@2x.avif",
+      "sha256": "0b835b900b188feaa6d007791b6997448f0dd8783f38a043123220e0ff792d89",
+      "bytes": 1740710,
+      "presentInV442": true
+    },
+    {
+      "source": "C:\\Users\\PC\\Documents\\Arthefacte Games\\_studio\\design\\PACK-CODEX-2026-09-28-QUALITE\\project\\atelier-mobile\\source-web\\assets\\backgrounds\\fosse-desktop.avif",
+      "target": "assets/backgrounds/fosse-desktop.avif",
+      "sha256": "71af6d2c0de8eaacf0c38a1395d8ef26768a935b810303492dd849d12f168efa",
+      "bytes": 2076408,
+      "presentInV442": true
+    },
+    {
+      "source": "C:\\Users\\PC\\Documents\\Arthefacte Games\\_studio\\design\\PACK-CODEX-2026-09-28-QUALITE\\project\\atelier-mobile\\source-web\\assets\\backgrounds\\fosse-mobile.avif",
+      "target": "assets/backgrounds/fosse-mobile.avif",
+      "sha256": "2f976a4f4868027b1b08f57f98ca5a87d0c59361f90e592b83d8fd47758d5c23",
+      "bytes": 579640,
+      "presentInV442": true
+    },
+    {
+      "source": "C:\\Users\\PC\\Documents\\Arthefacte Games\\_studio\\design\\PACK-CODEX-2026-09-28-QUALITE\\project\\atelier-mobile\\source-web\\assets\\backgrounds\\fosse-mobile@2x.avif",
+      "target": "assets/backgrounds/fosse-mobile@2x.avif",
+      "sha256": "3a0621eadd587aab0627c91cf5b850112c07cb64e9b0e9a3983ec080d1a59660",
+      "bytes": 1979421,
+      "presentInV442": true
+    },
+    {
+      "source": "C:\\Users\\PC\\Documents\\Arthefacte Games\\_studio\\design\\PACK-CODEX-2026-09-28-QUALITE\\project\\atelier-mobile\\source-web\\assets\\backgrounds\\leaderboard-desktop.avif",
+      "target": "assets/backgrounds/leaderboard-desktop.avif",
+      "sha256": "7399ea63917f76c6e0147347effdabb3ded4e4990e2dcf89bc3cd797d7aedb85",
+      "bytes": 2080258,
+      "presentInV442": true
+    },
+    {
+      "source": "C:\\Users\\PC\\Documents\\Arthefacte Games\\_studio\\design\\PACK-CODEX-2026-09-28-QUALITE\\project\\atelier-mobile\\source-web\\assets\\backgrounds\\leaderboard-mobile.avif",
+      "target": "assets/backgrounds/leaderboard-mobile.avif",
+      "sha256": "75599827bd107bc161e62aecac139c4cb3cee99218aa7e528273fdcee266feef",
+      "bytes": 507797,
+      "presentInV442": true
+    },
+    {
+      "source": "C:\\Users\\PC\\Documents\\Arthefacte Games\\_studio\\design\\PACK-CODEX-2026-09-28-QUALITE\\project\\atelier-mobile\\source-web\\assets\\backgrounds\\leaderboard-mobile@2x.avif",
+      "target": "assets/backgrounds/leaderboard-mobile@2x.avif",
+      "sha256": "2a61eb487cb49506236658f6c9967b13763e54036b0daa8cbca29f5387893b56",
+      "bytes": 1785649,
+      "presentInV442": true
+    },
+    {
+      "source": "C:\\Users\\PC\\Documents\\Arthefacte Games\\_studio\\design\\PACK-CODEX-2026-09-28-QUALITE\\project\\atelier-mobile\\source-web\\assets\\backgrounds\\market-desktop.avif",
+      "target": "assets/backgrounds/market-desktop.avif",
+      "sha256": "028be78ec6c2e9bafb0be2cb0f65b68cc1f6eea4eae8de89d80dc42e088d866c",
+      "bytes": 2078654,
+      "presentInV442": true
+    },
+    {
+      "source": "C:\\Users\\PC\\Documents\\Arthefacte Games\\_studio\\design\\PACK-CODEX-2026-09-28-QUALITE\\project\\atelier-mobile\\source-web\\assets\\backgrounds\\market-mobile.avif",
+      "target": "assets/backgrounds/market-mobile.avif",
+      "sha256": "5d83ce39c829fb0240e1687202a44b189766f697577c4e67a986a517f10b1efe",
+      "bytes": 543414,
+      "presentInV442": true
+    },
+    {
+      "source": "C:\\Users\\PC\\Documents\\Arthefacte Games\\_studio\\design\\PACK-CODEX-2026-09-28-QUALITE\\project\\atelier-mobile\\source-web\\assets\\backgrounds\\market-mobile@2x.avif",
+      "target": "assets/backgrounds/market-mobile@2x.avif",
+      "sha256": "9b3c2b3529714c186f98d3784b7e7aa740ba1454f565021ce995317e3c3e38f9",
+      "bytes": 1883025,
+      "presentInV442": true
+    },
+    {
+      "source": "C:\\Users\\PC\\Documents\\Arthefacte Games\\_studio\\design\\PACK-CODEX-2026-09-28-QUALITE\\project\\atelier-mobile\\source-web\\assets\\backgrounds\\options-desktop.avif",
+      "target": "assets/backgrounds/options-desktop.avif",
+      "sha256": "8861a50342658bdefcd2938fd93169ac9b1c4459eea868111d7b6c3c1a754df5",
+      "bytes": 1939717,
+      "presentInV442": true
+    },
+    {
+      "source": "C:\\Users\\PC\\Documents\\Arthefacte Games\\_studio\\design\\PACK-CODEX-2026-09-28-QUALITE\\project\\atelier-mobile\\source-web\\assets\\backgrounds\\options-mobile.avif",
+      "target": "assets/backgrounds/options-mobile.avif",
+      "sha256": "fbcbf58c5d9c38b2fb173ffdc2dc4758bda5c4514f75568177ebead84bf76531",
+      "bytes": 558821,
+      "presentInV442": true
+    },
+    {
+      "source": "C:\\Users\\PC\\Documents\\Arthefacte Games\\_studio\\design\\PACK-CODEX-2026-09-28-QUALITE\\project\\atelier-mobile\\source-web\\assets\\backgrounds\\options-mobile@2x.avif",
+      "target": "assets/backgrounds/options-mobile@2x.avif",
+      "sha256": "ea34284bc3405887d06d1fc40f47af2c821294f7e326c840a9b31dfa334b2ffb",
+      "bytes": 1897173,
+      "presentInV442": true
+    },
+    {
+      "source": "C:\\Users\\PC\\Documents\\Arthefacte Games\\_studio\\design\\PACK-CODEX-2026-09-28-QUALITE\\project\\atelier-mobile\\source-web\\assets\\backgrounds\\quests-desktop.avif",
+      "target": "assets/backgrounds/quests-desktop.avif",
+      "sha256": "0f7ad14a0e7870daf83d7a7cb0032616edfa2264c840cb769b708f53ec1cde43",
+      "bytes": 2026388,
+      "presentInV442": true
+    },
+    {
+      "source": "C:\\Users\\PC\\Documents\\Arthefacte Games\\_studio\\design\\PACK-CODEX-2026-09-28-QUALITE\\project\\atelier-mobile\\source-web\\assets\\backgrounds\\quests-mobile.avif",
+      "target": "assets/backgrounds/quests-mobile.avif",
+      "sha256": "215e2e3dfc4b8688fb5fc4815778f8ece356a9e3476d66c86591a8c25baed232",
+      "bytes": 543254,
+      "presentInV442": true
+    },
+    {
+      "source": "C:\\Users\\PC\\Documents\\Arthefacte Games\\_studio\\design\\PACK-CODEX-2026-09-28-QUALITE\\project\\atelier-mobile\\source-web\\assets\\backgrounds\\quests-mobile@2x.avif",
+      "target": "assets/backgrounds/quests-mobile@2x.avif",
+      "sha256": "0003a18e855286c73fcc2ac5752b15092bd1a2dad4510557b11bc66b5d5c6d0e",
+      "bytes": 1807758,
+      "presentInV442": true
+    },
+    {
+      "source": "C:\\Users\\PC\\Documents\\Arthefacte Games\\_studio\\design\\PACK-CODEX-2026-09-28-QUALITE\\project\\atelier-mobile\\source-web\\assets\\backgrounds\\quiz-desktop.avif",
+      "target": "assets/backgrounds/quiz-desktop.avif",
+      "sha256": "777da6cdb74695fe1e61aec9cb96b4602b89f8cf34ccdec5d34ab228feb691af",
+      "bytes": 1991467,
+      "presentInV442": true
+    },
+    {
+      "source": "C:\\Users\\PC\\Documents\\Arthefacte Games\\_studio\\design\\PACK-CODEX-2026-09-28-QUALITE\\project\\atelier-mobile\\source-web\\assets\\backgrounds\\quiz-mobile.avif",
+      "target": "assets/backgrounds/quiz-mobile.avif",
+      "sha256": "0c77ed47a9161ad0b6a2eedaf804c381500eb826f693942f5b04b0490d819b49",
+      "bytes": 536361,
+      "presentInV442": true
+    },
+    {
+      "source": "C:\\Users\\PC\\Documents\\Arthefacte Games\\_studio\\design\\PACK-CODEX-2026-09-28-QUALITE\\project\\atelier-mobile\\source-web\\assets\\backgrounds\\quiz-mobile@2x.avif",
+      "target": "assets/backgrounds/quiz-mobile@2x.avif",
+      "sha256": "c782931d810dc5a5b9f93b1217f2a01fe7677f363634a7b9c9e37aedd6bf736e",
+      "bytes": 1803562,
+      "presentInV442": true
+    },
+    {
+      "source": "C:\\Users\\PC\\Documents\\Arthefacte Games\\_studio\\design\\PACK-CODEX-2026-09-28-QUALITE\\project\\atelier-mobile\\source-web\\assets\\backgrounds\\team-desktop.avif",
+      "target": "assets/backgrounds/team-desktop.avif",
+      "sha256": "bc18d2bd94a8b3b3556fd3a44f1f07de439ccc87a72dea13dc464366f0fb352f",
+      "bytes": 1871586,
+      "presentInV442": true
+    },
+    {
+      "source": "C:\\Users\\PC\\Documents\\Arthefacte Games\\_studio\\design\\PACK-CODEX-2026-09-28-QUALITE\\project\\atelier-mobile\\source-web\\assets\\backgrounds\\team-mobile.avif",
+      "target": "assets/backgrounds/team-mobile.avif",
+      "sha256": "9384a33f305d4c3f270c57370061c604318810ab4167a3a73c1cea0129f718ae",
+      "bytes": 496040,
+      "presentInV442": true
+    },
+    {
+      "source": "C:\\Users\\PC\\Documents\\Arthefacte Games\\_studio\\design\\PACK-CODEX-2026-09-28-QUALITE\\project\\atelier-mobile\\source-web\\assets\\backgrounds\\team-mobile@2x.avif",
+      "target": "assets/backgrounds/team-mobile@2x.avif",
+      "sha256": "37f9f8575c0ee4514d5459b1a54454f10816f3043314090d1a6779d1bd202615",
+      "bytes": 1723720,
+      "presentInV442": true
+    },
+    {
+      "source": "C:\\Users\\PC\\Documents\\Arthefacte Games\\_studio\\design\\PACK-CODEX-2026-09-28-QUALITE\\project\\atelier-mobile\\source-web\\assets\\backgrounds\\tour-desktop.avif",
+      "target": "assets/backgrounds/tour-desktop.avif",
+      "sha256": "59d7c9997360bc7d44cef75eda3c042f3bf46cdddf9ecf1ba5ba3efb89bdc020",
+      "bytes": 1938661,
+      "presentInV442": true
+    },
+    {
+      "source": "C:\\Users\\PC\\Documents\\Arthefacte Games\\_studio\\design\\PACK-CODEX-2026-09-28-QUALITE\\project\\atelier-mobile\\source-web\\assets\\backgrounds\\tour-mobile.avif",
+      "target": "assets/backgrounds/tour-mobile.avif",
+      "sha256": "d6aced36edfa1a35e6cee926a88b6a3b522cd43c7da94c6cba3e066ed5ac0c0a",
+      "bytes": 495014,
+      "presentInV442": true
+    },
+    {
+      "source": "C:\\Users\\PC\\Documents\\Arthefacte Games\\_studio\\design\\PACK-CODEX-2026-09-28-QUALITE\\project\\atelier-mobile\\source-web\\assets\\backgrounds\\tour-mobile@2x.avif",
+      "target": "assets/backgrounds/tour-mobile@2x.avif",
+      "sha256": "7c174b5911f6b56e3d5fc69c49e401cdb7fbb9ef6f1e722274c045aae7d1b2ef",
+      "bytes": 1703615,
+      "presentInV442": true
+    },
+    {
+      "source": "C:\\Users\\PC\\Documents\\Arthefacte Games\\_studio\\design\\PACK-CODEX-2026-09-28-QUALITE\\project\\atelier-mobile\\source-web\\assets\\backgrounds\\wallet-desktop.avif",
+      "target": "assets/backgrounds/wallet-desktop.avif",
+      "sha256": "5b59c9eae25979d9785423872d643ab4afd3ec8326efce55d3eb002877e43ce5",
+      "bytes": 2036203,
+      "presentInV442": true
+    },
+    {
+      "source": "C:\\Users\\PC\\Documents\\Arthefacte Games\\_studio\\design\\PACK-CODEX-2026-09-28-QUALITE\\project\\atelier-mobile\\source-web\\assets\\backgrounds\\wallet-mobile.avif",
+      "target": "assets/backgrounds/wallet-mobile.avif",
+      "sha256": "8c25cb2a49d06a23ef104abd14fe73678b62858647bfe133293b411fed321a40",
+      "bytes": 524457,
+      "presentInV442": true
+    },
+    {
+      "source": "C:\\Users\\PC\\Documents\\Arthefacte Games\\_studio\\design\\PACK-CODEX-2026-09-28-QUALITE\\project\\atelier-mobile\\source-web\\assets\\backgrounds\\wallet-mobile@2x.avif",
+      "target": "assets/backgrounds/wallet-mobile@2x.avif",
+      "sha256": "912a3a5c4302a4150ac1d93b56b857da72bc47e0934797b4bff0626dd67a61ff",
+      "bytes": 1811162,
+      "presentInV442": true
+    }
+  ],
+  "baseClientVersion": 440,
+  "referenceProject": {
+    "name": "Fractal arena design",
+    "id": "2d8fa872-c9e0-4c97-b350-dbb1048d17c0",
+    "acceptedChat": "01a177b2-007f-74b0-add7-e104e3b4534c",
+    "directory": "interface-originale-20261026",
+    "date": "2026-11-02"
+  },
+  "layoutIntegration": {
+    "source": "interface-originale-20261026 : styles.css, app.js, play.js, account.js, progress.js et catalogues i18n",
+    "targets": [
+      "design-layout.jsx",
+      "design-progress.jsx",
+      "styles.css",
+      "mobile.css",
+      "screens.jsx",
+      "app.jsx",
+      "quests.jsx",
+      "expeditions.jsx",
+      "market.jsx",
+      "leaderboard.jsx",
+      "arene.jsx",
+      "fosse.jsx",
+      "tour.jsx",
+      "campaign.jsx"
+    ],
+    "inventory": "qa/reprise-design/atelier-assets-final.json",
+    "report": "qa/reprise-design/COMPARAISON.md"
+  }
+}

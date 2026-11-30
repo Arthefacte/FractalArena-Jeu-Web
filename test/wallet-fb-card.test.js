@@ -1,82 +1,14 @@
-// test/wallet-fb-card.test.js
-// Liquidité FB dans l'écran Wallet (demande fondateur 16/10/2026, variante C) : le FB est une monnaie
-// SÉPARÉE du FA (dépôt en sats, jamais converti, dépensé en boutique), donc un encart à part — badge
-// réel du jeu + solde — et les actions dépôt/retrait sur leur propre rangée.
-//
-// Ce que ces tests tiennent :
-//   1. le glyphe « ◎ » ne tient plus lieu de logo : c'est l'asset du jeu (assets/fb-badge.webp), le
-//      même que le chip du header, et il passe par FA_ASSET_URL (sans quoi le CDN sert l'ancien) ;
-//   2. le solde vient du SERVEUR (GET /fb, authentifié) et l'encart disparaît s'il ne répond pas :
-//      aucun solde inventé, et pas de carte vide qui promet un chiffre ;
-//   3. la rangée du bas ne contient QUE les deux actions Dépôt / Retrait : mélanger les
-//      deux monnaies dans une même rangée de soldes faisait croire à un même solde.
-"use strict";
-const test = require("node:test");
-const assert = require("node:assert");
-const fs = require("node:fs");
-const path = require("node:path");
-
-globalThis.window = {};
-require("../i18n.js");
-const T = window.FA_I18N.T;
-const lire = (f) => fs.readFileSync(path.join(__dirname, "..", f), "utf8");
-const SCREENS = lire("screens.jsx");
-const I18N = lire("i18n.js");
-
-// Le corps de l'écran Wallet, borné par le composant suivant (FbCaseModal).
-function blocWallet() {
-  const i = SCREENS.indexOf("function Wallet()");
-  assert.ok(i > 0, "écran Wallet introuvable");
-  const fin = SCREENS.indexOf("function FbCaseModal", i);
-  assert.ok(fin > i, "fin de l'écran Wallet introuvable");
-  return SCREENS.slice(i, fin);
-}
-
-test("le logo de la liquidité FB est l'asset du jeu, plus un glyphe texte", () => {
-  const w = blocWallet();
-  assert.ok(!/◎ \{I18N\.t\("FB_CASE"\)\}/.test(w), "le glyphe ◎ ne doit plus servir de logo");
-  assert.match(w, /FA_ASSET_URL\("assets\/fb-badge\.webp"\)/,
-    "le badge FB du jeu doit être chargé via FA_ASSET_URL (cache-busting)");
-  assert.match(w, /alt="FB"/);
-});
-
-test("le solde FB vient du serveur, et l'encart disparaît s'il ne répond pas", () => {
-  const w = blocWallet();
-  assert.match(w, /fetch\(`\$\{API_URL\}\/fb\?wallet=/, "le solde FB se lit sur GET /fb");
-  assert.match(w, /Authorization: `Bearer \$\{g\.authToken\}`/, "l'appel est authentifié");
-  assert.match(w, /\{fbInfo && \(/, "l'encart est conditionné à la réponse serveur");
-  assert.ok(!/fbInfo \|\| \{/.test(w), "pas de solde de repli inventé");
-});
-
-test("le dépôt FA/FB et le retrait FA gardent leur rangée, séparée du solde FB", () => {
-  const w = blocWallet();
-  const i = w.indexOf("Le dépôt FA/FB et le retrait FA gardent leur rangée");
-  assert.ok(i > 0, "rangée des actions dépôt/retrait introuvable");
-  // Bornée par le bouton suivant (l'historique) : sinon la tranche attrape les boutons d'après et
-  // le compte devient faux pour une raison qui n'a rien à voir avec la rangée testée.
-  const fin = w.indexOf('setModal("history")', i);
-  assert.ok(fin > i, "fin de la rangée des actions FA introuvable");
-  // S'arrête à la fermeture de la rangée : la tranche jusqu'au bouton suivant attrape son ouverture
-  // (`<button … onClick={() =>`) et le compte devient faux pour une raison hors sujet.
-  const rang = w.slice(i, fin).split("</div>")[0];
-  assert.match(rang, /I18N\.t\("WL_DEPOSIT"\)/);
-  assert.match(rang, /I18N\.t\("WL_WITHDRAW"\)/);
-  assert.ok(!/FB_CASE/.test(rang), "la liquidité FB ne doit plus être un bouton de cette rangée");
-  assert.strictEqual((rang.match(/<button /g) || []).length, 2, "exactement deux boutons : Dépôt et Retrait");
-});
-
-test("le bouton de l'encart ouvre la modale FB et son libellé existe en FR/EN/ZH", () => {
-  const w = blocWallet();
-  assert.match(w, /onClick=\{\(\) => setModal\("fb"\)\}/, "le bouton doit ouvrir la modale de dépôt FB");
-  assert.match(w, /I18N\.t\("FB_CASE_OPEN"\)/);
-  for (const lang of ["FR", "EN", "ZH"]) assert.ok(T.FB_CASE_OPEN[lang], `FB_CASE_OPEN.${lang} manquante`);
-  assert.ok(!/%[sd]/.test(T.FB_CASE_OPEN.FR), "pas de placeholder : le libellé est fixe");
-  assert.ok(new RegExp("\\bFB_CASE_OPEN:\\s*\\{").test(I18N), "FB_CASE_OPEN absente d'i18n.js");
-});
-
-test("l'encart dit la monnaie qui est affichée (libellé FB_CASE) et son montant en FB", () => {
-  const w = blocWallet();
-  assert.match(w, /I18N\.t\("FB_CASE"\)/, "l'encart doit nommer la liquidité FB");
-  assert.match(w, /\{fbTexte\(fbInfo\.fb_sats\)\}/, "le montant affiché vient du solde serveur");
-  assert.match(w, /toFixed\(4\) \+ " FB"/, "même format que la modale (4 décimales + FB)");
-});
+// Le portefeuille garde les deux monnaies séparées et n'invente aucun solde.
+const test=require('node:test'),assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path'),vm=require('node:vm'),Babel=require('@babel/standalone');
+const read=f=>fs.readFileSync(path.join(__dirname,'..',f),'utf8');
+const context={window:{}};for(const file of ['data.js','i18n.js'])vm.runInNewContext(read(file),context);
+const code=Babel.transform(read('screens.jsx'),{presets:['react'],sourceType:'script'}).code;
+function render(fbInfo){let state=0;const opened=[];const win={...context.window,FA_ASSET_URL:p=>'hashed/'+p,FA_ACCOUNT:{withdrawDestination:()=>null,withdrawSigner:()=>null},useFA:()=>({g:{liquid:1234,locked:5678,wallet:'w',authToken:'t'},actions:{},toast(){}}),fmt:n=>String(n),CopyAddr:'CopyAddr'};
+ const React={useState:initial=>{const i=state++;return[i===2?fbInfo:initial,v=>{if(i===1)opened.push(v);}]},useEffect(){},useMemo:f=>f(),createElement:(type,props,...children)=>({type,props:props||{},children})};
+ vm.runInNewContext(code,{window:win,React,usePotEligibility:()=>null});const tree=win.Wallet();const nodes=[];function walk(n){if(Array.isArray(n))return n.forEach(walk);if(!n||typeof n!=='object')return;nodes.push(n);n.children.forEach(walk);}walk(tree);return {nodes,opened};}
+function text(n){return Array.isArray(n)?n.map(text).join(''):n&&typeof n==='object'?text(n.children):n==null||typeof n==='boolean'?'':String(n);}
+test('le badge FB utilise le véritable asset avec cache-busting',()=>{const {nodes}=render({fb_sats:123456789});assert.ok(nodes.some(n=>n.type==='img'&&n.props.alt===''&&n.props.src==='hashed/assets/fb-badge.webp'));});
+test('le solde authentifié reste séparé et les sats sont convertis une seule fois',()=>{const src=read('screens.jsx');assert.match(src,/Authorization: `Bearer \$\{g.authToken\}`/);const {nodes}=render({fb_sats:123456789});const card=nodes.find(n=>n.props.className==='card account-balance account-balance-bitcoin');assert.match(text(card),/1\.2346 FB/);assert.doesNotMatch(text(card),/5678|123456789/);});
+test('un solde FB absent est inconnu, jamais affiché comme zéro',()=>{const {nodes}=render(null);const card=nodes.find(n=>n.props.className==='card account-balance account-balance-bitcoin');assert.match(text(card),/—/);assert.doesNotMatch(text(card),/0\.0000/);});
+test('les le choix de dépôt FA/FB est distinct du retrait FA et du solde FB',()=>{const {nodes,opened}=render({fb_sats:0});const row=nodes.find(n=>n.props.className==='flex gap16');const buttons=row.children.filter(n=>n&&n.type==='button');assert.equal(buttons.length,2);buttons.forEach(n=>n.props.onClick());assert.deepEqual(opened,['deposit','withdraw']);assert.match(text(buttons[0]),/FA \/ FB/);assert.doesNotMatch(text(buttons[1]),/FB/);});
+test('la carte FB ouvre la fenêtre FB et nomme sa monnaie dans trois langues',()=>{for(const lang of ['FR','EN','ZH']){context.window.FA_I18N.setLang(lang);const {nodes,opened}=render({fb_sats:100000000});const card=nodes.find(n=>n.props.className==='card account-balance account-balance-bitcoin');card.children.find(n=>n&&n.type==='button').props.onClick();assert.deepEqual(opened,['fb']);assert.match(text(card),/1\.0000 FB/);assert.ok(context.window.FA_I18N.T.FB_CASE[lang]);}});

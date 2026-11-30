@@ -129,83 +129,53 @@ function TutorialGate({
     }
     setOpen(false);
   }
+  const Mark = window.GuideMark;
   return /*#__PURE__*/React.createElement(Modal, {
     onClose: close,
-    accent: "var(--fire)"
-  }, /*#__PURE__*/React.createElement("div", {
-    className: "eyebrow",
-    style: {
-      textAlign: "center"
-    }
-  }, I18N.t("TUT_TITLE")), /*#__PURE__*/React.createElement("div", {
-    className: "h1",
-    style: {
-      textAlign: "center",
-      fontSize: 22,
-      margin: "4px 0 2px"
-    }
-  }, I18N.t("TUT_S1_T")), /*#__PURE__*/React.createElement("div", {
+    className: "guide-manual guide-console",
+    titleId: "guide-manual-title",
+    closeLabel: I18N.t("GUIDE_OK")
+  }, /*#__PURE__*/React.createElement("header", {
+    className: "guide-manual-header"
+  }, /*#__PURE__*/React.createElement("span", {
+    className: "guide-seal"
+  }, Mark && /*#__PURE__*/React.createElement(Mark, null)), /*#__PURE__*/React.createElement("div", null, /*#__PURE__*/React.createElement("span", {
+    className: "guide-channel"
+  }, I18N.t("TUT_TITLE")), /*#__PURE__*/React.createElement("h2", {
+    id: "guide-manual-title"
+  }, I18N.t("TUT_S1_T")))), /*#__PURE__*/React.createElement("div", {
+    className: "guide-manual-scroll",
     "data-fa": "howto-body",
-    style: {
-      maxHeight: "58vh",
-      overflowY: "auto",
-      WebkitOverflowScrolling: "touch",
-      marginTop: 10,
-      paddingRight: 4
-    }
-  }, /*#__PURE__*/React.createElement("div", {
-    className: "tut-body muted",
-    style: {
-      marginBottom: 14
-    }
-  }, I18N.t("TUT_S1_B")), SECTIONS.map((s, i) => /*#__PURE__*/React.createElement("div", {
+    tabIndex: 0,
+    "aria-labelledby": "guide-manual-title",
+    role: "region"
+  }, /*#__PURE__*/React.createElement("p", null, I18N.t("TUT_S1_B")), /*#__PURE__*/React.createElement("ol", {
+    className: "guide-manual-chapters"
+  }, SECTIONS.map((s, i) => /*#__PURE__*/React.createElement("li", {
     key: s.t,
-    style: {
-      marginBottom: 16
-    },
     "data-fa": "howto-" + s.t
-  }, /*#__PURE__*/React.createElement("div", {
-    className: "mono",
-    style: {
-      fontSize: 12,
-      letterSpacing: 1,
-      color: "var(--gold)",
-      textTransform: "uppercase",
-      marginBottom: 4,
-      textAlign: "left"
+  }, /*#__PURE__*/React.createElement("span", {
+    "aria-hidden": "true"
+  }, String(i + 1).padStart(2, "0")), /*#__PURE__*/React.createElement("div", null, /*#__PURE__*/React.createElement("h3", null, I18N.t(s.t)), s.b && /*#__PURE__*/React.createElement("p", null, I18N.t(s.b)), s.lines && /*#__PURE__*/React.createElement("ul", null, s.lines.map(k => /*#__PURE__*/React.createElement("li", {
+    key: k
+  }, I18N.t(k))))))))), /*#__PURE__*/React.createElement("div", {
+    className: "guide-manual-actions"
+  }, tutSeen() && /*#__PURE__*/React.createElement("button", {
+    type: "button",
+    className: "guide-secondary",
+    "data-fa": "howto-resume-guide",
+    onClick: () => {
+      close();
+      window.FA_GUIDE_SHOW?.();
     }
-  }, i + 1, " \xB7 ", I18N.t(s.t)), s.b && /*#__PURE__*/React.createElement("div", {
-    className: "tut-body muted",
-    style: {
-      margin: 0,
-      textAlign: "left"
-    }
-  }, I18N.t(s.b)), s.lines && /*#__PURE__*/React.createElement("ul", {
-    style: {
-      margin: "2px 0 0",
-      paddingLeft: 16
-    }
-  }, s.lines.map(k => /*#__PURE__*/React.createElement("li", {
-    key: k,
-    className: "tut-body muted",
-    style: {
-      marginBottom: 6,
-      textAlign: "left"
-    }
-  }, I18N.t(k))))))), /*#__PURE__*/React.createElement("div", {
-    className: "flex between center",
-    style: {
-      marginTop: 16,
-      gap: 12
-    }
-  }, /*#__PURE__*/React.createElement("button", {
-    className: "btn btn-fire",
-    style: {
-      flex: 1
-    },
+  }, I18N.t("GUIDE_FOCUS_RESUME")), /*#__PURE__*/React.createElement("button", {
+    type: "button",
+    className: "guide-primary",
     onClick: close,
     "data-fa": "howto-close"
-  }, I18N.t("TUT_START"))));
+  }, I18N.t("TUT_START"), " ", Mark && /*#__PURE__*/React.createElement(Mark, {
+    name: "arrow"
+  }))));
 }
 Object.assign(window, {
   TutorialGate

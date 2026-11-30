@@ -35,4 +35,11 @@ res-*.txt
 # bande assemblee + les RGBA bruts servis au controle. Jamais versionnes.
 _bake/_hd-frames/
 _bake/_spin-frames/
+
+# Livrables et preuves locaux de l'intégration v441
+/dist/
+/qa/new-interface/
+/integration-*.log
+
+/qa/reprise-design/
 mcp/

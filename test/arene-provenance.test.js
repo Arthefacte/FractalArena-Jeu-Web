@@ -21,13 +21,13 @@ const team = [
 ];
 const posted = { team, hp_left: 100, hp_max: 100, power: 100, best_power: 126, posted_at: new Date(2026, 9, 17, 12).toISOString() };
 
-function render(defense, selected = [], extra = {}) {
+function render(defense, selected = [], extra = {}, designTab = extra.pvp ? "opponents" : "defense") {
   let stateIndex = 0;
   const views = [], toasts = [], selections = [];
   const React = {
     useState: (initial) => {
       const index = stateIndex++;
-      return [index === 6 ? defense : initial, () => {}];
+      return [index === 6 ? defense : initial === "opponents" ? designTab : initial, () => {}];
     },
     useEffect: () => {},
     useRef: (current) => ({ current }),
@@ -46,7 +46,7 @@ function render(defense, selected = [], extra = {}) {
     rarityLabel: (rarity) => rarity,
     PostureSelect: "PostureSelect", FaText: "FaText",
   };
-  vm.runInNewContext(compiled, { window: win, React });
+  vm.runInNewContext(compiled, { window: win, TicketIcon: "TicketIcon", React });
   const tree = win.Arene();
   const nodes = [];
   function walk(node) {
@@ -122,7 +122,7 @@ test("ancien serveur : noms et PV restent affichés, date et bandeau absents ; s
 });
 
 test("bandeau au-dessus des adversaires : Équipe navigue et top-3 sélectionne sans poser automatiquement", () => {
-  const r = render(posted);
+  const r = render(posted, [], {}, "opponents");
   const banner = r.nodes.find((n) => n.props["data-fa"] === "arene-defense-outdated");
   assert.ok(banner);
   assert.ok(r.text.indexOf("AR2_DEFENSE_OUTDATED") < r.text.indexOf("AR2_OPPONENTS"));
@@ -156,8 +156,8 @@ test("poser la défense continue d'exiger trois entités sélectionnées", async
 });
 
 test("classement : le titre nomme la ligue dans sa couleur", () => {
-  const r = render(posted);
-  const heading = r.nodes.find((n) => n.type === "span" && n.props.className === "h2" && r.textOf(n).startsWith("AR2_LADDER"));
+  const r = render(posted, [], {}, "opponents");
+  const heading = r.nodes.find((n) => n.type === "h2" && r.textOf(n).startsWith("AR2_LADDER"));
   assert.equal(r.textOf(heading), "AR2_LADDERAR2_LADDER_LEAGUE Diamant");
   const league = heading.children.find((n) => n && n.type === "span");
   assert.equal(league.props.style.color, U.leagueColor("diamant"));
@@ -170,9 +170,9 @@ test("classement : rang serveur, effectif, identité prioritaire et pastilles de
   ladder.reverse(); // Le rang ne doit pas être recalculé depuis l'index client.
   const r = render(posted, [], { publicId: "moi", wallet: "mon-wallet", pvp: { league: "argent", ladder } });
   assert.match(r.text, /AR2_LADDER_POSITION 4 14 Argent/);
-  const rows = r.nodes.filter((n) => n.type === "div" && n.props.className === "flex between center wrap" && ladder.some((row) => row.player_id === n.props.key));
+  const rows = r.nodes.filter((n) => n.type === "div" && n.props.className === "arene-field-rank" && ladder.some((row) => row.player_id === n.props.key));
   assert.equal(rows.length, 14);
-  const highlighted = rows.filter((n) => n.props.style.background !== "transparent");
+  const highlighted = rows.filter((n) => n.props["aria-current"] === "true");
   assert.equal(highlighted.length, 1);
   assert.match(r.textOf(highlighted[0]), /^4\. ➔ Joueur 3/);
   for (const row of rows) {

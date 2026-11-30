@@ -45,8 +45,6 @@ function AcademyList({ revision, retry, select }) {
   }, [g.lang, g.wallet, revision]);
 
   return <>
-    <SectionHead title={I18N.t("ACADEMY_TITLE")} />
-    <p className="muted">{I18N.t("ACADEMY_SUBTITLE")}</p>
     {st.loading && <p role="status" className="muted">{I18N.t("ACADEMY_LOADING")}</p>}
     {st.error && <AcademyError retry={retry} />}
     {!st.loading && !st.error && !st.modules.length &&
@@ -89,24 +87,15 @@ function AcademyExam({ module, onClose }) {
   // l'écran et le joueur lit ce qui bloque (session expirée, serveur muet).
   // Seul l'échec du premier chargement remplace l'écran.
   const [souci, setSouci] = useState(null);   // null | "auth" | "reseau"
-  // Le quiz limite à une réponse toutes les 20 s (anti-farm). En examen, ça se
-  // traduisait par un 429 et un écran en erreur : on attend le délai annoncé et
-  // on rejoue la réponse tout seul.
-  const [attente, setAttente] = useState(0);
-  const [relance, setRelance] = useState(false);
+  const nextAction = React.useRef(null);
+  const questionHeading = React.useRef(null);
 
   useEffect(() => {
-    if (attente <= 0) return;
-    const id = setTimeout(() => setAttente((n) => Math.max(0, n - 1)), 1000);
-    return () => clearTimeout(id);
-  }, [attente]);
-
+    if (verdict) nextAction.current?.focus();
+  }, [verdict]);
   useEffect(() => {
-    if (attente === 0 && relance) {
-      setRelance(false);
-      repondre(choix);
-    }
-  }, [attente, relance]);
+    if (etat.question && score.posees > 0) questionHeading.current?.focus();
+  }, [etat.question]);
 
   async function charger() {
     setEtat({ loading: true, question: null, error: false, fin: false });
@@ -123,22 +112,16 @@ function AcademyExam({ module, onClose }) {
   useEffect(() => { charger(); }, []);
 
   async function repondre(i) {
-    if (envoi || verdict || attente > 0) return;
+    if (envoi || verdict) return;
     setEnvoi(true);
     setChoix(i);
     setSouci(null);
-    let r = await actions.answerQuiz(etat.question.id, i);
+    let r = await actions.answerQuiz(etat.question.id, i, module.id);
     // Le jeton expiré est rejoué une fois par answerQuiz (« retry ») ; s'il
     // revient encore, on ne boucle pas indéfiniment.
-    if (!r.ok && r.reason === "retry") r = await actions.answerQuiz(etat.question.id, i);
+    if (!r.ok && r.reason === "retry") r = await actions.answerQuiz(etat.question.id, i, module.id);
     setEnvoi(false);
     if (!r.ok || !r.data) {
-      // Limiteur : on attend le délai qu'il annonce, puis on rejoue la réponse.
-      if (r.reason === "rate") {
-        setAttente(r.retry_after || 20);
-        setRelance(true);
-        return;
-      }
       // Session absente ou expirée : on le dit, la question reste en place.
       setSouci(r.ok === false && r.reason === "auth" ? "auth" : "reseau");
       return;
@@ -193,43 +176,53 @@ function AcademyExam({ module, onClose }) {
           </div>)}
         </div>
       </>}
-      <button className="btn solid btn-gold block" style={{ marginTop: 16 }} onClick={onClose}>
-        {I18N.t("ACADEMY_EXAM_BACK")}
+      <button type="button" className="academy-start-exam academy-results-back" onClick={onClose}>
+        <span>{I18N.t("ACADEMY_EXAM_BACK")}</span><span aria-hidden="true">←</span>
       </button>
     </>;
   }
 
   const q = etat.question;
-  const numero = Math.min(score.posees + 1, total || score.posees + 1);
-  return <>
-    <div className="exam-bar">
-      <button className="btn" onClick={onClose}>{I18N.t("ACADEMY_EXAM_QUIT")}</button>
-      <span className="q-prog">{I18N.t("ACADEMY_EXAM_PROGRESS", numero, total)}</span>
-    </div>
-    <div className="q-bar">
-      <div className="q-fill" style={{ width: (total ? (score.posees / total) * 100 : 0) + "%" }} />
-    </div>
-    <p className="q-name exam-q">{q.q}</p>
-    <div className="q-list">
-      {q.c.map((choice, i) => <button key={i} disabled={!!verdict || envoi || attente > 0}
+  const currentNumber = score.posees + (verdict ? 0 : 1);
+  const numero = Math.min(currentNumber, total || currentNumber);
+  return <article className="academy-exam">
+    <header className="academy-exam-head">
+      <div className="exam-bar">
+        <div><span className="academy-kicker">{I18N.t("ACADEMY_EXAM_SECTION")}</span>
+          <strong className="academy-exam-counter">{I18N.t("ACADEMY_EXAM_PROGRESS", numero, total)}</strong></div>
+        <button type="button" className="btn" onClick={onClose}>{I18N.t("ACADEMY_EXAM_QUIT")}</button>
+      </div>
+      <div className="q-bar" aria-hidden="true">
+        <div className="q-fill" style={{ width: (total ? (score.posees / total) * 100 : 0) + "%" }} />
+      </div>
+    </header>
+    <h2 className="q-name exam-q" tabIndex={-1} ref={questionHeading}>{q.q}</h2>
+    <div className="academy-exam-choices">
+      {q.c.map((choice, i) => <button type="button" key={i} disabled={!!verdict || envoi}
         className={cx("q-row", "exam-choice",
           verdict && i === verdict.answer && "exam-juste",
           verdict && i === choix && !verdict.correct && "exam-faux")}
         onClick={() => repondre(i)}>
+        <span className="academy-choice-letter" aria-hidden="true">{String.fromCharCode(65+i)}</span>
         <span className="q-name">{choice}</span>
+        {verdict && i === verdict.answer ? <span className="academy-choice-mark" aria-label={I18N.t("ACADEMY_EXAM_CORRECT")}>✓</span>
+          : verdict && i === choix && !verdict.correct ? <span className="academy-choice-mark" aria-label={I18N.t("ACADEMY_EXAM_WRONG")}>×</span> : null}
       </button>)}
     </div>
-    {attente > 0 && <p className="q-prog exam-attente" role="status">
-      {I18N.t("ACADEMY_EXAM_WAIT", attente)}
-    </p>}
-    {!attente && souci && <div className="exam-souci" role="alert">
+    {souci && <div className="exam-souci" role="alert">
       <p className="exam-ko">{I18N.t(souci === "auth" ? "ACADEMY_CONNECT" : "ACADEMY_ERROR")}</p>
       <button className="btn" onClick={() => repondre(choix)}>{I18N.t("ACADEMY_RETRY")}</button>
     </div>}
-    {verdict && <div className="exam-verdict">
-      <p className={verdict.correct ? "exam-ok" : "exam-ko"}>
-        {I18N.t(verdict.correct ? "ACADEMY_EXAM_CORRECT" : "ACADEMY_EXAM_WRONG")}
-      </p>
+    {verdict && <section className="exam-verdict academy-exam-feedback" data-correct={verdict.correct}>
+      <div className="academy-feedback-head">
+        <h3 className={verdict.correct ? "exam-ok" : "exam-ko"}>
+          {I18N.t(verdict.correct ? "ACADEMY_EXAM_CORRECT" : "ACADEMY_EXAM_WRONG")}
+        </h3>
+        <button ref={nextAction} type="button" className="academy-start-exam academy-next" onClick={suite}>
+          <span>{score.posees >= total ? I18N.t("ACADEMY_EXAM_FINISH") : I18N.t("ACADEMY_EXAM_NEXT")}</span>
+          <span aria-hidden="true">→</span>
+        </button>
+      </div>
       {!verdict.correct && <p className="exam-ok">
         {I18N.t("ACADEMY_EXAM_ANSWER_WAS", q.c[verdict.answer])}
       </p>}
@@ -239,11 +232,8 @@ function AcademyExam({ module, onClose }) {
         <a href={verdict.source} target="_blank" rel="noopener noreferrer"
           className="exam-source">{verdict.source}</a>
       </p>}
-      <button className="btn solid btn-gold block" style={{ marginTop: 12 }} onClick={suite}>
-        {score.posees >= total ? I18N.t("ACADEMY_EXAM_FINISH") : I18N.t("ACADEMY_EXAM_NEXT")}
-      </button>
-    </div>}
-  </>;
+    </section>}
+  </article>;
 }
 
 function AcademyModule({ id, revision, retry }) {
@@ -252,6 +242,13 @@ function AcademyModule({ id, revision, retry }) {
   const [open, setOpen] = useState(undefined);
   // L'examen remplace le contenu du module : c'est un écran, pas une bulle.
   const [examen, setExamen] = useState(false);
+  const examScreen = React.useRef(null);
+  useEffect(() => {
+    if (examen && examScreen.current) {
+      examScreen.current.scrollIntoView({ block: "start" });
+      examScreen.current.focus({ preventScroll: true });
+    }
+  }, [examen]);
   useEffect(() => {
     let active = true;
     setSt({ loading: true, error: false, module: null });
@@ -268,41 +265,56 @@ function AcademyModule({ id, revision, retry }) {
   if (st.loading) return <p role="status" className="muted">{I18N.t("ACADEMY_LOADING")}</p>;
   if (st.error) return <AcademyError retry={retry} missing={st.missing} />;
   const module = st.module;
-  if (examen) return <AcademyExam module={module}
-    onClose={() => { setExamen(false); retry(); }} />;
+  if (examen) return <div ref={examScreen} className="academy-exam-screen" tabIndex={-1}>
+    <AcademyExam module={module} onClose={() => { setExamen(false); retry(); }} />
+  </div>;
   const progress = module.progress;
   const locked = progress?.unlocked === false;
-  return <>
-    <SectionHead title={module.title} />
-    <p className="muted">{module.tagline}</p>
-    {progress && <p className="q-prog">
-      {academyStatus(progress)}{" · "}
-      {I18N.t("ACADEMY_SCORE", progress.correct, module.exam.question_count)}
-    </p>}
-    <div className="q-list">
-      {module.lessons.map((lesson) => <div key={lesson.id} className="q-row">
-        <button className="q-info" style={{ width: "100%", padding: 0, border: 0,
-          background: "none", textAlign: "left", cursor: "pointer" }}
+  const questionCount = module.exam.question_count;
+  const correct = progress?.correct;
+  const title = (key, ...args) => I18N.t(key, ...args);
+  return <article className="academy-module">
+    <header className="academy-module-header">
+      <img src="assets/nav-icons/citadel/academie.webp?v=503" alt="" width="64" height="64" />
+      <div><span className="academy-kicker">{title("NAV_ACADEMIE")}</span>
+        <h2>{module.title}</h2><p>{module.tagline}</p></div>
+    </header>
+    <section className="academy-exam-gate" data-locked={locked} aria-labelledby="academy-gate-title">
+      <div className="academy-gate-info">
+        <div className="academy-gate-heading"><h3 id="academy-gate-title">{title("ACADEMY_EXAM_SECTION")}</h3>
+          {progress && <span className="academy-status" data-passed={progress.exam_passed || undefined}>{academyStatus(progress)}</span>}</div>
+        {progress && questionCount > 0 ? <div className="academy-gate-progress">
+          <progress max={questionCount} value={Math.max(0,Math.min(questionCount,correct||0))} aria-label={title("ACADEMY_SCORE",correct||0,questionCount)}/>
+          <span>{title("ACADEMY_SCORE",correct||0,questionCount)}</span>
+        </div> : <p>{title("ACADEMY_QUESTIONS",questionCount)}</p>}
+        {locked && <p id="academy-locked-help">{title("ACADEMY_LOCKED_HELP")}</p>}
+      </div>
+      <button className="academy-start-exam" type="button" disabled={locked} aria-describedby={locked?"academy-locked-help":undefined} onClick={() => setExamen(true)}>
+        <span>{title("ACADEMY_EXAM")}</span><span aria-hidden="true">{locked?"⊘":"→"}</span>
+      </button>
+    </section>
+    <div className="academy-lessons-heading"><h3>{title("ACADEMY_STUDY_SECTION")}</h3><span>{title("ACADEMY_LESSONS",module.lessons.length)}</span></div>
+    <div className="academy-lessons">
+      {module.lessons.map((lesson,i) => <section key={lesson.id} className="academy-lesson" data-open={open === lesson.id}>
+        <button type="button" className="academy-lesson-toggle"
           aria-expanded={open === lesson.id} aria-controls={"academy-lesson-" + lesson.id}
           onClick={() => setOpen(open === lesson.id ? null : lesson.id)}>
-          <span className="q-name">{lesson.title}</span>
-          <span className="muted">{I18N.t("ACADEMY_MINUTES", lesson.minutes)}</span>
+          <span className="academy-lesson-index" aria-hidden="true">{String(i+1).padStart(2,"0")}</span>
+          <strong>{lesson.title}</strong>
+          <small>{title("ACADEMY_MINUTES", lesson.minutes)}</small>
+          <span className="academy-lesson-mark" aria-hidden="true">{open === lesson.id?"−":"+"}</span>
         </button>
-        <div id={"academy-lesson-" + lesson.id} hidden={open !== lesson.id}>
+        <div className="academy-lesson-body" id={"academy-lesson-" + lesson.id} hidden={open !== lesson.id}>
           {lesson.body.map((paragraph, i) => <p key={i}>{paragraph}</p>)}
-          {!!lesson.sources.length && <>
-            <p className="muted">{I18N.t("ACADEMY_SOURCES")}</p>
+          {!!lesson.sources.length && <div className="academy-lesson-sources">
+            <strong>{title("ACADEMY_SOURCES")}</strong>
             <ul>{lesson.sources.filter((url) => /^https?:\/\//i.test(url)).map((url, i) =>
-              <li key={i}><a href={url} target="_blank" rel="noopener noreferrer"
-                style={{ overflowWrap: "anywhere" }}>{url}</a></li>)}</ul>
-          </>}
+              <li key={i}><a href={url} target="_blank" rel="noopener noreferrer">{url}</a></li>)}</ul>
+          </div>}
         </div>
-      </div>)}
+      </section>)}
     </div>
-    {locked && <p className="muted">{I18N.t("ACADEMY_LOCKED_HELP")}</p>}
-    <button className="btn solid btn-gold block" style={{ marginTop: 16 }}
-      disabled={locked} onClick={() => setExamen(true)}>{I18N.t("ACADEMY_EXAM")}</button>
-  </>;
+  </article>;
 }
 
 // Une demande ouverte AILLEURS (résultat du quiz : « lire la fiche ») arrive
@@ -350,7 +362,7 @@ function Academie() {
     };
   }, []);
   const scope = `${g.lang}:${g.wallet || ""}`;
-  return <div className="container" style={{ maxWidth: 640 }}>
+  return <div className="container academy-page" style={{ maxWidth: 780 }}>
     {selected !== null ? <>
       <button className="exq-back exq-mono" onClick={() => setSelected(null)}>
         {I18N.t("ACADEMY_BACK")}

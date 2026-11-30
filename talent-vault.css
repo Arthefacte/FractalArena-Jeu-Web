@@ -1,0 +1,37 @@
+.loadout-slot[data-family=talent],.talent-vault{--loadout-accent:#a6e2e6}
+.design-client .detail-links .talent-entry .loadout-slot-mark{background:radial-gradient(ellipse,#21464a,#101c22 76%);border-color:#82bfc34d}
+.detail-links .talent-entry svg{width:23px}
+dialog.talent-vault{width:min(620px,calc(100vw - 20px));border-color:#58787b;background:linear-gradient(145deg,#172d33,#101c26 52%,#111d24)}
+.talent-vault .loadout-head{background:repeating-linear-gradient(120deg,transparent 0 27px,#8cc6ca0a 27px 28px),radial-gradient(ellipse at 0 0,#4369705c,transparent 75%)}
+.talent-vault .loadout-sigil{box-shadow:inset 0 0 14px #a6e2e622}
+.talent-overview{display:flex;flex-wrap:wrap;justify-content:space-between;gap:6px 14px;padding:11px 20px;background:#0e1c24;border-bottom:1px solid #90b3be30;font:500 12px/1.4 Plex,sans-serif;color:#cbdce1}
+.talent-overview strong{font-weight:650;color:#a6e2e6}
+.talent-stages{gap:10px}
+.talent-stage{min-width:0;border:1px solid color-mix(in srgb,var(--talent-tier) 40%,#26323c);border-inline-start:3px solid var(--talent-tier);background:linear-gradient(110deg,color-mix(in srgb,var(--talent-tier) 10%,#132029),#101b23 70%);border-radius:4px}
+.talent-stage-head{display:grid;grid-template-columns:42px minmax(0,1fr) auto;gap:11px;align-items:center;padding:11px 12px}
+.talent-seal{display:grid;place-items:center;width:42px;height:42px;color:var(--talent-tier);border:1px solid color-mix(in srgb,var(--talent-tier) 37%,#23343d);background:#0d1922;border-radius:4px}
+.talent-stage h3{margin:0 0 5px;font:700 21px/1 Rajdhani,sans-serif;color:#f4f3ec}
+.talent-conditions{display:flex;align-items:center;flex-wrap:wrap;gap:5px;font:600 12px/1.25 Plex,sans-serif;color:#c4d4da}
+.talent-rarity,.talent-level{padding:3px 6px;border:1px solid #9fb3bc4d;border-radius:3px;background:#101e28;color:#e3eef1}
+.talent-rarity{color:color-mix(in srgb,var(--talent-tier) 63%,#fff);border-color:color-mix(in srgb,var(--talent-tier) 40%,#25343d)}
+.talent-state{color:#c8d4db;font:650 11px/1.3 Plex,sans-serif;text-align:end;overflow-wrap:anywhere}
+.talent-stage[data-state=active] .talent-state{color:#b8e5a9}
+.talent-stage[data-state=ready] .talent-state{color:#a6e2e6}
+.talent-choices{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;padding:0 12px}
+.talent-vault button.talent-option{min-width:0;display:grid;gap:5px;align-content:start;padding:10px;text-align:start;background:#172833;overflow-wrap:anywhere}
+.talent-option strong{display:flex;gap:5px 8px;align-items:center;flex-wrap:wrap;color:#fff7e7;font-size:13px}
+.talent-option span{color:#cbdde4;line-height:1.4}
+.talent-option small{color:#b8e5a9;font-size:10px}
+.talent-vault button.talent-option[data-selected=true]{border-color:#82b589;background:#1a302c;opacity:1;cursor:default}
+.talent-cost{margin:0;padding:9px 12px 11px;color:#c8d6dc;font:500 11px/1.35 Plex,sans-serif}
+@media(max-width:480px){
+ .talent-vault .loadout-head{padding:13px}
+ .talent-overview{padding:9px 13px}
+ .talent-stages{padding:10px}
+ .talent-stage-head{grid-template-columns:29px minmax(0,1fr) auto;gap:7px;padding:9px}
+ .talent-seal{width:29px;height:33px}.talent-seal svg{width:17px}
+ .talent-choices{grid-template-columns:minmax(0,1fr);padding:0 9px}
+ .talent-cost{padding-inline:9px}
+}
+
+.talent-entry-art { display:block; width:92%; height:92%; object-fit:contain; }

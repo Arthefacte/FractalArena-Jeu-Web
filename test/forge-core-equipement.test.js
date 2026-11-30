@@ -121,7 +121,7 @@ test("disenchantState : un core Common rend 30 fragments C, même avec zéro FA"
 
 test("l'onglet Cores monte la forge d'équipement des cores (l'inventaire mort a disparu)", () => {
   assert.ok(!/function CoreInventory/.test(SCREENS), "l'inventaire séparé est fusionné dans la forge d'équipement");
-  assert.match(blocFn("ForgeCores"), /<ForgeCoreEquipement onForged=\{setLast\} \/>/, "bloc non monté (ou résultat non branché)");
+  assert.match(blocFn("ForgeCores"), /<ForgeCoreEquipement[^>]*onForged=\{setLast\}/, "bloc non monté (ou résultat non branché)");
 });
 
 test("la grille sert d'inventaire : filtre isCoreItem, nom/effet sur core_id, pastille du porteur", () => {
@@ -163,15 +163,19 @@ test("libellés dédiés : aucun texte de relique dans la forge de cores", () =>
 });
 
 test("recyclage : fragments affichés avant confirmation et crédit serveur annoncé au succès", () => {
-  for (const [section, prefix] of [[blocFn("ForgeEquipement"), "FG_EQ"], [EQ, "FG_CORE_EQ"]]) {
-    assert.match(section, /dis\.fragments != null/, "le détail exige exactement un objet recyclable");
-    assert.match(section, /I18N\.t\("FG_EQ_DIS_BREAKDOWN", fmt\(dis\.fragments \|\| 0\)\)/, "les fragments doivent être affichés avant confirmation");
-    assert.match(section, new RegExp('I18N\\.t\\("' + prefix + '_DIS_BTN", fmt\\(dis\\.fragments \\|\\| 0\\)\\)'), "le bouton doit annoncer les fragments formatés");
-    assert.match(section, new RegExp('I18N\\.t\\("' + prefix + '_DIS_OK", fmt\\(r\\.fragments \\|\\| 0\\)\\)'), "le toast doit annoncer les fragments réellement crédités");
-    assert.match(section, new RegExp(prefix + "_DIS_CONFIRM"), "la destruction de l'objet exige confirmation");
-    assert.doesNotMatch(section, /dis\.(?:value|fee|net|showInsufficient)\b|buybackFor/, "aucun affichage ni blocage FA au recyclage");
-  }
-  assert.match(blocFn("ForgeEquipement"), /I18N\.t\("FG_EQ_FUSE_BTN", fmt\(fuse\.cost \|\| 0\)\)/, "cout de fusion non formate");
+  const relic=blocFn("ForgeEquipement");
+  assert.match(relic, /gain\(quote\.fragments,quote\.rank\)/);
+  assert.match(relic, /FG_RECYCLE_RELIC_CONFIRM/);
+  assert.match(relic, /qty:r\.fragments/);
+  assert.doesNotMatch(relic, /buybackFor/);
+  const bay=blocFn("CoreRecycleBay");
+  assert.match(bay, /dis\.fragments != null/);
+  assert.match(bay, /reward\(dis\.fragments,dis\.rank\)/);
+  assert.match(bay, /actions\.equipDisenchant\(selected\.id\)/);
+  assert.match(bay, /FG_CORE_EQ_DIS_OK",fmt\(result\.fragments/);
+  assert.match(bay, /FG_CORE_EQ_DIS_CONFIRM/);
+  assert.doesNotMatch(bay, /dis\.(?:value|fee|net|showInsufficient)\b|buybackFor/);
+  assert.match(blocFn("RelicFusionBench"), /I18N\.t\("FG_EQ_FUSE_BTN",\s*fmt\(fuse\.cost\)\)/, "cout de fusion non formate");
 });
 
 test("i18n : clés de la forge de cores et codes serveur, FR/EN/ZH complets", () => {

@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 64">
+  <defs>
+    <linearGradient id="frame" x2=".7" y2="1" gradientUnits="objectBoundingBox"><stop stop-color="#f3ffff"/><stop offset=".35" stop-color="#90b6cb"/><stop offset=".7" stop-color="#355363"/><stop offset="1" stop-color="#bedde9"/></linearGradient>
+    <linearGradient id="plate" x2=".8" y2="1"><stop stop-color="#344f60"/><stop offset=".55" stop-color="#111e2b"/><stop offset="1" stop-color="#223e50"/></linearGradient>
+  </defs>
+  <path d="M13 8h69l8 8v8a8 8 0 0 0 0 16v9l-8 9H13l-8-9v-9a8 8 0 0 0 0-16v-8z" fill="#0a111a"/>
+  <path d="M13 5h69l8 8v10a9 9 0 0 0 0 18v10l-8 7H13l-8-7V41a9 9 0 0 0 0-18V13z" fill="url(#frame)" stroke="#142836" stroke-width="2"/>
+  <path d="M15 10h65l5 5v5a14 14 0 0 0 0 24v5l-5 4H15l-5-4v-5a14 14 0 0 0 0-24v-5z" fill="url(#plate)" stroke="#e2f7ff" stroke-opacity=".62"/>
+  <path d="M14 16h15m-15 32h15m48-32h4m-4 32h4" stroke="#75a4bb" stroke-width="2"/>
+  <path d="M67 14v37" stroke="#b4d4dd" stroke-width="2" stroke-dasharray="3 4"/>
+  <path d="m41 16 15 8v17l-15 8-15-8V24z" fill="#132e3e" stroke="#b1edff" stroke-width="2"/>
+  <path d="m41 23 9 5v10l-9 5-9-5V28z" fill="#d5f3fc"/>
+  <path d="m41 23 9 5-9 5-9-5z" fill="#fff"/><path d="M41 33v10l9-5V28z" fill="#619cb7"/>
+  <path d="M74 28h4m-4 8h4" stroke="#acebff" stroke-width="2"/>
+</svg>

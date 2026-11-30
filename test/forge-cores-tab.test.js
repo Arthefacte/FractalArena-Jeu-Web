@@ -35,8 +35,8 @@ const F_RELIC = fnBloc("ForgeFragments");
 const F_CORE = fnBloc("ForgeCoreFragments");
 
 test("la Forge a un onglet Cores distinct de l'onglet Reliques", () => {
-  assert.match(bloc(SCREENS, "function Forge()", 2000), /\{ k: "cores"/, "onglet cores absent de la barre de la Forge");
-  assert.match(SCREENS, /\{tab === "cores" && <ForgeCores \/>\}/, "l'onglet cores ne rend pas ForgeCores");
+  assert.match(bloc(SCREENS, "function Forge()", 2000), /\["core","PLAY_CORE_STATION"\]/, "onglet cores absent de la barre de la Forge");
+  assert.match(SCREENS, /station==="core"&&\([\s\S]{0,220}<ForgeCores operation=\{current\}/, "l'onglet cores ne rend pas ForgeCores");
   assert.match(I18N, /FG_CORES: \{ FR: "[^"]+", EN: "[^"]+", ZH: "[^"]+" \}/, "FG_CORES incomplète");
 });
 
@@ -50,7 +50,7 @@ test("l'onglet Cores regroupe invocation, forge de fragments et inventaire", () 
 test("ForgeReliques n'empile plus la forge de fragments de core", () => {
   const b = bloc(SCREENS, "function ForgeReliques", 12000);
   assert.ok(!/<ForgeCoreFragments/.test(b), "la forge de cores ne doit plus vivre dans l'onglet Reliques");
-  assert.match(b, /<ForgeEquipement/, "la forge d'équipement doit rester dans l'onglet Reliques");
+  assert.match(fnBloc("Forge()"), /current==="disenchant"\?<ForgeEquipement/, "la forge d'équipement doit rester dans l'onglet Reliques");
 });
 
 test("chaque forge de fragments porte son marqueur : illustration de relique, jamais ⬡ ; illustration de core, jamais ✦", () => {
@@ -59,9 +59,9 @@ test("chaque forge de fragments porte son marqueur : illustration de relique, ja
   // d'expédition n'avait aucune image de ce qu'on venait de trouver. Le 24/10, même
   // décision pour les fragments de CORE (`assets/core-shard.webp`), qui n'avaient
   // qu'un ⬡. La règle reste identique : un marqueur par objet, jamais celui de l'autre.
-  assert.match(F_RELIC, /exq-hex[^>]*>\s*<img[^>]*relic-shard\.webp/, "illustration absente de la forge de reliques");
+  assert.match(F_RELIC, /<img[^>]*relic-shard\.webp/, "illustration absente de la forge de reliques");
   assert.ok(!/⬡/.test(F_RELIC), "la forge de reliques ne doit porter aucun ⬡");
-  assert.match(F_CORE, /exq-hex[^>]*>\s*<img[^>]*core-shard\.webp/, "illustration absente de la forge de cores");
+  assert.match(F_CORE, /core-fragments\/[\s\S]*?<img src=\{art\("pile"\)\}/, "illustration absente de la forge de cores");
   // Le ⬡ peut rester en TÊTE de panneau (il nomme la famille, comme le ✦ de la
   // relique) ; ce qui ne doit plus exister, c'est le ⬡ comme marqueur de LIGNE.
   assert.ok(!/exq-hex[^>]*>\s*⬡/.test(F_CORE), "le marqueur de ligne doit être l'image, plus le glyphe ⬡");
@@ -84,11 +84,12 @@ test("un core s'affiche dans la MÊME petite case qu'une relique (aucune modale 
   const summon = blocFn("ForgeCoreSummon");
   assert.ok(!/<Modal/.test(summon), "l'invocation d'un core ne doit plus ouvrir de modale");
   assert.ok(!/<Modal/.test(blocFn("ForgeCoreFragments")), "la forge de fragments de core ne doit plus ouvrir de modale");
-  assert.match(summon, /gridTemplateColumns: "1fr 320px"/, "l'invocation de core doit reprendre la grille de la relique (odds | petite case)");
-  assert.match(summon, /<CoreResultBox core=\{last\} \/>/, "la petite case de résultat doit être branchée");
+  assert.match(summon, /forge-summon-bay forge-relic-bay/, "l'invocation de core doit reprendre la grille de la relique (odds | petite case)");
+  assert.match(summon, /forge-summon-stage[\s\S]{0,210}data-core-result/, "le résultat reste dans le panneau de la Forge");
+  assert.match(summon, /FG_CORE_DONE/, "le résultat annonce le core invoqué");
   assert.match(blocFn("CoreResultBox"), /FG_CORE_DONE/, "titre de RÉSULTAT manquant dans la case");
   // Référence : l'invocation de relique reste la grille 2 colonnes qu'on imite.
-  assert.match(blocFn("ForgeReliques"), /gridTemplateColumns: "1fr 320px"/, "la référence relique doit rester en 2 colonnes");
+  assert.match(blocFn("ForgeReliques"), /forge-summon-bay forge-relic-bay/, "la référence relique doit rester en 2 colonnes");
 });
 
 test("la forge d'équipement des cores liste les cores (le core forgé devient visible)", () => {

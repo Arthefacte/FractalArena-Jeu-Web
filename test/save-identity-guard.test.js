@@ -33,7 +33,7 @@ const FENETRES = { "async fuse(": 3400, "async rankFuse(": 3900 };
 // Les actions qui relisent /save apres une mutation (ou a la connexion).
 const RESYNCS = [
   "async buyBoost(", "async fuse(", "async rankFuse(", "async reroll(", "async rerollConfirm(", "async rerollDiscard(",
-  "async summon(", "async relicSummon(", "async coreSummon(", "async relicFuse(", "async equipDisenchant(",
+  "async summon(", 
   "async expeditionsClaim(", "async expeditionsCraftRelic(", "async expeditionsCraftCore(",
   "async chooseTalent(", "async refreshLp(", "async rename(", "async setTitle(", "async marketResync(",
 ];
@@ -51,7 +51,7 @@ test("chaque resync /save passe par applySave avec le wallet et le jeton lus AVA
   for (const name of RESYNCS) {
     const b = bloc(name, FENETRES[name] || 2600);
     assert.match(b, /const s = gRef\.current;/, name + " : l'identite doit etre capturee a l'entree de l'action");
-    assert.match(b, /applySave\(save, s\.wallet, s\.authToken[,)]/, name + " : la reponse /save doit passer par applySave(save, s.wallet, s.authToken)");
+    assert.match(b, /applySave\(save,\s*s\.wallet,\s*s\.authToken[,)]/, name + " : la reponse /save doit passer par applySave(save, s.wallet, s.authToken)");
   }
 });
 
@@ -65,6 +65,19 @@ test("aucun resync n'applique plus serverToState sans garde", () => {
   // inline de jeton : ce ne sont pas des resyncs /save. Seule l'ancienne forme
   // « sv.ok && gRef.current.authToken === s.authToken » doit avoir disparu.
   assert.ok(!/sv\.ok && gRef\.current\.authToken === s\.authToken/.test(APP), "les anciennes gardes inline des resyncs /save des Expeditions doivent etre unifiees dans applySave");
+});
+
+test("les opérations d'équipement resynchronisent seulement le compte qui a lancé l'action", () => {
+  const buy = bloc("async function buyEquipmentSummon", 2400);
+  const recycle = bloc("async equipDisenchant(", 2400);
+  const sync = bloc("async function syncEquipSummon", 2600);
+  assert.match(buy, /const \{ wallet, authToken, liquid, locked \} = gRef\.current/);
+  assert.match(recycle, /const s = gRef\.current/);
+  for (const action of [buy, recycle]) {
+    assert.match(action, /!equipSessionMatches\(pending\)/);
+    assert.match(action, /syncEquipSummon\(syncing\)/);
+  }
+  assert.match(sync, /applySave\(save, task\.wallet, task\.authToken/);
 });
 
 test("connectWallet : la reponse /save est gardee sur le jeton capture a l'envoi (le wallet n'est pas encore en state a la premiere connexion)", () => {

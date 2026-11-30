@@ -1,0 +1,52 @@
+{
+  "source": "Noto Sans SC via @electron-fonts/noto-sans-sc@1.2.0",
+  "license": "noto-sans-sc-LICENSE.txt",
+  "characters": [
+    "≈",
+    "串",
+    "兼",
+    "册",
+    "印",
+    "厂",
+    "固",
+    "坩",
+    "埚",
+    "堆",
+    "墙",
+    "射",
+    "急",
+    "拖",
+    "旧",
+    "晋",
+    "槛",
+    "涡",
+    "瞄",
+    "祭",
+    "精",
+    "纹",
+    "缺",
+    "美",
+    "芯",
+    "荡",
+    "订",
+    "诊",
+    "诞",
+    "课",
+    "负",
+    "院",
+    "震",
+    "驱"
+  ],
+  "files": [
+    {
+      "file": "fa-cjk-supplement-400.woff2",
+      "weight": 400,
+      "sha256": "6c6e4bca06d7cffb56f74d0f253f0f09d16d35031b48c0ed3e28f2a314790e3f"
+    },
+    {
+      "file": "fa-cjk-supplement-700.woff2",
+      "weight": 700,
+      "sha256": "fa8b2cb0a9ddc68f339814724677e6688c6ae033af37d6f116524e4ce76cee85"
+    }
+  ]
+}

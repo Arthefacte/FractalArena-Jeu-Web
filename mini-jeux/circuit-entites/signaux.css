@@ -1,0 +1,216 @@
+.sig-station {
+  --sig-metal: #e3c08a;
+  --sig-ink: #111b1e;
+  --sig-edge: #40504d;
+  color: #e5e8e4;
+  width: 100%;
+  min-width: 0;
+  text-align: start;
+  color-scheme: dark;
+}
+.sig-station *, .sig-station *::before, .sig-station *::after { box-sizing: border-box; }
+.sig-station [hidden] { display: none !important; }
+.sig-station .sig-instruction, .sig-station .sig-status {
+  margin: 0;
+  font: inherit;
+  line-height: 1.45;
+}
+.sig-station .sig-instruction { margin-block: 0 .7rem; color: #e6e6dd; max-width: 75ch; }
+.sig-station .sig-status { min-height: 1.55em; margin-block-start: .55rem; color: #cbd3d0; font-size: .9em; }
+.sig-board {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  border: 1px solid var(--sig-edge);
+  border-radius: 6px;
+  background: #172126;
+}
+.sig-board::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  pointer-events: none;
+  background-size: cover;
+  background-position: center;
+}
+.sig-block .sig-board::before {
+  background-image: linear-gradient(0deg,#090f13c9,#17212652 65%,#10191ab8),url("../../assets/backgrounds/tour-desktop.webp");
+}
+.sig-net .sig-board::before {
+  background-image: linear-gradient(90deg,#081516c9,#0b1822c9),url("../../assets/backgrounds/expeditions-desktop.webp");
+}
+.sig-pulse .sig-board::before {
+  background-image: linear-gradient(105deg,#0e1922db,#131f32ac 65%,#25162ee8),url("../../assets/backgrounds/boosts-desktop.webp");
+}
+.sig-controls, .sig-tray { display: flex; flex-wrap: wrap; align-items: stretch; gap: .45rem; }
+.sig-controls { margin-top: .7rem; }
+.sig-station button {
+  appearance: none;
+  border-radius: 4px;
+  padding: .48rem .8rem;
+  margin: 0;
+  font: inherit;
+  font-size: .93em;
+  font-weight: 650;
+  line-height: 1.2;
+  color: #e9ece5;
+  cursor: pointer;
+  touch-action: manipulation;
+  background: #162228;
+  border: 1px solid #607473;
+  text-transform: none;
+  letter-spacing: normal;
+}
+.sig-station button:focus-visible { outline: 3px solid #fff4b8; outline-offset: 2px; z-index: 3; }
+.sig-station button:not(:disabled):hover { border-color: #f5ddb3; }
+.sig-station button:disabled { opacity: .55; cursor: default; }
+.sig-station .sig-commit {
+  padding-inline: 1rem;
+  background: #d6ab76;
+  border: 1px solid #fed3a0;
+  color: #172022;
+}
+.sig-station .sig-commit:disabled { opacity: .5; }
+.sig-block .sig-board { width: 100%; aspect-ratio: 720/320; }
+.sig-arch-drawing { display: block; width: 100%; height: 100%; }
+.sig-station .sig-socket {
+  position: absolute;
+  display: grid;
+  place-items: center;
+  transform: translate(-50%,-50%);
+  width: clamp(36px,8%,64px);
+  min-height: 40px;
+  padding: 0;
+  color: #ffdeb0;
+  text-shadow: 0 1px 4px #000;
+  background: transparent;
+  border: 1px solid transparent;
+  font: bold .95em/1 ui-monospace,monospace;
+}
+.sig-station .sig-socket:not(:disabled):hover { background: #372e23ae; border-color: #eed8a7; }
+.sig-station .sig-socket:disabled { color: #fff4c2; opacity: 1; }
+.sig-station .sig-stone-choice { min-height: 42px; display: inline-flex; align-items: center; gap: .45em; }
+.sig-station .sig-stone-choice[aria-pressed="true"],.sig-station .sig-mode[aria-pressed="true"] {
+  border-color: #edc68b;
+  box-shadow: inset 0 -2px #edc68b;
+  background: #3b352a;
+}
+.sig-stone-choice small { color: #cfb593; font: .84em/1 ui-monospace,monospace; }
+.sig-stone-shape {
+  width: 1em;
+  height: 1.05em;
+  flex: 0 0 1em;
+  background: linear-gradient(137deg,#e5dac3,#72878b 55%,#576166 56%);
+  clip-path: polygon(0 0,100% 0,73% 100%,27% 100%);
+}
+.sig-shape-0 { transform: rotate(-38deg); }
+.sig-shape-2 { transform: rotate(38deg); }
+.sig-net .sig-board { padding: .7rem 0; }
+.sig-net-panel {
+  display: grid;
+  grid-template-columns: minmax(43px,1fr) minmax(0,310px) minmax(43px,1fr);
+  align-items: stretch;
+  margin: 0 auto;
+  width: min(100%,540px);
+}
+.sig-terminal { position: relative; align-self: start; padding: 0 .3rem; color: #b4ecea; font-size: .74em; font-weight: 700; }
+.sig-inlet { top: 16.67%; transform: translateY(-50%); text-align: right; }
+.sig-outlet { align-self: end; bottom: 16.67%; transform: translateY(50%); }
+.sig-mesh {
+  display: grid;
+  grid-template: repeat(3,1fr) / repeat(3,1fr);
+  width: 100%;
+  border: 1px solid #536665;
+  background: #101c20e8;
+  box-shadow: 0 8px 25px #0008;
+}
+.sig-station .sig-relay {
+  --sig-line: #81979e;
+  display: grid;
+  place-items: center;
+  position: relative;
+  aspect-ratio: 1.66;
+  min-height: 44px;
+  padding: 0;
+  border: 1px solid #3d4a50;
+  border-radius: 0;
+  background: linear-gradient(140deg,#253139ab,#10191f26 70%);
+}
+.sig-station .sig-relay:focus-visible { outline-offset: -3px; }
+.sig-station .sig-relay:hover { background-color: #24353d; }
+.sig-relay.sig-lit { --sig-line: #69f7e1; }
+.sig-wire { position: absolute; background: var(--sig-line); pointer-events: none; }
+.sig-lit .sig-wire { box-shadow: 0 0 8px #40ffe88c; }
+.sig-wire-1,.sig-wire-4 { left: calc(50% - 2px); width: 4px; height: calc(50% + 1px); }
+.sig-wire-2,.sig-wire-8 { top: calc(50% - 2px); height: 4px; width: calc(50% + 1px); }
+.sig-wire-1 { top: -1px; } .sig-wire-4 { bottom: -1px; }
+.sig-wire-2 { right: -1px; } .sig-wire-8 { left: -1px; }
+.sig-relay-id {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 1.65em;
+  height: 1.65em;
+  border: 2px solid var(--sig-line);
+  border-radius: 50%;
+  color: #dbe6ea;
+  background: #192a32;
+  font: 700 .78em/1 ui-monospace,monospace;
+}
+.sig-lit .sig-relay-id { color: #bdfff7; box-shadow: 0 0 5px #40ffe8; }
+.sig-scope { margin: clamp(8px,3%,26px); border-top: 1px solid #768486; background: #0d1722c4; }
+.sig-channel {
+  --sig-channel: #ffc780;
+  display: grid;
+  grid-template-columns: clamp(74px,23%,140px) minmax(0,1fr);
+  padding: .75rem .65rem;
+  align-items: center;
+  gap: .8rem;
+  border-bottom: 1px solid #56636b;
+}
+.sig-channel-1 { --sig-channel: #76e8f5; }
+.sig-channel-2 { --sig-channel: #e2a2ff; }
+.sig-station .sig-capture {
+  color: #e9eaf0;
+  min-height: 42px;
+  background: #1b2631;
+  padding: .3rem .2rem;
+  border-color: #70777d;
+}
+.sig-channel.sig-centred .sig-capture { border-color: var(--sig-channel); box-shadow: inset 3px 0 var(--sig-channel); }
+.sig-channel.sig-locked .sig-capture { opacity: 1; color: var(--sig-channel); }
+.sig-track {
+  height: 40px;
+  position: relative;
+  margin-inline: .3rem;
+  background-image: repeating-linear-gradient(90deg,#8fabbe30 0 1px,transparent 1px 5%),repeating-linear-gradient(0deg,#8193a119 0 1px,transparent 1px 25%);
+}
+.sig-band {
+  position: absolute;
+  left: 38%;
+  width: 24%;
+  height: 100%;
+  background: #a1c4bd26;
+  border-inline: 1px dashed #d0d9cb;
+}
+.sig-baseline { position: absolute; inset: 50% 0 auto; height: 1px; background: #abc1c2; }
+.sig-pulse-head {
+  position: absolute;
+  top: 50%;
+  width: 12px;
+  height: 12px;
+  border: 2px solid white;
+  background: var(--sig-channel);
+  color: var(--sig-channel);
+  box-shadow: 0 0 9px currentColor,0 0 19px currentColor;
+  transform: translate(-50%,-50%) rotate(45deg);
+}
+.sig-locked .sig-band { background: #a7e2ce44; }
+.sig-station .sig-mode { min-height: 40px; }
+@media (max-width: 420px) {
+  .sig-station .sig-tray { width: 100%; gap: .25rem; }
+  .sig-station .sig-stone-choice { justify-content: center; flex: 1; gap: .22rem; padding: .3rem .19rem; font-size: .77rem; }
+  .sig-channel { gap: .4rem; padding: .6rem .4rem; }
+  .sig-terminal { font-size: .65rem; }
+}

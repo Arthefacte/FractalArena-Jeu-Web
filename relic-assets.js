@@ -10,14 +10,19 @@
     "cobalt_spring", "onyx_membrane", "jade_circuit", "prism_matrix",
   ];
 
-  // URL versionnée (FA_ASSET_URL, data.js) : sans elle le CDN sert indéfiniment
-  // l'ancien modèle, y compris après un allègement d'assets.
-  // Garde `typeof` : ce module est aussi chargé en CommonJS par les tests node,
-  // où `window` n'existe pas du tout (et non « vaut undefined »).
-  function path(type) {
-    const brut = "assets/relics/" + type + ".glb";
+  // Keep the original item IDs: only the display assets are replaced.
+  const ROOT = "assets/equipment-pilots/";
+  function versioned(raw) {
     const url = typeof window !== "undefined" && window.FA_ASSET_URL;
-    return url ? url(brut) : brut;
+    return url ? url(raw) : raw;
+  }
+  function path(type) {
+    if (!TYPES.includes(type)) return null;
+    const hq = typeof window !== "undefined" && window.matchMedia?.("(min-width: 800px) and (hover: hover) and (pointer: fine)")?.matches;
+    return versioned(ROOT + type + (hq ? "-hq" : "") + ".glb");
+  }
+  function thumb(type) {
+    return TYPES.includes(type) ? versioned(ROOT + type + ".webp") : null;
   }
 
   // Rareté = halo émissif (couleur + intensité). Préserve la couleur du modèle.
@@ -28,7 +33,7 @@
     Legendary: { color: 0xF7931A, intensity: 0.95 },
   };
 
-  const api = { TYPES, path, RARITY_GLOW };
+  const api = { TYPES, path, thumb, RARITY_GLOW };
   if (typeof window !== "undefined") window.FA_RELIC_ASSETS = api;
   if (typeof module !== "undefined" && module.exports) module.exports = api;
 })();

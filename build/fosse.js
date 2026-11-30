@@ -20,6 +20,7 @@ const {
   Bar,
   Modal,
   TokenIcon,
+  TicketInventory,
   LpBadge
 } = window;
 const {
@@ -105,7 +106,7 @@ function CombatCard({
   const frac = live ? live.maxHp > 0 ? live.hp / live.maxHp : 0 : 1;
   const dead = live && !live.alive;
   return /*#__PURE__*/React.createElement("div", {
-    className: cx("card", dead && "dead"),
+    className: cx("card", "battle-entity-skin", dead && "dead"),
     ref: cref,
     style: {
       "--rc": rc
@@ -263,33 +264,30 @@ function BoostPills() {
     }
     toast(I18N.t(r.armed ? "BO_ARMED_ON" : "BO_ARMED_OFF"), r.armed ? "good" : "info");
   }
-  return /*#__PURE__*/React.createElement("div", {
-    className: "flex gap8 wrap",
-    style: {
-      marginBottom: 14
-    }
+  return /*#__PURE__*/React.createElement("section", {
+    className: "pit-supplies",
+    "aria-labelledby": "pit-boost-title"
+  }, /*#__PURE__*/React.createElement("h3", {
+    id: "pit-boost-title"
+  }, I18N.t("PIT_BOOSTS")), /*#__PURE__*/React.createElement("div", {
+    className: "pit-boost-grid"
   }, defs.map(d => {
-    const n = g.boosts[d.key] || 0;
-    const armed = g.boostsArmed[d.key] === true;
-    const lit = armed && n > 0;
+    const n = g.boosts[d.key] || 0,
+      armed = g.boostsArmed[d.key] === true;
     return /*#__PURE__*/React.createElement("button", {
+      type: "button",
       key: d.key,
-      onClick: () => tap(d.key),
-      disabled: busy !== null,
-      className: "pill",
-      title: I18N.t("BO_ARM_HINT"),
       style: {
-        cursor: "pointer",
-        background: "none",
-        fontFamily: "inherit",
-        fontSize: "inherit",
-        color: lit ? d.color : "var(--text-dim)",
-        borderColor: armed ? d.color : "var(--line)",
-        opacity: n <= 0 && !armed ? 0.55 : 1,
-        boxShadow: lit ? `0 0 12px color-mix(in srgb, ${d.color} 30%, transparent)` : "none"
-      }
-    }, armed ? "⬢" : "⬡", " ", d.label, " \xB7 ", n);
-  }));
+        "--boost-ink": d.color
+      },
+      onClick: () => tap(d.key),
+      disabled: busy !== null || !armed && n <= 0,
+      "aria-pressed": armed,
+      title: I18N.t("PIT_BOOST_HINT")
+    }, /*#__PURE__*/React.createElement("span", null, /*#__PURE__*/React.createElement("i", {
+      "aria-hidden": "true"
+    }), d.label), /*#__PURE__*/React.createElement("b", null, n));
+  })));
 }
 function Fosse() {
   const {
@@ -297,6 +295,13 @@ function Fosse() {
     actions,
     toast
   } = useFA();
+  const [tutorialFirstWin, setTutorialFirstWin] = useState(() => window.FA_GUIDE_LOCK?.step === "d_win");
+  useEffect(() => {
+    const read = () => setTutorialFirstWin(window.FA_GUIDE_LOCK?.step === "d_win");
+    window.addEventListener("fa-guide-lock", read);
+    read();
+    return () => window.removeEventListener("fa-guide-lock", read);
+  }, []);
   // Référence vivante vers l'état : la chaîne de la boucle (settleBattle → playFight)
   // réutilise sa closure de départ ; sans ce ref, le roster (niveau/stats) reste figé
   // au lancement du Loop et l'affichage "recule" après une montée de niveau.
@@ -314,7 +319,7 @@ function Fosse() {
   const [loop, setLoop] = useState(false);
   const [p1Live, setP1Live] = useState(null);
   const [p2Live, setP2Live] = useState(null);
-  const [p1Meta, setP1Meta] = useState(selectedBeasts.map(beastMeta));
+  const [p1Meta, setP1Meta] = useState(() => selectedBeasts.map(b => beastMeta(b, g.rarityXpV2)));
   const [p2Meta, setP2Meta] = useState([null, null, null]);
   const [p2Scale, setP2Scale] = useState([1, 1, 1]);
   const [logLines, setLogLines] = useState([]);
@@ -323,12 +328,15 @@ function Fosse() {
   const loopRef = useRef(false);
   const runIdRef = useRef(0);
   const stepRef = useRef(null);
+  const replay = useRef(null);
+  if (!replay.current) replay.current = window.FA_REPLAY.createReplayClock();
+  useEffect(() => () => replay.current.dispose(), []);
   const battleRef = useRef(null);
   const logRef = useRef(null);
   const p1Refs = useRef([]);
   const p2Refs = useRef([]);
   const boardRef = useRef(null);
-  function beastMeta(b) {
+  function beastMeta(b, rarityXpV2) {
     // xp/xpMax : la jauge d'XP des cartes joueur — resynchronisée à chaque combat
     // (playFight relit le roster vivant), donc elle avance au fil de la loop.
     return b ? {
@@ -337,10 +345,11 @@ function Fosse() {
       rarity: b.rarity,
       image_key: b.image_key,
       rank: b.rank,
+      fusion_art: b.fusion_art,
       preset: b.preset,
       level: b.level,
       xp: b.xp || 0,
-      xpMax: D.xpToNext(b),
+      xpMax: D.xpToNext(b, rarityXpV2),
       maxHp: D.eff(b, "hp"),
       atk: D.eff(b, "atk"),
       def: D.eff(b, "def"),
@@ -352,7 +361,7 @@ function Fosse() {
   // keep idle preview synced with selection
   useEffect(() => {
     if (!playing) {
-      setP1Meta(selectedBeasts.map(beastMeta));
+      setP1Meta(selectedBeasts.map(b => beastMeta(b, g.rarityXpV2)));
       setP1Live(selectedBeasts.map(b => ({
         hp: D.eff(b, "hp"),
         maxHp: D.eff(b, "hp"),
@@ -376,7 +385,7 @@ function Fosse() {
   useEffect(() => () => {
     loopRef.current = false;
     runIdRef.current++;
-    if (stepRef.current) clearTimeout(stepRef.current);
+    if (stepRef.current) replay.current.cancel();
     // Quitter l'écran pendant un replay : le serveur a DÉJÀ réglé le combat (mise
     // prélevée, solde final dans serverFight) mais seul settleBattle applique ce
     // solde et libère serverFight. Sans ce règlement, le solde affiché reste faux
@@ -418,7 +427,7 @@ function Fosse() {
   }, [logLines]);
   function stopBattle() {
     if (stepRef.current) {
-      clearTimeout(stepRef.current);
+      replay.current.cancel();
       stepRef.current = null;
     }
   }
@@ -433,8 +442,8 @@ function Fosse() {
       toast(I18N.t("OB_WALLET_REQUIRED"), "bad");
       return;
     }
-    const free = betTier === "" && g.freeFights > 0;
-    if (betTier === "" && g.freeFights <= 0) {
+    const free = betTier === "" && (g.freeFights > 0 || tutorialFirstWin && !isLoopRun);
+    if (betTier === "" && !free) {
       toast(I18N.t("AR_PICK_BET"), "bad");
       return;
     }
@@ -466,8 +475,9 @@ function Fosse() {
     // de la boucle, et l'affichage du joueur "recule" d'un niveau après une montée serveur.
     const liveSelected = gRef.current.selected.map(id => gRef.current.roster.find(b => b.id === id)).filter(Boolean);
     const playerBeasts = liveSelected.length === 3 ? liveSelected : selectedBeasts;
-    setP1Meta(playerBeasts.map(beastMeta));
-    setP2Meta(enemies.map(beastMeta));
+    const xpRules = gRef.current.rarityXpV2;
+    setP1Meta(playerBeasts.map(b => beastMeta(b, xpRules)));
+    setP2Meta(enemies.map(b => beastMeta(b, xpRules)));
     setP2Scale(cosmeticEnemyScale(enemies, playerBeasts));
     const battle = {
       events,
@@ -492,7 +502,7 @@ function Fosse() {
       baseDelay
     };
     stopBattle();
-    stepRef.current = setTimeout(stepBattle, 220 / spd);
+    stepRef.current = replay.current.schedule(stepBattle, 220 / spd);
   }
   function stepBattle() {
     const ctx = battleRef.current;
@@ -523,7 +533,7 @@ function Fosse() {
           const tEl = (ev.tside === "p1" ? p1Refs : p2Refs).current[ev.tidx];
           const tLive = (ev.tside === "p1" ? ev.state.p1 : ev.state.p2)[ev.tidx];
           if (J) {
-            J.lunge(aEl, ev.side);
+            if (!window.FA_COMBAT_VISUALS?.attack(boardRef.current, ev, aEl, tEl, spd, replay.current)) J.lunge(aEl, ev.side);
             J.hit(tEl, {
               dmg: ev.dmg,
               maxHp: tLive ? tLive.maxHp : 0,
@@ -540,6 +550,7 @@ function Fosse() {
             if (J) J.ko(tEl);
             log(I18N.t("L_DOWN", ev.tname), "lc-yellow");
           }
+          delay = Math.max(delay, 550 / spd);
           if (J) delay += J.hitStopMs(ev.crit) / spd;
           break;
         }
@@ -570,7 +581,7 @@ function Fosse() {
         delay = 40 / spd;
         break;
     }
-    stepRef.current = setTimeout(stepBattle, delay);
+    stepRef.current = replay.current.schedule(stepBattle, delay);
   }
   function settleBattle() {
     const ctx = battleRef.current;
@@ -617,7 +628,7 @@ function Fosse() {
       // `g`, donc lire `g` ici raterait la montée des compteurs de loop et du solde.
       const dec = loopDecision(gRef.current, betTier, D.ECON);
       if (dec.go) {
-        stepRef.current = setTimeout(() => {
+        stepRef.current = replay.current.schedule(() => {
           if (loopRef.current) playFight(true);
         }, 640 / spd);
         return;
@@ -697,181 +708,127 @@ function Fosse() {
   const payoutMult = g.lpTier ? D.ECON.LP_PAYOUT_MULT[g.lpTier] || D.ECON.PAYOUT_MULT : D.ECON.PAYOUT_MULT;
   const netGain = Math.round(D.ECON.BET[betTier] * payoutMult) - D.ECON.BET[betTier];
   return /*#__PURE__*/React.createElement("div", {
-    className: "container wide"
+    className: "design-fosse-content"
   }, /*#__PURE__*/React.createElement("div", {
-    className: "flex between center wrap",
-    style: {
-      marginBottom: 14,
-      gap: 12
-    }
-  }, /*#__PURE__*/React.createElement("div", null, /*#__PURE__*/React.createElement("div", {
-    className: "eyebrow"
-  }, I18N.t("OB_TAG")), /*#__PURE__*/React.createElement("div", {
-    className: "h1",
-    style: {
-      marginBottom: 0
-    }
-  }, I18N.t("NAV_FOSSE"))), /*#__PURE__*/React.createElement("div", {
-    className: "flex gap8 wrap"
+    className: "play-battle-layout"
+  }, /*#__PURE__*/React.createElement("section", {
+    className: "play-battle-main"
+  }, /*#__PURE__*/React.createElement(window.CombatStage, {
+    mode: "fosse",
+    metaStats: true,
+    scales2: p2Scale,
+    p1: p1Meta,
+    p2: p2Meta,
+    live1: p1Live,
+    live2: p2Live,
+    refs1: p1Refs,
+    refs2: p2Refs,
+    boardRef: boardRef,
+    cards1: [0, 1, 2].map(i => /*#__PURE__*/React.createElement(CombatCard, {
+      key: i,
+      side: "p1",
+      meta: p1Meta[i],
+      live: p1Live && p1Live[i],
+      oppMeta: p2Meta
+    })),
+    cards2: [0, 1, 2].map(i => /*#__PURE__*/React.createElement(CombatCard, {
+      key: i,
+      side: "p2",
+      meta: p2Meta[i],
+      live: p2Live && p2Live[i],
+      oppMeta: p1Meta,
+      scale: p2Scale[i] || 1
+    }))
+  })), /*#__PURE__*/React.createElement("aside", {
+    className: "play-command-column pit-console",
+    "aria-label": I18N.t("PIT_CONSOLE")
+  }, /*#__PURE__*/React.createElement("section", {
+    className: "pit-deck"
+  }, /*#__PURE__*/React.createElement("header", {
+    className: "pit-deck-head"
   }, /*#__PURE__*/React.createElement("span", {
-    className: "pill",
+    className: "pit-crest",
+    "aria-hidden": "true"
+  }, /*#__PURE__*/React.createElement("svg", {
+    viewBox: "0 0 32 32",
+    fill: "none",
+    stroke: "currentColor",
+    strokeWidth: "1.3"
+  }, /*#__PURE__*/React.createElement("path", {
+    d: "M16 2 29 9v14l-13 7L3 23V9L16 2Z M16 6l9 5v10l-9 5-9-5V11l9-5Z M11 16l5-6 5 6-5 6-5-6Z"
+  }))), /*#__PURE__*/React.createElement("div", null, /*#__PURE__*/React.createElement("h2", null, I18N.t("PIT_CONSOLE")), /*#__PURE__*/React.createElement("span", {
+    className: "pit-quota",
+    "data-available": g.freeFights > 0 || tutorialFirstWin
+  }, g.freeFights > 0 ? I18N.t(g.freeFights === 1 ? "PIT_FREE_ONE" : "PIT_FREE_MANY", g.freeFights) : tutorialFirstWin ? I18N.t("GUIDE_FREE_RETRY") : I18N.t("AR_FREE_NEXT", fmtFreeCountdown(86400000 - Date.now() % 86400000))))), /*#__PURE__*/React.createElement("div", {
+    className: "pit-stake-label",
+    id: "pit-stake-title"
+  }, I18N.t("AR_BET")), /*#__PURE__*/React.createElement("div", {
+    className: "pit-stake-grid",
+    role: "group",
+    "aria-labelledby": "pit-stake-title"
+  }, [{
+    k: "",
+    c: "#88ddd2"
+  }, ...betTiers].map(t => /*#__PURE__*/React.createElement("button", {
+    type: "button",
+    key: t.k,
+    className: "pit-stake",
+    "data-guide": t.k === "" ? "fosse-bet-free" : t.k === "bronze" ? "fosse-bet-bronze" : undefined,
+    "aria-pressed": betTier === t.k,
     style: {
-      color: wr >= 60 ? "var(--success)" : wr >= 45 ? "var(--gold)" : "var(--alert)"
-    }
-  }, I18N.t("AR_WINRATE", g.session.wins, g.session.losses, wr)), /*#__PURE__*/React.createElement("span", {
-    className: "pill"
-  }, I18N.t("AR_NEXT_MS", nextMs)), /*#__PURE__*/React.createElement("span", {
-    className: "pill",
-    style: {
-      color: "var(--gold)"
-    }
-  }, I18N.t("AR_LOOPS_LEFT", Math.max(0, D.ECON.LOOP_SILVER_MAX - g.loopSilverToday), D.ECON.LOOP_SILVER_MAX, Math.max(0, D.ECON.LOOP_GOLD_MAX - g.loopGoldToday), D.ECON.LOOP_GOLD_MAX)), /*#__PURE__*/React.createElement("span", {
-    className: "pill",
-    style: {
-      color: "var(--elec)"
-    }
-  }, I18N.t("AR_TICKETS", g.ticketsSilver, g.ticketsGold)))), /*#__PURE__*/React.createElement(BoostPills, null), /*#__PURE__*/React.createElement("div", {
-    ref: boardRef,
-    className: "panel oct",
-    style: {
-      position: "relative",
-      overflow: "hidden",
-      border: "1px solid var(--line)",
-      padding: "26px 22px 22px"
-    }
-  }, /*#__PURE__*/React.createElement("div", {
-    style: {
-      position: "absolute",
-      inset: 0,
-      backgroundImage: "var(--filigrane)",
-      backgroundSize: "cover",
-      backgroundPosition: "center",
-      opacity: 0.16,
-      mixBlendMode: "luminosity"
-    }
-  }), /*#__PURE__*/React.createElement("div", {
-    style: {
-      position: "absolute",
-      inset: 0,
-      background: "linear-gradient(180deg, rgba(6,9,18,0.55), rgba(6,9,18,0.82))"
-    }
-  }), /*#__PURE__*/React.createElement("div", {
-    style: {
-      position: "relative"
-    }
-  }, /*#__PURE__*/React.createElement("div", {
-    className: "flex center arena-board-row",
-    style: {
-      gap: 18,
-      alignItems: "stretch"
-    }
-  }, /*#__PURE__*/React.createElement("div", {
-    style: {
-      flex: 1
-    }
-  }, /*#__PURE__*/React.createElement("div", {
-    className: "flex between center",
-    style: {
-      marginBottom: 10
-    }
-  }, /*#__PURE__*/React.createElement("span", {
-    className: "h2",
-    style: {
-      color: "var(--elec)",
-      fontSize: 15
-    }
-  }, /*#__PURE__*/React.createElement(LpBadge, {
-    tier: g.lpTier,
-    fa: g.lpFa,
-    size: 18
-  }), g.lpTier ? " " : "", g.playerName || g.playerTitle || g.ordinalName || I18N.t("AR_YOU")), round > 0 && /*#__PURE__*/React.createElement("span", {
-    className: "pill mono",
-    style: {
-      fontSize: 10
-    }
-  }, I18N.t("AR_ROUND", round))), /*#__PURE__*/React.createElement("div", {
-    className: "team-row",
-    style: {
-      gridTemplateColumns: "repeat(3,1fr)"
-    }
-  }, [0, 1, 2].map(i => /*#__PURE__*/React.createElement(CombatCard, {
-    key: i,
-    side: "p1",
-    meta: p1Meta[i],
-    live: p1Live && p1Live[i],
-    oppMeta: p2Meta,
-    cref: el => p1Refs.current[i] = el
-  })))), /*#__PURE__*/React.createElement("div", {
-    className: "flex center arena-vs",
-    style: {
-      flexDirection: "column",
-      justifyContent: "center",
-      flex: "none",
-      width: 70
-    }
-  }, /*#__PURE__*/React.createElement("div", {
-    className: "hex",
-    style: {
-      width: 64,
-      height: 70,
-      background: "linear-gradient(160deg, var(--fire), #7a1f0a)",
-      display: "grid",
-      placeItems: "center",
-      boxShadow: "0 0 30px rgba(247,147,26,0.4)"
-    }
-  }, /*#__PURE__*/React.createElement("div", {
-    className: "hex",
-    style: {
-      width: 56,
-      height: 62,
-      background: "var(--bg-0)",
-      display: "grid",
-      placeItems: "center"
-    }
-  }, /*#__PURE__*/React.createElement("span", {
-    style: {
-      fontWeight: 700,
-      fontSize: 18,
-      letterSpacing: 1,
-      color: "var(--fire)"
-    }
-  }, "VS")))), /*#__PURE__*/React.createElement("div", {
-    style: {
-      flex: 1
-    }
-  }, /*#__PURE__*/React.createElement("div", {
-    className: "flex between center",
-    style: {
-      marginBottom: 10
-    }
-  }, /*#__PURE__*/React.createElement("span", {
-    className: "h2",
-    style: {
-      color: "var(--alert)",
-      fontSize: 15
-    }
-  }, I18N.t("AR_VERSUS"))), /*#__PURE__*/React.createElement("div", {
-    className: "team-row",
-    style: {
-      gridTemplateColumns: "repeat(3,1fr)"
-    }
-  }, [0, 1, 2].map(i => /*#__PURE__*/React.createElement(CombatCard, {
-    key: i,
-    side: "p2",
-    meta: p2Meta[i],
-    live: p2Live && p2Live[i],
-    oppMeta: p1Meta,
-    scale: p2Scale[i] || 1,
-    cref: el => p2Refs.current[i] = el
-  }))))))), /*#__PURE__*/React.createElement("div", {
-    style: {
-      display: "grid",
-      gridTemplateColumns: "1.1fr 0.9fr",
-      gap: 16,
-      marginTop: 16
+      "--stake-ink": t.c
     },
-    className: "arena-lower"
-  }, /*#__PURE__*/React.createElement("div", {
+    disabled: playing,
+    onClick: () => setBetTier(t.k)
+  }, /*#__PURE__*/React.createElement("span", {
+    className: "pit-stake-mark",
+    "aria-hidden": "true"
+  }), /*#__PURE__*/React.createElement("span", null, I18N.t(t.k ? "AR_" + t.k.toUpperCase() : "AR_FREE")), /*#__PURE__*/React.createElement("b", null, t.k ? /*#__PURE__*/React.createElement(React.Fragment, null, D.ECON.BET[t.k], " ", /*#__PURE__*/React.createElement(TokenIcon, {
+    s: 12
+  })) : "0", /*#__PURE__*/React.createElement("span", null, "FA"))))), betTier && /*#__PURE__*/React.createElement("div", {
+    className: "pit-win-quote",
+    role: "status"
+  }, /*#__PURE__*/React.createElement("span", null, I18N.t("PIT_WIN_NET")), /*#__PURE__*/React.createElement("b", null, "+", netGain, " FA"), /*#__PURE__*/React.createElement("small", null, "\xD7", payoutMult)), pot && /*#__PURE__*/React.createElement("div", {
+    className: "pit-pot"
+  }, /*#__PURE__*/React.createElement(PotLigne, {
+    etat: pot
+  })), /*#__PURE__*/React.createElement("button", {
+    type: "button",
+    role: "switch",
+    "aria-checked": !!g.useLocked,
+    className: "pit-locked",
+    onClick: () => actions.setUseLocked(!g.useLocked)
+  }, /*#__PURE__*/React.createElement("span", null, I18N.t("PIT_LOCKED"), betTier && /*#__PURE__*/React.createElement("small", null, I18N.t(g.useLocked ? "PIT_LOCKED_ONLY" : "PIT_LIQUID_FIRST"))), /*#__PURE__*/React.createElement("i", {
+    "aria-hidden": "true"
+  })), /*#__PURE__*/React.createElement("div", {
+    className: "pit-start"
+  }, /*#__PURE__*/React.createElement("button", {
+    type: "button",
+    className: "btn btn-success pit-fight",
+    "data-guide": "fosse-fight",
+    disabled: playing || !ready,
+    onClick: onFight
+  }, I18N.t(playing ? "PIT_IN_FIGHT" : "PIT_START")), /*#__PURE__*/React.createElement("button", {
+    type: "button",
+    className: "btn pit-loop",
+    "data-guide": "fosse-loop",
+    "aria-pressed": loop,
+    disabled: !ready,
+    onClick: onLoop
+  }, /*#__PURE__*/React.createElement("span", {
+    "aria-hidden": "true"
+  }, "\u21BB"), I18N.t(loop ? "PIT_LOOP_ACTIVE" : "PIT_LOOP"))), !ready && /*#__PURE__*/React.createElement("p", {
+    className: "pit-warning"
+  }, I18N.t("AR_NEED3"))), /*#__PURE__*/React.createElement(BoostPills, null), /*#__PURE__*/React.createElement("details", {
+    className: "pit-report"
+  }, /*#__PURE__*/React.createElement("summary", null, I18N.t("PIT_REPORT")), /*#__PURE__*/React.createElement("div", {
+    className: "pit-report-grid"
+  }, /*#__PURE__*/React.createElement("span", null, I18N.t("PIT_FIGHT_RECORD", g.session.wins, g.session.losses, wr)), /*#__PURE__*/React.createElement("span", null, I18N.t("AR_NEXT_MS", nextMs)), /*#__PURE__*/React.createElement("span", null, I18N.t("AR_LOOPS_LEFT", Math.max(0, D.ECON.LOOP_SILVER_MAX - g.loopSilverToday), D.ECON.LOOP_SILVER_MAX, Math.max(0, D.ECON.LOOP_GOLD_MAX - g.loopGoldToday), D.ECON.LOOP_GOLD_MAX)), /*#__PURE__*/React.createElement("span", null, /*#__PURE__*/React.createElement(TicketInventory, {
+    silver: g.ticketsSilver,
+    gold: g.ticketsGold
+  })))))), /*#__PURE__*/React.createElement(FosseTeam2Panel, null), /*#__PURE__*/React.createElement("details", {
+    className: "play-journal"
+  }, /*#__PURE__*/React.createElement("summary", null, I18N.t('PLAY_JOURNAL')), /*#__PURE__*/React.createElement("div", {
     className: "panel oct",
     style: {
       border: "1px solid var(--line)",
@@ -909,144 +866,7 @@ function Fosse() {
   }, "> ", I18N.t("TEAM_HINT"), "\u2026"), logLines.map((l, i) => /*#__PURE__*/React.createElement("div", {
     key: i,
     className: cx("log-line", l.cls)
-  }, l.text)))), /*#__PURE__*/React.createElement("div", {
-    className: "panel oct",
-    style: {
-      border: "1px solid var(--line)",
-      padding: 18,
-      display: "flex",
-      flexDirection: "column",
-      gap: 14
-    }
-  }, /*#__PURE__*/React.createElement("div", null, /*#__PURE__*/React.createElement("div", {
-    className: "flex between center",
-    style: {
-      marginBottom: 8
-    }
-  }, /*#__PURE__*/React.createElement("span", {
-    className: "mono",
-    style: {
-      fontSize: 12,
-      color: "var(--text-dim)"
-    }
-  }, I18N.t("AR_BET")), /*#__PURE__*/React.createElement("span", {
-    className: "mono",
-    style: {
-      fontSize: 12,
-      color: g.freeFights > 0 ? "var(--success)" : "var(--text-dim)"
-    }
-  }, g.freeFights > 0 ? I18N.t("AR_FREE_LEFT", g.freeFights) : I18N.t("AR_FREE_NEXT", fmtFreeCountdown(86400000 - Date.now() % 86400000)))), /*#__PURE__*/React.createElement("div", {
-    className: "flex gap8 arena-bet-row"
-  }, /*#__PURE__*/React.createElement("button", {
-    className: cx("btn sm", betTier === "" && "on"),
-    style: {
-      flex: 1,
-      "--c": "var(--success)"
-    },
-    disabled: playing,
-    onClick: () => setBetTier("")
-  }, I18N.t("AR_FREE")), betTiers.map(t => /*#__PURE__*/React.createElement("button", {
-    key: t.k,
-    className: cx("btn sm", betTier === t.k && "on"),
-    "data-guide": t.k === "bronze" ? "fosse-bet-bronze" : undefined,
-    style: {
-      flex: 1.3,
-      "--c": t.c
-    },
-    disabled: playing,
-    onClick: () => setBetTier(t.k)
-  }, I18N.t("AR_" + t.k.toUpperCase()), /*#__PURE__*/React.createElement("span", {
-    className: "mono",
-    style: {
-      fontSize: 10,
-      opacity: 0.8,
-      marginLeft: 4,
-      display: "inline-flex",
-      alignItems: "center",
-      gap: 3
-    }
-  }, /*#__PURE__*/React.createElement(TokenIcon, {
-    s: 11
-  }), " ", D.ECON.BET[t.k])))), betTier && /*#__PURE__*/React.createElement("div", {
-    className: "mono",
-    style: {
-      fontSize: 11,
-      color: g.lpTier ? "var(--gold)" : "var(--text-dim)",
-      marginTop: 6
-    }
-  }, "+", /*#__PURE__*/React.createElement(TokenIcon, {
-    s: 11
-  }), " ", netGain, " ", I18N.t("RES_NET"), " \xB7 \xD7", payoutMult)), pot && /*#__PURE__*/React.createElement("div", {
-    style: {
-      borderTop: "1px solid var(--line-soft)",
-      paddingTop: 10
-    }
-  }, /*#__PURE__*/React.createElement(PotLigne, {
-    etat: pot
-  })), /*#__PURE__*/React.createElement("label", {
-    className: "flex between center",
-    style: {
-      cursor: "pointer",
-      padding: "8px 0",
-      borderTop: "1px solid var(--line-soft)",
-      borderBottom: "1px solid var(--line-soft)"
-    }
-  }, /*#__PURE__*/React.createElement("span", {
-    className: "mono",
-    style: {
-      fontSize: 12,
-      color: "var(--text-dim)"
-    }
-  }, I18N.t("AR_USE_LOCKED")), /*#__PURE__*/React.createElement("span", {
-    onClick: () => actions.setUseLocked(!g.useLocked),
-    className: "oct-sm",
-    style: {
-      width: 42,
-      height: 22,
-      background: g.useLocked ? "var(--fire)" : "#1a2238",
-      position: "relative",
-      transition: "background .2s",
-      borderRadius: 11
-    }
-  }, /*#__PURE__*/React.createElement("span", {
-    style: {
-      position: "absolute",
-      top: 3,
-      left: g.useLocked ? 22 : 3,
-      width: 16,
-      height: 16,
-      borderRadius: "50%",
-      background: "#fff",
-      transition: "left .2s"
-    }
-  }))), /*#__PURE__*/React.createElement("div", {
-    className: "flex gap8",
-    style: {
-      marginTop: "auto"
-    }
-  }, /*#__PURE__*/React.createElement("button", {
-    className: "btn btn-success block lg",
-    "data-guide": "fosse-fight",
-    style: {
-      flex: 1.4
-    },
-    disabled: playing || !ready,
-    onClick: onFight
-  }, I18N.t("AR_FIGHT")), /*#__PURE__*/React.createElement("button", {
-    className: cx("btn block lg", loop ? "btn-forge on" : "btn-forge"),
-    style: {
-      flex: 1
-    },
-    disabled: !ready,
-    onClick: onLoop
-  }, loop ? I18N.t("AR_LOOP_ON") : I18N.t("AR_LOOP_OFF"))), !ready && /*#__PURE__*/React.createElement("div", {
-    className: "mono",
-    style: {
-      fontSize: 11,
-      color: "var(--alert)",
-      textAlign: "center"
-    }
-  }, I18N.t("AR_NEED3")))), /*#__PURE__*/React.createElement(FosseTeam2Panel, null), result && /*#__PURE__*/React.createElement(ResultModal, {
+  }, l.text))))), result && /*#__PURE__*/React.createElement(ResultModal, {
     data: result,
     onClose: () => setResult(null)
   }));
@@ -1263,142 +1083,97 @@ function ResultModal({
   data,
   onClose
 }) {
-  const win = data.win;
+  const {
+    win,
+    free
+  } = data;
+  const lossWithStake = !win && !free && data.betAmount > 0;
+  const fmtSigned = n => (n < 0 ? "−" : "+") + fmt(Math.abs(n));
+  const xp = data.xp || 0;
+  const milestoneFa = data.milestoneLocked || 0;
+  const silver = data.milestoneSilver || 0;
   return /*#__PURE__*/React.createElement(Modal, {
     onClose: onClose,
-    accent: win ? "var(--success)" : "var(--alert)",
+    className: cx("pit-debrief", win && "pit-debrief-win"),
+    titleId: "pit-debrief-verdict",
+    closeLabel: I18N.t("CLOSE"),
     openSound: null
+  }, /*#__PURE__*/React.createElement("header", {
+    className: "pit-debrief-hero"
   }, /*#__PURE__*/React.createElement("div", {
-    style: {
-      textAlign: "center",
-      marginBottom: 18
-    }
-  }, /*#__PURE__*/React.createElement("div", {
-    className: "eyebrow",
-    style: {
-      color: win ? "var(--success)" : "var(--alert)"
-    }
-  }, data.free ? I18N.t("RES_LOCKED_GAIN") : "FRACTALARENA"), /*#__PURE__*/React.createElement("div", {
-    className: "h1",
-    style: {
-      fontSize: 38,
-      color: win ? "var(--success)" : "var(--alert)",
-      margin: "4px 0"
-    }
-  }, win ? I18N.t("RES_WIN") : I18N.t("RES_LOSE"))), /*#__PURE__*/React.createElement("div", {
-    style: {
-      display: "flex",
-      flexDirection: "column",
-      gap: 9
-    }
+    className: "pit-debrief-context"
+  }, /*#__PURE__*/React.createElement("span", null, I18N.t("NAV_FOSSE"))), /*#__PURE__*/React.createElement("h1", {
+    id: "pit-debrief-verdict",
+    className: "h1"
+  }, I18N.t(win ? "RES_WIN" : "RES_LOSE"))), /*#__PURE__*/React.createElement("div", {
+    className: "pit-debrief-body"
+  }, !win && free && /*#__PURE__*/React.createElement("p", {
+    className: "pit-debrief-empty"
+  }, I18N.t("PIT_RESULT_NO_STAKE")), (win || lossWithStake || xp > 0) && /*#__PURE__*/React.createElement("dl", {
+    className: "pit-debrief-metrics"
   }, win ? /*#__PURE__*/React.createElement(React.Fragment, null, /*#__PURE__*/React.createElement(ResRow, {
     fa: true,
-    label: I18N.t("RES_GAIN"),
-    value: "+" + fmt(data.payout),
-    color: "var(--gold)"
-  }), !data.free && /*#__PURE__*/React.createElement(ResRow, {
+    label: I18N.t(free ? "PIT_RESULT_LOCKED" : "RES_GAIN"),
+    value: fmtSigned(data.payout),
+    tone: "gold"
+  }), !free && /*#__PURE__*/React.createElement(ResRow, {
     fa: true,
     label: I18N.t("RES_NET"),
-    value: (data.net >= 0 ? "+" : "") + fmt(data.net),
-    color: data.net >= 0 ? "var(--success)" : "var(--alert)"
-  }), /*#__PURE__*/React.createElement(ResRow, {
-    label: I18N.t("RES_XP"),
-    value: "+" + data.xp,
-    color: "var(--elec)"
-  }), data.luckyBonus > 0 && /*#__PURE__*/React.createElement(ResRow, {
+    value: fmtSigned(data.net),
+    tone: data.net < 0 ? "down" : "up"
+  })) : lossWithStake && /*#__PURE__*/React.createElement(ResRow, {
+    fa: true,
+    label: I18N.t("PIT_RESULT_STAKE_LOST"),
+    value: fmtSigned(-data.betAmount),
+    tone: "down"
+  }), xp > 0 && /*#__PURE__*/React.createElement(ResRow, {
+    label: I18N.t("PIT_RESULT_XP_ELIGIBLE"),
+    value: fmtSigned(xp),
+    tone: "xp"
+  })), win && (data.luckyBonus > 0 || data.momentumBonus > 0 || data.catalystUnlocked > 0) && /*#__PURE__*/React.createElement("dl", {
+    className: "pit-debrief-metrics pit-debrief-bonuses"
+  }, data.luckyBonus > 0 && /*#__PURE__*/React.createElement(ResRow, {
     fa: true,
     label: "Lucky Strike",
-    value: "+" + fmt(data.luckyBonus),
-    color: "var(--fire)"
+    value: fmtSigned(data.luckyBonus),
+    tone: "gold"
   }), data.momentumBonus > 0 && /*#__PURE__*/React.createElement(ResRow, {
     fa: true,
-    label: `${I18N.t("BO_MOM_NAME")} ×${data.winStreak}`,
-    value: "+" + fmt(data.momentumBonus),
-    color: "#9B5CFF"
+    label: I18N.t("BO_MOM_NAME") + " ×" + data.winStreak,
+    value: fmtSigned(data.momentumBonus),
+    tone: "xp"
   }), data.catalystUnlocked > 0 && /*#__PURE__*/React.createElement(ResRow, {
     fa: true,
     label: I18N.t("RES_CATALYST"),
-    value: "+" + fmt(data.catalystUnlocked),
-    color: "var(--success)"
-  })) : /*#__PURE__*/React.createElement(React.Fragment, null, /*#__PURE__*/React.createElement(ResRow, {
-    fa: true,
-    label: I18N.t("RES_BUYBACK"),
-    value: fmt(data.betAmount),
-    color: "var(--alert)"
-  }), /*#__PURE__*/React.createElement(ResRow, {
-    label: I18N.t("RES_XP"),
-    value: "+0",
-    color: "var(--text-dim)"
+    value: fmtSigned(data.catalystUnlocked),
+    tone: "up"
   })), data.milestone && /*#__PURE__*/React.createElement("div", {
-    className: "oct-sm",
-    style: {
-      marginTop: 6,
-      padding: "12px 14px",
-      background: "rgba(255,230,0,0.08)",
-      border: "1px solid rgba(255,230,0,0.4)",
-      textAlign: "center"
-    }
-  }, /*#__PURE__*/React.createElement("span", {
-    className: "mono",
-    style: {
-      color: "var(--gold)",
-      fontSize: 13
-    }
-  }, I18N.t("RES_MILESTONE", data.milestoneLocked || D.ECON.MILESTONE_REWARD)), /*#__PURE__*/React.createElement("div", {
-    className: "mono",
-    style: {
-      fontSize: 11,
-      color: "var(--text-dim)",
-      marginTop: 3
-    }
-  }, "+", D.ECON.TICKET_SILVER_PER_MS, " \uD83C\uDF9F Silver \xB7 +", D.ECON.TICKET_GOLD_PER_MS, " \uD83C\uDF9F Gold"))), /*#__PURE__*/React.createElement("button", {
-    className: cx("btn block lg", win ? "btn-success" : "btn-elec"),
-    style: {
-      marginTop: 20
-    },
+    className: "pit-debrief-milestone"
+  }, /*#__PURE__*/React.createElement("strong", null, I18N.t("RES_MILESTONE", milestoneFa)), silver > 0 && /*#__PURE__*/React.createElement("div", null, /*#__PURE__*/React.createElement("span", null, /*#__PURE__*/React.createElement(TicketIcon, {
+    s: 26
+  }), " +", silver, " ", I18N.t("AR_SILVER")))), /*#__PURE__*/React.createElement("div", {
+    className: "pit-debrief-actions"
+  }, /*#__PURE__*/React.createElement("button", {
+    type: "button",
+    autoFocus: true,
+    className: "btn lg pit-debrief-continue",
     onClick: onClose
-  }, I18N.t("RES_CONTINUE")), /*#__PURE__*/React.createElement("button", {
-    className: "btn ghost sm block",
-    style: {
-      marginTop: 8,
-      opacity: .75
-    },
-    "data-fa": "result-howto",
-    onClick: () => {
-      onClose();
-      window.dispatchEvent(new Event("fa-open-tutorial"));
-    }
-  }, I18N.t("TUT_TITLE")));
+  }, I18N.t("RES_CONTINUE"), " ", /*#__PURE__*/React.createElement("span", {
+    "aria-hidden": "true"
+  }, "\u2192")))));
 }
 function ResRow({
   label,
   value,
-  color,
+  tone,
   fa
 }) {
   return /*#__PURE__*/React.createElement("div", {
-    className: "flex between center",
-    style: {
-      padding: "9px 14px",
-      background: "rgba(255,255,255,0.02)",
-      border: "1px solid var(--line-soft)"
-    }
-  }, /*#__PURE__*/React.createElement("span", {
-    className: "mono",
-    style: {
-      fontSize: 13,
-      color: "var(--text-dim)"
-    }
-  }, label), /*#__PURE__*/React.createElement("span", {
-    className: "mono",
-    style: {
-      fontSize: 16,
-      fontWeight: 700,
-      color
-    }
-  }, fa && /*#__PURE__*/React.createElement(TokenIcon, {
-    s: 14
-  }), " ", value));
+    className: "pit-debrief-stat",
+    "data-tone": tone
+  }, /*#__PURE__*/React.createElement("dt", null, label), /*#__PURE__*/React.createElement("dd", null, fa && /*#__PURE__*/React.createElement(TokenIcon, {
+    s: 16
+  }), value, fa && " FA"));
 }
 Object.assign(window, {
   Fosse

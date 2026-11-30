@@ -120,9 +120,9 @@ function Leaderboard() {
     g,
     actions
   } = useFA();
-  const [section, setSection] = useState("compet");
   const [board, setBoard] = useState("wins");
   const [st, setSt] = useState({
+    board: null,
     loading: true,
     top: [],
     you: null,
@@ -150,6 +150,7 @@ function Leaderboard() {
       if (!alive) return;
       if (!r.ok) {
         if (!silencieux) setSt({
+          board,
           loading: false,
           top: [],
           you: null,
@@ -169,6 +170,7 @@ function Leaderboard() {
       }
       prevTopRef.current = r.top;
       setSt({
+        board,
         loading: false,
         top: r.top,
         you: r.you,
@@ -177,6 +179,7 @@ function Leaderboard() {
     }).catch(() => {
       if (!alive) return;
       if (!silencieux) setSt({
+        board,
         loading: false,
         top: [],
         you: null,
@@ -191,10 +194,6 @@ function Leaderboard() {
       if (flashTimerRef.current) clearTimeout(flashTimerRef.current);
     };
   }, [board]);
-  const pickSection = sec => {
-    setSection(sec);
-    setBoard(SECTIONS[sec][0][0]);
-  };
 
   // E3 (D10/M4, emplacement 5) : « c'est toi » se décide sur l'identifiant opaque servi par le
   // classement (`player_id`), avec repli sur l'adresse tronquée tant que le serveur sert les deux
@@ -214,150 +213,134 @@ function Leaderboard() {
   for (const r of st.top || []) {
     if (r.tier === "G2" && live3d.size < LIVE_3D_MAX) live3d.add(LU.rowKey(r));
   }
-  return /*#__PURE__*/React.createElement("div", {
-    className: "container",
-    style: {
-      maxWidth: 640
-    }
-  }, /*#__PURE__*/React.createElement(SectionHead, {
-    eyebrow: "\uD83C\uDFC6 LEADERBOARD",
-    title: I18N.t("LB_TITLE")
-  }), /*#__PURE__*/React.createElement("div", {
-    className: "lb-tabs"
-  }, /*#__PURE__*/React.createElement("button", {
-    className: cx("lb-tab", section === "compet" && "on"),
-    onClick: () => pickSection("compet")
-  }, I18N.t("LB_SEC_COMPET")), /*#__PURE__*/React.createElement("button", {
-    className: cx("lb-tab", section === "eco" && "on"),
-    onClick: () => pickSection("eco")
-  }, I18N.t("LB_SEC_ECO")), /*#__PURE__*/React.createElement("button", {
-    className: cx("lb-tab", section === "lp" && "on"),
-    onClick: () => pickSection("lp")
-  }, I18N.t("LB_SEC_LP"))), section !== "lp" && /*#__PURE__*/React.createElement("div", {
-    className: "lb-tabs"
-  }, SECTIONS[section].map(([key, lbl]) => /*#__PURE__*/React.createElement("button", {
-    key: key,
-    className: cx("lb-tab", board === key && "on"),
-    onClick: () => setBoard(key)
-  }, I18N.t(lbl)))), section === "lp" && /*#__PURE__*/React.createElement(LpBoard, {
+  const boards = Object.values(SECTIONS).flat();
+  const category = boards.find(([id]) => id === board)?.[1] || "LB_TITLE";
+  const isLP = board === "lp";
+  const loading = st.loading || st.board !== board;
+  const ownTop = !isLP && !loading && !st.error ? st.top.find(estMoi) : null;
+  const myRank = !isLP && !loading && !st.error ? ownTop || st.you : null;
+  const symbols = {
+    wins: "M4 20l6-6 4 4 7-10 M14 8h7v7",
+    collection: "M12 2 21 7v10l-9 5-9-5V7z M3 7l9 5 9-5 M12 12v10",
+    earned: "M4 20v-5h4v5 M10 20V9h4v11 M16 20V4h4v16",
+    buyback: "M20 11a8 8 0 1 0-2 7 M20 4v7h-7",
+    lp: "M12 2C9 7 5 11 5 15a7 7 0 0 0 14 0c0-4-4-8-7-13z M9 16a3 3 0 0 0 3 3"
+  };
+  const linkRoot = String(window.FA_API_URL || "");
+  return /*#__PURE__*/React.createElement("section", {
+    className: "rank-ledger",
+    "aria-labelledby": "rank-ledger-title"
+  }, /*#__PURE__*/React.createElement("header", {
+    className: "rank-banner"
+  }, /*#__PURE__*/React.createElement("div", {
+    className: "rank-heading"
+  }, /*#__PURE__*/React.createElement("img", {
+    src: "assets/nav-icons/leaderboard.png",
+    width: "54",
+    height: "54",
+    alt: ""
+  }), /*#__PURE__*/React.createElement("div", null, /*#__PURE__*/React.createElement("span", {
+    className: "rank-kicker"
+  }, I18N.t("LB_TITLE")), /*#__PURE__*/React.createElement("h2", {
+    id: "rank-ledger-title"
+  }, I18N.t(category)), board === "wins" && /*#__PURE__*/React.createElement("p", null, I18N.t("LB_WINS_PIT")))), !isLP && myRank?.rank != null && /*#__PURE__*/React.createElement("div", {
+    className: "rank-self"
+  }, /*#__PURE__*/React.createElement("span", null, I18N.t("LB_PREVIEW_PERSONAL_RANK")), /*#__PURE__*/React.createElement("strong", null, "#", myRank.rank))), /*#__PURE__*/React.createElement("div", {
+    className: "rank-filters",
+    role: "group",
+    "aria-label": I18N.t("LB_TITLE")
+  }, boards.map(([id, key]) => /*#__PURE__*/React.createElement("button", {
+    key: id,
+    type: "button",
+    "aria-pressed": board === id,
+    onClick: () => setBoard(id)
+  }, /*#__PURE__*/React.createElement("svg", {
+    "aria-hidden": "true",
+    viewBox: "0 0 24 24",
+    fill: "none",
+    stroke: "currentColor",
+    strokeWidth: "1.5",
+    strokeLinecap: "round",
+    strokeLinejoin: "round"
+  }, /*#__PURE__*/React.createElement("path", {
+    d: symbols[id]
+  })), I18N.t(key)))), /*#__PURE__*/React.createElement("section", {
+    className: "rank-data",
+    "aria-label": I18N.t(category)
+  }, /*#__PURE__*/React.createElement("div", {
+    className: "rank-columns"
+  }, /*#__PURE__*/React.createElement("span", null, I18N.t("LB_PREVIEW_RANK")), /*#__PURE__*/React.createElement("span", null, I18N.t(isLP ? "LB_WALLET_COL" : "LB_PREVIEW_PLAYER")), /*#__PURE__*/React.createElement("span", null, I18N.t(isLP ? "LB_LP_VALUE_COL" : category))), isLP && /*#__PURE__*/React.createElement(LpBoard, {
     myWallet: g.wallet
-  }), section !== "lp" && /*#__PURE__*/React.createElement("div", {
-    className: "muted mono",
-    style: {
-      fontSize: 10,
-      textAlign: "right",
-      marginBottom: 6
-    }
-  }, /*#__PURE__*/React.createElement("span", {
-    style: {
-      color: "var(--success)"
-    }
-  }, "\u25CF"), " ", I18N.t("LB_LIVE_HINT")), section !== "lp" && st.loading && /*#__PURE__*/React.createElement("div", {
-    className: "muted",
-    style: {
-      textAlign: "center",
-      padding: 24
-    }
-  }, I18N.t("LB_LOADING")), section !== "lp" && st.error && /*#__PURE__*/React.createElement("div", {
-    className: "muted",
-    style: {
-      textAlign: "center",
-      padding: 24,
-      color: "var(--alert)"
-    }
-  }, I18N.t("LB_ERROR")), section !== "lp" && !st.loading && !st.error && /*#__PURE__*/React.createElement("div", {
-    className: "lb-list"
-  }, st.top.length === 0 && /*#__PURE__*/React.createElement("div", {
-    className: "muted",
-    style: {
-      textAlign: "center",
-      padding: 24
-    }
-  }, I18N.t("LB_EMPTY")), st.top.map(row => /*#__PURE__*/React.createElement("div", {
-    key: LU.rowKey(row),
-    className: cx("lb-row", estMoi(row) && "mine", row.rank <= 3 && "top" + row.rank),
-    style: {
-      transition: "background 0.8s ease",
-      background: flash.has(LU.rowKey(row)) ? "rgba(0,240,255,0.14)" : undefined
-    }
+  }), !isLP && loading && /*#__PURE__*/React.createElement("p", {
+    className: "rank-message",
+    role: "status"
+  }, I18N.t("LB_LOADING")), !isLP && !loading && st.error && /*#__PURE__*/React.createElement("p", {
+    className: "rank-message",
+    role: "status"
+  }, I18N.t("LB_ERROR")), !isLP && !loading && !st.error && /*#__PURE__*/React.createElement("div", {
+    className: "rank-rows"
+  }, !st.top.length && /*#__PURE__*/React.createElement("p", {
+    className: "rank-message"
+  }, I18N.t("LB_EMPTY")), st.top.map(row => {
+    const isMine = estMoi(row),
+      ago = LU.formatAgo(row.ago_s);
+    const trend = row.delta == null ? 'new' : row.delta > 0 ? 'up' : row.delta < 0 ? 'down' : 'stable';
+    const trendLabel = I18N.t("LB_DELTA_" + trend.toUpperCase(), Math.abs(row.delta || 0));
+    return /*#__PURE__*/React.createElement("div", {
+      key: LU.rowKey(row),
+      className: cx("lb-row", isMine && "mine", row.rank <= 3 && "top" + row.rank),
+      "data-flash": flash.has(LU.rowKey(row))
+    }, /*#__PURE__*/React.createElement("div", {
+      className: "rank-position"
+    }, /*#__PURE__*/React.createElement("span", {
+      className: "lb-rank"
+    }, "#", row.rank), /*#__PURE__*/React.createElement("span", {
+      className: "rank-delta " + trend,
+      title: trendLabel,
+      "aria-label": trendLabel
+    }, trend === 'new' ? '•' : trend === 'stable' ? '–' : (trend === 'up' ? '↑' : '↓') + Math.abs(row.delta))), /*#__PURE__*/React.createElement("div", {
+      className: "rank-identity"
+    }, /*#__PURE__*/React.createElement("div", {
+      className: "lb-name lb-name-flex"
+    }, row.tier && /*#__PURE__*/React.createElement(LpBadge, {
+      tier: row.tier,
+      size: 16,
+      flat: !live3d.has(LU.rowKey(row))
+    }), /*#__PURE__*/React.createElement(MarqueeName, null, row.name)), (row.live || ago || isMine) && /*#__PURE__*/React.createElement("div", {
+      className: "rank-presence"
+    }, isMine && /*#__PURE__*/React.createElement("b", null, I18N.t("LB_YOU")), row.live ? /*#__PURE__*/React.createElement("span", {
+      className: "rank-online"
+    }, I18N.t("LB_CURRENTLY_PLAYING")) : ago && /*#__PURE__*/React.createElement("span", null, ago.n === null ? I18N.t(ago.key) : I18N.t(ago.key, ago.n)))), /*#__PURE__*/React.createElement("span", {
+      className: "lb-val"
+    }, row.value));
+  }), st.you && !ownTop && /*#__PURE__*/React.createElement("div", {
+    className: "lb-row mine rank-outside"
+  }, /*#__PURE__*/React.createElement("div", {
+    className: "rank-position"
   }, /*#__PURE__*/React.createElement("span", {
     className: "lb-rank"
-  }, "#", row.rank, row.delta == null ? /*#__PURE__*/React.createElement("span", {
-    className: "lb-delta new",
-    title: I18N.t("LB_DELTA_NEW")
-  }, "\uD83C\uDD95") : row.delta > 0 ? /*#__PURE__*/React.createElement("span", {
-    className: "lb-delta up",
-    title: I18N.t("LB_DELTA_UP", row.delta)
-  }, "\u25B2", row.delta) : row.delta < 0 ? /*#__PURE__*/React.createElement("span", {
-    className: "lb-delta down",
-    title: I18N.t("LB_DELTA_DOWN", -row.delta)
-  }, "\u25BC", -row.delta) : /*#__PURE__*/React.createElement("span", {
-    className: "lb-delta stable",
-    title: I18N.t("LB_DELTA_STABLE")
-  }, "\u2550")), /*#__PURE__*/React.createElement("span", {
+  }, "#", st.you.rank)), /*#__PURE__*/React.createElement("div", {
     className: "lb-name lb-name-flex"
-  }, row.live && /*#__PURE__*/React.createElement("span", {
-    title: I18N.t("LB_LIVE_HINT"),
-    style: {
-      color: "var(--success)",
-      marginRight: 6,
-      fontSize: 10,
-      textShadow: "0 0 6px rgba(0,255,140,0.9)"
-    }
-  }, "\u25CF"), !row.live && (() => {
-    const ago = LU.formatAgo(row.ago_s);
-    return ago && /*#__PURE__*/React.createElement("span", {
-      className: "mono",
-      style: {
-        marginRight: 6,
-        fontSize: 9,
-        color: "var(--text-faint)"
-      }
-    }, ago.n === null ? I18N.t(ago.key) : I18N.t(ago.key, ago.n));
-  })(), row.tier && /*#__PURE__*/React.createElement(LpBadge, {
-    tier: row.tier,
-    size: 16,
-    flat: !live3d.has(LU.rowKey(row))
-  }), /*#__PURE__*/React.createElement(MarqueeName, null, row.name)), /*#__PURE__*/React.createElement("span", {
-    className: "lb-val"
-  }, row.value))), st.you && /*#__PURE__*/React.createElement("div", {
-    className: "lb-row mine"
-  }, /*#__PURE__*/React.createElement("span", {
-    className: "lb-rank"
-  }, "#", st.you.rank), /*#__PURE__*/React.createElement("span", {
-    className: "lb-name"
   }, /*#__PURE__*/React.createElement(LpBadge, {
     tier: g.lpTier,
     size: 16
-  }), g.lpTier ? " " : "", I18N.t("LB_YOU")), /*#__PURE__*/React.createElement("span", {
+  }), /*#__PURE__*/React.createElement("b", null, I18N.t("LB_YOU"))), /*#__PURE__*/React.createElement("span", {
     className: "lb-val"
-  }, st.you.value))), /*#__PURE__*/React.createElement("div", {
-    className: "muted mono",
-    style: {
-      fontSize: 10,
-      textAlign: "center",
-      marginTop: 16,
-      lineHeight: 1.7
-    }
+  }, st.you.value)))), /*#__PURE__*/React.createElement("footer", {
+    className: "rank-links"
   }, /*#__PURE__*/React.createElement("a", {
-    href: String(window.FA_API_URL || "") + "/elo",
+    href: linkRoot + "/elo",
     target: "_blank",
-    rel: "noreferrer",
-    style: {
-      color: "var(--elec)"
-    }
-  }, I18N.t("LB_ELO_LINK"), " \u2197"), /*#__PURE__*/React.createElement("br", null), /*#__PURE__*/React.createElement("a", {
-    href: String(window.FA_API_URL || "") + "/live",
+    rel: "noreferrer"
+  }, I18N.t("LB_ELO_LINK"), " ", /*#__PURE__*/React.createElement("span", {
+    "aria-hidden": "true"
+  }, "\u2197")), /*#__PURE__*/React.createElement("a", {
+    href: linkRoot + "/live",
     target: "_blank",
-    rel: "noreferrer",
-    style: {
-      color: "var(--elec)"
-    }
-  }, I18N.t("LB_LIVE_LINK"), " \u2197"), /*#__PURE__*/React.createElement("div", {
-    style: {
-      color: "var(--text-faint)"
-    }
-  }, I18N.t("LB_LIVE_HINT"))));
+    rel: "noreferrer"
+  }, I18N.t("LB_LIVE_LINK"), " ", /*#__PURE__*/React.createElement("span", {
+    "aria-hidden": "true"
+  }, "\u2197"))));
 }
 Object.assign(window, {
   Leaderboard

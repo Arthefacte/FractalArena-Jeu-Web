@@ -96,7 +96,7 @@ function AB_Unit({
       fontWeight: 700,
       marginRight: 2
     }
-  }, aff.arrow), beast ? D.displayName(beast) : "—", " \xB7 ", I18N.t("LINK_TIER"), beast ? beast.level : 0), /*#__PURE__*/React.createElement("div", {
+  }, aff.arrow), beast ? D.displayName(beast) : "—", " \xB7 ", I18N.t("LINK_TIER"), " ", beast ? beast.level : 0), /*#__PURE__*/React.createElement("div", {
     style: {
       marginTop: 2
     }
@@ -108,7 +108,16 @@ function AB_Unit({
       fontSize: 9,
       color: "var(--text)"
     }
-  }, D.fmtStat(Math.round(hp)), "/", D.fmtStat(Math.round(maxHp))));
+  }, D.fmtStat(Math.round(hp)), "/", D.fmtStat(Math.round(maxHp))), beast && /*#__PURE__*/React.createElement("div", {
+    className: "stat-row"
+  }, ["atk", "def", "spd", "mag"].map(k => /*#__PURE__*/React.createElement("div", {
+    className: "stat",
+    key: k
+  }, /*#__PURE__*/React.createElement("div", {
+    className: "k"
+  }, k.toUpperCase()), /*#__PURE__*/React.createElement("div", {
+    className: "v"
+  }, D.fmtStat(D.eff(beast, k)))))));
 }
 function AB_PostureBadge({
   posture
@@ -144,9 +153,18 @@ function AreneBattle({
   elo,
   onClose,
   opponentName,
+  playerName,
+  duelTitle,
   p1Posture,
-  p2Posture
+  p2Posture,
+  mode = "arene",
+  preview = false
 }) {
+  const boardRef = useRef(null),
+    p1Refs = useRef([]),
+    p2Refs = useRef([]);
+  const replay = useRef(null);
+  if (!replay.current) replay.current = window.FA_REPLAY.createReplayClock();
   const evs = Array.isArray(events) ? events : [];
   const [p1Live, setP1Live] = useState(evs[0]?.state?.p1 || null);
   const [p2Live, setP2Live] = useState(evs[0]?.state?.p2 || null);
@@ -172,6 +190,8 @@ function AreneBattle({
           setP1Live(ev.state.p1);
           setP2Live(ev.state.p2);
         }
+        window.FA_COMBAT_VISUALS?.attack(boardRef.current, ev, (ev.side === "p1" ? p1Refs : p2Refs).current[ev.idx], (ev.tside === "p1" ? p1Refs : p2Refs).current[ev.tidx], 1, replay.current);
+        delay = 550;
         const key = ev.crit ? "L_CRIT" : ev.t === "sp" ? "L_SP" : "L_ATK";
         setLines(L => [...L, I18N.t(key, ev.name, ev.tname, ev.dmg)]);
       } else if (ev.t === "heal") {
@@ -191,11 +211,11 @@ function AreneBattle({
         }
         delay = 120;
       }
-      tRef.current = setTimeout(step, delay);
+      tRef.current = replay.current.schedule(step, delay);
     }
-    tRef.current = setTimeout(step, 300);
+    tRef.current = replay.current.schedule(step, 300);
     return () => {
-      if (tRef.current) clearTimeout(tRef.current);
+      replay.current.dispose();
     };
   }, []);
   useEffect(() => {
@@ -215,65 +235,64 @@ function AreneBattle({
   };
   return /*#__PURE__*/React.createElement("div", {
     className: "overlay",
+    "data-ab-replay": true,
     onClick: done ? onClose : undefined
   }, /*#__PURE__*/React.createElement("div", {
-    className: "modal",
-    style: {
-      maxWidth: 520
-    },
+    className: "modal ab-replay-dialog",
+    role: "dialog",
+    "aria-modal": "true",
+    "aria-labelledby": "ab-replay-title",
     onClick: e => e.stopPropagation()
+  }, /*#__PURE__*/React.createElement("div", {
+    className: "ab-replay-heading"
   }, /*#__PURE__*/React.createElement("h3", {
-    style: {
-      textAlign: "center",
-      margin: "4px 0 10px"
-    }
-  }, I18N.t("AR2_BATTLE")), /*#__PURE__*/React.createElement("div", {
-    style: {
-      textAlign: "center",
-      marginBottom: 4
-    }
-  }, /*#__PURE__*/React.createElement(AB_PostureBadge, {
+    id: "ab-replay-title"
+  }, duelTitle || I18N.t(preview ? "NI_TRIAL_TITLE" : "AR2_BATTLE")), mode !== "fosse" && /*#__PURE__*/React.createElement(AB_PostureBadge, {
     posture: p1Posture
-  })), /*#__PURE__*/React.createElement("div", {
+  }), preview && !done && /*#__PURE__*/React.createElement("button", {
+    className: "btn ghost sm ab-replay-exit",
+    type: "button",
+    "aria-label": I18N.t('NI_TRIAL_STOP'),
+    title: I18N.t('NI_TRIAL_STOP'),
+    onClick: onClose
+  }, /*#__PURE__*/React.createElement("span", {
+    className: "ab-replay-exit-text"
+  }, I18N.t('NI_TRIAL_STOP')), /*#__PURE__*/React.createElement("span", {
+    className: "ab-replay-exit-icon",
+    "aria-hidden": "true"
+  }, "\xD7"))), /*#__PURE__*/React.createElement(window.CombatStage, {
+    playerName: playerName,
+    opponentName: opponentName,
+    mode: mode,
+    p1: p1Team,
+    p2: p2Team,
+    live1: p1Live,
+    live2: p2Live,
+    boardRef: boardRef,
+    refs1: p1Refs,
+    refs2: p2Refs,
+    cards1: [0, 1, 2].map(i => /*#__PURE__*/React.createElement(AB_Unit, {
+      key: i,
+      beast: p1Team[i],
+      live: liveOf(p1Team, 'p1')(i),
+      side: "p1",
+      pos: i,
+      oppTypes: p2Team.map(b => b && b.type)
+    })),
+    cards2: [0, 1, 2].map(i => /*#__PURE__*/React.createElement(AB_Unit, {
+      key: i,
+      beast: p2Team[i],
+      live: liveOf(p2Team, 'p2')(i),
+      side: "p2",
+      pos: i,
+      oppTypes: p1Team.map(b => b && b.type)
+    }))
+  }), /*#__PURE__*/React.createElement("div", {
     style: {
-      display: "flex",
-      gap: 6,
-      marginBottom: 8
+      textAlign: 'center'
     }
-  }, [0, 1, 2].map(i => /*#__PURE__*/React.createElement(AB_Unit, {
-    key: "p1" + i,
-    beast: p1Team[i],
-    live: liveOf(p1Team, "p1")(i),
-    side: "p1",
-    pos: i,
-    oppTypes: (p2Team || []).map(b => b && b.type)
-  }))), /*#__PURE__*/React.createElement("div", {
-    style: {
-      textAlign: "center",
-      color: "var(--text-dim)",
-      fontSize: 11,
-      margin: "2px 0"
-    }
-  }, opponentName || I18N.t("AR_VERSUS")), /*#__PURE__*/React.createElement("div", {
-    style: {
-      textAlign: "center",
-      marginBottom: 4
-    }
-  }, /*#__PURE__*/React.createElement(AB_PostureBadge, {
+  }, opponentName || I18N.t('AR_VERSUS'), mode !== "fosse" && /*#__PURE__*/React.createElement(React.Fragment, null, " \xB7 ", /*#__PURE__*/React.createElement(AB_PostureBadge, {
     posture: p2Posture
-  })), /*#__PURE__*/React.createElement("div", {
-    style: {
-      display: "flex",
-      gap: 6,
-      marginBottom: 10
-    }
-  }, [0, 1, 2].map(i => /*#__PURE__*/React.createElement(AB_Unit, {
-    key: "p2" + i,
-    beast: p2Team[i],
-    live: liveOf(p2Team, "p2")(i),
-    side: "p2",
-    pos: i,
-    oppTypes: (p1Team || []).map(b => b && b.type)
   }))), /*#__PURE__*/React.createElement("div", {
     ref: logRef,
     className: "log",
@@ -295,7 +314,7 @@ function AreneBattle({
       fontSize: 18,
       color: won ? "var(--success)" : "var(--alert)"
     }
-  }, won ? I18N.t("AR2_WON") : I18N.t("AR2_LOST"), elo === false
+  }, duelTitle ? I18N.t("NI_DUEL_WINNER", won ? playerName : opponentName) : won ? I18N.t("AR2_WON") : I18N.t("AR2_LOST"), elo === false
   /* Arène V2 : `elo: false` reste un état explicite du résultat serveur.
      Il ne permet plus de déduire que l'adversaire n'a pas de défense. */ ? /*#__PURE__*/React.createElement("span", {
     style: {

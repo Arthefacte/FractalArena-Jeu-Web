@@ -1,0 +1,75 @@
+/* Tower: expedition-ready squad, weekly status and a readable reward ladder. */
+.design-client .design-tower-content { --twr-line:#53717c; --twr-copper:#efbc8b; --twr-mint:#a5e5d7; --twr-pale:#c3d5d9; }
+.tower-week { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:1px; margin:0 0 13px; background:#53717c; border:1px solid #53717c; border-radius:4px 12px; overflow:hidden; }
+.tower-week>div { display:grid; gap:4px; padding:9px 12px; color:#c3d5d9; background:#142a34; font-size:11px; line-height:1.35; }
+.tower-week b { color:#efbc8b; font-size:12px; } .tower-week[data-ranked=true]>div:last-child b { color:#a5e5d7; }
+.design-client .play-tower-layout.tower-station { grid-template-columns:minmax(0,1.11fr) minmax(0,1fr); align-items:start; gap:clamp(10px,2vw,22px); }
+.design-client .design-main[data-forged-room] .design-view .tower-station .tower-ascent,.tower-station .tower-ascent {
+ min-width:0; min-height:0; display:grid; grid-template-columns:minmax(0,1fr); justify-content:stretch; gap:12px; padding:clamp(10px,2vw,19px); overflow:hidden; border:1px solid #64818a; border-top-color:#d6af88; border-radius:4px 15px;
+ background:linear-gradient(176deg,#0d202356,#122832e8 60%,#10252f),url('assets/backgrounds/tour-desktop.avif') center 39% / cover;
+ isolation:isolate; box-shadow:0 10px 24px #0817205e;
+}
+.tower-ascent-head { display:flex; align-items:center; gap:10px; min-height:73px; }
+.tower-ascent-head>img { width:49px; height:49px; object-fit:contain; filter:drop-shadow(0 3px 10px #000c); }
+.tower-kicker { display:block; margin:0 0 3px; color:#efbc8b; letter-spacing:.11em; text-transform:uppercase; font:700 10px/1.3 var(--font-mono,monospace); }
+.tower-station :is(.tower-ascent-head,.tower-ladder-head) h2 { margin:0; color:#fff1dc; font:700 clamp(21px,3vw,30px)/1 var(--font-display,Rajdhani,sans-serif); }
+.tower-station .tower-gauges { margin:0; display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:5px; }
+.tower-gauges .stat { display:grid; align-content:space-between; justify-items:start; min-width:0; gap:4px; padding:7px; background:#142933e8; border:1px solid #53717c; border-radius:3px 8px; }
+.tower-gauges .stat>span { color:#c3d5d9; font-size:10px; } .tower-gauges .stat>strong { color:#fff0da; font-size:26px; line-height:1; }
+.tower-gauges .stat:last-child>strong { color:#a5e5d7; }
+.tower-station .play-tower-team,.tower-station .play-tower-portraits { margin:0; }
+.tower-station .play-tower-portraits { gap:5px; }
+.tower-station .play-tower-portraits>div { position:relative; display:grid; align-content:end; min-height:94px; min-width:0; gap:3px; padding:4px; border:1px solid #4e727e; border-radius:3px 9px; background:radial-gradient(ellipse at 50% 75%,#48788385,transparent 62%),#142832; }
+.tower-station .play-tower-portraits>div[data-empty=true] { border-style:dashed; align-content:center; }
+.tower-station .play-tower-portraits>div>span { position:absolute; top:4px; left:5px; color:#a5e5d7; font:700 10px var(--font-mono,monospace); }
+.tower-station .play-tower-portraits img { height:clamp(60px,9vw,104px); object-fit:contain; width:100%; filter:drop-shadow(0 4px 6px #09181c9e); }
+.tower-station .play-tower-portraits strong { color:#f2e6d8; font-size:11px; overflow-wrap:anywhere; }
+.tower-departure { padding:10px; border:1px solid #9b7f65; border-radius:3px 10px; background:linear-gradient(115deg,#2f3132,#14252e); display:grid; gap:9px; min-width:0; }
+.tower-departure strong { color:#fff0da; font:700 17px/1.2 var(--font-display,Rajdhani,sans-serif); }
+.tower-departure p,.tower-unavailable { color:#c3d5d9; margin:3px 0 0; font-size:12px; line-height:1.35; }
+.tower-departure .btn { min-height:44px; width:100%; white-space:normal; color:#201911; background:linear-gradient(145deg,#f2c69e,#df9b68); border:1px solid #eabf9b; border-radius:3px 7px; }
+.design-client .design-main[data-forged-room] .design-view .tower-station .tower-ladder,.tower-station .tower-ladder { min-width:0; display:grid; gap:9px; padding:clamp(10px,2vw,19px); border:1px solid #64818a; border-top-color:#8dbfc1; border-radius:4px 15px; background:linear-gradient(150deg,#263c45,#142a34); box-shadow:0 10px 24px #0817205e; }
+.tower-ladder-head,.tower-reward-head { display:flex; justify-content:space-between; align-items:center; gap:5px 8px; flex-wrap:wrap; }
+.tower-count,.tower-reward-head>span { border:1px solid #73949a; border-radius:3px; padding:3px 5px; color:#cfe7e8; background:#122630; font:700 10px/1.2 var(--font-mono,monospace); }
+.tower-station .play-tier-grid { grid-template-columns:repeat(5,minmax(0,1fr)); gap:5px; }
+.tower-station .play-tier { position:relative; min-width:0; min-height:52px; display:grid; align-content:center; justify-items:center; padding:4px 2px; border:1px solid #53717c; border-radius:3px 7px; background:#152934; color:#f1e8d9; }
+.tower-station .play-tier>span { color:#c3d5d9; } .tower-station .play-tier>strong { line-height:1; font-size:25px; }
+.tower-station .play-tier[data-claimed=true] { background:#1a373d; } .tower-station .play-tier[data-claimed=true]>small { color:#a5e5d7; right:3px; top:2px; font-size:10px; }
+.tower-station .play-tier[aria-pressed=true] { border-color:#efbc8b; background:#423a33; box-shadow:inset 0 -2px #efbc8b; color:#ffdab4; }
+.tower-station button:focus-visible { outline:2px solid #a5e5d7; outline-offset:2px; }
+.tower-station .play-tier-detail { margin:0; padding:9px; border:1px solid #6c8889; border-radius:3px 9px; background:#102630; }
+.tower-reward-head h3 { margin:0; color:#fff0da; font:700 19px/1.2 var(--font-display,Rajdhani,sans-serif); }
+.tower-reward-head>span[data-claimed=true] { color:#a5e5d7; }
+.tower-reward-list { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(90px,100%),1fr)); gap:5px; margin-top:6px; }
+.tower-reward-list>div { display:grid; justify-items:start; align-content:center; min-width:0; gap:4px; padding:5px 7px; border:1px solid #4d707a; border-radius:3px 7px; color:#ddd; background:#192f38; }
+.tower-reward-list>div>span { color:#c3d5d9; font-size:10px; } .tower-reward-list>div>strong { color:#f8d7b0; font-size:19px; line-height:1.15; }
+.tower-ladder .tower-wallet-note { margin:0; color:#c3d5d9; font-size:11px; line-height:1.35; }
+@media(max-width:730px){.design-client .play-tower-layout.tower-station {grid-template-columns:minmax(0,1fr);} .tower-ascent-head{min-height:60px;} }
+@media(max-width:450px){.tower-week>div{padding:7px;} .tower-station .play-tier>strong{font-size:22px;} .tower-gauges .stat>strong{font-size:23px;} }
+
+body .modal.tower-entry {width:min(510px,calc(100vw - 24px));max-width:100%;max-height:calc(100dvh - 24px);overflow:auto;padding:0;border:1px solid #927b63;border-radius:5px 14px;background:#10222c;color:#edf2ef;box-shadow:0 28px 80px #050c13d9;}
+.tower-entry-hero {display:grid;align-content:end;gap:5px;min-height:155px;padding:24px clamp(15px,4vw,26px) 17px;position:relative;background:linear-gradient(90deg,#101c26ed 4%,#12212c55 80%),linear-gradient(0deg,#10222c 0%,transparent 92%),url("assets/backgrounds/tour-desktop.avif") 50% 31%/cover;border-bottom:1px solid #706955;}
+.tower-entry-hero::after {position:absolute;bottom:-1px;left:0;width:84px;height:2px;content:"";background:#e8b480;box-shadow:0 0 12px #e8b48080;}
+.tower-entry-hero p {margin:0;padding-right:44px;color:#f3c798;font:700 11px/1.4 Plex,sans-serif;text-transform:uppercase;letter-spacing:.13em;}
+.tower-entry-hero h2 {margin:0;color:#fff0dc;font:700 clamp(26px,6.6vw,38px)/1.04 var(--font-display,Rajdhani,sans-serif);}
+.tower-entry .modal-close {z-index:1;min-width:42px;min-height:42px;background:#10212ae8;color:#f6e6d3;}
+.tower-entry-body {display:grid;gap:8px;padding:clamp(14px,3.5vw,22px) clamp(15px,4vw,26px);}
+.tower-entry-cost {display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:5px 12px;padding:8px 12px;border:1px solid #8c735a;border-radius:3px 8px;background:linear-gradient(115deg,#393126,#1d2b35);}
+.tower-entry-cost[data-free=true] {border-color:#628680;background:linear-gradient(115deg,#1e3c40,#192c35);}
+.tower-entry-cost span {font-size:12px;color:#e0e7e6;}
+.tower-entry-cost strong {display:inline-flex;gap:6px;align-items:center;color:#ffd6ac;font:700 19px/1.15 var(--font-display,Rajdhani,sans-serif);}
+.tower-entry-cost[data-free=true] strong {color:#b4efdb;}
+.tower-entry-rule,.tower-entry-reserve,.tower-entry-alert {margin:0;color:#dae6e9;font-size:13px;line-height:1.45;}
+.tower-entry-reserve {color:#b9cbd0;font-size:12px;}
+.tower-entry-alert {padding:7px 10px;border-left:2px solid #fdb49d;background:#38242a;color:#ffcab8;}
+.tower-entry-actions {display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px;margin-top:4px;padding-top:12px;border-top:1px solid #4b5e64;}
+.tower-entry-actions .btn {min-height:44px;padding-inline:14px;white-space:normal;}
+.tower-entry-actions .tower-entry-confirm {display:inline-flex;align-items:center;justify-content:center;gap:8px;background:linear-gradient(160deg,#f7cda4,#dfa16e);border:1px solid #ffd4ad;color:#1d1813;border-radius:3px 8px;}
+.tower-entry button:focus-visible {outline:2px solid #b8f7e5;outline-offset:2px;}
+@media(max-width:420px){.tower-entry-hero{min-height:124px;}.tower-entry-actions{flex-direction:column-reverse;}.tower-entry-actions .btn{width:100%;}}
+
+.tower-retry {max-width:520px;margin:20px auto;padding:clamp(15px,4vw,24px);border:1px solid #687d85;border-top-color:#e7af83;border-radius:4px 12px;background:linear-gradient(125deg,#233540,#14232c);}
+.tower-retry h2 {margin:0;color:#ffdbb0;font:700 27px/1.12 var(--font-display,Rajdhani,sans-serif);}
+.tower-retry p {color:#dce8e9;margin:8px 0 15px;}
+.tower-retry>div {display:flex;gap:8px;flex-wrap:wrap;}
+.tower-retry .btn {min-height:44px;white-space:normal;}

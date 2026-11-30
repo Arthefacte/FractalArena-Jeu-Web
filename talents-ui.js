@@ -15,16 +15,21 @@
     return Object.hasOwn(TAL.TALENT_RARITY_MULT, rarity) ? TAL.TALENT_RARITY_MULT[rarity] : 1.0;
   }
 
-  function tierUnlocked(beast, tierKey) {
-    if (!beast) return false;
+  const minRarity = Object.freeze({ "25": "Rare", "50": "Epic", "75": "Legendary" });
+  const rarityOrder = ["Common", "Rare", "Epic", "Legendary"];
+  const progressive = serverRule => typeof serverRule === "boolean" ? serverRule : !!(window.FA_LOCAL_CONNECTED || window.FA_LOCAL_PREVIEW);
+  function tierUnlocked(beast, tierKey, serverRule) {
+    if (!beast || !Object.hasOwn(minRarity, tierKey)) return false;
+    if (progressive(serverRule)) return typeof beast.talents?.[tierKey] === "string" || beast.talent_unlocks?.[tierKey] === true ||
+      ((beast.level | 0) >= Number(tierKey) && rarityOrder.indexOf(beast.rarity) >= rarityOrder.indexOf(minRarity[tierKey]));
     if (beast.rarity && beast.rarity !== "Common") return true;
     return (beast.level | 0) >= Number(tierKey);
   }
 
-  function slotState(beast) {
+  function slotState(beast, serverRule) {
     return TAL.TIER_KEYS.map((key) => ({
       key,
-      unlocked: tierUnlocked(beast, key),
+      unlocked: tierUnlocked(beast, key, serverRule),
       chosen: (beast && beast.talents && typeof beast.talents === "object" && beast.talents[key]) || null,
     }));
   }
@@ -88,5 +93,5 @@
     return tFn("TAL_" + talent.id + "_D", ...descArgs(talent, rarity));
   }
 
-  window.FA_TALENTS_UI = { tierUnlocked, slotState, chooseCost, pct, descArgs, talentDesc };
+  window.FA_TALENTS_UI = { tierUnlocked, slotState, minRarity, progressive, chooseCost, pct, descArgs, talentDesc };
 })();

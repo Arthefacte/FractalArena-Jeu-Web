@@ -28,7 +28,7 @@ import { MeshoptDecoder } from "three/addons/libs/meshopt_decoder.module.js";
   }
 
   function loadModel(type) {
-    if (_loaded[type] || _failed[type]) return Promise.resolve();
+    if (!A.TYPES.includes(type) || _loaded[type] || _failed[type]) return Promise.resolve();
     if (_loading[type]) return _loading[type];
     _loading[type] = new Promise((resolve) => {
       loader.load(
@@ -95,3 +95,5 @@ import { MeshoptDecoder } from "three/addons/libs/meshopt_decoder.module.js";
 
   window.FA_CORE_MODELS = { preload, preloadWhenIdle, isReady, makeInstance, loadModel };
 })();
+
+window.dispatchEvent(new Event("fa:3d-ready"));

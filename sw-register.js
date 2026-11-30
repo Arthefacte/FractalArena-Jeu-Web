@@ -4,6 +4,7 @@
    ne doit jamais empêcher de jouer.
    Externalisé d'index.html pour que la CSP puisse refuser les scripts en ligne. */
 (function () {
+  if (window.FA_LOCAL_PREVIEW) return;
   if (!("serviceWorker" in navigator)) return;
   // Une nouvelle version prend le relais (skipWaiting + clients.claim dans sw.js) mais
   // la page EN COURS tourne toujours l'ancien code. Sans rechargement, le joueur reste

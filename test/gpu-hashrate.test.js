@@ -134,3 +134,47 @@ test("détection absente, masquée ou refusée : null sans exception", () => {
     { createElement: () => ({ getContext: () => ({ getExtension: () => ({ UNMASKED_RENDERER_WEBGL: 1 }), getParameter() { throw new Error("masqué"); } }) }) },
   ]) assert.equal(detector(document)(), null);
 });
+
+test("identifie les GPU récents sans leur attribuer un débit non vérifié", () => {
+  for (const [raw, nom] of [
+    ["ANGLE (AMD, AMD Radeon(TM) 8060S Graphics (0x00001580) Direct3D11, D3D11)", "Radeon 8060S"],
+    ["AMD Radeon 890M (radeonsi, gfx1150)", "Radeon 890M"],
+    ["ANGLE (Intel, Intel(R) Arc(TM) Graphics 140V Direct3D11, D3D11)", "Intel Arc 140V"],
+    ["ANGLE (Apple, ANGLE Metal Renderer: Apple M5 Max, Unspecified Version)", "Apple M5 Max"],
+    ["NVIDIA RTX PRO 5000 Blackwell Laptop GPU OpenGL Engine", "RTX PRO 5000 Blackwell Laptop GPU"],
+  ]) assert.deepEqual(resolveGpu(raw), {nom, gh:null, mesure:false, connu:true});
+  assert.equal(resolveGpu("Intel Arc B390").nom, "Arc B390 GPU");
+  assert.equal(resolveGpu("NVIDIA RTX 4060 Laptop").nom, "RTX 4060 Laptop GPU");
+  assert.equal(resolveGpu("NVIDIA GeForce GTX 780M").nom, "GTX 780M");
+  assert.equal(resolveGpu("AMD Radeon 8060SX").connu, false);
+});
+
+test("les anciennes cartes identifiables n'héritent pas d'un débit fictif", () => {
+  for (const [raw, nom] of [
+    ["NVIDIA GeForce4 MX 440 with AGP8X", "GeForce4 MX 440"],
+    ["ANGLE (NVIDIA, NVIDIA GeForce FX 5200 128MB Direct3D9)", "GeForce FX 5200"],
+    ["NVIDIA GeForce FX Go5200 OpenGL Engine", "GeForce FX Go5200"],
+    ["ATI Technologies Inc. MOBILITY RADEON X300 OpenGL Engine", "Mobility Radeon X300"],
+    ["ANGLE (ATI, ATI Radeon(TM) 9250 128 MB Direct3D9)", "Radeon 9250"],
+    ["Intel(R) Graphics Media Accelerator X3100", "Intel GMA X3100"],
+  ]) assert.deepEqual(resolveGpu(raw), {nom,gh:null,mesure:false,connu:true});
+  assert.deepEqual(resolveGpu("ANGLE (Google, SwiftShader Device (Subzero), Vulkan)"), {nom:"",gh:null,mesure:false,connu:false});
+});
+test("la mémoire affichée vient seulement d'une mention explicite et non ambiguë", () => {
+  const {rendererMemory}=require("../gpu-hashrate.js");
+  assert.deepEqual(rendererMemory("GeForce FX 5200 128MB"),{value:128,unit:"MB"});
+  assert.deepEqual(rendererMemory("RTX 4060 8 GB"),{value:8,unit:"GB"});
+  for (const raw of [null,"GeForce FX 5200","128-bit Radeon","128 MB / 256 MB"]) assert.equal(rendererMemory(raw),null);
+});
+
+test("Intel UHD Tiger Lake : identifie la variante 48 EU sans confondre le CPU ou la VRAM", () => {
+  const tiger={nom:"Intel UHD Graphics (Tiger Lake, 48 EU)",gh:null,mesure:false,connu:true};
+  for (const renderer of [
+    "ANGLE (Intel, Intel(R) UHD Graphics (0x00009A78) Direct3D11, D3D11)",
+    "Intel UHD Graphics (PCI ID 8086:9a78)",
+  ]) assert.deepEqual(resolveGpu(renderer),tiger);
+  assert.deepEqual(resolveGpu("ANGLE (Intel, Intel(R) UHD Graphics Direct3D11, D3D11)"),{nom:"Intel UHD Graphics",gh:null,mesure:false,connu:true});
+  assert.notEqual(resolveGpu("ANGLE (Intel, Intel(R) UHD Graphics (0x00009A59) Direct3D11, D3D11)").nom,tiger.nom);
+  assert.notEqual(resolveGpu("ANGLE (NVIDIA, GeForce (0x00009A78) Direct3D11, D3D11)").nom,tiger.nom);
+  assert.equal(require("../gpu-hashrate.js").rendererMemory("Intel UHD Graphics (0x00009A78)"),null);
+});

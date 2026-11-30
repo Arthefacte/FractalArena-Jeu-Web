@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#0d1217"><title>Fractal Arena — La trace</title>
+  <link rel="icon" href="../../favicon.png">
+  <link rel="stylesheet" href="../../assets/fonts/arthefacte-metal/arthefacte-metal.css">
+  <link rel="stylesheet" href="circuit.css">
+  <link rel="stylesheet" href="profondeurs.css">
+  <link rel="stylesheet" href="signaux.css">
+  <script defer src="../../data.js"></script>
+  <script defer src="../../account-ui.js"></script>
+  <script defer src="parcours.js"></script>
+  <script defer src="profondeurs.js"></script>
+  <script defer src="signaux.js"></script>
+  <script defer src="genesis.js"></script>
+  <script defer src="circuit.js"></script>
+</head>
+<body>
+  <main class="circuit">
+    <header class="mast">
+      <div class="mast-tools"><a id="back" href="../hbit-la-trace/index.html">Retour à Hbit</a>
+      <select id="language" aria-label="Langue / Language / 语言"><option value="fr">FR</option><option value="en">EN</option><option value="zh">中文</option></select></div>
+    </header>
+    <section aria-labelledby="name">
+      <header class="chapter"><div><p id="counter"></p><h1 id="name" tabindex="-1"></h1></div><div class="chapter-code"><span id="shard-label"></span><strong id="shard"></strong></div></header>
+      <ol id="trail"></ol>
+      <div id="stage"></div>
+    </section>
+  </main>
+</body>
+</html>

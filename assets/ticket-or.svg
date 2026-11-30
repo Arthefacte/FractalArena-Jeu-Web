@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 64">
+  <defs>
+    <linearGradient id="frame" x2=".78" y2="1"><stop stop-color="#fff5bf"/><stop offset=".3" stop-color="#e7ad54"/><stop offset=".68" stop-color="#92602f"/><stop offset="1" stop-color="#ffd383"/></linearGradient>
+    <linearGradient id="plate" x2=".8" y2="1"><stop stop-color="#543928"/><stop offset=".56" stop-color="#201b20"/><stop offset="1" stop-color="#473027"/></linearGradient>
+  </defs>
+  <path d="M15 8h17l7-5h19l7 5h16l10 9v8a8 8 0 0 0 0 16v9l-10 9H65l-7 4H39l-7-4H15L5 50v-9a8 8 0 0 0 0-16v-8z" fill="#211510"/>
+  <path d="M15 6h17l7-5h19l7 5h16l10 9v9a9 9 0 0 0 0 16v9l-10 9H65l-7 5H39l-7-5H15L5 49v-9a9 9 0 0 0 0-16v-9z" fill="url(#frame)" stroke="#432b1e" stroke-width="2"/>
+  <path d="M17 11h17l7-5h15l7 5h16l7 6v5a14 14 0 0 0 0 20v5l-7 6H63l-7 5H41l-7-5H17l-7-6v-5a14 14 0 0 0 0-20v-5z" fill="url(#plate)" stroke="#ffe2a0" stroke-opacity=".84"/>
+  <path d="M15 18h12m-12 28h12m45-28h9m-9 28h9M70 19v27" stroke="#ca9a5e" stroke-width="2" stroke-dasharray="3 3"/>
+  <path d="m43 12 7 10 13 10-13 10-7 10-7-10-13-10 13-10z" fill="#664227" stroke="#ffe29b" stroke-width="2"/>
+  <path d="m43 20 4 8 9 4-9 4-4 8-4-8-9-4 9-4z" fill="#ffd784"/>
+  <path d="M43 20v12H30l9-4z" fill="#fff7d0"/>
+  <path d="m77 28 4 4-4 4-4-4z" fill="#ffdc85"/>
+</svg>

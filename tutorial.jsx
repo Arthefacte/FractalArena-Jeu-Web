@@ -101,39 +101,31 @@ function TutorialGate({ blocked }) {
     setOpen(false);
   }
 
+  const Mark = window.GuideMark;
   return (
-    <Modal onClose={close} accent="var(--fire)">
-      <div className="eyebrow" style={{ textAlign: "center" }}>{I18N.t("TUT_TITLE")}</div>
-      <div className="h1" style={{ textAlign: "center", fontSize: 22, margin: "4px 0 2px" }}>{I18N.t("TUT_S1_T")}</div>
-      {/* Le panneau défile : sept blocs ne tiennent pas sur un écran de 390 px,
-          et une aide qu'on ne peut pas faire défiler est une aide tronquée. */}
-      <div
-        data-fa="howto-body"
-        style={{ maxHeight: "58vh", overflowY: "auto", WebkitOverflowScrolling: "touch", marginTop: 10, paddingRight: 4 }}
-      >
-        <div className="tut-body muted" style={{ marginBottom: 14 }}>{I18N.t("TUT_S1_B")}</div>
-        {SECTIONS.map((s, i) => (
-          <div key={s.t} style={{ marginBottom: 16 }} data-fa={"howto-" + s.t}>
-            {/* Numéroté : « étape par étape » est ce que le joueur a demandé —
-                sept blocs à plat se lisent comme une doc, une suite numérotée
-                se lit comme un parcours. Texte ALIGNÉ À GAUCHE : `.tut-body`
-                centre, et un paragraphe centré se balaie mal. */}
-            <div className="mono" style={{ fontSize: 12, letterSpacing: 1, color: "var(--gold)", textTransform: "uppercase", marginBottom: 4, textAlign: "left" }}>
-              {i + 1} · {I18N.t(s.t)}
-            </div>
-            {s.b && <div className="tut-body muted" style={{ margin: 0, textAlign: "left" }}>{I18N.t(s.b)}</div>}
-            {s.lines && (
-              <ul style={{ margin: "2px 0 0", paddingLeft: 16 }}>
-                {s.lines.map((k) => (
-                  <li key={k} className="tut-body muted" style={{ marginBottom: 6, textAlign: "left" }}>{I18N.t(k)}</li>
-                ))}
-              </ul>
-            )}
-          </div>
-        ))}
+    <Modal onClose={close} className="guide-manual guide-console" titleId="guide-manual-title" closeLabel={I18N.t("GUIDE_OK")}>
+      <header className="guide-manual-header">
+        <span className="guide-seal">{Mark && <Mark />}</span>
+        <div><span className="guide-channel">{I18N.t("TUT_TITLE")}</span><h2 id="guide-manual-title">{I18N.t("TUT_S1_T")}</h2></div>
+      </header>
+      <div className="guide-manual-scroll" data-fa="howto-body" tabIndex={0} aria-labelledby="guide-manual-title" role="region">
+        <p>{I18N.t("TUT_S1_B")}</p>
+        <ol className="guide-manual-chapters">
+          {SECTIONS.map((s, i) => (
+            <li key={s.t} data-fa={"howto-" + s.t}>
+              <span aria-hidden="true">{String(i + 1).padStart(2, "0")}</span>
+              <div>
+                <h3>{I18N.t(s.t)}</h3>
+                {s.b && <p>{I18N.t(s.b)}</p>}
+                {s.lines && <ul>{s.lines.map((k) => <li key={k}>{I18N.t(k)}</li>)}</ul>}
+              </div>
+            </li>
+          ))}
+        </ol>
       </div>
-      <div className="flex between center" style={{ marginTop: 16, gap: 12 }}>
-        <button className="btn btn-fire" style={{ flex: 1 }} onClick={close} data-fa="howto-close">{I18N.t("TUT_START")}</button>
+      <div className="guide-manual-actions">
+        {tutSeen() && <button type="button" className="guide-secondary" data-fa="howto-resume-guide" onClick={() => { close(); window.FA_GUIDE_SHOW?.(); }}>{I18N.t("GUIDE_FOCUS_RESUME")}</button>}
+        <button type="button" className="guide-primary" onClick={close} data-fa="howto-close">{I18N.t("TUT_START")} {Mark && <Mark name="arrow" />}</button>
       </div>
     </Modal>
   );

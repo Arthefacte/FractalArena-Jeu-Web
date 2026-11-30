@@ -61,6 +61,49 @@ function TokenIcon({
 // Convention d'affichage des montants : dans les chaînes i18n, un montant s'écrit
 // « %d FA » ; FaText remplace chaque « <nombre> FA » par le logo du token suivi du
 // nombre — aucune écriture « FA » à l'écran à côté d'un montant.
+function TicketIcon({
+  kind = "silver",
+  s = 24,
+  label
+}) {
+  const gold = kind === "gold";
+  return /*#__PURE__*/React.createElement("img", {
+    className: "fa-ticket-icon",
+    "data-ticket": gold ? "gold" : "silver",
+    src: gold ? "assets/ticket-or.svg" : "assets/ticket-argent.svg",
+    width: s,
+    height: Math.round(s * 2 / 3),
+    alt: label || "",
+    "aria-hidden": label ? undefined : true,
+    draggable: "false",
+    style: {
+      display: "inline-block",
+      verticalAlign: "middle",
+      objectFit: "contain",
+      flexShrink: 0
+    }
+  });
+}
+function TicketInventory({
+  silver,
+  gold
+}) {
+  const item = (kind, label, value) => /*#__PURE__*/React.createElement("span", {
+    style: {
+      whiteSpace: "nowrap"
+    }
+  }, /*#__PURE__*/React.createElement(TicketIcon, {
+    kind: kind
+  }), " ", I18N.t(label), " ", fmt(value ?? 0));
+  return /*#__PURE__*/React.createElement("span", {
+    style: {
+      display: "inline-flex",
+      alignItems: "center",
+      flexWrap: "wrap",
+      gap: "2px 10px"
+    }
+  }, item("silver", "AR_SILVER", silver), item("gold", "AR_GOLD", gold));
+}
 function FaText({
   text,
   s = 13
@@ -231,18 +274,126 @@ const FOIL_BY_RARITY = {
 };
 const MAX_TILT = 7; // degrés
 
+function CardRoll({
+  beast,
+  starter = false
+}) {
+  const pct = starter ? 0 : beast.summon_roll_pct;
+  const max = !starter && beast.summon_roll_max;
+  const label = starter ? "CARD_STARTER_ROLL" : max ? "FG_SUMMON_GAUGE_MAX" : "FG_SUMMON_GAUGE";
+  return /*#__PURE__*/React.createElement("div", {
+    className: "forge-roll",
+    "data-max": !!max,
+    role: "meter",
+    "aria-label": I18N.t(label),
+    "aria-valuemin": 0,
+    "aria-valuemax": 100,
+    "aria-valuenow": pct,
+    "aria-valuetext": I18N.t(starter ? "CARD_STARTER_ROLL_VALUE" : max ? "FG_SUMMON_ROLL_MAX" : "FG_SUMMON_ROLL", pct),
+    title: I18N.t(starter ? "CARD_STARTER_ROLL_TIP" : "CARD_ROLL_TIP")
+  }, /*#__PURE__*/React.createElement("div", {
+    className: "forge-roll-label",
+    "aria-hidden": "true"
+  }, /*#__PURE__*/React.createElement("small", null, I18N.t(label)), /*#__PURE__*/React.createElement("b", null, pct, /*#__PURE__*/React.createElement("span", null, " %"))), /*#__PURE__*/React.createElement("span", {
+    className: "forge-roll-segments",
+    "aria-hidden": "true"
+  }, Array.from({
+    length: 10
+  }, (_, i) => /*#__PURE__*/React.createElement("i", {
+    key: i,
+    "data-lit": pct >= (i + 1) * 10 ? "true" : "false",
+    style: {
+      "--step": i
+    }
+  }))));
+}
+function EntityCardReadout({
+  beast,
+  showXp,
+  nameContent
+}) {
+  const rarityXpV2 = useFA()?.g?.rarityXpV2;
+  const rank = beast.rank || "C",
+    accent = D.RANK_COLORS[rank],
+    cap = beast.rarity === "Legendary" ? D.ECON.MAX_LEVEL_CAP : D.ECON.MAX_LEVEL_UPGRADE;
+  const name = D.displayName(beast),
+    xpMax = showXp ? D.xpToNext(beast, rarityXpV2) : 0;
+  // Older packs had no origin marker. Their original template, name and
+  // identifier distinguish them from Forge invocations.
+  const starterSlot = {
+    "HashByte-1": 1,
+    "Block-1": 2,
+    "Ledger-1": 3
+  }[beast.template_name];
+  const legacyStarter = starterSlot && /^beast_\d{1,9}_\d{1,6}$/.test(beast.id) && beast.name === D.TYPE_LABEL[beast.type] + " #" + starterSlot;
+  const value = stat => D.eff(beast, stat);
+  const cell = (stat, glyph) => /*#__PURE__*/React.createElement("div", {
+    key: stat,
+    className: stat === "hp" ? "forge-vital" : "forge-stat"
+  }, glyph && /*#__PURE__*/React.createElement("svg", {
+    viewBox: "0 0 24 24",
+    "aria-hidden": "true"
+  }, /*#__PURE__*/React.createElement("path", {
+    d: glyph
+  })), /*#__PURE__*/React.createElement("div", null, /*#__PURE__*/React.createElement("dt", null, I18N.t("MUT_STAT_" + stat.toUpperCase())), /*#__PURE__*/React.createElement("dd", {
+    title: String(value(stat))
+  }, D.fmtStat(value(stat)))));
+  return /*#__PURE__*/React.createElement("section", {
+    className: "body forge-calibration",
+    "aria-label": name,
+    style: {
+      "--forge-signal": accent
+    }
+  }, /*#__PURE__*/React.createElement("header", {
+    className: "forge-calibration-id"
+  }, /*#__PURE__*/React.createElement("div", null, /*#__PURE__*/React.createElement("h3", {
+    title: name
+  }, nameContent || name), /*#__PURE__*/React.createElement("p", null, presetLabel(beast.preset), " ", /*#__PURE__*/React.createElement("span", {
+    "aria-hidden": "true"
+  }, "/"), " ", rarityLabel(beast.rarity))), /*#__PURE__*/React.createElement("span", {
+    className: "forge-rank-seal",
+    "aria-label": I18N.t("FG_RANK") + " " + rank
+  }, rank)), Number.isFinite(beast.summon_roll_pct) && /*#__PURE__*/React.createElement(CardRoll, {
+    beast: beast
+  }), !Number.isFinite(beast.summon_roll_pct) && (Number.isFinite(beast.starter_roll_pct) || legacyStarter) && /*#__PURE__*/React.createElement(CardRoll, {
+    beast: beast,
+    starter: true
+  }), /*#__PURE__*/React.createElement("dl", {
+    className: "forge-matrix"
+  }, cell("hp", "M2 12h5l3-7 4 14 3-7h5"), cell("atk", "M6 18 18 6m-1-2h3v3M4 16v4h4"), cell("def", "M12 3 5 6v6c0 4 3 6 7 9 4-3 7-5 7-9V6z"), cell("spd", "m5 6 5 6-5 6m7-12 5 6-5 6"), cell("mag", "M12 3 8 12l4 9 4-9zM3 12h4m10 0h4")), /*#__PURE__*/React.createElement("div", {
+    className: "forge-calibration-level"
+  }, /*#__PURE__*/React.createElement("span", null, I18N.t("TAL_TIER", beast.level)), /*#__PURE__*/React.createElement("span", {
+    className: "forge-cap-track",
+    "aria-hidden": "true"
+  }, /*#__PURE__*/React.createElement("i", {
+    style: {
+      width: Math.min(beast.level / cap, 1) * 100 + "%"
+    }
+  })), /*#__PURE__*/React.createElement("span", null, beast.level, "/", cap)), showXp && /*#__PURE__*/React.createElement("div", {
+    className: "forge-card-xp"
+  }, /*#__PURE__*/React.createElement("div", {
+    className: "bar-label"
+  }, /*#__PURE__*/React.createElement("span", null, "XP"), /*#__PURE__*/React.createElement("span", null, beast.xp, "/", xpMax)), /*#__PURE__*/React.createElement(Bar, {
+    frac: xpMax > 0 ? beast.xp / xpMax : 0,
+    kind: "xp"
+  })));
+}
 function CreatureCard({
   beast,
   selected,
   onClick,
   selectable,
   showXp,
-  badge
+  badge,
+  compact,
+  result,
+  nameContent,
+  inspect,
+  inspectLabel
 }) {
   const rc = D.RARITY_COLORS[beast.rarity];
-  const maxRarity = beast.rarity === "Legendary"; // hors du cycle des raretés
-  const pc = D.PRESET_COLORS[beast.preset];
-  const xpMax = D.xpToNext(beast);
+  const rarity = Object.hasOwn(D.RARITY_ORDER, beast.rarity) ? beast.rarity : "Common";
+  const facets = D.RARITY_ORDER[rarity] + 1;
   const ref = useRef(null);
   const raf = useRef(0);
 
@@ -250,7 +401,7 @@ function CreatureCard({
   function onMove(e) {
     const el = ref.current;
     if (!el) return;
-    if (window.matchMedia && window.matchMedia("(hover: none)").matches) return; // tactile : pas de tilt
+    if (window.matchMedia && window.matchMedia("(hover: none), (prefers-reduced-motion: reduce)").matches) return; // tactile : pas de tilt
     const cx0 = e.clientX,
       cy0 = e.clientY;
     if (raf.current) return;
@@ -277,22 +428,12 @@ function CreatureCard({
     el.style.setProperty("--rx", "0deg");
     el.style.setProperty("--ry", "0deg");
   }
-  return /*#__PURE__*/React.createElement("div", {
-    ref: ref,
-    className: cx("card", "r-" + String(beast.rarity || "Common").toLowerCase(), selectable && "selectable", selected && "sel"),
-    style: {
-      "--rc": rc,
-      "--foil": FOIL_BY_RARITY[beast.rarity] || 0.4
-    },
-    onClick: onClick,
-    onMouseMove: onMove,
-    onMouseLeave: onLeave
-  }, /*#__PURE__*/React.createElement("div", {
-    className: "art"
-  }, /*#__PURE__*/React.createElement("img", {
-    src: D.artFor(beast),
-    alt: beast.name,
+  const image = /*#__PURE__*/React.createElement("img", {
+    src: window.NewInterface?.entityCardArt(beast) || D.artFor(beast),
+    alt: D.displayName(beast),
     draggable: "false",
+    loading: result ? "eager" : "lazy",
+    decoding: "async",
     onError: e => {
       const fb = D.ART[beast.image_key];
       if (fb && !e.currentTarget.dataset.fb) {
@@ -300,65 +441,42 @@ function CreatureCard({
         e.currentTarget.src = fb;
       }
     }
-  }), selectable && /*#__PURE__*/React.createElement("div", {
+  });
+  return /*#__PURE__*/React.createElement("div", {
+    ref: ref,
+    className: cx("card", "design-entity-card", "rank-card", "entity-skin", result && "forge-calibration-card", D.fusionArtKey(beast) && "fusion-card", compact && "design-card-compact", "r-" + String(beast.rarity || "Common").toLowerCase(), selectable && "selectable", selected && "sel"),
+    "data-card-rarity": rarity,
+    style: {
+      "--rc": rc,
+      "--foil": FOIL_BY_RARITY[beast.rarity] || 0.4
+    },
+    onClick: onClick,
+    onMouseMove: result || compact ? undefined : onMove,
+    onMouseLeave: result || compact ? undefined : onLeave
+  }, /*#__PURE__*/React.createElement("div", {
+    className: "art"
+  }, inspect ? /*#__PURE__*/React.createElement("button", {
+    type: "button",
+    className: "entity-skin-inspect",
+    onClick: inspect,
+    "aria-label": inspectLabel
+  }, image) : image, selectable && /*#__PURE__*/React.createElement("div", {
     className: "sel-check"
   }, "\u2713"), badge), /*#__PURE__*/React.createElement("div", {
-    className: "body"
-  }, /*#__PURE__*/React.createElement("div", {
-    className: "flex between center",
-    style: {
-      gap: 6
-    }
-  }, /*#__PURE__*/React.createElement("div", {
-    className: "cname",
-    title: D.displayName(beast)
-  }, D.displayName(beast))), /*#__PURE__*/React.createElement("div", {
-    className: "cpreset",
-    style: {
-      color: pc
-    }
-  }, presetLabel(beast.preset), typeof beast.summon_roll_pct === "number" && /*#__PURE__*/React.createElement("span", {
-    className: "mono",
-    title: I18N.t("CARD_ROLL_TIP"),
-    style: {
-      marginLeft: 6,
-      fontSize: 9,
-      letterSpacing: 0.5,
-      whiteSpace: "nowrap",
-      padding: "0 4px",
-      borderRadius: 3,
-      color: beast.summon_roll_max ? "var(--gold)" : "var(--text-dim)",
-      border: "1px solid " + (beast.summon_roll_max ? "var(--gold)" : "var(--line)")
-    }
-  }, beast.summon_roll_max ? "✦ " : "", beast.summon_roll_pct, " %")), /*#__PURE__*/React.createElement(StatGrid, {
-    beast: beast
-  }), showXp && /*#__PURE__*/React.createElement("div", {
-    style: {
-      marginTop: 9
-    }
-  }, /*#__PURE__*/React.createElement("div", {
-    className: "bar-label"
-  }, /*#__PURE__*/React.createElement("span", null, "XP"), /*#__PURE__*/React.createElement("span", null, beast.xp, "/", xpMax)), /*#__PURE__*/React.createElement(Bar, {
-    frac: beast.xp / xpMax,
-    kind: "xp"
-  })), /*#__PURE__*/React.createElement("div", {
-    style: {
-      marginTop: showXp ? 6 : 9
-    }
-  }, /*#__PURE__*/React.createElement("div", {
-    className: "bar-label"
+    className: "card-rarity-rail",
+    "aria-hidden": "true",
+    title: rarityLabel(rarity)
   }, /*#__PURE__*/React.createElement("span", {
-    style: {
-      color: rc
-    }
-  }, rarityLabel(beast.rarity)), /*#__PURE__*/React.createElement("span", {
-    style: {
-      color: "var(--text)"
-    }
-  }, maxRarity ? "LV " + beast.level + "/" + D.ECON.MAX_LEVEL_CAP : beast.level + "/" + D.ECON.MAX_LEVEL_UPGRADE)), /*#__PURE__*/React.createElement(Bar, {
-    frac: maxRarity ? Math.min(1, beast.level / D.ECON.MAX_LEVEL_CAP) : beast.level / D.ECON.MAX_LEVEL_UPGRADE,
-    kind: "rar"
-  }))), /*#__PURE__*/React.createElement("div", {
+    className: "card-rarity-badge"
+  }, Array.from({
+    length: facets
+  }, (_, i) => /*#__PURE__*/React.createElement("i", {
+    key: i
+  })))), /*#__PURE__*/React.createElement(EntityCardReadout, {
+    beast: beast,
+    showXp: showXp,
+    nameContent: nameContent
+  }), /*#__PURE__*/React.createElement("div", {
     className: "foil",
     "aria-hidden": "true"
   }));
@@ -368,7 +486,10 @@ function Modal({
   onClose,
   wide,
   accent,
-  openSound = "open"
+  openSound = "open",
+  className,
+  titleId,
+  closeLabel
 }) {
   useEffect(() => {
     const h = e => {
@@ -391,12 +512,17 @@ function Modal({
       if (e.target === e.currentTarget && onClose) onClose();
     }
   }, /*#__PURE__*/React.createElement("div", {
-    className: cx("modal", wide && "wide"),
+    className: cx("modal", wide && "wide", className),
+    role: titleId ? "dialog" : undefined,
+    "aria-modal": titleId ? true : undefined,
+    "aria-labelledby": titleId,
     style: accent ? {
       borderColor: accent
     } : null
   }, onClose && /*#__PURE__*/React.createElement("button", {
-    className: "btn ghost sm",
+    type: "button",
+    className: "btn ghost sm modal-close",
+    "aria-label": closeLabel,
     style: {
       position: "absolute",
       top: 14,
@@ -476,37 +602,74 @@ function MiniStats({
 }
 
 // Posture pré-combat (1.3) — sélecteur partagé PvE/PvP
-const POSTURE_KEYS = ["equilibre", "assaut", "rempart", "tactique"];
+// Display mirror of the combat engine's postureMultipliers fixtures.
+const POSTURE_EFFECTS = {
+  equilibre: [],
+  assaut: [["atk", 7], ["spd", 10], ["def", -12]],
+  rempart: [["def", 14], ["hp", 10], ["spd", -10]],
+  tactique: [["crit", 6], ["atk", -6]]
+};
+const POSTURE_MARKS = {
+  equilibre: "m12 3 9 5v8l-9 5-9-5V8l9-5Zm0 5 4 4-4 4-4-4 4-4Z",
+  assaut: "m4 14 7-9v6h8l-7 9v-6H4Zm1-5h3m8 8h3",
+  rempart: "m12 3 8 4v5c0 4-4 7-8 9-4-2-8-5-8-9V7l8-4Zm0 5v8m-4-4h8",
+  tactique: "M9 4H4v5m11-5h5v5M4 15v5h5m11-5v5h-5m-3-11 3 3-3 3-3-3 3-3Z"
+};
 function PostureSelect({
   value,
   onChange,
-  disabled
+  disabled,
+  defense = false
 }) {
-  const active = POSTURE_KEYS.includes(value) ? value : "equilibre";
-  return /*#__PURE__*/React.createElement("div", null, /*#__PURE__*/React.createElement("div", {
-    className: "mono",
-    style: {
-      fontSize: 11,
-      color: "var(--text-dim)",
-      marginBottom: 4
-    }
-  }, I18N.t("POSTURE_TITLE")), /*#__PURE__*/React.createElement("div", {
-    className: "flex gap8",
-    style: {
-      flexWrap: "wrap"
-    }
-  }, POSTURE_KEYS.map(k => /*#__PURE__*/React.createElement("button", {
+  const active = Object.hasOwn(POSTURE_EFFECTS, value) ? value : "equilibre";
+  const keyFor = k => "POSTURE_" + k.toUpperCase();
+  const locale = {
+    FR: "fr-FR",
+    EN: "en",
+    ZH: "zh-CN"
+  }[I18N.getLang?.()] || "fr-FR";
+  const percent = new Intl.NumberFormat(locale, {
+    style: "percent",
+    signDisplay: "always"
+  });
+  return /*#__PURE__*/React.createElement("fieldset", {
+    className: "combat-posture",
+    disabled: disabled
+  }, /*#__PURE__*/React.createElement("legend", null, I18N.t(defense ? "POSTURE_DEFENSE_TITLE" : "POSTURE_TITLE")), /*#__PURE__*/React.createElement("div", {
+    className: "combat-posture-options"
+  }, Object.entries(POSTURE_EFFECTS).map(([k, effects]) => /*#__PURE__*/React.createElement("button", {
     key: k,
-    className: cx("btn sm", active === k && "on"),
-    disabled: disabled,
-    onClick: () => onChange && onChange(k)
-  }, /*#__PURE__*/React.createElement("div", null, I18N.t("POSTURE_" + k.toUpperCase())), /*#__PURE__*/React.createElement("div", {
-    className: "mono",
-    style: {
-      fontSize: 10,
-      color: "var(--text-dim)"
-    }
-  }, I18N.t("POSTURE_" + k.toUpperCase() + "_D"))))));
+    type: "button",
+    className: "combat-posture-tile",
+    "data-posture": k,
+    "aria-pressed": active === k,
+    onClick: () => onChange?.(k)
+  }, /*#__PURE__*/React.createElement("span", {
+    className: "combat-posture-head"
+  }, /*#__PURE__*/React.createElement("svg", {
+    viewBox: "0 0 24 24",
+    fill: "none",
+    stroke: "currentColor",
+    strokeWidth: "1.4",
+    strokeLinecap: "round",
+    strokeLinejoin: "round",
+    "aria-hidden": "true"
+  }, /*#__PURE__*/React.createElement("path", {
+    d: POSTURE_MARKS[k]
+  })), /*#__PURE__*/React.createElement("strong", null, I18N.t(keyFor(k)))), /*#__PURE__*/React.createElement("span", {
+    className: "combat-posture-role"
+  }, I18N.t(keyFor(k) + "_ROLE")), /*#__PURE__*/React.createElement("span", {
+    className: "combat-posture-stats"
+  }, effects.length ? effects.map(([stat, n]) => /*#__PURE__*/React.createElement("span", {
+    key: stat,
+    className: n > 0 ? "is-bonus" : "is-cost"
+  }, /*#__PURE__*/React.createElement("span", null, I18N.t("POSTURE_STAT_" + stat.toUpperCase())), /*#__PURE__*/React.createElement("b", null, stat === "crit" ? I18N.t("POSTURE_CRIT_POINTS", n) : percent.format(n / 100)))) : /*#__PURE__*/React.createElement("span", {
+    className: "is-neutral"
+  }, I18N.t("POSTURE_UNCHANGED")))))), /*#__PURE__*/React.createElement("p", {
+    className: "combat-posture-effect",
+    "aria-live": "polite",
+    "aria-atomic": "true"
+  }, /*#__PURE__*/React.createElement("strong", null, I18N.t(keyFor(active))), " ", /*#__PURE__*/React.createElement("span", null, I18N.t(keyFor(active) + "_TIP"))));
 }
 
 // Icône 3D des reliques (2.1/2.2) — vignette Three.js (modèle .glb), repli primitive/pastille
@@ -522,9 +685,13 @@ function RelicIcon({
       if (!e.detail || e.detail.type === type) force(n => n + 1);
     };
     window.addEventListener("fa:relic-model-ready", onReady);
-    return () => window.removeEventListener("fa:relic-model-ready", onReady);
+    window.addEventListener("fa:3d-ready", onReady);
+    return () => {
+      window.removeEventListener("fa:relic-model-ready", onReady);
+      window.removeEventListener("fa:3d-ready", onReady);
+    };
   }, [type]);
-  const url = window.FA_RELIC_ICON && window.FA_RELIC_ICON.get(type, rarity, s * 2) || null;
+  const url = window.FA_RELIC_ASSETS?.thumb(type) || window.FA_RELIC_ICON && window.FA_RELIC_ICON.get(type, rarity, s * 2) || null;
   if (url) return /*#__PURE__*/React.createElement("img", {
     src: url,
     alt: "",
@@ -533,7 +700,9 @@ function RelicIcon({
     draggable: "false",
     style: {
       display: "inline-block",
-      verticalAlign: "middle"
+      verticalAlign: "middle",
+      objectFit: "contain",
+      filter: rarity && rarity !== "Common" ? "drop-shadow(0 0 4px " + (window.FA_DATA?.RARITY_COLORS[rarity] || "transparent") + ")" : undefined
     }
   });
   const col = window.FA_DATA && window.FA_DATA.RARITY_COLORS[rarity] || "#9CA3AF";
@@ -561,9 +730,13 @@ function CoreIcon({
       if (!e.detail || e.detail.type === type) force(n => n + 1);
     };
     window.addEventListener("fa:core-model-ready", onReady);
-    return () => window.removeEventListener("fa:core-model-ready", onReady);
+    window.addEventListener("fa:3d-ready", onReady);
+    return () => {
+      window.removeEventListener("fa:core-model-ready", onReady);
+      window.removeEventListener("fa:3d-ready", onReady);
+    };
   }, [type]);
-  const url = window.FA_CORE_ICON && window.FA_CORE_ICON.get(type, rarity, s * 2) || null;
+  const url = window.FA_CORE_ASSETS?.thumb(type) || window.FA_CORE_ICON && window.FA_CORE_ICON.get(type, rarity, s * 2) || null;
   if (url) return /*#__PURE__*/React.createElement("img", {
     src: url,
     alt: "",
@@ -572,7 +745,9 @@ function CoreIcon({
     draggable: "false",
     style: {
       display: "inline-block",
-      verticalAlign: "middle"
+      verticalAlign: "middle",
+      objectFit: "contain",
+      filter: rarity && rarity !== "Common" ? "drop-shadow(0 0 4px " + (window.FA_DATA?.RARITY_COLORS[rarity] || "transparent") + ")" : undefined
     }
   });
   const col = window.FA_DATA && window.FA_DATA.RARITY_COLORS[rarity] || "#9CA3AF";
@@ -727,6 +902,8 @@ Object.assign(window, {
   rarityLabel,
   Coin,
   TokenIcon,
+  TicketIcon,
+  TicketInventory,
   FaText,
   Bar,
   StatGrid,

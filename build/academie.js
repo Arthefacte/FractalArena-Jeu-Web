@@ -85,11 +85,7 @@ function AcademyList({
       active = false;
     };
   }, [g.lang, g.wallet, revision]);
-  return /*#__PURE__*/React.createElement(React.Fragment, null, /*#__PURE__*/React.createElement(SectionHead, {
-    title: I18N.t("ACADEMY_TITLE")
-  }), /*#__PURE__*/React.createElement("p", {
-    className: "muted"
-  }, I18N.t("ACADEMY_SUBTITLE")), st.loading && /*#__PURE__*/React.createElement("p", {
+  return /*#__PURE__*/React.createElement(React.Fragment, null, st.loading && /*#__PURE__*/React.createElement("p", {
     role: "status",
     className: "muted"
   }, I18N.t("ACADEMY_LOADING")), st.error && /*#__PURE__*/React.createElement(AcademyError, {
@@ -153,22 +149,14 @@ function AcademyExam({
   // l'écran et le joueur lit ce qui bloque (session expirée, serveur muet).
   // Seul l'échec du premier chargement remplace l'écran.
   const [souci, setSouci] = useState(null); // null | "auth" | "reseau"
-  // Le quiz limite à une réponse toutes les 20 s (anti-farm). En examen, ça se
-  // traduisait par un 429 et un écran en erreur : on attend le délai annoncé et
-  // on rejoue la réponse tout seul.
-  const [attente, setAttente] = useState(0);
-  const [relance, setRelance] = useState(false);
+  const nextAction = React.useRef(null);
+  const questionHeading = React.useRef(null);
   useEffect(() => {
-    if (attente <= 0) return;
-    const id = setTimeout(() => setAttente(n => Math.max(0, n - 1)), 1000);
-    return () => clearTimeout(id);
-  }, [attente]);
+    if (verdict) nextAction.current?.focus();
+  }, [verdict]);
   useEffect(() => {
-    if (attente === 0 && relance) {
-      setRelance(false);
-      repondre(choix);
-    }
-  }, [attente, relance]);
+    if (etat.question && score.posees > 0) questionHeading.current?.focus();
+  }, [etat.question]);
   async function charger() {
     setEtat({
       loading: true,
@@ -205,22 +193,16 @@ function AcademyExam({
     charger();
   }, []);
   async function repondre(i) {
-    if (envoi || verdict || attente > 0) return;
+    if (envoi || verdict) return;
     setEnvoi(true);
     setChoix(i);
     setSouci(null);
-    let r = await actions.answerQuiz(etat.question.id, i);
+    let r = await actions.answerQuiz(etat.question.id, i, module.id);
     // Le jeton expiré est rejoué une fois par answerQuiz (« retry ») ; s'il
     // revient encore, on ne boucle pas indéfiniment.
-    if (!r.ok && r.reason === "retry") r = await actions.answerQuiz(etat.question.id, i);
+    if (!r.ok && r.reason === "retry") r = await actions.answerQuiz(etat.question.id, i, module.id);
     setEnvoi(false);
     if (!r.ok || !r.data) {
-      // Limiteur : on attend le délai qu'il annonce, puis on rejoue la réponse.
-      if (r.reason === "rate") {
-        setAttente(r.retry_after || 20);
-        setRelance(true);
-        return;
-      }
       // Session absente ou expirée : on le dit, la question reste en place.
       setSouci(r.ok === false && r.reason === "auth" ? "auth" : "reseau");
       return;
@@ -292,44 +274,62 @@ function AcademyExam({
       rel: "noopener noreferrer",
       className: "exam-source"
     }, item.source))))), /*#__PURE__*/React.createElement("button", {
-      className: "btn solid btn-gold block",
-      style: {
-        marginTop: 16
-      },
+      type: "button",
+      className: "academy-start-exam academy-results-back",
       onClick: onClose
-    }, I18N.t("ACADEMY_EXAM_BACK")));
+    }, /*#__PURE__*/React.createElement("span", null, I18N.t("ACADEMY_EXAM_BACK")), /*#__PURE__*/React.createElement("span", {
+      "aria-hidden": "true"
+    }, "\u2190")));
   }
   const q = etat.question;
-  const numero = Math.min(score.posees + 1, total || score.posees + 1);
-  return /*#__PURE__*/React.createElement(React.Fragment, null, /*#__PURE__*/React.createElement("div", {
+  const currentNumber = score.posees + (verdict ? 0 : 1);
+  const numero = Math.min(currentNumber, total || currentNumber);
+  return /*#__PURE__*/React.createElement("article", {
+    className: "academy-exam"
+  }, /*#__PURE__*/React.createElement("header", {
+    className: "academy-exam-head"
+  }, /*#__PURE__*/React.createElement("div", {
     className: "exam-bar"
-  }, /*#__PURE__*/React.createElement("button", {
+  }, /*#__PURE__*/React.createElement("div", null, /*#__PURE__*/React.createElement("span", {
+    className: "academy-kicker"
+  }, I18N.t("ACADEMY_EXAM_SECTION")), /*#__PURE__*/React.createElement("strong", {
+    className: "academy-exam-counter"
+  }, I18N.t("ACADEMY_EXAM_PROGRESS", numero, total))), /*#__PURE__*/React.createElement("button", {
+    type: "button",
     className: "btn",
     onClick: onClose
-  }, I18N.t("ACADEMY_EXAM_QUIT")), /*#__PURE__*/React.createElement("span", {
-    className: "q-prog"
-  }, I18N.t("ACADEMY_EXAM_PROGRESS", numero, total))), /*#__PURE__*/React.createElement("div", {
-    className: "q-bar"
+  }, I18N.t("ACADEMY_EXAM_QUIT"))), /*#__PURE__*/React.createElement("div", {
+    className: "q-bar",
+    "aria-hidden": "true"
   }, /*#__PURE__*/React.createElement("div", {
     className: "q-fill",
     style: {
       width: (total ? score.posees / total * 100 : 0) + "%"
     }
-  })), /*#__PURE__*/React.createElement("p", {
-    className: "q-name exam-q"
+  }))), /*#__PURE__*/React.createElement("h2", {
+    className: "q-name exam-q",
+    tabIndex: -1,
+    ref: questionHeading
   }, q.q), /*#__PURE__*/React.createElement("div", {
-    className: "q-list"
+    className: "academy-exam-choices"
   }, q.c.map((choice, i) => /*#__PURE__*/React.createElement("button", {
+    type: "button",
     key: i,
-    disabled: !!verdict || envoi || attente > 0,
+    disabled: !!verdict || envoi,
     className: cx("q-row", "exam-choice", verdict && i === verdict.answer && "exam-juste", verdict && i === choix && !verdict.correct && "exam-faux"),
     onClick: () => repondre(i)
   }, /*#__PURE__*/React.createElement("span", {
+    className: "academy-choice-letter",
+    "aria-hidden": "true"
+  }, String.fromCharCode(65 + i)), /*#__PURE__*/React.createElement("span", {
     className: "q-name"
-  }, choice)))), attente > 0 && /*#__PURE__*/React.createElement("p", {
-    className: "q-prog exam-attente",
-    role: "status"
-  }, I18N.t("ACADEMY_EXAM_WAIT", attente)), !attente && souci && /*#__PURE__*/React.createElement("div", {
+  }, choice), verdict && i === verdict.answer ? /*#__PURE__*/React.createElement("span", {
+    className: "academy-choice-mark",
+    "aria-label": I18N.t("ACADEMY_EXAM_CORRECT")
+  }, "\u2713") : verdict && i === choix && !verdict.correct ? /*#__PURE__*/React.createElement("span", {
+    className: "academy-choice-mark",
+    "aria-label": I18N.t("ACADEMY_EXAM_WRONG")
+  }, "\xD7") : null))), souci && /*#__PURE__*/React.createElement("div", {
     className: "exam-souci",
     role: "alert"
   }, /*#__PURE__*/React.createElement("p", {
@@ -337,11 +337,21 @@ function AcademyExam({
   }, I18N.t(souci === "auth" ? "ACADEMY_CONNECT" : "ACADEMY_ERROR")), /*#__PURE__*/React.createElement("button", {
     className: "btn",
     onClick: () => repondre(choix)
-  }, I18N.t("ACADEMY_RETRY"))), verdict && /*#__PURE__*/React.createElement("div", {
-    className: "exam-verdict"
-  }, /*#__PURE__*/React.createElement("p", {
+  }, I18N.t("ACADEMY_RETRY"))), verdict && /*#__PURE__*/React.createElement("section", {
+    className: "exam-verdict academy-exam-feedback",
+    "data-correct": verdict.correct
+  }, /*#__PURE__*/React.createElement("div", {
+    className: "academy-feedback-head"
+  }, /*#__PURE__*/React.createElement("h3", {
     className: verdict.correct ? "exam-ok" : "exam-ko"
-  }, I18N.t(verdict.correct ? "ACADEMY_EXAM_CORRECT" : "ACADEMY_EXAM_WRONG")), !verdict.correct && /*#__PURE__*/React.createElement("p", {
+  }, I18N.t(verdict.correct ? "ACADEMY_EXAM_CORRECT" : "ACADEMY_EXAM_WRONG")), /*#__PURE__*/React.createElement("button", {
+    ref: nextAction,
+    type: "button",
+    className: "academy-start-exam academy-next",
+    onClick: suite
+  }, /*#__PURE__*/React.createElement("span", null, score.posees >= total ? I18N.t("ACADEMY_EXAM_FINISH") : I18N.t("ACADEMY_EXAM_NEXT")), /*#__PURE__*/React.createElement("span", {
+    "aria-hidden": "true"
+  }, "\u2192"))), !verdict.correct && /*#__PURE__*/React.createElement("p", {
     className: "exam-ok"
   }, I18N.t("ACADEMY_EXAM_ANSWER_WAS", q.c[verdict.answer])), verdict.explanation && /*#__PURE__*/React.createElement("p", {
     className: "muted"
@@ -352,13 +362,7 @@ function AcademyExam({
     target: "_blank",
     rel: "noopener noreferrer",
     className: "exam-source"
-  }, verdict.source)), /*#__PURE__*/React.createElement("button", {
-    className: "btn solid btn-gold block",
-    style: {
-      marginTop: 12
-    },
-    onClick: suite
-  }, score.posees >= total ? I18N.t("ACADEMY_EXAM_FINISH") : I18N.t("ACADEMY_EXAM_NEXT"))));
+  }, verdict.source))));
 }
 function AcademyModule({
   id,
@@ -377,6 +381,17 @@ function AcademyModule({
   const [open, setOpen] = useState(undefined);
   // L'examen remplace le contenu du module : c'est un écran, pas une bulle.
   const [examen, setExamen] = useState(false);
+  const examScreen = React.useRef(null);
+  useEffect(() => {
+    if (examen && examScreen.current) {
+      examScreen.current.scrollIntoView({
+        block: "start"
+      });
+      examScreen.current.focus({
+        preventScroll: true
+      });
+    }
+  }, [examen]);
   useEffect(() => {
     let active = true;
     setSt({
@@ -409,69 +424,97 @@ function AcademyModule({
     missing: st.missing
   });
   const module = st.module;
-  if (examen) return /*#__PURE__*/React.createElement(AcademyExam, {
+  if (examen) return /*#__PURE__*/React.createElement("div", {
+    ref: examScreen,
+    className: "academy-exam-screen",
+    tabIndex: -1
+  }, /*#__PURE__*/React.createElement(AcademyExam, {
     module: module,
     onClose: () => {
       setExamen(false);
       retry();
     }
-  });
+  }));
   const progress = module.progress;
   const locked = progress?.unlocked === false;
-  return /*#__PURE__*/React.createElement(React.Fragment, null, /*#__PURE__*/React.createElement(SectionHead, {
-    title: module.title
-  }), /*#__PURE__*/React.createElement("p", {
-    className: "muted"
-  }, module.tagline), progress && /*#__PURE__*/React.createElement("p", {
-    className: "q-prog"
-  }, academyStatus(progress), " · ", I18N.t("ACADEMY_SCORE", progress.correct, module.exam.question_count)), /*#__PURE__*/React.createElement("div", {
-    className: "q-list"
-  }, module.lessons.map(lesson => /*#__PURE__*/React.createElement("div", {
+  const questionCount = module.exam.question_count;
+  const correct = progress?.correct;
+  const title = (key, ...args) => I18N.t(key, ...args);
+  return /*#__PURE__*/React.createElement("article", {
+    className: "academy-module"
+  }, /*#__PURE__*/React.createElement("header", {
+    className: "academy-module-header"
+  }, /*#__PURE__*/React.createElement("img", {
+    src: "assets/nav-icons/citadel/academie.webp?v=503",
+    alt: "",
+    width: "64",
+    height: "64"
+  }), /*#__PURE__*/React.createElement("div", null, /*#__PURE__*/React.createElement("span", {
+    className: "academy-kicker"
+  }, title("NAV_ACADEMIE")), /*#__PURE__*/React.createElement("h2", null, module.title), /*#__PURE__*/React.createElement("p", null, module.tagline))), /*#__PURE__*/React.createElement("section", {
+    className: "academy-exam-gate",
+    "data-locked": locked,
+    "aria-labelledby": "academy-gate-title"
+  }, /*#__PURE__*/React.createElement("div", {
+    className: "academy-gate-info"
+  }, /*#__PURE__*/React.createElement("div", {
+    className: "academy-gate-heading"
+  }, /*#__PURE__*/React.createElement("h3", {
+    id: "academy-gate-title"
+  }, title("ACADEMY_EXAM_SECTION")), progress && /*#__PURE__*/React.createElement("span", {
+    className: "academy-status",
+    "data-passed": progress.exam_passed || undefined
+  }, academyStatus(progress))), progress && questionCount > 0 ? /*#__PURE__*/React.createElement("div", {
+    className: "academy-gate-progress"
+  }, /*#__PURE__*/React.createElement("progress", {
+    max: questionCount,
+    value: Math.max(0, Math.min(questionCount, correct || 0)),
+    "aria-label": title("ACADEMY_SCORE", correct || 0, questionCount)
+  }), /*#__PURE__*/React.createElement("span", null, title("ACADEMY_SCORE", correct || 0, questionCount))) : /*#__PURE__*/React.createElement("p", null, title("ACADEMY_QUESTIONS", questionCount)), locked && /*#__PURE__*/React.createElement("p", {
+    id: "academy-locked-help"
+  }, title("ACADEMY_LOCKED_HELP"))), /*#__PURE__*/React.createElement("button", {
+    className: "academy-start-exam",
+    type: "button",
+    disabled: locked,
+    "aria-describedby": locked ? "academy-locked-help" : undefined,
+    onClick: () => setExamen(true)
+  }, /*#__PURE__*/React.createElement("span", null, title("ACADEMY_EXAM")), /*#__PURE__*/React.createElement("span", {
+    "aria-hidden": "true"
+  }, locked ? "⊘" : "→"))), /*#__PURE__*/React.createElement("div", {
+    className: "academy-lessons-heading"
+  }, /*#__PURE__*/React.createElement("h3", null, title("ACADEMY_STUDY_SECTION")), /*#__PURE__*/React.createElement("span", null, title("ACADEMY_LESSONS", module.lessons.length))), /*#__PURE__*/React.createElement("div", {
+    className: "academy-lessons"
+  }, module.lessons.map((lesson, i) => /*#__PURE__*/React.createElement("section", {
     key: lesson.id,
-    className: "q-row"
+    className: "academy-lesson",
+    "data-open": open === lesson.id
   }, /*#__PURE__*/React.createElement("button", {
-    className: "q-info",
-    style: {
-      width: "100%",
-      padding: 0,
-      border: 0,
-      background: "none",
-      textAlign: "left",
-      cursor: "pointer"
-    },
+    type: "button",
+    className: "academy-lesson-toggle",
     "aria-expanded": open === lesson.id,
     "aria-controls": "academy-lesson-" + lesson.id,
     onClick: () => setOpen(open === lesson.id ? null : lesson.id)
   }, /*#__PURE__*/React.createElement("span", {
-    className: "q-name"
-  }, lesson.title), /*#__PURE__*/React.createElement("span", {
-    className: "muted"
-  }, I18N.t("ACADEMY_MINUTES", lesson.minutes))), /*#__PURE__*/React.createElement("div", {
+    className: "academy-lesson-index",
+    "aria-hidden": "true"
+  }, String(i + 1).padStart(2, "0")), /*#__PURE__*/React.createElement("strong", null, lesson.title), /*#__PURE__*/React.createElement("small", null, title("ACADEMY_MINUTES", lesson.minutes)), /*#__PURE__*/React.createElement("span", {
+    className: "academy-lesson-mark",
+    "aria-hidden": "true"
+  }, open === lesson.id ? "−" : "+")), /*#__PURE__*/React.createElement("div", {
+    className: "academy-lesson-body",
     id: "academy-lesson-" + lesson.id,
     hidden: open !== lesson.id
   }, lesson.body.map((paragraph, i) => /*#__PURE__*/React.createElement("p", {
     key: i
-  }, paragraph)), !!lesson.sources.length && /*#__PURE__*/React.createElement(React.Fragment, null, /*#__PURE__*/React.createElement("p", {
-    className: "muted"
-  }, I18N.t("ACADEMY_SOURCES")), /*#__PURE__*/React.createElement("ul", null, lesson.sources.filter(url => /^https?:\/\//i.test(url)).map((url, i) => /*#__PURE__*/React.createElement("li", {
+  }, paragraph)), !!lesson.sources.length && /*#__PURE__*/React.createElement("div", {
+    className: "academy-lesson-sources"
+  }, /*#__PURE__*/React.createElement("strong", null, title("ACADEMY_SOURCES")), /*#__PURE__*/React.createElement("ul", null, lesson.sources.filter(url => /^https?:\/\//i.test(url)).map((url, i) => /*#__PURE__*/React.createElement("li", {
     key: i
   }, /*#__PURE__*/React.createElement("a", {
     href: url,
     target: "_blank",
-    rel: "noopener noreferrer",
-    style: {
-      overflowWrap: "anywhere"
-    }
-  }, url))))))))), locked && /*#__PURE__*/React.createElement("p", {
-    className: "muted"
-  }, I18N.t("ACADEMY_LOCKED_HELP")), /*#__PURE__*/React.createElement("button", {
-    className: "btn solid btn-gold block",
-    style: {
-      marginTop: 16
-    },
-    disabled: locked,
-    onClick: () => setExamen(true)
-  }, I18N.t("ACADEMY_EXAM")));
+    rel: "noopener noreferrer"
+  }, url))))))))));
 }
 
 // Une demande ouverte AILLEURS (résultat du quiz : « lire la fiche ») arrive
@@ -525,9 +568,9 @@ function Academie() {
   }, []);
   const scope = `${g.lang}:${g.wallet || ""}`;
   return /*#__PURE__*/React.createElement("div", {
-    className: "container",
+    className: "container academy-page",
     style: {
-      maxWidth: 640
+      maxWidth: 780
     }
   }, selected !== null ? /*#__PURE__*/React.createElement(React.Fragment, null, /*#__PURE__*/React.createElement("button", {
     className: "exq-back exq-mono",

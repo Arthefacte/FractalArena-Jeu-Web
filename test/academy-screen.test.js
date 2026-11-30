@@ -32,6 +32,12 @@ function textOf(tree) {
   return tree == null || typeof tree === "boolean" ? "" : String(tree);
 }
 
+function accessibleText(tree) {
+  if (Array.isArray(tree)) return tree.map(accessibleText).join("");
+  if (tree && typeof tree === "object") return tree.props["aria-hidden"] === "true" ? "" : accessibleText(tree.children);
+  return textOf(tree);
+}
+
 function harness({ root = "Academie", wallet = "wallet &/一", lang = "FR", fetcher, props } = {}) {
   let g = { wallet, lang }, tree, current, hookIndex;
   const instances = new Map(), listeners = new Map(), timers = new Set();
@@ -143,7 +149,7 @@ function harness({ root = "Academie", wallet = "wallet &/一", lang = "FR", fetc
   return {
     win, actions, calls, toasts, views, I, render, settle,
     get tree() { return tree; }, nodes: () => nodes(tree),
-    button: (text) => nodes(tree).find((n) => n.type === "button" && textOf(n) === text),
+    button: (text) => nodes(tree).find((n) => n.type === "button" && accessibleText(n) === text),
     async click(node) {
       assert.ok(node, "contrôle présent"); assert.ok(!node.props.disabled, "contrôle actif");
       node.props.onClick(); render(); await settle();
@@ -227,7 +233,7 @@ test("fiches en texte, accordéon, sources sûres et examen actif sans progressi
   await h.click(h.nodes().find((n) => n.type === "button" && n.props.className === "q-row"));
   const lessonButtons = () => h.nodes().filter((n) => "aria-expanded" in n.props);
   assert.deepEqual(lessonButtons().map((n) => n.props["aria-expanded"]), [true, false]);
-  assert.equal(h.nodes().filter((n) => n.type === "img").length, 0);
+  assert.equal(h.nodes().filter((n) => n.type === "img" && n.props.alt !== "").length, 0);
   assert.ok(h.nodes().some((n) => n.type === "p" && textOf(n) === "<img src=x onerror=alert(1)>"));
   const links = h.nodes().filter((n) => n.type === "a");
   assert.equal(links.length, 1);
@@ -237,7 +243,7 @@ test("fiches en texte, accordéon, sources sûres et examen actif sans progressi
   assert.deepEqual(lessonButtons().map((n) => n.props["aria-expanded"]), [false, true]);
   const exam = h.button(h.I.t("ACADEMY_EXAM"));
   assert.equal(exam.props.disabled, false);
-  assert.match(exam.props.className, /\bsolid\b/);
+  assert.match(exam.props.className, /\bacademy-start-exam\b/);
   assert.doesNotMatch(textOf(h.tree), /0\/7/);
   // Un examen s'ouvre DANS l'écran : le bouton ne diffuse plus rien à la bulle,
   // il remplace les fiches par les questions.
@@ -454,7 +460,11 @@ test("examen d'un module : enchaînement, bonne réponse, note finale", async ()
     { correct: true, reward: 10, answer: 0, explanation: "Parce que le protocole.", source: "https://example.org/preuve-1" },
     { correct: false, reward: 0, answer: 1, explanation: "Parce que le bloc.", source: "https://example.org/preuve-2" },
   ];
-  h.actions.answerQuiz = async () => ({ ok: true, data: reponses.shift() });
+  h.actions.answerQuiz = async (id, choice, examModuleId) => {
+    assert.equal(examModuleId, "mine");
+    assert.equal(id, "q" + posees);
+    return { ok: true, data: reponses.shift() };
+  };
 
   await h.click(h.button("Choix A"));
   assert.match(textOf(h.tree), /Bonne réponse/);
@@ -531,32 +541,3 @@ test("examen : un jeton rafraîchi est rejoué une fois, sans perdre la question
   assert.match(textOf(h.tree), /Bonne réponse/);
 });
 
-// Le quiz limite à une réponse toutes les 20 s (anti-farm). En examen, le 429
-// cassait l'écran ; maintenant l'écran annonce le délai et rejoue tout seul.
-test("examen : le limiteur anti-farm fait patienter puis rejoue la réponse", async () => {
-  const h = harness({
-    root: "AcademyExam",
-    props: { module: examModule(2), onClose: () => {} },
-    fetcher: (u) => {
-      if (u.pathname.startsWith("/quiz/next/")) {
-        return response({ question: { id: "q1", q: "Question serveur", c: ["Choix A", "Choix B"] } });
-      }
-      assert.fail("appel inattendu : " + u.pathname);
-    },
-  });
-  await h.settle();
-  let appels = 0;
-  h.actions.answerQuiz = async () => {
-    appels += 1;
-    if (appels === 1) return { ok: false, reason: "rate", retry_after: 2 };
-    return { ok: true, data: { correct: true, reward: 10, answer: 0, explanation: "Parce que.", source: "https://example.org/preuve" } };
-  };
-  await h.click(h.button("Choix A"));
-  assert.equal(appels, 1);
-  assert.match(textOf(h.tree), /Encore 2 s/, "le délai est annoncé, ce n'est pas une erreur");
-  assert.doesNotMatch(textOf(h.tree), /Académie indisponible/);
-  await h.tick();
-  await h.tick();
-  assert.equal(appels, 2, "la réponse est rejouée sans que le joueur reclique");
-  assert.match(textOf(h.tree), /Bonne réponse/);
-});

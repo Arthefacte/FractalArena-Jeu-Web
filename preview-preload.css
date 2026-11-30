@@ -1,0 +1,29 @@
+
+html.fa-preload-active {overflow:hidden;}
+.fa-preload {position:fixed;inset:0;z-index:10000;display:grid;place-items:center;padding:20px;
+ color:#edf8f7;background:radial-gradient(ellipse at 50% 45%,#253943,#101b22 55%,#070c11);font-family:system-ui,sans-serif;}
+.fa-preload-card {width:min(100%,430px);text-align:center;padding:28px clamp(18px,6vw,48px) 30px;
+ background:linear-gradient(145deg,#1d3038,#0b1319 75%);border:1px solid #4c6571;border-top-color:#e5ae7b;
+ box-shadow:inset 0 0 0 4px #101a20,0 18px 65px #0009;position:relative;}
+.fa-preload-card::after {content:"";position:absolute;right:7px;bottom:7px;width:52px;height:6px;opacity:.7;
+ background:repeating-linear-gradient(120deg,#dea771 0 3px,transparent 3px 8px);}
+.fa-preload-mark {width:98px;height:98px;margin:0 auto 16px;position:relative;display:grid;place-items:center;}
+.fa-preload-mark::before {content:"";position:absolute;inset:0;border-radius:50%;
+ background:conic-gradient(transparent 12%,#5fd6da 29%,#f6fcf7 35%,transparent 40%,transparent 62%,#e7a366 78%,transparent 91%);
+ mask:radial-gradient(transparent 65%,#000 67%,#000 70%,transparent 72%);animation:fa-preload-ring 1.9s linear infinite;}
+.fa-preload-mark img {width:78px;height:78px;object-fit:contain;}
+.fa-preload-brand {font:700 10px/1.4 system-ui,sans-serif;letter-spacing:.22em;color:#e5ae7b;}
+.fa-preload .fa-preload-title {font:700 clamp(22px,5vw,29px)/1.2 Rajdhani,system-ui,sans-serif;color:#edf8f7;text-shadow:none;
+ background:none;margin:8px 0 0;letter-spacing:0;text-transform:none;-webkit-text-fill-color:currentColor;}
+.fa-preload .fa-preload-title .fa-preload-tight-c {letter-spacing:-.13em;}
+.fa-preload-value {display:block;color:#adf1ef;font:700 clamp(42px,12vw,59px)/1 Rajdhani,system-ui,sans-serif;font-variant-numeric:tabular-nums;margin:14px 0 10px;}
+.fa-preload-bar {height:13px;border:1px solid #50646c;background:#0a1116;padding:2px;text-align:start;}
+.fa-preload-bar i {display:block;width:0;height:100%;background:linear-gradient(90deg,#419ea5,#abf1eb);transition:width .14s linear;}
+.fa-preload-detail {margin:10px 0 0;color:#b6c9cf;font-size:12px;line-height:1.4;}
+.fa-preload-failure {margin:14px 0 8px;color:#ffbd93;font-size:13px;}
+.fa-preload-retry {background:#e5ae7b;color:#24180c;min-height:44px;padding:8px 16px;font-weight:700;}
+.fa-preload [hidden] {display:none!important;}
+.fa-preload:is([data-state=ready],[data-state=error]) .fa-preload-mark::before {animation-play-state:paused;}
+@keyframes fa-preload-ring {to{transform:rotate(360deg);}}
+@media(prefers-reduced-motion:reduce){.fa-preload-mark::before{animation:none}.fa-preload-bar i{transition:none}}
+

@@ -107,3 +107,5 @@ import * as THREE from "three";
   // get() charge à la demande et affiche un repli en attendant.
   window.FA_CORE_ICON = { get };
 })();
+
+window.dispatchEvent(new Event("fa:3d-ready"));

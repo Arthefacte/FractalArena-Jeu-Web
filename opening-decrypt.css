@@ -1,0 +1,40 @@
+/* Each original grapheme reserves its final width through ::before; cipher
+   glyphs cannot change word wrapping. The accessible source stays exact. */
+.opening-decrypt {
+  position: relative; display: inline-block; max-width: 100%; vertical-align: bottom;
+  white-space: inherit; text-align: inherit;
+}
+.opening-decrypt-visual {
+  display: inline; white-space: inherit; text-align: inherit;
+}
+.opening-decrypt-word { display: inline-block; white-space: nowrap; }
+.opening-decrypt-cell { position: relative; display: inline-block; }
+.opening-decrypt-cell::before { content: attr(data-original); visibility: hidden; }
+.opening-decrypt-glyph {
+  position: absolute; inset: 0; text-align: center; white-space: nowrap;
+}
+.opening-decrypt-glyph.is-cipher {
+  font-size: .96em; font-weight: 600;
+  transform: translate(var(--decrypt-dx, 0px), var(--decrypt-dy, 0px));
+  text-shadow: -.7px 0 #68ced68c, .7px 0 #edb76880, 0 0 9px #75b9ad40;
+}
+.opening-decrypt-glyph.is-candidate { text-shadow: 0 0 5px #eac391a6, 0 0 12px #75b9ad66; }
+.opening-decrypt:not([data-decrypt-phase="complete"])::after {
+  content: ''; position: absolute; inset: 1px 0; pointer-events: none;
+  background: repeating-linear-gradient(0deg, transparent 0 2px, #cfdfd21f 2px 3px);
+  opacity: .34; transform: translateY(var(--decrypt-grain-offset, 0px));
+}
+.opening-decrypt-source {
+  position: absolute !important; width: 1px !important; height: 1px !important;
+  padding: 0 !important; margin: -1px !important; overflow: hidden !important;
+  clip: rect(0, 0, 0, 0) !important; white-space: nowrap !important; border: 0 !important;
+}
+/* One palette progresses across the whole title. Absolute glyphs cannot use
+   their ancestor's text-clipped background; each keeps its global color stop. */
+.cine-awakening-title .opening-decrypt-glyph { color: var(--opening-glyph-color, #ede6db); }
+@media (prefers-reduced-motion: reduce) {
+  .opening-decrypt::after { display: none !important; }
+  .opening-decrypt-glyph { transform: none !important; text-shadow: none !important; }
+}
+html[data-opening-reduced="true"] .opening-decrypt::after { display: none !important; }
+html[data-opening-reduced="true"] .opening-decrypt-glyph { transform: none !important; text-shadow: none !important; }

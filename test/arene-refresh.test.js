@@ -49,7 +49,7 @@ test("Arène V2 : l'entrée explique les trois conséquences d'une défense abse
 test("Arène V2 : l'entrée permet de choisir sur place ou d'ouvrir Équipe", () => {
   const src = lire("arene.jsx");
   assert.match(src, /onClick=\{\(\) => actions\.setView\("team"\)\}>\{I18N\.t\("AR2_OPEN_TEAM"\)\}/);
-  assert.match(src, /onClick=\{\(\) => setReplacementIndex\(0\)\}>\{I18N\.t\("AR2_CHOOSE_THREE"\)\}/);
+  assert.match(src, /onClick=\{\(\) => \{setDesignTab\("defense"\);setReplacementIndex\(0\);\}\}>\{I18N\.t\("AR2_CHOOSE_THREE"\)\}/);
 });
 
 test("les libellés de rotation et d'entrée existent dans les trois langues", () => {

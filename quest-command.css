@@ -1,0 +1,58 @@
+.quest-command { --contract-ink:#a9e6e1; --contract-glow:#366468; --contract-bg:#1c383c; }
+.quest-command[data-board=discovery] { --contract-ink:#d6c5ff; --contract-glow:#695e85; --contract-bg:#332e4b; }
+.quest-command[data-board=weekly] { --contract-ink:#f4c791; --contract-glow:#8a6748; --contract-bg:#413124; }
+.design-client .quest-command { gap:clamp(12px,2.1vw,24px); grid-template-columns:minmax(156px,.65fr) minmax(0,2.55fr); }
+.design-client .quest-command .progress-quest-index,
+.design-client .quest-command .progress-quest-main { min-width:0; padding:clamp(11px,1.8vw,21px); }
+.design-client .quest-command .progress-quest-index { display:grid; grid-template-columns:minmax(0,1fr); }
+.quest-command .quest-board-navigation { display:grid; gap:6px; width:100%; }
+.design-client .quest-command .progress-quest-category { display:flex; align-items:center; gap:8px; padding:7px 8px; text-align:start; min-width:0; min-height:45px; font-weight:700; border:1px solid #536564; }
+.quest-command .progress-quest-category small { margin-inline-start:auto; white-space:nowrap; color:#bad1d1; font-size:10px; }
+.quest-tab-glyph { display:grid; flex:none; place-items:center; width:24px; height:27px; color:var(--contract-ink); }
+.quest-tab-glyph svg { width:21px; height:21px; }
+.quest-streak { display:grid; gap:6px; margin-top:13px; padding:10px; background:#122129; border-left:2px solid var(--contract-glow); color:#edf2e8; font-weight:700; }
+.quest-streak small { color:#b8cdcb; font-weight:400; font-size:11px; }
+.quest-board-mast { display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:9px 17px; padding:0 0 13px; border-bottom:1px solid #536866; }
+.quest-board-mast .section-label { color:var(--contract-ink); }
+.quest-board-mast h2 { margin:5px 0 4px; color:#edf3eb; font-size:clamp(24px,3vw,36px); line-height:1.04; }
+.quest-board-mast p,.quest-board-message { margin:4px 0 0; color:#b9c9c7; font-size:13px; }
+.quest-deadline { display:grid; gap:3px; padding:7px 10px; border:1px solid var(--contract-glow); background:var(--contract-bg); color:var(--contract-ink); }
+.quest-deadline small { font-size:10px; color:#cfdcda; }
+.quest-board-totals { display:flex; justify-content:space-between; flex-wrap:wrap; gap:5px 12px; padding:10px 0; color:#bacfce; font-size:11px; }
+.quest-board-totals strong { color:#f6d39d; }
+.design-client .quest-command .progress-quest-list { display:grid; gap:8px; }
+.design-client .quest-command .progress-quest-item { border:1px solid #4b6265; border-inline-start:2px solid var(--contract-glow); margin:0; padding:9px 11px; background:linear-gradient(120deg,#213136,#131f26 75%); }
+.design-client .quest-command .progress-quest-item[data-state=ready] { border-color:#a98958; background:linear-gradient(120deg,#3c3025,#1b2629 78%); }
+.design-client .quest-command .progress-quest-item[data-state=claimed] { border-inline-start-color:#729c84; }
+.design-client .quest-command .progress-quest-summary { display:grid; align-items:center; grid-template-columns:auto minmax(0,1fr) auto; gap:9px; padding:0; min-height:0; }
+.quest-card-glyph { display:grid; place-items:center; width:clamp(32px,5vw,45px); aspect-ratio:1; color:var(--contract-ink); background:var(--contract-bg); border:1px solid var(--contract-glow); }
+.quest-card-glyph svg { width:62%; height:62%; }
+.quest-activity { display:flex; align-items:center; gap:7px; margin-bottom:3px; color:var(--contract-ink); font-size:9px; text-transform:uppercase; letter-spacing:.1em; }
+.quest-activity small { opacity:.8; font-size:9px; }
+.quest-command .progress-quest-title h3 { font-size:clamp(13px,2.1vw,18px); color:#eef3ec; margin:0; font-weight:680; line-height:1.17; overflow-wrap:anywhere; }
+.quest-command .progress-quest-reward { color:#ffd29a; line-height:1.08; text-align:end; }
+.quest-command .progress-quest-reward b { font-size:clamp(15px,2vw,21px); }
+.quest-command .progress-quest-reward small { display:block; color:#dfbe9d; font-size:9px; white-space:nowrap; }
+.design-client .quest-command .progress-quest-detail { display:grid; grid-template-columns:minmax(0,1fr) auto; align-items:center; gap:5px 12px; padding:0; margin:7px 0 0; border:0; }
+.quest-card-progress { display:grid; gap:4px; color:#a6c4c5; font-size:10px; }
+.quest-card-progress > span { display:flex; align-items:center; justify-content:space-between; gap:5px; }
+.quest-card-progress b { color:#dbefec; font-variant-numeric:tabular-nums; }
+.quest-card-progress progress { display:block; width:100%; height:5px; appearance:none; border:0; background:#0d1a21; color:var(--contract-ink); }
+.quest-card-progress progress::-webkit-progress-bar { background:#0d1a21; }
+.quest-card-progress progress::-webkit-progress-value { background:linear-gradient(90deg,var(--contract-glow),var(--contract-ink)); }
+.quest-card-progress progress::-moz-progress-bar { background:var(--contract-ink); }
+.quest-card-controls { min-width:0; }
+.quest-card-controls .button { min-height:36px; font-size:11px; padding:6px 9px; }
+.quest-card-hint { grid-column:1/-1; color:#b9c9c7; margin:0; font-size:11px; }
+.quest-card-seal { white-space:normal; display:inline-flex; align-items:center; gap:5px; color:#a8e1ba; font-weight:700; font-size:11px; }
+.quest-discovery-finish { margin-top:10px; }
+@media(max-width:680px) {
+ .design-client .quest-command { grid-template-columns:minmax(0,1fr); }
+ .quest-command .quest-board-navigation { grid-template-columns:repeat(auto-fit,minmax(80px,1fr)); }
+ .design-client .quest-command .progress-quest-category { font-size:11px; padding-inline:4px; gap:3px; justify-content:center; flex-wrap:wrap; }
+ .quest-tab-glyph { width:17px; height:18px; }
+ .quest-tab-glyph svg { width:17px; height:17px; }
+ .quest-command .progress-quest-category small { margin-inline-start:0; }
+ .quest-streak { grid-template-columns:auto 1fr; gap:4px 8px; align-items:center; font-size:11px; }
+ .design-client .quest-command .progress-quest-detail { gap:6px 8px; }
+}

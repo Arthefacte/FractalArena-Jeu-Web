@@ -1,0 +1,277 @@
+/* Cartes finalisées : conserver le cadre, les trois logos et les proportions. */
+.fusion-preview-controls{display:flex;align-items:center;gap:18px;flex-wrap:wrap;padding:18px 0;margin-bottom:24px;border-block:1px solid var(--line)}
+.fusion-preview-controls .tabs{margin:0;flex-wrap:wrap}
+.fusion-preview-controls .tab{min-width:42px;padding:10px}
+.design-client .has-rank-card{padding:10px;display:flex;flex-direction:column}
+.design-client .has-rank-card .play-catalogue-art{padding:12px 0 0}
+.design-client .has-rank-card .play-catalogue-image{height:auto;aspect-ratio:3/4;display:block;object-fit:contain}
+.design-client .has-rank-card h3{font-size:18px;overflow-wrap:anywhere;margin:14px 0 6px}
+.design-client .has-rank-card .button{margin-top:auto}
+.design-client .has-rank-card .design-entity-level{font-size:12px;margin-bottom:16px}
+.design-client .rank-card .art{height:auto;aspect-ratio:3/4;background:none}
+.design-client .rank-card .art img{padding:0;object-fit:contain}
+.design-client .entity-detail-art:has(.rank-card-image){background:none;min-width:0}
+.design-client .entity-detail-art .rank-card-image{width:100%;height:auto;max-height:65vh;object-fit:contain;filter:none}
+.design-client .entity-detail-art:has(.entity-original-portrait){min-width:0;background:none}
+.design-client .entity-detail-art .entity-original-portrait{display:block;width:auto;max-width:100%;height:auto;max-height:70vh;margin-inline:auto;object-fit:contain}
+.design-client .play-member-caption strong{overflow-wrap:anywhere;min-width:0}
+/* Silhouettes normalisées : bas visible à 630/650, appui à 90 % du plateau. */
+.ni-fighter[data-entity=Fusion] .ni-fighter-art{transform:translateY(-6.923%)}
+.ni-fighter[data-entity=Fusion].p2 .ni-fighter-art{transform:translateY(-6.923%) scaleX(-1)}
+.design-client .decor-rank-cards img{object-fit:contain;aspect-ratio:3/4}
+@media(max-width:700px){.fusion-preview-controls{gap:10px}.fusion-preview-controls strong{flex-basis:100%}.design-client .has-rank-card h3{font-size:16px}.design-client .entity-detail-art .rank-card-image{max-height:52vh}}
+@media(max-width:700px){.design-client .entity-detail:has(.rank-card-image,.entity-original-portrait) .stat-row{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px 10px}.design-client .entity-detail:has(.rank-card-image,.entity-original-portrait) .stat{display:flex;flex-direction:column;align-items:flex-start;gap:5px;min-width:0}.design-client .entity-detail:has(.rank-card-image,.entity-original-portrait) .stat .k{font-size:10px}.design-client .entity-detail:has(.rank-card-image,.entity-original-portrait) .stat .v{font-size:18px}}
+
+/* Les types reprennent les teintes des rôles. Éclaircir les libellés sur le fond sombre. */
+.design-client :is(.design-team-stage .play-trio-member, .play-catalogue-item, .entity-detail, .team-replacement-option) {
+  --entity-ink: color-mix(in srgb, var(--entity-accent, #a9b8ba) 52%, #f5f3ed);
+}
+
+.design-client .design-team-stage .play-member-caption > strong,
+.design-client .play-catalogue-code,
+.design-client .entity-detail-content > .section-label,
+.design-client .entity-detail .entity-lore-toggle > span,
+.design-client .team-replacement-option:enabled strong {
+  color: var(--entity-ink);
+}
+
+.design-client .design-team-stage .play-member-caption {
+  background: linear-gradient(to bottom, color-mix(in srgb, var(--entity-accent, transparent) 10%, transparent), transparent);
+}
+
+.design-client .play-catalogue-item {
+  background-image: linear-gradient(155deg, color-mix(in srgb, var(--entity-accent, transparent) 12%, transparent), transparent 38%);
+}
+
+/* L'ordre des teintes suit celui des deux parents sur la carte. */
+.design-client [data-fusion] {
+  --fusion-second-ink: color-mix(in srgb, var(--entity-secondary) 52%, #f5f3ed);
+  --fusion-join-ink: color-mix(in srgb, var(--entity-ink), var(--fusion-second-ink));
+  --fusion-wash-left: color-mix(in srgb, var(--entity-accent) 19%, transparent);
+  --fusion-wash-right: color-mix(in srgb, var(--entity-secondary) 19%, transparent);
+}
+.design-client .fusion-parent-first,
+.design-client .fusion-alias { color: var(--entity-ink); }
+.design-client .fusion-parent-second { color: var(--fusion-second-ink); }
+.design-client .fusion-join { color: var(--fusion-join-ink); }
+@supports (background-clip: text) {
+  @media (forced-colors: none) {
+    .design-client .fusion-alias {
+      background-image: linear-gradient(90deg, var(--entity-ink) 20%, var(--fusion-second-ink) 80%);
+      background-clip: text;
+      color: transparent;
+    }
+  }
+}
+.design-client .team-replacement-option:disabled :is(.fusion-parent-first, .fusion-parent-second, .fusion-join, .fusion-alias) {
+  color: inherit;
+  background: none;
+}
+.design-client .design-team-stage [data-fusion] .play-member-caption {
+  border-top-color: transparent;
+  background:
+    linear-gradient(90deg, transparent, var(--entity-accent) 24%, var(--entity-secondary) 76%, transparent) center top / 90% 2px no-repeat,
+    radial-gradient(ellipse at 8% 0%, var(--fusion-wash-left), transparent 72%),
+    radial-gradient(ellipse at 92% 0%, var(--fusion-wash-right), transparent 72%);
+}
+.design-client .play-catalogue-item[data-fusion] {
+  background-image:
+    radial-gradient(ellipse at top left, var(--fusion-wash-left), transparent 48%),
+    radial-gradient(ellipse at top right, var(--fusion-wash-right), transparent 48%);
+}
+.design-client .play-catalogue-item[data-fusion] .play-catalogue-code {
+  margin-inline-start: 1.6em;
+  text-align: end;
+  overflow-wrap: anywhere;
+}
+
+.design-client .play-catalogue-item.is-selected {
+  box-shadow: inset 0 2px 0 var(--copper);
+}
+
+.design-client .play-catalogue-index { position: relative; }
+.design-client .play-catalogue-item.is-selected .play-catalogue-index::after {
+  content: "";
+  position: absolute;
+  inset-inline-start: calc(100% + .65em);
+  inset-block-start: 23%;
+  width: .72em;
+  height: .4em;
+  border-left: 1.5px solid var(--copper);
+  border-bottom: 1.5px solid var(--copper);
+  transform: rotate(-45deg);
+}
+
+.design-client .entity-detail .entity-lore-quote { border-inline-start-color: var(--entity-ink); }
+.design-client .entity-detail .decor-rank-cards figcaption {
+  color: var(--rank-accent);
+  background: color-mix(in srgb, var(--rank-accent) 9%, #101a1d);
+  box-shadow: inset 0 2px 0 color-mix(in srgb, var(--rank-accent) 70%, transparent);
+}
+
+/* Forge cards: keep the illustrated frame and mount the readout on its own metal plate. */
+.design-forge-content .rank-card .art>img,
+.ni-forge-result .demo-entity-image {
+  clip-path:var(--fa-card-contour,none);
+}
+.ni-forge-result .demo-entity-image {
+  width:auto; height:auto; max-width:88%; max-height:94%; aspect-ratio:3/4;
+}
+.ni-forge-result::backdrop {background:#080f12; backdrop-filter:none}
+.design-forge-content .forge-entity-summon {
+  grid-template-columns:minmax(220px,330px) minmax(0,410px)!important;
+  justify-content:center; align-items:start;
+}
+@media(max-width:700px) {
+  .design-forge-content .forge-entity-summon {grid-template-columns:minmax(0,410px)!important;gap:14px!important}
+}
+.design-forge-content .forge-entity-result {
+  min-width:0; width:100%; max-width:410px; justify-self:center; min-height:300px; padding:18px; display:grid; place-items:center;
+  border:1px solid #576360; background:#101a1c; text-align:center;
+}
+.design-forge-content .forge-entity-result[data-forged=true] {
+  display:block; padding:12px 12px 16px; text-align:start; border-color:#a37b5460;
+  background:repeating-linear-gradient(125deg,#84b2b408 0 1px,transparent 1px 9px),
+    radial-gradient(ellipse at 50% 24%,#234b52 0,transparent 65%),
+    linear-gradient(145deg,#17282c,#0c1518 72%,#302012);
+}
+.forge-result-stamp {
+  display:flex; align-items:center; gap:9px; margin:0 6px 9px;
+  color:#efbd85; letter-spacing:.18em;
+}
+.forge-result-stamp::after {content:"";flex:1;height:1px;background:linear-gradient(90deg,#b38356a0,transparent)}
+.forge-result-stamp img {width:22px;height:22px;object-fit:contain}
+.design-forge-content .forge-entity-result .rank-card {
+  background:none; border:0; box-shadow:none; clip-path:none; border-radius:0; padding:0; overflow:visible;
+}
+.design-forge-content .forge-entity-result .rank-card .art {overflow:visible; padding:0 2px}
+.design-forge-content .forge-entity-result .rank-card .art::after,
+.design-forge-content .forge-entity-result .rank-card .foil {display:none}
+.forge-calibration {
+  --fchamfer:polygon(13px 0,100% 0,100% calc(100% - 13px),calc(100% - 13px) 100%,0 100%,0 13px);
+  container-type:inline-size; margin:1px 3px 0; padding:12px;
+  position:relative; isolation:isolate; clip-path:var(--fchamfer);
+  color:#f0e8d6; background:linear-gradient(105deg,#a07045,#4b5147 39%,#647c79);
+}
+.forge-calibration::before {
+  content:""; position:absolute; z-index:-1; inset:1px; clip-path:var(--fchamfer);
+  background:repeating-linear-gradient(135deg,#7ca29a0a 0 1px,transparent 1px 5px),
+    radial-gradient(ellipse at 18% 57%,color-mix(in srgb,var(--forge-signal) 14%,transparent),transparent 65%),#0c1518;
+}
+.forge-calibration-id {display:flex;justify-content:space-between;align-items:center;gap:8px;padding:0 1px 9px;border-bottom:1px solid #a7784a80}
+.forge-calibration-id h3 {margin:0;color:#f4e9d3;font:700 clamp(18px,7cqw,29px)/1.06 Rajdhani,sans-serif;overflow-wrap:anywhere}
+.forge-calibration-id p {margin:4px 0 0;font:600 10px/1.25 var(--font-mono);letter-spacing:.09em;text-transform:uppercase;color:#bed1cd}
+.forge-calibration-id p span {margin-inline:3px;color:#c99a70}
+.forge-rank-seal {
+  flex:none;display:grid;place-items:center;width:37px;height:35px;
+  clip-path:polygon(24% 0,76% 0,100% 50%,76% 100%,24% 100%,0 50%);
+  background:linear-gradient(130deg,#354a50,#111c22);
+  font:700 22px/1 Rajdhani,sans-serif;color:var(--forge-signal);
+  text-shadow:0 0 12px color-mix(in srgb,var(--forge-signal) 45%,transparent);
+}
+.forge-matrix {margin:10px 0;display:grid;grid-template-columns:minmax(73px,.95fr) repeat(2,minmax(0,1fr));grid-auto-rows:minmax(36px,auto);gap:4px}
+.forge-matrix :is(dt,dd) {margin:0;min-width:0}
+.forge-matrix :is(.forge-stat,.forge-vital)>div {min-width:0}
+.forge-matrix dt {font:600 9px/1.1 var(--font-mono);letter-spacing:.09em;color:#bdcdc7}
+.forge-matrix dd {font:700 17px/1.05 Rajdhani,sans-serif;color:#f6eada;white-space:nowrap;font-variant-numeric:tabular-nums}
+.forge-matrix svg {width:17px;height:17px;flex:none;fill:none;stroke:currentColor;stroke-width:1.45;stroke-linecap:round;stroke-linejoin:round;color:#b9865c}
+.forge-stat {display:flex;align-items:center;min-width:0;gap:5px;padding:3px 5px;border:1px solid #46554d;background:#152226}
+.forge-vital {
+  grid-row:span 2;position:relative;display:grid;align-content:center;justify-items:center;text-align:center;overflow:hidden;
+  background:radial-gradient(ellipse,color-mix(in srgb,var(--forge-signal) 16%,#0b181e),#102026 65%);
+  border-block:1px solid #739b975e;
+  clip-path:polygon(13% 0,87% 0,100% 15%,100% 85%,87% 100%,13% 100%,0 85%,0 15%);
+}
+.forge-vital svg {width:22px;height:16px;color:var(--forge-signal);margin-bottom:3px}
+.forge-vital dd {font-size:clamp(19px,9cqw,30px);color:#c7fcf0}
+.forge-calibration-level {display:flex;gap:7px;align-items:center;color:#c2d1c9;font:600 10px/1.1 var(--font-mono);font-variant-numeric:tabular-nums;white-space:nowrap}
+.forge-cap-track {flex:1;min-width:16px;height:4px;background:repeating-linear-gradient(90deg,#68796f 0 9px,#162026 9px 11px)}
+.forge-cap-track i {display:block;height:100%;background:var(--forge-signal)}
+@container (max-width:235px) {
+  .forge-stat {gap:3px;padding-inline:3px}
+  .forge-stat svg {width:12px;height:12px}
+}
+
+.forge-roll {
+  --roll-ink:var(--forge-signal,#92ddd3);
+  display:grid;grid-template-columns:minmax(0,1fr) minmax(76px,1.45fr);align-items:end;gap:10px;
+  margin:8px 0 0;padding:6px 8px 7px;border:1px solid #53676380;
+  background:linear-gradient(100deg,#243940a3,#0d181c);color:#e0eeea;
+}
+.forge-roll[data-max=true] {--roll-ink:#ffc978;border-color:#ba8c46}
+.body.forge-calibration .forge-starter-legacy {margin:6px 0;color:#c5d8d6;font:600 10px/1.4 var(--font-mono,monospace);overflow-wrap:anywhere}
+.forge-roll-label {min-width:0;display:grid;gap:1px}
+.forge-roll-label small {color:#c1cfcb;font:600 9px/1.15 var(--font-mono);letter-spacing:.07em;text-transform:uppercase;overflow-wrap:anywhere}
+.forge-roll-label b {font:700 22px/1 Rajdhani,sans-serif;color:#eef8ef;white-space:nowrap}
+.forge-roll-label b span {font-size:14px;color:var(--roll-ink)}
+.forge-roll[data-max=true] .forge-roll-label b {color:#ffe0a3}
+.forge-roll-segments {align-self:end;display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:3px;align-items:end;height:25px}
+.forge-roll-segments i {
+  display:block;height:calc(8px + var(--step) * 1.75px);
+  background:#2e4548;border-top:1px solid #7195985b;
+  clip-path:polygon(2px 0,100% 0,100% 100%,0 100%,0 2px);
+}
+.forge-roll-segments i[data-lit=true] {background:linear-gradient(0deg,color-mix(in srgb,var(--roll-ink) 42%,#19363b),var(--roll-ink));border-top-color:#d9eee9b3}
+
+/* Same Forge finish for entity cards in collection and selection screens.
+   The illustration is unchanged; equipment, battle sprites and HUD stay independent. */
+.design-client .entity-skin:not(.forge-calibration-card):not(.design-card-compact) {
+  min-width:0; padding:6px; border:1px solid #69563c;
+  background:radial-gradient(ellipse at 50% 20%,#234b5266,transparent 68%),linear-gradient(145deg,#18282c,#0c1518 72%,#302012);
+}
+.design-client .entity-skin.sel {border-color:#e6b484!important;box-shadow:inset 0 0 0 1px #da9a6980!important}
+.design-client .entity-skin .art img,
+.design-client .entity-detail-art .rank-card-image,
+.design-client .decor-rank-cards img,
+.design-client .battle-entity-skin .art img {clip-path:var(--fa-card-contour,none)}
+.design-client .entity-skin .body.forge-calibration {margin:4px 0 0;padding:10px}
+.design-client .forge-calibration-card .body.forge-calibration {margin-inline:3px}
+.design-client .design-card-compact.entity-skin .body.forge-calibration {padding:12px}
+.design-client .entity-skin .forge-calibration-id h3 {margin:0;font-size:clamp(16px,7cqw,29px)}
+.design-client .entity-skin .forge-calibration-id p {margin:4px 0 0}
+.design-client .entity-skin-inspect {width:100%;height:100%;display:block;padding:0;border:0;background:none;cursor:pointer}
+.design-client .entity-skin-inspect:focus-visible {outline:2px solid #ffd49a;outline-offset:-3px}
+.design-client .entity-skin .forge-card-xp {margin-top:8px}
+.design-client .play-catalogue-item .entity-skin {flex:1 0 auto}
+.design-client .battle-entity-skin>.body {background:linear-gradient(135deg,#203036,#101b1d 68%,#2c2219);border-top:1px solid #a07045}
+@container (max-width:235px) {
+  .forge-calibration-id > div {min-width:0}
+  .forge-calibration-id h3 {font-size:17px}
+  .forge-calibration-id p {font-size:9px;overflow-wrap:anywhere}
+  .forge-rank-seal {width:28px;height:27px;font-size:18px}
+  .forge-matrix {grid-template-columns:repeat(2,minmax(0,1fr));grid-auto-rows:minmax(30px,auto);margin:8px 0}
+  .forge-vital {grid-row:auto;grid-column:1/-1;display:flex;align-items:center;justify-content:center;gap:5px;padding:4px}
+  .forge-vital svg {margin:0}
+  .forge-vital dd {font-size:17px}
+  .forge-vital > div {display:flex;align-items:baseline;gap:5px}
+  .forge-calibration-level {gap:4px;font-size:9px}
+  .forge-cap-track {min-width:6px}
+  .forge-roll {grid-template-columns:minmax(0,1fr);gap:3px;padding:4px}
+  .forge-roll-label {grid-template-columns:minmax(0,1fr) auto;align-items:end;gap:2px}
+  .forge-roll-label small {font-size:8px}
+  .forge-roll-label b,.forge-roll-label b span {font-size:13px}
+  .forge-roll-segments {height:19px;gap:2px}
+  .forge-roll-segments i {height:calc(5px + var(--step) * 1.4px)}
+}
+
+/* In compact pickers, keep the full value inside its slot. The lateral
+   glyph otherwise uses up the space needed for four digits and a suffix. */
+@container (max-width:133px) {
+  .forge-stat {justify-content:center;text-align:center;padding:3px 2px}
+  .forge-stat svg {display:none}
+  .forge-matrix dd {font-size:clamp(10px,14.5cqw,16px)}
+  .forge-matrix dt {font-size:clamp(7px,9.5cqw,9px);letter-spacing:.03em}
+  .forge-calibration-level {display:grid;grid-template-columns:minmax(0,1fr) auto;gap:3px 4px;font-size:clamp(7px,9cqw,9px)}
+  .forge-calibration-level .forge-cap-track {grid-column:1/-1;grid-row:2;min-width:0;width:100%}
+}
+@container (max-width:64px) {
+  .forge-matrix {grid-template-columns:minmax(0,1fr)}
+  .forge-calibration-level {grid-template-columns:minmax(0,1fr)}
+  .forge-calibration-level .forge-cap-track {grid-row:3}
+  .forge-vital svg {display:none}
+}
+
+.forge-hybrid-mark {position:absolute;bottom:8px;inset-inline-start:50%;transform:translateX(-50%);background:var(--bg)!important;white-space:nowrap}
+.design-forge-content [data-hybrid-result] {margin-block:14px}
+
+.design-forge-content [data-rarity-result] {margin-block:14px}

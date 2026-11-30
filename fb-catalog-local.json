@@ -1,0 +1,16 @@
+{
+  "items": [
+    {
+      "id": "xp2_30d",
+      "label": "XP ×2 — 30 jours",
+      "price_sats": 1000000000,
+      "duration_days": 30
+    },
+    {
+      "id": "fosse_team2_30d",
+      "label": "2e équipe de Fosse — 30 jours",
+      "price_sats": 1000000000,
+      "duration_days": 30
+    }
+  ]
+}

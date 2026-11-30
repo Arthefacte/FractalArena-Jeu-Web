@@ -21,7 +21,7 @@ const lire = (f) => fs.readFileSync(path.join(RACINE, f), "utf8");
 
 function assetsGlb() {
   const out = [];
-  for (const d of ["assets", "assets/relics"]) {
+  for (const d of ["assets", "assets/relics", "assets/equipment-pilots"]) {
     const abs = path.join(RACINE, d);
     if (!fs.existsSync(abs)) continue;
     for (const f of fs.readdirSync(abs)) if (f.endsWith(".glb")) out.push(d + "/" + f);
@@ -90,4 +90,26 @@ test("l'URL d'un asset ne depend pas de la version du jeu", () => {
   assert.strictEqual(url1, url2,
     "l'URL bouge avec la version du jeu : l'asset sera retelecharge pour rien");
   assert.match(url1, /\?v=[0-9a-f]{10}$/, "l'URL doit porter l'empreinte du contenu");
+});
+
+test("les variantes Forge et catalogue ont des URL avec empreinte, distinctes des anciens modèles en cache", () => {
+  const vm = require("node:vm");
+  let desktop = false;
+  const sandbox = { window: { matchMedia: () => ({ matches: desktop }) } };
+  for (const f of ["asset-hashes.js", "data.js", "relic-assets.js", "core-assets.js"]) {
+    vm.runInNewContext(lire(f), sandbox, { filename: f });
+  }
+  const w = sandbox.window;
+  for (const [assets, oldDir, size] of [[w.FA_RELIC_ASSETS,"relics",8],[w.FA_CORE_ASSETS,"cores",6]]) {
+    assert.strictEqual(assets.TYPES.length, size);
+    for (const id of assets.TYPES) {
+      const oldUrl = w.FA_ASSET_URL(`assets/${oldDir}/${id}.glb`);
+      for (desktop of [false, true]) {
+        const variant = `assets/equipment-pilots/${id}${desktop ? "-hq" : ""}.glb`;
+        assert.match(w.FA_ASSET_HASHES[variant], /^[0-9a-f]{10}$/);
+        assert.strictEqual(assets.path(id), `${variant}?v=${w.FA_ASSET_HASHES[variant]}`);
+        assert.notStrictEqual(assets.path(id), oldUrl);
+      }
+    }
+  }
 });

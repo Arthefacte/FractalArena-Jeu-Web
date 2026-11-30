@@ -75,8 +75,9 @@ test("bandeau Arène : les nombres affichés viennent du serveur", () => {
 });
 
 test("bandeau Arène : affiché tant que le compte ne l'a pas fermé, refermable", () => {
+  assert.match(SRC, /<details className="arene-field-rules"/);
   assert.ok(SRC.includes('data-fa="arene-aide"'), "le bandeau n'a pas de marqueur data-fa");
-  assert.match(SRC, /\{!helpSeen && <AreneHelp pvp=\{pvp\} onClose=\{closeHelp\} \/>\}/,
+  assert.match(SRC, /\{!helpSeen && <AreneHelp pvp=\{pvp\} onClose=\{closeHelp\} initiallyOpen=\{helpOpenedByPlayer.current\} \/>\}/,
     "le bandeau doit être rendu conditionné à helpSeen");
   assert.match(SRC, /data-fa="arene-aide-open"/,
     "il faut un bouton « Règles » pour rouvrir une règle fermée");

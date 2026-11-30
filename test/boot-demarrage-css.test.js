@@ -1,22 +1,7 @@
 // test/boot-demarrage-css.test.js
-// L'ASSEMBLAGE DE L'EMBLÈME NE DOIT PLUS DÉPENDRE DU FIL PRINCIPAL.
-//
-// Mesuré le 13/10/2026 (Chromium, téléphone simulé, CPU ×4) : pendant l'écran de
-// chargement, l'import de Three.js, le chargement du GLB et la première
-// compilation GPU occupent le fil principal 4,5 s au total, dont un bloc de
-// 2,8 s. L'assemblage était joué par des `setTimeout` qui changeaient le `src`
-// d'un <img> : mesuré sur les images réellement affichées, la zone de l'emblème
-// restait identique 2 645 ms d'affilée, soit 82 % du temps de blocage. Le
-// joueur voyait un emblème figé, puis qui saute.
-//
-// La règle : une bande d'images (assets/boot-strip.webp) parcourue par une
-// animation CSS `steps()` sur `transform`. Transform et opacity sont animés par
-// le COMPOSITEUR, qui continue d'avancer pendant qu'un script bloque.
-//
-// Ces tests tiennent les trois choses qui font que ça marche : l'animation est
-// en CSS (pas de JS, pas de changement de `src`), le pas correspond EXACTEMENT à
-// la bande livrée (nombre d'images et hauteur), et le repli « mouvement réduit »
-// existe sans JS.
+// L'ancien écran « MINING GENESIS » est retiré de l'ouverture le 18/11/2026.
+// Les ressources historiques restent sur disque : conserver leur intégrité,
+// sans imposer leur affichage ni leur téléchargement par le client courant.
 const test = require("node:test");
 const assert = require("node:assert");
 const fs = require("node:fs");
@@ -46,7 +31,7 @@ function tailleWebp(buf) {
 const BANDE = fs.readFileSync(path.join(__dirname, "..", "assets", "boot-strip.webp"));
 const TAILLE = tailleWebp(BANDE);
 
-test("la bande d'assemblage est un seul fichier, découpé par le CSS", () => {
+test("la bande d'assemblage historique conserve ses dimensions et son artwork", () => {
   assert.ok(TAILLE, "assets/boot-strip.webp illisible ou pas un WebP");
   assert.strictEqual(TAILLE.l, META.largeur, "largeur de la bande ≠ annoncée dans boot-strip.json");
   assert.strictEqual(TAILLE.h, META.hauteur, "hauteur de la bande ≠ annoncée dans boot-strip.json");
@@ -56,29 +41,11 @@ test("la bande d'assemblage est un seul fichier, découpé par le CSS", () => {
   assert.ok(META.perteMax <= 2, `l'image s'est dégradée (écart ${META.perteMax}/255) : la bande doit reprendre l'artwork existant`);
 });
 
-test("les 32 images sont dans l'ordre, une par pas", () => {
-  const pas = /#boot #boot-emblem[^}]*?animation:\s*bootAssemble\s+[\d.]+s\s+steps\((\d+),\s*end\)/s.exec(HTML);
-  assert.ok(pas, "l'emblème de démarrage doit porter une animation CSS steps() : sans elle, l'assemblage dépend du fil principal");
-  assert.strictEqual(Number(pas[1]), META.images - 1,
-    "steps(N) doit valoir une image de moins que la bande : N pas couvrent les N+1 positions");
-
-  const cle = /@keyframes bootAssemble\s*\{([^\n]*)\}/.exec(HTML);
-  assert.ok(cle, "keyframes bootAssemble absentes");
-  const valeurs = [...cle[1].matchAll(/translateY\((-?[\d.]+)%\)/g)].map((m) => Number(m[1]));
-  const attendu = -((META.images - 1) / META.images) * 100;
-  assert.ok(valeurs.includes(Number(attendu.toFixed(3))) || valeurs.some((v) => Math.abs(v - attendu) < 0.01),
-    `le parcours doit valoir ${attendu.toFixed(3)} % (une image de moins que la bande), trouvé ${valeurs.join(", ")}`);
-});
-
-test("l'animation ne touche que transform et opacity", () => {
-  // Ces deux propriétés sont animées par le compositeur. Animer une propriété de
-  // mise en page (ou un timer JS) ramènerait le gel constaté.
-  const cle = /@keyframes bootAssemble\s*\{([^\n]*)\}/.exec(HTML)[1];
-  assert.ok(!/top|left|height|margin|background/.test(cle),
-    "l'assemblage doit se déplacer par transform : une propriété de mise en page est repeinte par le fil principal");
-  assert.match(HTML, /#boot #boot-emblem[^}]*will-change:\s*transform/, "sans will-change: transform, le navigateur peut refuser de confier l'animation au compositeur");
-  assert.match(HTML, /class="emb-strip"/, "la bande doit être découpée par une fenêtre (.emb-strip) — sinon les 32 images défilent en dehors du cadre");
-  assert.match(HTML, /\.emb-strip\s*\{[^}]*overflow:\s*hidden/, ".emb-strip doit découper la bande (overflow: hidden)");
+test("l'ouverture ne présente plus l'ancien écran MINING GENESIS", () => {
+  assert.doesNotMatch(HTML, /id=["']boot["']|MINING GENESIS/,
+    "l'ancien écran de chargement ne doit plus apparaître avant l'introduction");
+  assert.match(HTML, /<script src="opening\.js\?v=\d+"><\/script>/,
+    "la nouvelle introduction doit rester disponible");
 });
 
 test("plus aucun assemblage piloté par JS", () => {
@@ -89,23 +56,7 @@ test("plus aucun assemblage piloté par JS", () => {
   assert.ok(!/\.halo\s*\{[^}]*filter:\s*blur/.test(HTML), "le halo ne doit plus être flouté (convolution pendant l'assemblage)");
 });
 
-test("la bande est préchargée, et le repli mouvement réduit existe", () => {
-  assert.match(HTML, /<link rel="preload" as="image" href="assets\/boot-strip\.webp\?v=\d+"/,
-    "la bande doit être préchargée : c'est la première chose affichée");
-  assert.match(HTML, /id="boot-emblem"[^>]*src="assets\/boot-strip\.webp\?v=\d+"/, "l'image de l'emblème doit pointer la bande, versionnée");
-  const media = /@media \(prefers-reduced-motion: reduce\)\s*\{([\s\S]*?)\n    \}/.exec(HTML);
-  assert.ok(media, "bloc prefers-reduced-motion absent");
-  assert.match(media[1], /#boot #boot-emblem[^}]*animation:\s*none/, "mouvement réduit : l'assemblage doit s'arrêter");
-  assert.match(media[1], /#boot #boot-emblem[^}]*translateY\(-9[0-9.]+%\)/, "mouvement réduit : l'emblème doit rester visible, assemblé");
-});
-
-test("le cycle garde le rythme d'origine (1,5 s d'assemblage puis repos)", () => {
-  const duree = /#boot #boot-emblem[^}]*?animation:\s*bootAssemble\s+([\d.]+)s/.exec(HTML);
-  assert.ok(duree, "durée du cycle illisible");
-  const total = Number(duree[1]);
-  const cle = /@keyframes bootAssemble\s*\{([^\n]*)\}/.exec(HTML)[1];
-  const pct = Number(/36\.6%/.test(cle) ? 36.6 : NaN);
-  assert.ok(Number.isFinite(pct), "le cycle ne marque plus la fin de l'assemblage (36,6 %)");
-  const assemblage = (total * pct) / 100;
-  assert.ok(Math.abs(assemblage - 1.5) < 0.15, `l'assemblage dure ${assemblage.toFixed(2)} s, il en durait 1,5`);
+test("les ressources de l'ancien écran ne sont plus demandées à l'ouverture", () => {
+  assert.doesNotMatch(HTML, /(?:src|href)=["'][^"']*(?:boot-strip(?:-hd)?\.webp|boot-(?:hash|splash|emblem-hd)\.js)/,
+    "le client courant ne doit plus charger les ressources de l'écran retiré");
 });

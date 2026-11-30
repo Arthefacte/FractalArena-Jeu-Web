@@ -1,109 +1,80 @@
-/* ============================================================
-   FRACTAL ARENA — Écran « Parrainage » (spec 2026-09-07)
-   Code du joueur + lien à partager, total gagné à vie grâce aux filleuls
-   (FA verrouillés, 5 % des gains nets de leurs combats payants de la Fosse),
-   liste des filleuls (triée serveur), parrain si présent.
-   Atteint depuis Options (hors barre de nav). État LOCAL : rien n'entre dans
-   le blob global — GET /referral/:wallet est relu à chaque ouverture.
-   ============================================================ */
+
+/* Parrainage : le code et les gains restent fournis par le serveur. */
 const I18N = window.FA_I18N;
-const { useFA, SectionHead, fmt } = window;
+const { useFA, fmt, TokenIcon } = window;
 
-const refCell = {
-  background: "var(--bg-panel)", border: "1px solid var(--line)",
-  borderRadius: 10, padding: "12px 14px", fontSize: 13, lineHeight: 1.5,
-};
-
-// Bouton « Copier » : écrit dans le presse-papiers, dit « copié ! » 1,5 s.
-// Le presse-papiers peut être refusé (contexte non sécurisé, permission) :
-// on ne bloque rien, le texte reste sélectionnable à la main juste à côté.
 function CopyBtn({ text }) {
   const { toast } = useFA();
   const [done, setDone] = React.useState(false);
-  return (
-    <button className="btn ghost sm" disabled={!text} onClick={() => {
-      if (!text) return;
-      if (navigator.clipboard) navigator.clipboard.writeText(text).catch(() => { });
-      setDone(true); toast(I18N.t("REF_COPIED"), "good"); setTimeout(() => setDone(false), 1500);
-    }}>
-      {done ? I18N.t("REF_COPIED") : I18N.t("REF_COPY")}
-    </button>
-  );
+  React.useEffect(() => {
+    if (!done) return;
+    const timer = setTimeout(() => setDone(false), 1500);
+    return () => clearTimeout(timer);
+  }, [done]);
+  async function copy() {
+    try {
+      await navigator.clipboard.writeText(text);
+      setDone(true);
+      toast(I18N.t("REF_COPIED"), "good");
+    } catch {
+      toast(I18N.t("REF_COPY_FAILED"), "bad");
+    }
+  }
+  return <button type="button" className="btn relay-quiet" disabled={!text} onClick={copy}>{done ? I18N.t("REF_COPIED") : I18N.t("REF_COPY")}</button>;
 }
 
 function Referral() {
   const { g, actions } = useFA();
-  // null = chargement ; { ok: true, data } ; { ok: false, reason }.
   const [res, setRes] = React.useState(null);
+  const [retry, setRetry] = React.useState(0);
   React.useEffect(() => {
-    // Garde de démontage : la réponse d'un fetch en vol ne doit pas écrire
-    // dans un écran déjà quitté (même pattern `vivant` que Options).
     let vivant = true;
     setRes(null);
-    actions.fetchReferral().then((r) => { if (vivant) setRes(r); });
+    actions.fetchReferral().then((r) => { if (vivant) setRes(r); }).catch(() => { if (vivant) setRes({ ok: false }); });
     return () => { vivant = false; };
-  }, [actions, g.wallet]);
+  }, [actions, g.wallet, retry]);
 
-  const data = res && res.ok ? res.data : null;
-  const code = data ? data.code : "";
+  const data = res?.ok ? res.data : null;
+  const code = data?.code || "";
   const link = code ? window.FA_REFERRAL.referralLink(code) : "";
-  const referees = data && Array.isArray(data.referees) ? data.referees : [];
+  const referees = Array.isArray(data?.referees) ? data.referees : [];
+  const isolated = window.FA_LOCAL_CONNECTED && res?.reason === "403";
 
   return (
-    <div className="container referral-screen" style={{ maxWidth: 620, textAlign: "center" }}>
-      <SectionHead eyebrow={"◈ " + I18N.t("REF_EYEBROW")} title={I18N.t("REF_TITLE")} sub={I18N.t("REF_HINT")} />
-
-      {res === null && <div className="muted mono" style={{ fontSize: 13 }}>{I18N.t("REF_LOADING")}</div>}
-      {/* 403 / 404 / réseau : message discret, l'écran ne bloque pas le jeu. */}
-      {res && !res.ok && <div className="muted mono" style={{ fontSize: 13, color: "var(--alert, #e55)" }}>{I18N.t("REF_ERROR")}</div>}
-
-      {data && (
-        <>
-          <div style={{ ...refCell, marginTop: 4 }}>
-            <div className="mono" style={{ fontSize: 12, color: "var(--text-dim)" }}>{I18N.t("REF_CODE_LABEL")}</div>
-            <div className="mono" style={{ fontSize: 30, fontWeight: 800, letterSpacing: 4, margin: "6px 0 8px", userSelect: "all" }}>{code}</div>
-            <CopyBtn text={code} />
+    <div className="referral-screen relay-screen">
+      <section className="relay-hero" aria-labelledby="relay-title">
+        <div className="relay-hero-main">
+          <span className="relay-sigil"><img src="assets/nav-icons/citadel/parrainage.webp" alt="" /></span>
+          <div><p className="relay-kicker">{I18N.t("REF_EYEBROW")}</p><h2 id="relay-title">{I18N.t("REF_TITLE")}</h2></div>
+        </div>
+        <p>{I18N.t("REF_HINT")}</p>
+      </section>
+      {!data && <div className="relay-state">
+        <p role="status">{res === null ? I18N.t("REF_LOADING") : isolated ? I18N.t("REF_LOCAL_UNAVAILABLE") : I18N.t("REF_ERROR")}</p>
+        {res && !isolated && res.reason !== "auth" && <button type="button" className="btn relay-quiet" onClick={() => { setRes(null); setRetry(n => n + 1); }}>{I18N.t("WL_H_RETRY")}</button>}
+      </div>}
+      {data && <div className="relay-data">
+        <section className="relay-panel relay-invite">
+          <div className="relay-field">
+            <h3>{I18N.t("REF_CODE_LABEL")}</h3>
+            <div className="relay-value"><code className="relay-code">{code || "—"}</code><CopyBtn text={code} /></div>
           </div>
-
-          <div style={{ ...refCell, marginTop: 10 }}>
-            <div className="mono" style={{ fontSize: 12, color: "var(--text-dim)" }}>{I18N.t("REF_LINK_LABEL")}</div>
-            <div className="mono" style={{ fontSize: 13, margin: "6px 0 8px", wordBreak: "break-all", userSelect: "all" }}>{link}</div>
-            <CopyBtn text={link} />
+          <div className="relay-field">
+            <h3>{I18N.t("REF_LINK_LABEL")}</h3>
+            <div className="relay-value"><code>{link || "—"}</code><CopyBtn text={link} /></div>
           </div>
-
-          <div style={{ ...refCell, marginTop: 10 }}>
-            <div className="mono" style={{ fontSize: 12, color: "var(--text-dim)" }}>{I18N.t("REF_EARNED")}</div>
-            <div style={{ fontSize: 22, fontWeight: 800, marginTop: 4 }}>
-              <img src="assets/TOKEN.png" alt="" width="18" height="18" style={{ verticalAlign: "-3px", marginRight: 6 }} />
-              {fmt(data.earned_total || 0)} <span style={{ fontSize: 13, opacity: 0.8 }}>🔒</span>
-            </div>
-          </div>
-
-          <div style={{ marginTop: 20, textAlign: "left" }}>
-            <div style={{ fontWeight: 700, textAlign: "center" }}>{I18N.t("REF_REFEREES")}</div>
-            {referees.length === 0 ? (
-              <div className="muted mono" style={{ fontSize: 12, textAlign: "center", marginTop: 6 }}>{I18N.t("REF_NONE")}</div>
-            ) : (
-              <div style={{ display: "grid", gap: 6, marginTop: 10 }}>
-                {referees.map((r) => (
-                  <div key={r.wallet} className="flex between center" style={{ ...refCell, gap: 12 }}>
-                    <span style={{ minWidth: 0, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{r.name || r.wallet}</span>
-                    <span className="mono" style={{ flex: "none", fontWeight: 700 }}>{fmt(r.earned_total || 0)} 🔒</span>
-                  </div>
-                ))}
-              </div>
-            )}
-          </div>
-
-          {data.referrer && (
-            <div className="muted mono" style={{ fontSize: 11.5, marginTop: 14, wordBreak: "break-all" }}>
-              {I18N.t("REF_REFERRER")} {data.referrer}
-            </div>
-          )}
-        </>
-      )}
-
-      <button className="btn ghost sm" style={{ marginTop: 24 }} onClick={() => actions.setView("options")}>{I18N.t("REF_BACK")}</button>
+        </section>
+        <section className="relay-panel relay-gains">
+          <h3>{I18N.t("REF_EARNED")}</h3>
+          <p><TokenIcon s={25} /> <strong>{fmt(data.earned_total || 0)}</strong> <span>FA</span></p>
+        </section>
+        <section className="relay-panel relay-crew">
+          <h3>{I18N.t("REF_REFEREES")} <span>{referees.length}</span></h3>
+          {referees.length === 0 ? <p>{I18N.t("REF_NONE")}</p> : <ul>{referees.map(r => <li key={r.wallet}><span>{r.name || r.wallet}</span><strong>{fmt(r.earned_total || 0)} FA</strong></li>)}</ul>}
+          {data.referrer && <p>{I18N.t("REF_REFERRER")} {data.referrer}</p>}
+        </section>
+      </div>}
+      <button type="button" className="btn relay-quiet relay-back" onClick={() => actions.setView("options")}>{I18N.t("REF_BACK")}</button>
     </div>
   );
 }

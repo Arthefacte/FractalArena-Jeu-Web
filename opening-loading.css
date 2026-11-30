@@ -1,0 +1,6 @@
+/* The original 2D emblem is visible from the first paint and stays static.
+   Only the cinematic renderer prepares behind this loading screen. */
+#boot { z-index: 2000; }
+#boot #boot-emblem { visibility: visible; animation: none; }
+#boot .boot-emblem-wrap { animation: none; }
+#boot .boot-loading-line span { will-change: transform; }

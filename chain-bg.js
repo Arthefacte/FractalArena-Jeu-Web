@@ -11,6 +11,10 @@
   let phase = 0, cycles = 0, last = 0, lastDraw = -1e9;
   let accent = "0,240,255"; // rgb du flash — relu à chaque nouveau cycle
   let accentCycle = -1;
+  let surface = null, observer = null;
+  const motion = window.matchMedia?.("(prefers-reduced-motion: reduce)");
+  const background = "position:fixed;inset:0;width:100%;height:100%;z-index:0;pointer-events:none;opacity:" + OPACITY + ";";
+  const foreground = "position:absolute;inset:0;width:100%;height:100%;pointer-events:none;";
 
   function rgbOf(hex) {
     const h = String(hex || "#00F0FF").trim().replace("#", "");
@@ -35,12 +39,13 @@
   }
   function drawMined(ctx, x, y, r, rot, i, a) {
     ctx.fillStyle = "rgba(0,150,190," + (0.09 * a) + ")";
-    ctx.strokeStyle = "rgba(0,220,245," + (0.42 * a) + ")";
+    ctx.strokeStyle = "rgba(0,220,245," + ((surface ? 0.62 : 0.42) * a) + ")";
     ctx.lineWidth = 1.1;
     oct(ctx, x, y, r, rot); ctx.fill(); ctx.stroke();
-    ctx.font = Math.max(7, Math.round(r * 0.26)) + 'px "JetBrains Mono", monospace';
+    ctx.font = surface ? "600 " + Math.max(8, Math.round(r * 0.29)) + 'px "JetBrains Mono", monospace'
+      : Math.max(7, Math.round(r * 0.26)) + 'px "Arthefacte Metal", "JetBrains Mono", monospace';
     ctx.textAlign = "center"; ctx.textBaseline = "middle";
-    ctx.fillStyle = "rgba(0,220,245," + (0.3 * a) + ")";
+    ctx.fillStyle = "rgba(0,220,245," + ((surface ? 0.82 : 0.3) * a) + ")";
     ctx.fillText("#" + (BLOCK_START + i), x, y);
   }
   function drawMining(ctx, x, y, r, rot, i, pulse, hexTick, a) {
@@ -51,7 +56,8 @@
     ctx.strokeStyle = "rgba(247,147,26," + (0.16 * pulse * a) + ")";
     ctx.lineWidth = 5;
     oct(ctx, x, y, r + 4, rot); ctx.stroke();
-    ctx.font = Math.max(8, Math.round(r * 0.3)) + 'px "JetBrains Mono", monospace';
+    ctx.font = surface ? "600 " + Math.max(7, Math.round(r * 0.29)) + 'px "JetBrains Mono", monospace'
+      : Math.max(8, Math.round(r * 0.3)) + 'px "Arthefacte Metal", "JetBrains Mono", monospace';
     ctx.textAlign = "center"; ctx.textBaseline = "middle";
     ctx.fillStyle = "rgba(247,147,26," + ((0.55 + 0.3 * pulse) * a) + ")";
     for (let row = 0; row < 2; row++) {
@@ -74,9 +80,9 @@
 
     const v = U.cycleVals(phase);
     if (cycles !== accentCycle) { accentCycle = cycles; readAccent(); }
-    const size = Math.max(22, Math.min(H * 0.052, 46));
+    const size = surface ? Math.max(22, Math.min(H * 0.32, W * 0.085, 40)) : Math.max(22, Math.min(H * 0.052, 46));
     const spacing = size * 2.7;
-    const headX = W * 0.86, baseY = H * 0.8;
+    const headX = surface ? W - size * 1.6 : W * 0.86, baseY = H * (surface ? 0.5 : 0.8);
     const count = Math.ceil((headX + spacing) / spacing) + 1;
     const head = cycles;
     const px = (k) => headX - (k + v.slide) * spacing;
@@ -136,6 +142,7 @@
 
   function teardown() {
     if (raf) { cancelAnimationFrame(raf); raf = 0; }
+    observer?.disconnect(); observer = null;
     if (cv) { try { cv.remove(); } catch (e) {} }
     cv = null; g2 = null;
   }
@@ -152,26 +159,65 @@
     } catch (e) { teardown(); }
   }
 
+  function syncPlayback() {
+    if (raf) { cancelAnimationFrame(raf); raf = 0; }
+    if (!cv || document.hidden) return;
+    try {
+      if (motion?.matches || surface?.reducedMotion) {
+        const previous = phase;
+        phase = 0.3;
+        try { draw(); } finally { phase = previous; }
+        return;
+      }
+      draw();
+      last = performance.now(); lastDraw = -1e9;
+      raf = requestAnimationFrame(step);
+    } catch (e) { teardown(); }
+  }
+
+  function present(host, reducedMotion) {
+    if (!host) return;
+    mount();
+    if (!cv) return;
+    const slot = { host, reducedMotion };
+    surface = slot;
+    host.appendChild(cv);
+    cv.style.cssText = foreground;
+    observer?.disconnect();
+    if (window.ResizeObserver) {
+      observer = new ResizeObserver(() => {
+        if (surface === slot && (motion?.matches || slot.reducedMotion)) syncPlayback();
+      });
+      observer.observe(host);
+    }
+    syncPlayback();
+    return () => {
+      if (surface !== slot) return;
+      surface = null;
+      observer?.disconnect(); observer = null;
+      if (!cv) return;
+      document.body.appendChild(cv);
+      cv.style.cssText = background;
+      syncPlayback();
+    };
+  }
+
   function mount() {
     if (mounted) return;
     mounted = true;
     try {
       if (!window.FA_CHAIN_BG_UI || !document.body) return;
       cv = document.createElement("canvas");
-      cv.style.cssText = "position:fixed;inset:0;width:100%;height:100%;z-index:0;pointer-events:none;opacity:" + OPACITY + ";";
+      cv.setAttribute("aria-hidden", "true");
+      cv.style.cssText = background;
       document.body.appendChild(cv);
       g2 = cv.getContext("2d");
       cycles = PREFILL; // chaîne pleine dès l'arrivée — le minage « tournait depuis toujours »
-      const reduced = !!(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches);
-      if (reduced) { phase = 0.3; try { draw(); } catch (e) { teardown(); } return; } // une frame statique
-      last = performance.now();
-      document.addEventListener("visibilitychange", () => {
-        if (document.hidden) { if (raf) { cancelAnimationFrame(raf); raf = 0; } }
-        else if (cv && !raf) { last = performance.now(); lastDraw = -1e9; raf = requestAnimationFrame(step); }
-      });
-      raf = requestAnimationFrame(step);
+      document.addEventListener("visibilitychange", syncPlayback);
+      motion?.addEventListener?.("change", syncPlayback);
+      syncPlayback();
     } catch (e) { teardown(); }
   }
 
-  window.FA_CHAIN_BG = { mount };
+  window.FA_CHAIN_BG = { mount, present };
 })();

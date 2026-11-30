@@ -10,8 +10,8 @@ test("TYPES : les 8 types de reliques", () => {
 });
 
 test("path : chemin .glb par type", () => {
-  assert.strictEqual(A.path("ruby_shard"), "assets/relics/ruby_shard.glb");
-  assert.strictEqual(A.path("prism_matrix"), "assets/relics/prism_matrix.glb");
+  assert.strictEqual(A.path("ruby_shard"), "assets/equipment-pilots/ruby_shard.glb");
+  assert.strictEqual(A.path("prism_matrix"), "assets/equipment-pilots/prism_matrix.glb");
 });
 
 test("RARITY_GLOW : 4 raretés, intensité croissante", () => {

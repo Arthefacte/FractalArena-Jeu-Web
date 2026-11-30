@@ -69,10 +69,11 @@ function Expeditions() {
   const {
     g,
     actions,
-    toast
+    toast,
+    citadelle
   } = useFA();
   const [view, setView] = useState("dest"); // dest | config | track | loot
-  const [selWorld, setSelWorld] = useState(null);
+  const [selWorld, setSelWorld] = useState(XU.WORLDS[0].id);
   const [sel, setSel] = useState([]);
   const [durH, setDurH] = useState(8); // heures, curseur 1 -> 12
   const [mode, setMode] = useState("prudente");
@@ -95,7 +96,7 @@ function Expeditions() {
   // dest/track avec au moins une expédition qui court encore.
   const nowPre = Date.now() + (g.expNowOffset || 0);
   const anyRunning = (Array.isArray(g.expeditions) ? g.expeditions : []).some(e => XU.statusOf(e, nowPre) === "running");
-  const ticking = (view === "dest" || view === "track") && anyRunning;
+  const ticking = anyRunning;
   useEffect(() => {
     if (!ticking) return undefined;
     const t = setInterval(() => setTick(n => n + 1), 1000);
@@ -133,7 +134,7 @@ function Expeditions() {
   useEffect(() => {
     if (trackOrphan || lootOrphan) setView("dest");
   }, [trackOrphan, lootOrphan]);
-  if (!g.wallet || !g.authToken) {
+  if ((!g.wallet || !g.authToken) && !window.FA_LOCAL_PREVIEW) {
     return /*#__PURE__*/React.createElement("div", {
       className: "container"
     }, /*#__PURE__*/React.createElement(SectionHead, {
@@ -280,9 +281,7 @@ function Expeditions() {
         color: world.color
       }
     }, I18N.t("EXP_AFFINITY"), " ", world.type), /*#__PURE__*/React.createElement("b", {
-      style: {
-        fontSize: 19
-      }
+      className: "exq-sector-title"
     }, wName(world))));
   }
 
@@ -297,11 +296,9 @@ function Expeditions() {
     const fa = g.expFaWeek;
     return /*#__PURE__*/React.createElement("div", {
       className: "exq-col"
-    }, /*#__PURE__*/React.createElement(SectionHead, {
-      eyebrow: "\u25C7 IDLE",
-      title: I18N.t("EXP_TITLE"),
-      sub: I18N.t("EXP_SUB")
-    }), /*#__PURE__*/React.createElement("div", {
+    }, /*#__PURE__*/React.createElement("h2", {
+      className: "section-label"
+    }, I18N.t("PG_DESTINATIONS")), /*#__PURE__*/React.createElement("div", {
       className: "exq-summary"
     }, /*#__PURE__*/React.createElement("span", {
       className: "exq-mono"
@@ -379,7 +376,10 @@ function Expeditions() {
         key: w.id,
         className: "exq-world",
         onClick: onClick,
+        "aria-pressed": selWorld === w.id,
+        "data-status": s,
         style: {
+          "--sector": w.color,
           border: "1px solid " + border,
           boxShadow: s === "ready" ? "0 0 16px rgba(247,147,26,.22)" : "none"
         }
@@ -458,8 +458,19 @@ function Expeditions() {
     const silverLeft = g.ticketsSilver | 0;
     const goldLeft = g.ticketsGold | 0;
     return /*#__PURE__*/React.createElement("div", {
-      className: "exq-col"
-    }, BackRow(), WorldHead(), /*#__PURE__*/React.createElement("div", {
+      className: "design-exp-preparation",
+      style: {
+        "--sector": world.color
+      }
+    }, /*#__PURE__*/React.createElement("section", {
+      className: "progress-exp-main"
+    }, /*#__PURE__*/React.createElement("div", {
+      className: "progress-destination-hero"
+    }, /*#__PURE__*/React.createElement(window.DesignBackdrop, {
+      view: "expeditions"
+    }), /*#__PURE__*/React.createElement("div", null, WorldHead())), /*#__PURE__*/React.createElement("div", {
+      className: "design-exp-settings"
+    }, /*#__PURE__*/React.createElement("div", {
       className: "exq-steprow"
     }, /*#__PURE__*/React.createElement("span", {
       className: "eyebrow",
@@ -467,10 +478,9 @@ function Expeditions() {
         fontSize: 10
       }
     }, "1 \xB7 ", I18N.t("EXP_SELECT_3")), /*#__PURE__*/React.createElement("b", {
-      className: "exq-mono",
-      style: {
-        color: ready3 ? "var(--success)" : "var(--text-dim)"
-      }
+      className: "exq-mono exq-crew-meter",
+      "data-ready": ready3,
+      "aria-live": "polite"
     }, sel.length, " / 3")), /*#__PURE__*/React.createElement("div", {
       className: "exq-roster"
     }, roster.map(b => {
@@ -486,7 +496,10 @@ function Expeditions() {
         key: b.id,
         className: "exq-beast",
         onClick: toggle,
+        "aria-pressed": selected,
+        disabled: citadelle && (isBusy || !selected && ready3),
         style: {
+          "--entity-tone": tm.color,
           border: "1px solid " + (selected ? "var(--fire)" : isBusy ? "var(--line-soft)" : "var(--line)"),
           boxShadow: selected ? "0 0 12px rgba(247,147,26,.4)" : "none",
           cursor: isBusy ? "not-allowed" : "pointer"
@@ -499,7 +512,7 @@ function Expeditions() {
           filter: isBusy ? "grayscale(.85)" : "none"
         }
       }, /*#__PURE__*/React.createElement("img", {
-        src: D.artFor(b),
+        src: citadelle ? window.NewInterface.entityCardArt(b) : window.NewInterface.entityArt(b),
         alt: "",
         draggable: "false"
       }), /*#__PURE__*/React.createElement("span", {
@@ -516,7 +529,7 @@ function Expeditions() {
         style: {
           color: isTired ? "var(--alert)" : isBusy ? "var(--text-dim)" : (g.selected || []).includes(b.id) ? "var(--fire)" : "var(--text-dim)"
         }
-      }, isTired ? I18N.t("EXP_EXHAUSTED_TAG") : isBusy ? I18N.t("EXP_IN_EXPEDITION") : (g.selected || []).includes(b.id) ? I18N.t("EXP_ACTIVE_TEAM") : b.type + " · " + b.rarity));
+      }, isTired ? I18N.t("EXP_EXHAUSTED_TAG") : isBusy ? I18N.t("EXP_IN_EXPEDITION") : (g.selected || []).includes(b.id) ? I18N.t("EXP_ACTIVE_TEAM") : citadelle ? window.rarityLabel(b.rarity) : b.type + " · " + b.rarity));
     })), warnTeam && /*#__PURE__*/React.createElement("div", {
       className: "exq-warn"
     }, /*#__PURE__*/React.createElement("span", {
@@ -565,6 +578,8 @@ function Expeditions() {
         key: k,
         onClick: () => setMode(k),
         className: "exq-toggle",
+        "aria-pressed": on,
+        "data-mode": k,
         style: {
           alignItems: "flex-start",
           background: on ? bgOn : "var(--bg-panel)",
@@ -598,6 +613,7 @@ function Expeditions() {
         key: String(k),
         className: "exq-toggle exq-ticket",
         disabled: out,
+        "aria-pressed": on,
         onClick: () => {
           if (!out) setTicket(k);
         },
@@ -609,7 +625,10 @@ function Expeditions() {
           opacity: out ? 0.5 : 1,
           cursor: out ? "not-allowed" : "pointer"
         }
-      }, /*#__PURE__*/React.createElement("b", {
+      }, k !== null && /*#__PURE__*/React.createElement(TicketIcon, {
+        kind: k === "or" ? "gold" : "silver",
+        s: 39
+      }), /*#__PURE__*/React.createElement("b", {
         style: {
           fontSize: 12,
           letterSpacing: ".4px"
@@ -628,7 +647,11 @@ function Expeditions() {
           textAlign: "left"
         }
       }, I18N.t(sk)));
-    })), /*#__PURE__*/React.createElement("div", {
+    })))), /*#__PURE__*/React.createElement("aside", {
+      className: "progress-exp-return"
+    }, /*#__PURE__*/React.createElement("p", {
+      className: "section-label"
+    }, I18N.t('PG_REWARDS')), /*#__PURE__*/React.createElement("div", {
       className: "panel",
       style: {
         padding: "13px 14px",
@@ -813,7 +836,7 @@ function Expeditions() {
         fontSize: 11,
         color: "var(--text-dim)"
       }
-    }, I18N.t("EXP_FREE_ENTRY")));
+    }, I18N.t("EXP_FREE_ENTRY"))));
   }
 
   // ============ VUE SUIVI ============
@@ -894,7 +917,7 @@ function Expeditions() {
           background: `linear-gradient(150deg, rgba(${tm.rgb},.16), rgba(6,9,18,.6))`
         }
       }, /*#__PURE__*/React.createElement("img", {
-        src: D.artFor(b),
+        src: window.NewInterface.entityArt(b),
         alt: "",
         draggable: "false"
       })), /*#__PURE__*/React.createElement("div", {
@@ -1048,14 +1071,10 @@ function Expeditions() {
       }
     }, I18N.t("EXP_DUST_DESTINATION"))), rw.ticket && /*#__PURE__*/React.createElement("div", {
       className: "exq-ticketbox"
-    }, /*#__PURE__*/React.createElement("span", {
-      className: "exq-hex",
-      style: {
-        color: "var(--gold)",
-        borderColor: "var(--gold)",
-        background: "rgba(255,230,0,.14)"
-      }
-    }, "\u2692"), /*#__PURE__*/React.createElement("div", {
+    }, /*#__PURE__*/React.createElement(TicketIcon, {
+      kind: "gold",
+      s: 54
+    }), /*#__PURE__*/React.createElement("div", {
       style: {
         minWidth: 0
       }
@@ -1371,7 +1390,7 @@ function Expeditions() {
         borderColor: tm.color
       }
     }, /*#__PURE__*/React.createElement("img", {
-      src: D.artFor(b),
+      src: window.NewInterface.entityArt(b),
       alt: "",
       draggable: "false",
       onError: e => {
@@ -1480,8 +1499,12 @@ function Expeditions() {
     }, (failed ? I18N.t("EXP_HARD_RETURN") : I18N.t("EXP_VICTORY")).toUpperCase()));
   }
   return /*#__PURE__*/React.createElement("div", {
-    className: "container"
-  }, view === "dest" && renderDest(), view === "config" && renderConfig(), view === "track" && renderTrack(), view === "loot" && renderLoot(), renderFx(), renderReturnFx(), claiming && /*#__PURE__*/React.createElement("div", {
+    className: "design-exp-layout"
+  }, /*#__PURE__*/React.createElement("aside", {
+    className: "progress-destinations"
+  }, renderDest()), /*#__PURE__*/React.createElement("div", {
+    className: "design-exp-current"
+  }, (view === 'dest' || view === 'config') && renderConfig(), view === 'track' && renderTrack(), view === 'loot' && renderLoot()), renderFx(), renderReturnFx(), claiming && /*#__PURE__*/React.createElement("div", {
     className: "exq-claimfx"
   }, /*#__PURE__*/React.createElement("div", {
     style: {

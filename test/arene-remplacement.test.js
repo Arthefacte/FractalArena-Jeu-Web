@@ -80,7 +80,7 @@ function arena({ selected = ["a", "b", "c"], entities = roster, defense = posted
     rarityLabel: (rarity) => I.t(rarity),
     PostureSelect: "PostureSelect", FaText: "FaText",
   });
-  vm.runInNewContext(compiled, { ...context, React });
+  vm.runInNewContext(compiled, { ...context, TicketIcon: "TicketIcon", React });
   const render = () => { stateIndex = 0; refIndex = 0; tree = win.Arene(); return tree; };
   const nodes = () => descendants(tree);
   const tagged = (tag) => nodes().filter((n) => n.props["data-fa"] === tag);
@@ -92,6 +92,7 @@ function arena({ selected = ["a", "b", "c"], entities = roster, defense = posted
     render();
   };
   render();
+  click(button("PLAY_DEFENSE"));
   return { I, D: win.FA_DATA, U: win.FA_ARENE_UI, calls, render, tagged, button, click,
     get g() { return g; }, setRoster: (next) => { g = { ...g, roster: next }; render(); },
     slot: (index) => tagged("arene-defense-slot").find((n) => n.props["data-slot"] === index),

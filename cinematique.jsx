@@ -363,6 +363,7 @@ function Emblem3D(props) {
           if (group) group.rotation.y = -clock.getElapsedTime() * spin;
           if (accent === 'prisme' && rim) { const tri = Math.abs(((clock.getElapsedTime() / 5) % 1) * 2 - 1); rim.color.setHSL(0.092 + (0.511 - 0.092) * tri, 1, 0.62); }
           renderer.render(scene, camera);
+          if (group?.children.length && canvas.dataset.emblemPainted !== "true") canvas.dataset.emblemPainted = "true";
         };
         render();
 
@@ -378,7 +379,7 @@ function Emblem3D(props) {
         window.FA_DIAG && window.FA_DIAG.marque('pmrem-pret');
       } catch (e) { console.warn('three init failed', e); }
     })();
-    return () => { disposed = true; cancelAnimationFrame(raf); disposeThreeScene({ scene, envTex, pmrem, renderer }); };
+    return () => { delete canvas.dataset.emblemPainted; disposed = true; cancelAnimationFrame(raf); disposeThreeScene({ scene, envTex, pmrem, renderer }); };
   }, [accent, spin]);
   return <canvas ref={canvasRef} draggable={false} style={{ width: '100%', height: '100%', display: 'block', ...(props.style || {}) }} />;
 }

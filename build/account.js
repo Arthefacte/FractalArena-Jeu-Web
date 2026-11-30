@@ -23,59 +23,82 @@ function SecretsGate({
   onDone
 }) {
   const [confirmed, setConfirmed] = useState(false);
-  const [copied, setCopied] = useState(false);
+  const [copyStatus, setCopyStatus] = useState("");
   if (!secrets) return null;
   const copy = async () => {
     try {
       await navigator.clipboard.writeText(secrets.recovery_code);
-      setCopied(true);
+      setCopyStatus("copied");
     } catch (e) {
-      setCopied(false);
+      setCopyStatus("failed");
     }
   };
   return /*#__PURE__*/React.createElement(Modal, {
-    accent: "var(--gold)"
-  }, /*#__PURE__*/React.createElement(SectionHead, {
-    eyebrow: "\uD83D\uDD11 BACKUP",
-    title: I18N.t("ACC_SECRETS_TITLE")
-  }), /*#__PURE__*/React.createElement("div", {
-    className: "muted mono",
-    style: {
-      fontSize: 13,
-      marginBottom: 16
-    }
-  }, I18N.t("ACC_SECRETS_INTRO")), /*#__PURE__*/React.createElement("div", {
-    className: "acc-secret"
+    className: "acc-backup-vault",
+    titleId: "acc-backup-title"
+  }, /*#__PURE__*/React.createElement("header", {
+    className: "acc-backup-hero"
+  }, /*#__PURE__*/React.createElement("span", null, I18N.t("ACC_BACKUP_KICKER")), /*#__PURE__*/React.createElement("h2", {
+    id: "acc-backup-title"
+  }, I18N.t("ACC_SECRETS_TITLE"))), /*#__PURE__*/React.createElement("div", {
+    className: "acc-backup-body"
+  }, /*#__PURE__*/React.createElement("p", {
+    className: "acc-backup-intro"
+  }, I18N.t("ACC_SECRETS_INTRO")), /*#__PURE__*/React.createElement("section", {
+    className: "acc-backup-code",
+    "aria-labelledby": "acc-backup-code-label"
   }, /*#__PURE__*/React.createElement("div", {
-    className: "acc-secret-label"
-  }, I18N.t("ACC_CODE_LABEL")), /*#__PURE__*/React.createElement("div", {
-    className: "acc-code mono"
+    className: "acc-backup-label",
+    id: "acc-backup-code-label"
+  }, I18N.t("ACC_CODE_LABEL")), /*#__PURE__*/React.createElement("code", {
+    dir: "ltr"
   }, secrets.recovery_code), /*#__PURE__*/React.createElement("button", {
-    className: "btn sm",
+    className: "btn acc-backup-copy",
+    type: "button",
     onClick: copy
-  }, copied ? I18N.t("ACC_COPIED") : I18N.t("ACC_COPY")), /*#__PURE__*/React.createElement("div", {
-    className: "muted",
-    style: {
-      fontSize: 11,
-      marginTop: 6
-    }
-  }, I18N.t("ACC_CODE_HINT"))), /*#__PURE__*/React.createElement("div", {
-    className: "acc-warn"
+  }, /*#__PURE__*/React.createElement("svg", {
+    viewBox: "0 0 24 24",
+    width: "17",
+    height: "17",
+    fill: "none",
+    stroke: "currentColor",
+    strokeWidth: "1.5",
+    "aria-hidden": "true"
+  }, /*#__PURE__*/React.createElement("rect", {
+    x: "8",
+    y: "7",
+    width: "11",
+    height: "14",
+    rx: "2"
+  }), /*#__PURE__*/React.createElement("path", {
+    d: "M16 7V5a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v11a2 2 0 0 0 2 2h2"
+  })), I18N.t("ACC_COPY")), /*#__PURE__*/React.createElement("p", null, I18N.t("ACC_CODE_HINT")), /*#__PURE__*/React.createElement("span", {
+    className: "acc-copy-status",
+    role: "status"
+  }, copyStatus && I18N.t(copyStatus === "copied" ? "ACC_COPIED" : "ACC_COPY_FAILED"))), /*#__PURE__*/React.createElement("p", {
+    className: "acc-backup-warning"
   }, I18N.t("ACC_PHISHING_WARN")), /*#__PURE__*/React.createElement("label", {
-    className: "acc-confirm"
+    className: "acc-backup-confirm"
   }, /*#__PURE__*/React.createElement("input", {
     type: "checkbox",
     checked: confirmed,
     onChange: e => setConfirmed(e.target.checked)
   }), /*#__PURE__*/React.createElement("span", null, I18N.t("ACC_CONFIRM_SAVED"))), /*#__PURE__*/React.createElement("button", {
-    className: "btn btn-gold lg",
-    style: {
-      width: "100%",
-      marginTop: 12
-    },
+    className: "btn lg acc-backup-enter",
+    type: "button",
     disabled: !confirmed,
     onClick: onDone
-  }, I18N.t("ACC_CONTINUE")));
+  }, I18N.t("ACC_CONTINUE"), /*#__PURE__*/React.createElement("svg", {
+    viewBox: "0 0 24 24",
+    width: "18",
+    height: "18",
+    fill: "none",
+    stroke: "currentColor",
+    strokeWidth: "1.6",
+    "aria-hidden": "true"
+  }, /*#__PURE__*/React.createElement("path", {
+    d: "M4 12h15m-6-6 6 6-6 6"
+  })))));
 }
 function RecoverScreen({
   onClose

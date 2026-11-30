@@ -40,14 +40,14 @@ test("app.jsx : expCoreFragments amorcé à zéro et peuplé depuis core_fragmen
 
 test("screens.jsx : ForgeCoreFragments rend les 4 rangs et appelle expeditionsCraftCore", () => {
   const b = bloc(screens, "function ForgeCoreFragments", 6500);
-  assert.match(b, /\["C", "B", "A", "S"\]\.map/, "les 4 rangs doivent être rendus");
-  assert.match(b, /expeditionsCraftCore\(rk\)/, "le bouton doit appeler craft-core");
+  assert.match(b, /D\.RANK_LIST\.map/, "les 4 rangs doivent être rendus");
+  assert.match(b, /expeditionsCraftCore\(rank\)/, "le bouton doit appeler craft-core");
   assert.match(b, /g\.expCoreFragments/, "compteurs g.expCoreFragments manquants");
   assert.match(b, /CORE_FRAGMENT_COSTS/, "jauges sur les coûts de core manquantes");
   // Reveal : remonté au PARENT (ForgeCores → CoreResultBox), exactement comme la forge
   // de fragments de relique remonte à ForgeReliques. Le bloc ne porte plus de modale
   // (exigence user : un core s'affiche dans la MÊME petite case qu'une relique).
-  assert.match(b, /onForged\(r\.core\)/, "le core forgé doit remonter au parent (case de résultat)");
+  assert.match(b, /onForged(?:\?\.)?\(r\.core\)/, "le core forgé doit remonter au parent (case de résultat)");
   const iFin = screens.indexOf("\nfunction ", screens.indexOf("function ForgeCoreFragments"));
   const blocForge = screens.slice(screens.indexOf("function ForgeCoreFragments"), iFin);
   assert.ok(!/<Modal/.test(blocForge), "plus aucune modale dans la forge de fragments de core");
@@ -63,7 +63,7 @@ test("screens.jsx : le bloc cores est rendu dans la Forge, branché sur la case 
   // Les deux chemins d'obtention alimentent le même état `last` de ForgeCores.
   assert.match(screens, /<ForgeCoreSummon last=\{last\} onSummoned=\{setLast\} \/>/);
   assert.match(screens, /<ForgeCoreFragments onForged=\{setLast\} \/>/);
-  assert.match(screens, /<CoreResultBox core=\{last\} \/>/);
+  assert.match(screens, /<CoreResultBox core=\{last\}\s*\/>/);
 });
 
 test("expeditions.jsx : le claim affiche rewards.core_frags quand ils existent, rien sinon", () => {

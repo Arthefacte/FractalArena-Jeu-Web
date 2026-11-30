@@ -1,27 +1,10 @@
 /* Généré par tools/precompile.mjs depuis link.jsx — NE PAS ÉDITER. */
 (function () {
-/* ============================================================
-   FRACTAL ARENA — Écran « Lien » : détail du Totem (Capitaine)
-   Affichage seul (le Totem est déterministe par wallet). Atteint
-   au clic du slot Capitaine de l'écran Équipe (hors barre de nav).
-   ============================================================ */
+/* Totem: display-only progression from the account plus the public tier rules. */
 const I18N = window.FA_I18N;
 const {
-  useFA,
-  SectionHead
+  useFA
 } = window;
-
-// Écran-héros : tout est CENTRÉ (retour user 2026-08-22 : la colonne brute
-// alignée à gauche « penchait », sans espacement). Les stats passent de la
-// liste à puces à une grille de panneaux 2×2, l'aura en pleine largeur.
-const statCell = {
-  background: "var(--bg-panel)",
-  border: "1px solid var(--line)",
-  borderRadius: 10,
-  padding: "10px 12px",
-  fontSize: 13,
-  lineHeight: 1.5
-};
 function Link() {
   const {
     g,
@@ -29,187 +12,118 @@ function Link() {
   } = useFA();
   const TU = window.FA_TOTEM_UI;
   const t = g.totem;
-  const dormant = !t || t.tier <= 0;
-  const [invokeBusy, setInvokeBusy] = React.useState(false); // anti double-clic sur l'invocation (audit P2#17)
-  return /*#__PURE__*/React.createElement("div", {
-    className: "container link-screen",
-    style: {
-      maxWidth: 620,
-      textAlign: "center"
-    }
-  }, /*#__PURE__*/React.createElement(SectionHead, {
-    eyebrow: "◈ " + I18N.t("LINK_CAPTAIN"),
-    title: I18N.t("LINK_TITLE")
-  }), /*#__PURE__*/React.createElement("img", {
-    alt: "Totem",
-    src: t ? TU.totemArt(t) : "assets/HASHBYTE.webp",
-    onError: e => {
-      e.currentTarget.onerror = null;
-      e.currentTarget.src = t ? TU.totemArtFallback(t.type) : "assets/HASHBYTE.webp";
-    },
-    style: {
-      width: 140,
-      height: 140,
-      borderRadius: 14,
-      display: "block",
-      margin: "0 auto",
-      filter: dormant ? "grayscale(1) opacity(0.5)" : "drop-shadow(0 0 18px rgba(247,147,26,0.25))"
-    }
-  }), /*#__PURE__*/React.createElement("div", {
-    style: {
-      fontSize: 22,
-      fontWeight: 800,
-      marginTop: 12
-    }
-  }, t ? t.type : "—"), /*#__PURE__*/React.createElement("div", {
-    style: {
-      opacity: 0.85,
-      marginTop: 2
-    }
-  }, I18N.t("LINK_TIER"), " ", t ? t.tier : 0, " \xB7 ", TU.tierName(t ? t.tier : 0)), t && t.canInvoke && /*#__PURE__*/React.createElement("button", {
-    disabled: invokeBusy,
-    style: {
-      margin: "16px auto 0",
-      display: "block",
-      padding: "12px 22px",
-      fontWeight: 800,
-      fontSize: 16,
-      background: "linear-gradient(90deg,#F7931A,#00F0FF)",
-      color: "#05070f",
-      border: "none",
-      borderRadius: 10,
-      cursor: invokeBusy ? "default" : "pointer",
-      opacity: invokeBusy ? 0.6 : 1
-    },
-    onClick: () => {
-      if (invokeBusy) return;
-      const img = t.artByTier && t.artByTier[t.tier] || TU.totemArtFallback(t.type);
-      const tier = t.tier;
-      setInvokeBusy(true);
-      window.FA_TOTEM_CINE.play({
-        imageUrl: img,
-        fallbackUrl: TU.totemArtFallback(t.type),
-        onDone: async () => {
-          try {
-            await actions.invokeTotem(tier);
-          } finally {
-            setInvokeBusy(false);
-          }
-        }
-      });
-    }
-  }, I18N.t("TOTEM_INVOKE_BTN")), dormant && /*#__PURE__*/React.createElement("p", {
-    style: {
-      color: "var(--alert, #e55)",
-      marginTop: 14
-    }
-  }, I18N.t("LINK_DORMANT_HINT")), /*#__PURE__*/React.createElement("div", {
-    style: {
-      display: "grid",
-      gridTemplateColumns: "1fr 1fr",
-      gap: 10,
-      marginTop: 20,
-      textAlign: "center"
-    }
-  }, /*#__PURE__*/React.createElement("div", {
-    style: statCell
-  }, I18N.t("LINK_LOYALTY", t ? t.loyaltyDays : 0)), /*#__PURE__*/React.createElement("div", {
-    style: statCell
-  }, I18N.t("LINK_WORLDS", t ? t.worldsCompleted : 0)), /*#__PURE__*/React.createElement("div", {
-    style: statCell
-  }, I18N.t("LINK_WINS", t ? t.paidWins : 0)), /*#__PURE__*/React.createElement("div", {
-    style: {
-      ...statCell,
-      gridColumn: "1 / -1"
-    }
-  }, I18N.t("LINK_AURA"), " : ", TU.auraSummary(t ? t.aura : null))), /*#__PURE__*/React.createElement("div", {
-    style: {
-      marginTop: 20,
-      textAlign: "left"
-    }
-  }, /*#__PURE__*/React.createElement("div", {
-    style: {
-      fontWeight: 700,
-      textAlign: "center"
-    }
-  }, I18N.t("LINK_PROG_TITLE")), /*#__PURE__*/React.createElement("div", {
-    className: "muted",
-    style: {
-      fontSize: 12,
-      textAlign: "center",
-      margin: "4px 0 10px"
-    }
-  }, I18N.t("LINK_PROG_YOURS", t ? t.loyaltyDays : 0, TU.accomplishmentLevel(t ? t.worldsCompleted : 0, t ? t.paidWins : 0))), /*#__PURE__*/React.createElement("div", {
-    style: {
-      display: "grid",
-      gap: 6
-    }
-  }, ["LINK_PROG_T2", "LINK_PROG_T3", "LINK_PROG_T4", "LINK_PROG_T5"].map((k, i) => {
-    const tier = i + 2;
-    const next = (t ? t.tier : 0) + 1 === tier;
-    const done = (t ? t.tier : 0) >= tier;
+  const tier = t?.tier ?? 0;
+  const dormant = tier <= 0;
+  const revealed = TU.isAwakened(t);
+  const loc = {
+    FR: "fr-FR",
+    EN: "en",
+    ZH: "zh-CN"
+  }[I18N.getLang()] || "fr-FR";
+  const num = n => Number.isFinite(n) ? new Intl.NumberFormat(loc).format(n) : "—";
+  const part = (kind, key, value, target) => {
+    const known = Number.isFinite(value) && Number.isFinite(target);
+    const done = known && value >= target;
     return /*#__PURE__*/React.createElement("div", {
-      key: k,
+      className: "totem-condition",
+      "data-kind": kind,
+      "data-done": done
+    }, /*#__PURE__*/React.createElement("span", null, I18N.t(known ? "LINK_TRACK_" + kind.toUpperCase() : key, num(target))), known && /*#__PURE__*/React.createElement(React.Fragment, null, /*#__PURE__*/React.createElement("strong", {
+      className: "totem-condition-count"
+    }, num(value), " ", /*#__PURE__*/React.createElement("span", null, "/ ", num(target)), done && /*#__PURE__*/React.createElement("span", {
+      "aria-hidden": "true"
+    }, " \u2713")), /*#__PURE__*/React.createElement("span", {
+      className: "totem-condition-track",
+      "aria-hidden": "true"
+    }, /*#__PURE__*/React.createElement("i", {
       style: {
-        ...statCell,
-        fontSize: 12.5,
-        opacity: done ? 0.55 : 1,
-        borderColor: next ? "var(--accent, #F7931A)" : "var(--line)"
-      }
-    }, done ? "✓ " : next ? "→ " : "", I18N.t(k));
-  })), /*#__PURE__*/React.createElement("div", {
-    className: "muted",
-    style: {
-      fontSize: 11.5,
-      marginTop: 8,
-      textAlign: "center"
-    }
-  }, I18N.t("LINK_PROG_ACC"))), (() => {
-    const items = TU.galleryItems(t);
-    if (items.length < 2) return null; // galerie utile à partir de 2 images révélées
-    return /*#__PURE__*/React.createElement("div", {
-      style: {
-        marginTop: 22
-      }
-    }, /*#__PURE__*/React.createElement("div", {
-      style: {
-        fontWeight: 700
-      }
-    }, I18N.t("TOTEM_GALLERY_TITLE")), /*#__PURE__*/React.createElement("div", {
-      style: {
-        fontSize: 12,
-        opacity: 0.75,
-        marginBottom: 8
-      }
-    }, I18N.t("TOTEM_GALLERY_COSMETIC")), /*#__PURE__*/React.createElement("div", {
-      style: {
-        display: "flex",
-        gap: 8,
-        flexWrap: "wrap",
-        justifyContent: "center"
-      }
-    }, items.map(it => /*#__PURE__*/React.createElement("img", {
-      key: it.tier,
-      alt: TU.tierName(it.tier),
-      src: it.url,
-      onError: e => {
-        e.currentTarget.onerror = null;
-        e.currentTarget.src = TU.totemArtFallback(t.type);
-      },
-      onClick: () => actions.pickTotemImage(it.tier),
-      style: {
-        width: 64,
-        height: 64,
-        borderRadius: 8,
-        cursor: "pointer",
-        border: t.displayTier === it.tier ? "2px solid var(--gold,#F7931A)" : "2px solid transparent"
+        width: Math.max(0, Math.min(100, value / target * 100)) + "%"
       }
     }))));
-  })(), /*#__PURE__*/React.createElement("button", {
-    className: "btn ghost sm",
-    style: {
-      marginTop: 24
-    },
+  };
+  const op = key => /*#__PURE__*/React.createElement("b", {
+    className: "totem-operator"
+  }, I18N.t(key));
+  const aura = t?.aura,
+    same = Math.round((aura?.ampSameType || 0) * 100),
+    global = Math.round((aura?.globalBuff || 0) * 100);
+  return /*#__PURE__*/React.createElement("section", {
+    className: "container link-screen totem-dossier"
+  }, /*#__PURE__*/React.createElement("header", {
+    className: "totem-hero",
+    "data-dormant": dormant
+  }, /*#__PURE__*/React.createElement("div", {
+    className: "totem-portrait",
+    "data-revealed": revealed
+  }, /*#__PURE__*/React.createElement("img", {
+    key: revealed ? t.type : "sealed",
+    alt: "",
+    src: TU.totemArt(t)
+  })), /*#__PURE__*/React.createElement("div", {
+    className: "totem-hero-copy"
+  }, /*#__PURE__*/React.createElement("span", {
+    className: "totem-eyebrow"
+  }, I18N.t("LINK_CAPTAIN")), /*#__PURE__*/React.createElement("h2", null, I18N.t("LINK_TITLE")), /*#__PURE__*/React.createElement("div", {
+    className: "totem-status"
+  }, /*#__PURE__*/React.createElement("span", null, revealed ? window.FA_DATA.TYPE_LABEL[t.type] || t.type : I18N.t("LINK_TOTEM_CONCEALED")), t && /*#__PURE__*/React.createElement("strong", null, I18N.t("LINK_TIER"), " ", tier, " \xB7 ", TU.tierName(tier))), /*#__PURE__*/React.createElement("div", {
+    className: "totem-aura"
+  }, /*#__PURE__*/React.createElement("b", null, I18N.t("LINK_AURA")), !global && !same ? /*#__PURE__*/React.createElement("span", null, I18N.t("LINK_AURA_NONE")) : /*#__PURE__*/React.createElement(React.Fragment, null, global > 0 && /*#__PURE__*/React.createElement("span", null, I18N.t("LINK_AURA_TEAM", global)), same > 0 && /*#__PURE__*/React.createElement("span", null, I18N.t("LINK_AURA_MATCH", same)))))), /*#__PURE__*/React.createElement("section", {
+    className: "totem-awaken",
+    "data-awake": tier >= 1,
+    "aria-labelledby": "totem-awaken-title"
+  }, /*#__PURE__*/React.createElement("div", {
+    className: "totem-pane-heading"
+  }, /*#__PURE__*/React.createElement("div", null, /*#__PURE__*/React.createElement("div", {
+    className: "totem-eyebrow"
+  }, I18N.t("LINK_TIER"), " 1"), /*#__PURE__*/React.createElement("h3", {
+    id: "totem-awaken-title"
+  }, I18N.t("LINK_AWAKEN_TITLE"))), /*#__PURE__*/React.createElement("span", null, I18N.t(!t ? "LINK_AWAKEN_UNAVAILABLE" : tier >= 1 ? "LINK_AWAKEN_ACTIVE" : "LINK_AWAKEN_DORMANT"))), /*#__PURE__*/React.createElement("div", {
+    className: "totem-awaken-threshold"
+  }, /*#__PURE__*/React.createElement("img", {
+    className: "totem-awaken-logo",
+    src: "assets/TOKEN.png",
+    alt: "",
+    width: "128",
+    height: "128"
+  }), /*#__PURE__*/React.createElement("div", null, /*#__PURE__*/React.createElement("span", {
+    className: "totem-awaken-kicker"
+  }, I18N.t("LINK_AWAKEN_MINIMUM")), /*#__PURE__*/React.createElement("div", {
+    className: "totem-awaken-value"
+  }, /*#__PURE__*/React.createElement("strong", null, num(TU.AWAKEN_MIN_FA)), /*#__PURE__*/React.createElement("span", null, "$FRACTALARENA")), /*#__PURE__*/React.createElement("div", {
+    className: "totem-awaken-chain"
+  }, "Fractal Bitcoin"))), /*#__PURE__*/React.createElement("dl", {
+    className: "totem-awaken-facts"
+  }, /*#__PURE__*/React.createElement("div", null, /*#__PURE__*/React.createElement("dt", null, I18N.t("LINK_AWAKEN_WALLET")), /*#__PURE__*/React.createElement("dd", null, I18N.t("LINK_AWAKEN_WALLET_DESC"))), /*#__PURE__*/React.createElement("div", null, /*#__PURE__*/React.createElement("dt", null, I18N.t("LINK_AWAKEN_CHECK")), /*#__PURE__*/React.createElement("dd", null, I18N.t("LINK_AWAKEN_CHECK_DESC")))), /*#__PURE__*/React.createElement("details", {
+    className: "totem-awaken-details"
+  }, /*#__PURE__*/React.createElement("summary", null, I18N.t("LINK_AWAKEN_LOYALTY")), /*#__PURE__*/React.createElement("p", null, I18N.t("LINK_LOYALTY_RULE")))), t && /*#__PURE__*/React.createElement("div", {
+    className: "totem-snapshot"
+  }, /*#__PURE__*/React.createElement("span", null, I18N.t("LINK_LOYALTY", t.loyaltyDays)), /*#__PURE__*/React.createElement("span", null, I18N.t("LINK_WORLDS", t.worldsCompleted)), /*#__PURE__*/React.createElement("span", null, I18N.t("LINK_WINS", t.paidWins))), /*#__PURE__*/React.createElement("section", {
+    className: "totem-roadmap",
+    "aria-labelledby": "totem-roadmap-title"
+  }, /*#__PURE__*/React.createElement("div", {
+    className: "totem-pane-heading"
+  }, /*#__PURE__*/React.createElement("h3", {
+    id: "totem-roadmap-title"
+  }, I18N.t("LINK_PROG_TITLE"))), /*#__PURE__*/React.createElement("p", null, I18N.t("LINK_PATH_RULE")), /*#__PURE__*/React.createElement("ol", {
+    className: "totem-path-list",
+    role: "list"
+  }, TU.TIER_PATH.map(row => {
+    const reached = tier >= row.tier,
+      next = !!t && tier === row.tier - 1;
+    return /*#__PURE__*/React.createElement("li", {
+      key: row.tier,
+      "data-path-state": reached ? "reached" : next ? "next" : "locked"
+    }, /*#__PURE__*/React.createElement("div", {
+      className: "totem-path-heading"
+    }, /*#__PURE__*/React.createElement("b", null, I18N.t("LINK_TIER"), " ", row.tier), /*#__PURE__*/React.createElement("strong", null, TU.tierName(row.tier)), (reached || next) && /*#__PURE__*/React.createElement("small", null, I18N.t(reached ? "LINK_PATH_ACTIVATED" : "LINK_PATH_NEXT"))), /*#__PURE__*/React.createElement("div", {
+      className: "totem-path-requirements",
+      "data-final": !!row.loyaltyOnly
+    }, part("loyalty", "LINK_PATH_DAYS", t?.loyaltyDays, row.days), !row.loyaltyOnly && /*#__PURE__*/React.createElement(React.Fragment, null, op("LINK_PATH_OR"), part("campaign", row.worlds === 1 ? "LINK_PATH_WORLD" : "LINK_PATH_WORLDS", t?.worldsCompleted, row.worlds), op("LINK_PATH_OR"), part("pit", "LINK_PATH_PAID_WINS", t?.paidWins, row.wins))));
+  })), /*#__PURE__*/React.createElement("p", {
+    className: "totem-what-counts"
+  }, I18N.t("LINK_PATH_WHAT_COUNTS"))), /*#__PURE__*/React.createElement("button", {
+    type: "button",
+    className: "btn ghost sm totem-back",
     onClick: () => actions.setView("team")
   }, I18N.t("LINK_BACK")));
 }

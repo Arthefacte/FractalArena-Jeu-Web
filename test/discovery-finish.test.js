@@ -17,7 +17,7 @@ const path = require("node:path");
 
 const read = (f) => fs.readFileSync(path.join(__dirname, "..", f), "utf8");
 const A = read("account.jsx");
-const Q = read("quests.jsx");
+const Q = read("quests.jsx") + read("design-progress.jsx");
 const I = read("i18n.js");
 const IDX = read("index.html");
 
