@@ -1,0 +1,110 @@
+@media (max-width: 640px){.cine-awakening::before{ inset: 14px; }
+.cine-awakening .cine-awakening-city{ object-position: 50% 50%; }
+.cine-awakening .cine-awakening-title{
+    top: 63%; width: calc(100% - 40px); padding-left: .1em;
+    font-size: clamp(28px, 8.5vw, 46px); letter-spacing: .1em;
+  }
+.cine-awakening .cine-awakening-tagline{
+    top: 69%; width: calc(100% - 56px); font-size: 14px; line-height: 1.8; letter-spacing: .1em;
+  }
+.cine-awakening .cine-awakening-cta{
+    top: 79%; width: min(270px, calc(100% - 88px)); min-height: 52px;
+    font-size: 16px; padding: 13px 20px; letter-spacing: .1em;
+  }
+.cine-awakening .cine-awakening-control{ padding: 10px 12px; min-height: 44px; font-size: 13px; }
+.cine-awakening .cine-awakening-control--sound{ top: max(22px, env(safe-area-inset-top)); left: 22px; }
+.cine-awakening .cine-awakening-control--skip{ top: max(22px, env(safe-area-inset-top)); right: 22px; }
+.cine-awakening .cine-awakening-control--replay{ bottom: max(22px, env(safe-area-inset-bottom)); left: 22px; }
+.cine-awakening .cine-awakening-emblem > img{ width: min(44vh, 86vw); height: min(44vh, 86vw); }
+}
+@media (max-width: 640px), ((max-height: 500px) and (orientation: landscape) and (pointer: coarse)){.fosse-cinematic .duel-arena{ height:690px; margin:-4px -4px 0; background-image:linear-gradient(180deg,#05151b55,#05151b11 65%,#05151bd9),url('assets/backgrounds/fosse-mobile.webp'); }
+.fosse-cinematic .duel-fighter{ width:43%; max-width:180px; left:3%; top:55px; bottom:auto; }
+.fosse-cinematic .duel-fighter.duel-right{ left:auto; right:3%; top:55px; bottom:auto; }
+.fosse-cinematic .duel-fighter.duel-position-1{ top:255px; }
+.fosse-cinematic .duel-fighter.duel-position-2{ top:455px; }
+.fosse-cinematic .duel-heading{ left:12px; right:12px; font-size:9px; letter-spacing:.04em; }
+.fosse-cinematic .duel-name{ font-size:12px; bottom:-20px; }
+.fosse-cinematic .arena-board-row{ gap:12px !important; }
+.btn{ min-height: 44px; }
+.btn.sm{ min-height: 38px; }
+}
+@media(max-width:1099px){body[data-fond="cite"] .nav{ overflow-x:auto; justify-content:flex-start; }
+body[data-fond="cite"] .nav-tab{ flex-shrink:0; }
+}
+@media(max-width:700px){body[data-fond="cite"] .container{ padding:24px 16px 110px; }
+body[data-fond="cite"] .h1{ font-size:36px; letter-spacing:-.025em; overflow-wrap:anywhere; }
+body[data-fond="cite"] .grid-cards{ grid-template-columns:minmax(0,1fr); gap:20px; }
+body[data-fond="cite"] .grid-cards > *{ min-width:0; }
+body[data-fond="cite"] .hdr{ padding-left:12px; padding-right:12px; }
+body[data-fond="cite"] .guide-wrap{ padding:0 16px; }
+body[data-fond="cite"] .fa-mnav{ background:rgba(11,28,36,.97); border-top:1px solid #62787d; }
+body[data-fond="cite"] .fa-sheet{ background:linear-gradient(155deg,#1c313b,#0b1b24); }
+body[data-fond="cite"] .modal{ max-width:calc(100vw - 24px); }
+}
+@media(max-width:700px){body[data-fond="cite"] .scene-team{ min-height:calc(100svh - 180px); padding-bottom:215px; }
+}
+@media(max-width:700px){body[data-fond="cite"] .btn{ min-height:44px; letter-spacing:.025em; }
+body[data-fond="cite"] .nav-context{ gap:7px; }
+body[data-fond="cite"] .nav-context .btn{ padding:10px 12px; }
+body[data-fond="cite"] .fa-mnav{ background:linear-gradient(180deg,#344143 0,#111f25 5%,#07151bf5); box-shadow:0 -5px 20px #0008; }
+body[data-fond="cite"] .fa-mnav-socket{ transition:transform 120ms,filter 180ms; }
+body[data-fond="cite"] .fa-mnav-slot:active .fa-mnav-socket{ transform:translateY(3px) scale(.92); filter:brightness(1.4); }
+body[data-fond="cite"] .fa-mnav-slot.on .fa-mnav-ico{ animation:citadel-emblem 320ms ease-out both; }
+body[data-fond="cite"] .fa-sheet-item{ background:radial-gradient(ellipse at 50% 30%,#384548,#132129 75%); border:1px solid #71827b; border-radius:12px 2px; box-shadow:inset 0 2px 4px #0008; }
+body[data-fond="cite"] .fa-sheet-item:active{ transform:translateY(2px); border-color:var(--fire); }
+body[data-fond="cite"] .scene-drawer[open]{ animation:citadel-sheet 240ms ease-out both; }
+@keyframes citadel-sheet{ from { opacity:0; transform:translateY(25px); } to { opacity:1; transform:translateY(0); } }
+}
+@media(prefers-reduced-motion:reduce){body[data-fond="cite"] .scene-drawer[open],body[data-fond="cite"] .fa-mnav-slot.on .fa-mnav-ico{ animation:none!important; }
+body[data-fond="cite"] .fa-mnav-socket,body[data-fond="cite"] .fa-sheet-item{ transition:none!important; }
+}
+@media(max-width:700px){body[data-fond="cite"] .chip{ padding:6px 8px; font-size:12px; }
+body[data-fond="cite"] .bb-ticker{ padding:8px 12px; gap:4px; }
+body[data-fond="cite"] .bb-line{ flex-wrap:wrap; gap:6px 8px; }
+body[data-fond="cite"] .bb-label{ white-space:normal; overflow-wrap:anywhere; }
+body[data-fond="cite"] .bb-bar{ min-width:52px; flex:1 1 52px; }
+body[data-fond="cite"] .bb-nums{ max-width:100%; white-space:normal; overflow-wrap:anywhere; font-size:11px; }
+body[data-fond="cite"] .bb-sub{ padding-left:0; font-size:11px; }
+body[data-fond="cite"] .stat{ padding:6px; min-width:0; }
+body[data-fond="cite"] .stage-caption{ font-size:11px; padding:6px 8px; }
+body[data-fond="cite"] .toast{ max-width:calc(100vw - 28px); overflow-wrap:anywhere; }
+}
+@media(max-width:700px){body[data-fond="cite"] .h1{ font-size:38px; line-height:1.08; letter-spacing:.015em; overflow-wrap:break-word; }
+body[data-fond="cite"] .h2{ font-size:23px; }
+body[data-fond="cite"] .btn{ font-size:15px; letter-spacing:.025em; white-space:normal; }
+body[data-fond="cite"] .btn.lg{ font-size:17px; }
+body[data-fond="cite"] .btn.sm{ font-size:13px; }
+body[data-fond="cite"] .nav-context .btn{ font-size:14px; padding:9px 10px; }
+body[data-fond="cite"] .scene-forge .subtab{ font-size:14px; letter-spacing:.025em; }
+body[data-fond="cite"] .stage-caption{ font-size:14px; padding:6px; }
+body[data-fond="cite"] .fa-mnav-label{ font-size:12px; font-weight:600; letter-spacing:.025em; }
+body[data-fond="cite"] .scene-team .scene-deploy .btn{ font-size:15px; }
+body[data-fond="cite"] .world-beacon-label strong{ font-size:20px; }
+html:lang(zh) body[data-fond="cite"] .h1{ font-size:34px; }
+html:lang(zh) body[data-fond="cite"] .btn{ font-size:14px; }
+html:lang(zh) body[data-fond="cite"] .stage-caption{ font-size:13px; }
+}
+@media (max-width: 540px){body[data-fond="cite"] .container.sentinel-page{ padding:14px 12px 24px; margin-top:12px; }
+}
+@media (max-width:640px), (hover:none) and (max-height:500px){.fosse-training-room.fosse-cinematic .duel-arena{ height:560px; aspect-ratio:auto; margin:-4px -4px 0; background-image:linear-gradient(180deg,#080c1644,transparent 25%,#080c1611),url('assets/backgrounds/training-room-v1.webp'); }
+.fosse-training-room.fosse-cinematic .duel-fighter{ --ground:87%; --place:25%; --depth-size:44%; width:var(--depth-size); max-width:none; top:var(--ground); left:var(--place); right:auto; bottom:auto; }
+.fosse-training-room.fosse-cinematic .duel-fighter.duel-position-1{ --ground:66%; --place:29%; --depth-size:37%; }
+.fosse-training-room.fosse-cinematic .duel-fighter.duel-position-2{ --ground:48%; --place:33%; --depth-size:30%; }
+.fosse-training-room.fosse-cinematic .duel-fighter.duel-right{ left:calc(100% - var(--place)); right:auto; }
+}
+@media (max-width: 600px){#boot .boot-frame{ inset: 14px; }
+#boot .boot-in{ width: calc(100% - 42px); padding: 42px 0 64px; }
+#boot .boot-kicker{ font-size: 9px; letter-spacing: .23em; }
+#boot .boot-seal{ width: min(86vw, 350px); margin: 20px 0 18px; }
+#boot .boot-axis{ display: none; }
+#boot .boot-title{ font-size: clamp(27px, 7.8vw, 42px); letter-spacing: .13em; padding-left: .13em; }
+#boot .boot-loading{ margin-top: 28px; gap: 16px; }
+#boot #boot-status{ font-size: 9px; letter-spacing: .1em; }
+#boot .boot-signature{ bottom: max(34px, env(safe-area-inset-bottom)); font-size: 8px; gap: 12px; }
+}
+@media (max-height: 620px){#boot .boot-seal{ width: min(54vh, 250px); margin: 8px 0; }
+#boot .boot-kicker{ font-size: 8px; }
+#boot .boot-loading{ margin-top: 18px; }
+#boot .boot-signature{ bottom: 20px; }
+#boot .boot-enter{ margin-top: 12px; }
+}

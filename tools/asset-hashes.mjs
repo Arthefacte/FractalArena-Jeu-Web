@@ -25,7 +25,7 @@ const CHECK = process.argv.includes("--check");
 // Les dossiers d'assets binaires servis au navigateur. Les images passent par le CSS et le
 // balisage, qui portent déjà `?v=` ; seuls les fichiers chargés par du code ont besoin d'une
 // empreinte de contenu.
-const DOSSIERS = ["assets", "assets/relics"];
+const DOSSIERS = ["assets/brand-masters","assets", "assets/relics", "assets/equipment-pilots"];
 
 // `emblem-spin.webp` (419 Ko) est référencé depuis `cinematique.jsx` via FA_ASSET_URL, comme les
 // `.glb` : sans empreinte il retomberait sur la version du JEU et se retéléchargerait à chaque

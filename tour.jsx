@@ -23,7 +23,7 @@ function TourBeastTile({ beast, hpFrac, dead, selIdx, onToggle }) {
     <button className="panel oct" disabled={dead} onClick={onToggle}
       style={{
         border: "1px solid " + (selIdx >= 0 ? "var(--elec)" : "var(--line)"),
-        padding: 8, textAlign: "center", cursor: dead ? "not-allowed" : "pointer",
+        padding: 8, minWidth: 0, textAlign: "center", cursor: dead ? "not-allowed" : "pointer",
         opacity: dead ? 0.45 : 1, position: "relative",
       }}>
       {selIdx >= 0 && (
@@ -31,12 +31,12 @@ function TourBeastTile({ beast, hpFrac, dead, selIdx, onToggle }) {
           {POS[selIdx]}
         </span>
       )}
-      <div style={{ position: "relative", width: 56, height: 56, margin: "0 auto", borderRadius: 8, overflow: "hidden", background: "#0b1020", border: "1px solid " + rc }}>
+      <div style={{ position: "relative", width: 56, maxWidth: "100%", aspectRatio: "1", margin: "0 auto", borderRadius: 8, overflow: "hidden", background: "#0b1020", border: "1px solid " + rc }}>
         {D.ART[beast.image_key] && <img src={D.artFor(beast)} alt="" draggable="false" style={{ width: "100%", height: "100%", objectFit: "contain", filter: dead ? "grayscale(1)" : "none" }}
           onError={(e) => { const fb = D.ART[beast.image_key]; if (fb && !e.currentTarget.dataset.fb) { e.currentTarget.dataset.fb = "1"; e.currentTarget.src = fb; } }} />}
         {dead && <span style={{ position: "absolute", inset: 0, display: "grid", placeItems: "center", fontSize: 22 }}>☠</span>}
       </div>
-      <div className="mono" style={{ fontSize: 10, marginTop: 4, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis", color: "var(--text-dim)" }}>
+      <div className="mono" style={{ fontSize: 10, marginTop: 4, whiteSpace: "normal", overflowWrap: "anywhere", color: "var(--text-dim)" }}>
         {D.displayName(beast)} · LV{beast.level}
       </div>
       <div style={{ marginTop: 3 }}><Bar frac={dead ? 0 : hpFrac} kind="hp" /></div>
@@ -110,8 +110,8 @@ function TourTierBand({ score, verified }) {
             <div className="mono" style={{ fontSize: 10, color: "var(--text-dim)" }}>{I18N.t("TOUR_FLOOR", t.floor)}</div>
             <div className="mono" style={{ fontSize: 12, fontWeight: 700, color: t.claimed ? "var(--success)" : "var(--text)" }}><TokenIcon s={11} /> {fmt(t.fa)}</div>
             <div style={{ fontSize: 10, minHeight: 14 }}>
-              {t.silver > 0 && <span style={{ color: "var(--elec)" }}>🎟×{t.silver}</span>}
-              {t.gold > 0 && <span style={{ color: "var(--gold)" }}>🎟×{t.gold}</span>}
+              {t.silver > 0 && <span style={{ color: "var(--elec)" }}><TicketIcon s={23} label={I18N.t("PLAY_TICKETS_SILVER")} /> ×{t.silver}</span>}
+              {t.gold > 0 && <span style={{ color: "var(--gold)" }}><TicketIcon kind="gold" s={23} label={I18N.t("PLAY_TICKETS_GOLD")} /> ×{t.gold}</span>}
               {t.claimed && <span style={{ color: "var(--success)", marginLeft: 3 }}>✓</span>}
             </div>
           </div>
@@ -172,21 +172,31 @@ function TourLeaderboard() {
 
 /* Modale de départ (gratuit, ou le prix du prochain run annoncé par le serveur). */
 function TourStartModal({ state, score, balance, busy, onConfirm, onClose }) {
-  const free = !score.free_run_used;
   // Le montant vient du serveur (`next_cost`) : depuis que le prix monte avec les runs
   // déjà payés dans la semaine, une constante figée afficherait 2 000 là où on débite 500.
   const cost = TU.nextCost(state, score);
+  const free = cost === 0;
   const canPay = balance >= cost;
   return (
-    <Modal onClose={onClose} accent="var(--elec)">
-      <div className="h1" style={{ fontSize: 22, textAlign: "center", margin: "4px 0 12px" }}>{I18N.t("TOUR_START_TITLE")}</div>
-      <div className="mono" style={{ fontSize: 13, textAlign: "center", color: free ? "var(--success)" : "var(--text-dim)", marginBottom: 16 }}>
-        {free ? I18N.t("TOUR_START_FREE_LINE") : <FaText text={I18N.t("TOUR_START_COST_LINE", fmt(cost))} />}
-      </div>
-      {!free && !canPay && <div className="mono" style={{ fontSize: 12, textAlign: "center", color: "var(--alert)", marginBottom: 12 }}>{I18N.t("TOUR_ERR_BALANCE")}</div>}
-      <div className="flex gap8">
-        <button className="btn ghost block" style={{ flex: 1 }} onClick={onClose} disabled={busy}>{I18N.t("TOUR_CANCEL")}</button>
-        <button className="btn btn-elec block" style={{ flex: 1 }} onClick={onConfirm} disabled={busy || (!free && !canPay)}>{I18N.t("TOUR_START_CONFIRM")}</button>
+    <Modal onClose={busy ? null : onClose} className="tower-entry" titleId="tower-entry-title" closeLabel={I18N.t("CLOSE")}>
+      <header className="tower-entry-hero">
+        <p>{I18N.t("TOUR_TITLE")}</p>
+        <h2 id="tower-entry-title">{I18N.t("TWR_ENTRY_TITLE")}</h2>
+      </header>
+      <div className="tower-entry-body">
+        <div className="tower-entry-cost" data-free={free}>
+          <span>{I18N.t("TWR_ENTRY_FEE")}</span>
+          <strong>{free ? I18N.t(state.tutorial_retry ? "GUIDE_FREE_RETRY" : "TWR_ENTRY_FREE_WEEK") : <><TokenIcon s={20} />{fmt(cost)} FA</>}</strong>
+        </div>
+        <p className="tower-entry-rule">{I18N.t(free ? "TWR_FREE_RULE" : "TWR_ENTRY_PAID_RULE")}</p>
+        {!free && <p className="tower-entry-reserve">{I18N.t("TWR_ENTRY_RESERVE")}</p>}
+        {!free && !canPay && <p className="tower-entry-alert" role="status">{I18N.t("TOUR_ERR_BALANCE")}</p>}
+        <div className="tower-entry-actions">
+          <button type="button" className="btn ghost" autoFocus onClick={onClose} disabled={busy}>{I18N.t("TOUR_CANCEL")}</button>
+          <button type="button" className="btn tower-entry-confirm" onClick={onConfirm} disabled={busy || (!free && !canPay)}>
+            {I18N.t("TWR_ENTRY_CONFIRM")}<svg aria-hidden="true" viewBox="0 0 20 20" width="17" height="17" fill="none" stroke="currentColor" strokeWidth="1.7"><path d="M3 10h13m-5-5 5 5-5 5"/></svg>
+          </button>
+        </div>
       </div>
     </Modal>
   );
@@ -215,8 +225,8 @@ function TourResultModal({ result, onClose }) {
               </span>
             </div>
           ))}
-          {rewards.silver > 0 && <div className="mono" style={{ fontSize: 12, color: "var(--elec)", textAlign: "center" }}>+{rewards.silver} 🎟 Silver</div>}
-          {rewards.gold > 0 && <div className="mono" style={{ fontSize: 12, color: "var(--gold)", textAlign: "center" }}>+{rewards.gold} 🎟 Gold</div>}
+          {rewards.silver > 0 && <div className="mono" style={{ fontSize: 12, color: "var(--elec)", textAlign: "center" }}><TicketIcon s={32} /> +{rewards.silver} {I18N.t("AR_SILVER")}</div>}
+          {rewards.gold > 0 && <div className="mono" style={{ fontSize: 12, color: "var(--gold)", textAlign: "center" }}><TicketIcon kind="gold" s={32} /> +{rewards.gold} {I18N.t("AR_GOLD")}</div>}
         </div>
       )}
       {(result.commission || 0) > 0 && (
@@ -243,8 +253,9 @@ function Tour() {
   const { g, actions, toast } = useFA();
   const [st, setSt] = useState({ loading: true, error: false, weekKey: "", weekEndsAt: 0, run: null, score: null, mutators: [] });
   const [busy, setBusy] = useState(false);
-  const [posture, setPosture] = useState("equilibre");
+  const [posture, setPosture] = useState(g.options?.posture || "equilibre");
   const [showStart, setShowStart] = useState(false);
+  const [recovering, setRecovering] = useState(false);
   const [showAbandon, setShowAbandon] = useState(false);
   // Historique des récompenses de Tour (25/10/2026) : le popup de fin de semaine disparaît à la
   // fermeture et le joueur ne pouvait plus revoir ses gains — l'Arène a ce bloc, la Tour non.
@@ -264,8 +275,8 @@ function Tour() {
 
   async function refresh() {
     const r = await actions.towerState();
-    if (r.ok) setSt({ loading: false, error: false, weekKey: r.weekKey, weekEndsAt: r.weekEndsAt, run: r.run, score: r.score, mutators: r.mutators || [] });
-    else if (r.reason !== "auth") setSt((s) => ({ ...s, loading: false, error: true }));
+    if (r.ok) setSt({ loading: false, error: false, weekKey: r.weekKey, weekEndsAt: r.weekEndsAt, run: r.run, score: r.score, next_cost: r.next_cost, tutorial_retry: r.tutorial_retry, mutators: r.mutators || [] });
+    else if (r.reason !== "auth") setSt((s) => ({ ...s, loading: false, error: r.reason === "session_expired" ? "session_expired" : "load" }));
     else setSt((s) => ({ ...s, loading: false }));
   }
   useEffect(() => { setSt((s) => ({ ...s, loading: true })); refresh(); }, [g.wallet, g.authToken]);
@@ -281,14 +292,20 @@ function Tour() {
 
   if (!g.wallet || !g.authToken) {
     return (
-      <div className="container">
-        <SectionHead eyebrow="🗼 ENDGAME" title={I18N.t("TOUR_TITLE")} sub={I18N.t("TOUR_SUB")} />
-        <div className="muted mono" style={{ textAlign: "center", padding: 24 }}>{I18N.t("TOUR_LOGIN")}</div>
-      </div>
+      <window.DesignTower/>
     );
   }
   if (st.loading) return <div className="container"><div className="muted mono" style={{ textAlign: "center", padding: 40 }}>{I18N.t("TOUR_LOADING")}</div></div>;
-  if (st.error || !st.score) return <div className="container"><div className="muted mono" style={{ textAlign: "center", padding: 40, color: "var(--alert)" }}>{I18N.t("TOUR_ERROR")}</div></div>;
+  if (st.error || !st.score) {
+    const expired = st.error === "session_expired";
+    const retry = () => { setSt(s => ({ ...s, loading: true })); refresh(); };
+    return <div className="container"><section className="tower-retry" aria-labelledby="tower-retry-title">
+      <h2 id="tower-retry-title">{I18N.t(expired ? "TWR_SESSION_TITLE" : "TOUR_ERROR")}</h2>
+      <p>{I18N.t(expired ? "TWR_SESSION_BODY" : "TWR_LOAD_RETRY_HINT")}</p>
+      <div>{expired && <button type="button" className="btn btn-elec" onClick={() => setRecovering(true)}>{I18N.t("ACC_RECOVER_LINK")}</button>}
+      <button type="button" className="btn ghost" onClick={retry}>{I18N.t("TWR_LOAD_RETRY")}</button></div>
+    </section>{recovering && <window.RecoverScreen onClose={() => setRecovering(false)} />}</div>;
+  }
 
   const run = st.run;
   const rosterState = run ? run.roster_state : {};
@@ -310,11 +327,12 @@ function Tour() {
     const r = await actions.towerStart();
     setBusy(false);
     setShowStart(false);
+    if (r.reason === "session_expired") { setSt(s => ({ ...s, loading: false, error: "session_expired" })); return; }
     if (!r.ok) { toast(tourErr(r.reason), "bad"); refresh(); return; }
     setSt((s) => {
       const runsPaid = s.score.runs_paid + (r.cost > 0 ? 1 : 0);
       return {
-        ...s, run: r.run,
+        ...s, run: r.run, tutorial_retry: false,
         score: { ...s.score, free_run_used: true, runs_paid: runsPaid },
         // `next_cost` vient d'être invalidé par ce run : le recalculer localement, sinon
         // l'écran continue d'annoncer le prix précédent jusqu'au prochain /tower/state.
@@ -350,6 +368,7 @@ function Tour() {
         claimed_tiers: Array.from(new Set([...(s.score.claimed_tiers || []), ...r.rewards.tiers])),
       },
     }));
+    if (r.runOver) refresh();
   }
 
   function sleep(ms) { return new Promise((r) => setTimeout(r, ms)); }
@@ -446,42 +465,18 @@ function Tour() {
   }
 
   return (
-    <div className="container wide">
-      <SectionHead eyebrow="🗼 ENDGAME" title={I18N.t("TOUR_TITLE")} sub={I18N.t("TOUR_SUB")} />
 
-      <div className="flex between center wrap" style={{ marginBottom: 14, gap: 10 }}>
-        <span className="pill" style={{ color: "var(--gold)" }}>{I18N.t("TOUR_BEST", st.score.best_floor)}</span>
-        {/* Durée LOCALISÉE (jours/heures/minutes, pluriels) : `TAU.fmtCountdown` colle
-            des unités françaises (« 1j 7h ») dans un gabarit EN/ZH — le badge restait
-            donc à moitié français quelle que soit la langue. I18N.dur lit la langue au
-            rendu, donc le badge suit une bascule FR/EN/ZH sans remonter l'écran. */}
-        <span className="pill mono" style={{ color: "var(--text-dim)" }}>{st.weekKey} · {I18N.t("TOUR_WEEK_ENDS", I18N.dur(st.weekEndsAt - Date.now()))}</span>
-        {!st.score.free_run_used && <span className="pill" style={{ color: "var(--success)" }}>{I18N.t("TOUR_FREE_BADGE")}</span>}
-        {/* État de classement : sans lui, un joueur qui n'a fait que le run gratuit
-            voit son étage et croit qu'il concourt pour la dotation. */}
-        {st.score.runs_paid > 0
-          ? <span className="pill" style={{ color: "var(--success)" }}>✔ {I18N.t("TOUR_RANKED")}</span>
-          : <span className="pill" style={{ color: "var(--gold)" }}>⚠ {I18N.t("TOUR_UNRANKED")}</span>}
+    <div className="design-tower-content">
+      <div className="tower-week" data-ranked={st.score.runs_paid > 0}>
+        <div><b>{I18N.t("TWR_WEEK")}</b><span>{I18N.t("TOUR_WEEK_ENDS", I18N.dur(st.weekEndsAt - Date.now()))}</span></div>
+        <div><b>{I18N.t(st.score.runs_paid > 0 ? "TOUR_RANKED" : "TWR_NOT_RANKED")}</b>
+          <span>{I18N.t(st.tutorial_retry ? "GUIDE_FREE_RETRY" : st.score.free_run_used ? "TWR_RANK_RULE" : "TOUR_FREE_BADGE")}</span></div>
       </div>
-      {st.score.runs_paid > 0 ? null : (
-        <div className="mono" style={{ fontSize: 11, color: "var(--text-dim)", marginBottom: 12, lineHeight: 1.6 }}>
-          {I18N.t("TOUR_UNRANKED_HINT", fmt(TU.nextCost(st, st.score)))}
-        </div>
-      )}
-
-      {/* minmax(0,1fr) : une piste auto prendrait la min-content du bandeau de
-          paliers (~900px, l'overflow-x:auto n'y change rien) et pousserait les
-          deux bandes hors de l'écran en mobile. */}
-      <div style={{ display: "grid", gridTemplateColumns: "minmax(0, 1fr)", gap: 14, marginBottom: 14 }}>
-        <TourMutatorBand mutators={st.mutators} />
-        <TourTierBand score={st.score} verified={g.onchainVerified} />
-      </div>
-
-      {!run ? (
-        <div className="panel oct" style={{ border: "1px solid var(--line)", padding: 24, textAlign: "center", marginBottom: 14 }}>
-          <div className="mono" style={{ fontSize: 13, color: "var(--text-dim)", marginBottom: 14 }}>{I18N.t("TOUR_NO_RUN")}</div>
+      <window.DesignTower score={st.score} run={run}>{!run ? (
+        <div className="tower-departure">
+          <div><strong>{I18N.t("TWR_READY")}</strong><p>{I18N.t(!st.score.free_run_used ? "TWR_FREE_RULE" : "TOUR_NO_RUN")}</p></div>
           <button className="btn btn-fire lg" data-guide="tour-start" onClick={() => setShowStart(true)} disabled={busy}>
-            {!st.score.free_run_used ? I18N.t("TOUR_START_FREE") : <FaText text={I18N.t("TOUR_START_PAID", fmt(TU.nextCost(st, st.score)))} />}
+            {st.tutorial_retry ? I18N.t("GUIDE_FREE_RETRY") : TU.nextCost(st, st.score) === 0 ? I18N.t("TOUR_START_FREE") : <FaText text={I18N.t("TOUR_START_PAID", fmt(TU.nextCost(st, st.score)))} />}
           </button>
           {/* Hors run, AUCUNE rangée de champions (décision fondateur, 24/10/2026) :
               l'emprunt ne sert qu'une fois le run lancé, donc l'écran d'avant-run
@@ -499,7 +494,7 @@ function Tour() {
             <button className="btn ghost sm" onClick={() => setShowAbandon(true)} disabled={busy || autoRunning}>{I18N.t("TOUR_ABANDON")}</button>
           </div>
 
-          <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(96px, 1fr))", gap: 8, marginBottom: 14 }}>
+          <div className="tour-run-roster">
             {view.map(({ beast, hpFrac, dead }) => (
               <TourBeastTile key={beast.id} beast={beast} hpFrac={hpFrac} dead={dead}
                 selIdx={g.selected.indexOf(beast.id)}
@@ -550,14 +545,7 @@ function Tour() {
             </div>
           )}
         </div>
-      )}
-
-      <TourLeaderboard />
-
-      {/* Historique des récompenses de Tour : derrière un bouton (25/10/2026). Le popup de fin
-          de semaine ne revient pas une fois fermé ; sans ça le joueur n'avait aucun moyen de
-          revoir ce qu'il avait touché. Lecture seule, du plus récent au plus ancien. */}
-      <button
+      )}</window.DesignTower><TourMutatorBand mutators={st.mutators}/><TourLeaderboard /><button
         className="btn block"
         style={{ marginTop: 14 }}
         data-fa="tour-hist-open"
@@ -567,9 +555,7 @@ function Tour() {
         {(g.towerPrizesHistory || []).length > 0 && (
           <span className="mono" style={{ opacity: .7 }}> · {g.towerPrizesHistory.length}</span>
         )}
-      </button>
-
-      {histOpen && (() => {
+      </button>{histOpen && (() => {
         const hist = Array.isArray(g.towerPrizesHistory) ? g.towerPrizesHistory : [];
         const total = hist.reduce((s, h) => s + (h.reward || 0), 0);
         return (
@@ -604,13 +590,10 @@ function Tour() {
             </button>
           </Modal>
         );
-      })()}
-
-      {showStart && (
+      })()}{showStart && (
         <TourStartModal state={st} score={st.score} balance={g.liquid + g.locked} busy={busy}
           onConfirm={onStart} onClose={() => setShowStart(false)} />
-      )}
-      {showAbandon && (
+      )}{showAbandon && (
         <Modal onClose={() => setShowAbandon(false)} accent="var(--alert)">
           <div className="h1" style={{ fontSize: 20, textAlign: "center", margin: "4px 0 10px" }}>{I18N.t("TOUR_ABANDON_TITLE")}</div>
           <div className="mono" style={{ fontSize: 12, textAlign: "center", color: "var(--text-dim)", marginBottom: 16 }}>{I18N.t("TOUR_ABANDON_DESC")}</div>
@@ -619,14 +602,11 @@ function Tour() {
             <button className="btn btn-fire block" style={{ flex: 1 }} onClick={onAbandon} disabled={busy}>{I18N.t("TOUR_ABANDON_CONFIRM")}</button>
           </div>
         </Modal>
-      )}
-      {battle && (
-        <AreneBattle events={battle.events} p1Team={battle.p1Team} p2Team={battle.p2Team} won={battle.won}
+      )}{battle && (
+        <AreneBattle mode="tour" events={battle.events} p1Team={battle.p1Team} p2Team={battle.p2Team} won={battle.won}
           opponentName={I18N.t("TOUR_FLOOR", battle.floorFought)} p1Posture={posture} p2Posture="equilibre"
           onClose={() => setBattle(null)} />
-      )}
-      {!battle && result && <TourResultModal result={result} onClose={() => setResult(null)} />}
-      {autoRecap && (
+      )}{!battle && result && <TourResultModal result={result} onClose={() => setResult(null)} />}{autoRecap && (
         <Modal onClose={() => { setAutoRecap(null); refresh(); }} accent="var(--elec)">
           <div className="h1" style={{ fontSize: 22, textAlign: "center", margin: "4px 0 12px" }}>{I18N.t(autoRecap.over ? "TOUR_AUTO_RECAP_TITLE" : "TOUR_AUTO_RECAP_STOPPED")}</div>
           <div className="mono" style={{ fontSize: 14, textAlign: "center", color: "var(--elec)", marginBottom: 12 }}>
@@ -639,15 +619,14 @@ function Tour() {
           )}
           {(autoRecap.silver > 0 || autoRecap.gold > 0) && (
             <div className="mono" style={{ fontSize: 12, textAlign: "center", marginBottom: 8 }}>
-              {autoRecap.silver > 0 && <span style={{ color: "var(--elec)" }}>+{autoRecap.silver} 🎟 </span>}
-              {autoRecap.gold > 0 && <span style={{ color: "var(--gold)" }}>+{autoRecap.gold} 🎟</span>}
+              {autoRecap.silver > 0 && <span style={{ color: "var(--elec)" }}><TicketIcon s={23} /> +{autoRecap.silver} {I18N.t("AR_SILVER")} </span>}
+              {autoRecap.gold > 0 && <span style={{ color: "var(--gold)" }}><TicketIcon kind="gold" s={23} /> +{autoRecap.gold} {I18N.t("AR_GOLD")}</span>}
               {autoRecap.commission > 0 && <span className="mono" style={{ color: "var(--elec)", display: "block", marginTop: 4 }}><FaText text={I18N.t("CHAMP_COMMISSION_GAIN", autoRecap.commission)} /></span>}
             </div>
           )}
           <button className="btn btn-elec block lg" style={{ marginTop: 10 }} onClick={() => { setAutoRecap(null); refresh(); }}>{I18N.t("TOUR_CONTINUE")}</button>
         </Modal>
-      )}
-    </div>
+      )}</div>
   );
 }
 

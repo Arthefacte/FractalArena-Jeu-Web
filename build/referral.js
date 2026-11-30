@@ -1,31 +1,12 @@
 /* Généré par tools/precompile.mjs depuis referral.jsx — NE PAS ÉDITER. */
 (function () {
-/* ============================================================
-   FRACTAL ARENA — Écran « Parrainage » (spec 2026-09-07)
-   Code du joueur + lien à partager, total gagné à vie grâce aux filleuls
-   (FA verrouillés, 5 % des gains nets de leurs combats payants de la Fosse),
-   liste des filleuls (triée serveur), parrain si présent.
-   Atteint depuis Options (hors barre de nav). État LOCAL : rien n'entre dans
-   le blob global — GET /referral/:wallet est relu à chaque ouverture.
-   ============================================================ */
+/* Parrainage : le code et les gains restent fournis par le serveur. */
 const I18N = window.FA_I18N;
 const {
   useFA,
-  SectionHead,
-  fmt
+  fmt,
+  TokenIcon
 } = window;
-const refCell = {
-  background: "var(--bg-panel)",
-  border: "1px solid var(--line)",
-  borderRadius: 10,
-  padding: "12px 14px",
-  fontSize: 13,
-  lineHeight: 1.5
-};
-
-// Bouton « Copier » : écrit dans le presse-papiers, dit « copié ! » 1,5 s.
-// Le presse-papiers peut être refusé (contexte non sécurisé, permission) :
-// on ne bloque rien, le texte reste sélectionnable à la main juste à côté.
 function CopyBtn({
   text
 }) {
@@ -33,16 +14,25 @@ function CopyBtn({
     toast
   } = useFA();
   const [done, setDone] = React.useState(false);
-  return /*#__PURE__*/React.createElement("button", {
-    className: "btn ghost sm",
-    disabled: !text,
-    onClick: () => {
-      if (!text) return;
-      if (navigator.clipboard) navigator.clipboard.writeText(text).catch(() => {});
+  React.useEffect(() => {
+    if (!done) return;
+    const timer = setTimeout(() => setDone(false), 1500);
+    return () => clearTimeout(timer);
+  }, [done]);
+  async function copy() {
+    try {
+      await navigator.clipboard.writeText(text);
       setDone(true);
       toast(I18N.t("REF_COPIED"), "good");
-      setTimeout(() => setDone(false), 1500);
+    } catch {
+      toast(I18N.t("REF_COPY_FAILED"), "bad");
     }
+  }
+  return /*#__PURE__*/React.createElement("button", {
+    type: "button",
+    className: "btn relay-quiet",
+    disabled: !text,
+    onClick: copy
   }, done ? I18N.t("REF_COPIED") : I18N.t("REF_COPY"));
 }
 function Referral() {
@@ -50,174 +40,83 @@ function Referral() {
     g,
     actions
   } = useFA();
-  // null = chargement ; { ok: true, data } ; { ok: false, reason }.
   const [res, setRes] = React.useState(null);
+  const [retry, setRetry] = React.useState(0);
   React.useEffect(() => {
-    // Garde de démontage : la réponse d'un fetch en vol ne doit pas écrire
-    // dans un écran déjà quitté (même pattern `vivant` que Options).
     let vivant = true;
     setRes(null);
     actions.fetchReferral().then(r => {
       if (vivant) setRes(r);
+    }).catch(() => {
+      if (vivant) setRes({
+        ok: false
+      });
     });
     return () => {
       vivant = false;
     };
-  }, [actions, g.wallet]);
-  const data = res && res.ok ? res.data : null;
-  const code = data ? data.code : "";
+  }, [actions, g.wallet, retry]);
+  const data = res?.ok ? res.data : null;
+  const code = data?.code || "";
   const link = code ? window.FA_REFERRAL.referralLink(code) : "";
-  const referees = data && Array.isArray(data.referees) ? data.referees : [];
+  const referees = Array.isArray(data?.referees) ? data.referees : [];
+  const isolated = window.FA_LOCAL_CONNECTED && res?.reason === "403";
   return /*#__PURE__*/React.createElement("div", {
-    className: "container referral-screen",
-    style: {
-      maxWidth: 620,
-      textAlign: "center"
-    }
-  }, /*#__PURE__*/React.createElement(SectionHead, {
-    eyebrow: "◈ " + I18N.t("REF_EYEBROW"),
-    title: I18N.t("REF_TITLE"),
-    sub: I18N.t("REF_HINT")
-  }), res === null && /*#__PURE__*/React.createElement("div", {
-    className: "muted mono",
-    style: {
-      fontSize: 13
-    }
-  }, I18N.t("REF_LOADING")), res && !res.ok && /*#__PURE__*/React.createElement("div", {
-    className: "muted mono",
-    style: {
-      fontSize: 13,
-      color: "var(--alert, #e55)"
-    }
-  }, I18N.t("REF_ERROR")), data && /*#__PURE__*/React.createElement(React.Fragment, null, /*#__PURE__*/React.createElement("div", {
-    style: {
-      ...refCell,
-      marginTop: 4
-    }
+    className: "referral-screen relay-screen"
+  }, /*#__PURE__*/React.createElement("section", {
+    className: "relay-hero",
+    "aria-labelledby": "relay-title"
   }, /*#__PURE__*/React.createElement("div", {
-    className: "mono",
-    style: {
-      fontSize: 12,
-      color: "var(--text-dim)"
-    }
-  }, I18N.t("REF_CODE_LABEL")), /*#__PURE__*/React.createElement("div", {
-    className: "mono",
-    style: {
-      fontSize: 30,
-      fontWeight: 800,
-      letterSpacing: 4,
-      margin: "6px 0 8px",
-      userSelect: "all"
-    }
-  }, code), /*#__PURE__*/React.createElement(CopyBtn, {
-    text: code
-  })), /*#__PURE__*/React.createElement("div", {
-    style: {
-      ...refCell,
-      marginTop: 10
-    }
-  }, /*#__PURE__*/React.createElement("div", {
-    className: "mono",
-    style: {
-      fontSize: 12,
-      color: "var(--text-dim)"
-    }
-  }, I18N.t("REF_LINK_LABEL")), /*#__PURE__*/React.createElement("div", {
-    className: "mono",
-    style: {
-      fontSize: 13,
-      margin: "6px 0 8px",
-      wordBreak: "break-all",
-      userSelect: "all"
-    }
-  }, link), /*#__PURE__*/React.createElement(CopyBtn, {
-    text: link
-  })), /*#__PURE__*/React.createElement("div", {
-    style: {
-      ...refCell,
-      marginTop: 10
-    }
-  }, /*#__PURE__*/React.createElement("div", {
-    className: "mono",
-    style: {
-      fontSize: 12,
-      color: "var(--text-dim)"
-    }
-  }, I18N.t("REF_EARNED")), /*#__PURE__*/React.createElement("div", {
-    style: {
-      fontSize: 22,
-      fontWeight: 800,
-      marginTop: 4
-    }
-  }, /*#__PURE__*/React.createElement("img", {
-    src: "assets/TOKEN.png",
-    alt: "",
-    width: "18",
-    height: "18",
-    style: {
-      verticalAlign: "-3px",
-      marginRight: 6
-    }
-  }), fmt(data.earned_total || 0), " ", /*#__PURE__*/React.createElement("span", {
-    style: {
-      fontSize: 13,
-      opacity: 0.8
-    }
-  }, "\uD83D\uDD12"))), /*#__PURE__*/React.createElement("div", {
-    style: {
-      marginTop: 20,
-      textAlign: "left"
-    }
-  }, /*#__PURE__*/React.createElement("div", {
-    style: {
-      fontWeight: 700,
-      textAlign: "center"
-    }
-  }, I18N.t("REF_REFEREES")), referees.length === 0 ? /*#__PURE__*/React.createElement("div", {
-    className: "muted mono",
-    style: {
-      fontSize: 12,
-      textAlign: "center",
-      marginTop: 6
-    }
-  }, I18N.t("REF_NONE")) : /*#__PURE__*/React.createElement("div", {
-    style: {
-      display: "grid",
-      gap: 6,
-      marginTop: 10
-    }
-  }, referees.map(r => /*#__PURE__*/React.createElement("div", {
-    key: r.wallet,
-    className: "flex between center",
-    style: {
-      ...refCell,
-      gap: 12
-    }
+    className: "relay-hero-main"
   }, /*#__PURE__*/React.createElement("span", {
-    style: {
-      minWidth: 0,
-      overflow: "hidden",
-      textOverflow: "ellipsis",
-      whiteSpace: "nowrap"
+    className: "relay-sigil"
+  }, /*#__PURE__*/React.createElement("img", {
+    src: "assets/nav-icons/citadel/parrainage.webp",
+    alt: ""
+  })), /*#__PURE__*/React.createElement("div", null, /*#__PURE__*/React.createElement("p", {
+    className: "relay-kicker"
+  }, I18N.t("REF_EYEBROW")), /*#__PURE__*/React.createElement("h2", {
+    id: "relay-title"
+  }, I18N.t("REF_TITLE")))), /*#__PURE__*/React.createElement("p", null, I18N.t("REF_HINT"))), !data && /*#__PURE__*/React.createElement("div", {
+    className: "relay-state"
+  }, /*#__PURE__*/React.createElement("p", {
+    role: "status"
+  }, res === null ? I18N.t("REF_LOADING") : isolated ? I18N.t("REF_LOCAL_UNAVAILABLE") : I18N.t("REF_ERROR")), res && !isolated && res.reason !== "auth" && /*#__PURE__*/React.createElement("button", {
+    type: "button",
+    className: "btn relay-quiet",
+    onClick: () => {
+      setRes(null);
+      setRetry(n => n + 1);
     }
-  }, r.name || r.wallet), /*#__PURE__*/React.createElement("span", {
-    className: "mono",
-    style: {
-      flex: "none",
-      fontWeight: 700
-    }
-  }, fmt(r.earned_total || 0), " \uD83D\uDD12"))))), data.referrer && /*#__PURE__*/React.createElement("div", {
-    className: "muted mono",
-    style: {
-      fontSize: 11.5,
-      marginTop: 14,
-      wordBreak: "break-all"
-    }
-  }, I18N.t("REF_REFERRER"), " ", data.referrer)), /*#__PURE__*/React.createElement("button", {
-    className: "btn ghost sm",
-    style: {
-      marginTop: 24
-    },
+  }, I18N.t("WL_H_RETRY"))), data && /*#__PURE__*/React.createElement("div", {
+    className: "relay-data"
+  }, /*#__PURE__*/React.createElement("section", {
+    className: "relay-panel relay-invite"
+  }, /*#__PURE__*/React.createElement("div", {
+    className: "relay-field"
+  }, /*#__PURE__*/React.createElement("h3", null, I18N.t("REF_CODE_LABEL")), /*#__PURE__*/React.createElement("div", {
+    className: "relay-value"
+  }, /*#__PURE__*/React.createElement("code", {
+    className: "relay-code"
+  }, code || "—"), /*#__PURE__*/React.createElement(CopyBtn, {
+    text: code
+  }))), /*#__PURE__*/React.createElement("div", {
+    className: "relay-field"
+  }, /*#__PURE__*/React.createElement("h3", null, I18N.t("REF_LINK_LABEL")), /*#__PURE__*/React.createElement("div", {
+    className: "relay-value"
+  }, /*#__PURE__*/React.createElement("code", null, link || "—"), /*#__PURE__*/React.createElement(CopyBtn, {
+    text: link
+  })))), /*#__PURE__*/React.createElement("section", {
+    className: "relay-panel relay-gains"
+  }, /*#__PURE__*/React.createElement("h3", null, I18N.t("REF_EARNED")), /*#__PURE__*/React.createElement("p", null, /*#__PURE__*/React.createElement(TokenIcon, {
+    s: 25
+  }), " ", /*#__PURE__*/React.createElement("strong", null, fmt(data.earned_total || 0)), " ", /*#__PURE__*/React.createElement("span", null, "FA"))), /*#__PURE__*/React.createElement("section", {
+    className: "relay-panel relay-crew"
+  }, /*#__PURE__*/React.createElement("h3", null, I18N.t("REF_REFEREES"), " ", /*#__PURE__*/React.createElement("span", null, referees.length)), referees.length === 0 ? /*#__PURE__*/React.createElement("p", null, I18N.t("REF_NONE")) : /*#__PURE__*/React.createElement("ul", null, referees.map(r => /*#__PURE__*/React.createElement("li", {
+    key: r.wallet
+  }, /*#__PURE__*/React.createElement("span", null, r.name || r.wallet), /*#__PURE__*/React.createElement("strong", null, fmt(r.earned_total || 0), " FA")))), data.referrer && /*#__PURE__*/React.createElement("p", null, I18N.t("REF_REFERRER"), " ", data.referrer))), /*#__PURE__*/React.createElement("button", {
+    type: "button",
+    className: "btn relay-quiet relay-back",
     onClick: () => actions.setView("options")
   }, I18N.t("REF_BACK")));
 }

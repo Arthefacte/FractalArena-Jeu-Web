@@ -306,7 +306,23 @@
     return s === k ? I.t("FG_EQ_ERR_generic") : s;
   }
 
+  function rankRecipe(beast) {
+    const D=window.FA_DATA, rank=rankKey(beast);
+    if(!beast||!Object.hasOwn(D.PREVIEW_RANK_DONORS,rank))return null;
+    return {rank,next:rankNext(rank),rarity:rarityKey(beast),donors:D.PREVIEW_RANK_DONORS[rank],prices:D.PREVIEW_RANK_PAY[rank]};
+  }
+  function rankCompatible(recipe,beast,keptId) {
+    return !!(recipe&&beast&&beast.id!==keptId&&rankKey(beast)===recipe.rank&&rarityKey(beast)===recipe.rarity);
+  }
+  function rankPayment(g,recipe,method) {
+    const fields={fa:"liquid",silver:"ticketsSilver",gold:"ticketsGold"};
+    if(!recipe||!Object.hasOwn(fields,method)||!Object.hasOwn(recipe.prices,method))return null;
+    const field=fields[method],cost=recipe.prices[method];
+    const balance=(g[field]??0)+(method==="fa"&&window.FA_LOCAL_CONNECTED===true?(g.locked??0):0);
+    return {field,cost,balance,affordable:Number.isFinite(balance)&&balance>=cost};
+  }
   window.FA_FORGE_UI = { rerollDiff, toggleLock, withLockCost, fusionSwap, fusionButtonState, entityPower, fusionKeepWarning, MAX_REROLL_LOCKS, REROLL_LOCK_MULT, LOCKABLE: KEYS,
+    rankRecipe, rankCompatible, rankPayment,
     rankNext, rankFuseCost, rankKey, rarityKey, rankSelToggle, rankFuseState, rankFuseKeptChoices, rankFuseWarning, countTalents,
     FRAGMENT_COSTS, RECYCLE_SHARE, RANK_OF_RARITY,
     equipSelToggle, familyMatch, buybackFor, fuseCostFor, fuseState, relicFuseState, coreFuseState, disenchantState, equipForgeErrText };

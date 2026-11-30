@@ -5,13 +5,11 @@ const fs = require("node:fs");
 const path = require("node:path");
 
 const Q = fs.readFileSync(path.join(__dirname, "..", "quests.jsx"), "utf8");
+const VIEW = fs.readFileSync(path.join(__dirname, "..", "design-progress.jsx"), "utf8");
 
-test("la section du parcours existe et vient en tete", () => {
-  assert.match(Q, /DISC_TITLE/, "titre du parcours absent");
-  const iDisc = Q.indexOf("DISC_TITLE");
-  const iDaily = Q.indexOf("Q_TITLE");
-  assert.ok(iDisc > 0 && iDaily > 0 && iDisc < iDaily,
-    "le parcours doit s'afficher AVANT les quetes du jour : c'est la premiere chose a faire");
+test("le parcours eligible ouvre le volet decouverte en priorite", () => {
+  assert.match(VIEW, /showDisc\?'discovery':'daily'/);
+  assert.match(Q, /showDisc/);
 });
 
 test("les six etapes ont leur libelle, resolu par identifiant", () => {
@@ -23,12 +21,8 @@ test("les six etapes ont leur libelle, resolu par identifiant", () => {
   }
 });
 
-test("la section reutilise les styles des quetes, pas des classes inventees", () => {
-  const i = Q.indexOf("DISC_TITLE");
-  const bloc = Q.slice(i, i + 2500);
-  for (const cls of ["q-list", "q-row", "q-info", "q-name", "q-reward", "q-bar", "q-fill", "q-foot", "q-prog", "q-claim"]) {
-    assert.ok(bloc.includes(cls), `classe ${cls} non reutilisee — le parcours doit ressembler au reste du jeu`);
-  }
+test("les categories partagent la composition du projet Design", () => {
+  for(const cls of ['progress-quest-layout','progress-quest-list','progress-quest-summary','progress-quest-reward','progress-quest-detail']) assert.ok(VIEW.includes(cls),cls);
 });
 
 test("la section disparait quand tout est reclame", () => {
@@ -52,9 +46,8 @@ test("le client n'invente aucune progression", () => {
     "la progression du parcours ne se derive jamais de l'etat client");
 });
 
-test("le bouton est desactive tant que l'etape n'est pas accomplie", () => {
-  const i = Q.indexOf("DISC_CLAIM");
-  assert.ok(i > 0, "bouton de reclamation absent");
-  const bloc = Q.slice(Math.max(0, i - 1500), i + 800);
-  assert.match(bloc, /disabled/, "sans cela le joueur clique et recoit un refus serveur incomprehensible");
+test("la reclamation exige la reponse serveur et respecte la requete en cours", () => {
+  assert.match(VIEW,/const busy=\(discovery\?claimingDisc:claiming\)===q.id/);
+  assert.match(VIEW,/:q.done\?<button[^\n]+disabled=\{preview\|\|busy\}/);
+  assert.match(VIEW,/discovery\?onClaimDisc\(q.id\):onClaim\(q.id\)/);
 });

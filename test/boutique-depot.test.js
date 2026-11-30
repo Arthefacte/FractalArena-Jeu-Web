@@ -24,6 +24,7 @@ for (const file of ["screens.jsx", "build/screens.js"]) {
   test(`${file} : le bouton de depot ouvre le Wallet via la navigation existante`, () => {
     const destinations = [];
     const context = {
+      window: {},
       React: { createElement: (type, props, ...children) => ({ type, props, children }) },
       useFA: () => ({ g: {}, actions: { setView: (view) => destinations.push(view) } }),
       useState: (initial) => [initial, () => {}],

@@ -671,6 +671,7 @@ function Emblem3D(props) {
             rim.color.setHSL(0.092 + (0.511 - 0.092) * tri, 1, 0.62);
           }
           renderer.render(scene, camera);
+          if (group?.children.length && canvas.dataset.emblemPainted !== "true") canvas.dataset.emblemPainted = "true";
         };
         render();
 
@@ -689,6 +690,7 @@ function Emblem3D(props) {
       }
     })();
     return () => {
+      delete canvas.dataset.emblemPainted;
       disposed = true;
       cancelAnimationFrame(raf);
       disposeThreeScene({

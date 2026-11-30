@@ -37,10 +37,9 @@ test("le prechargement reste disponible, mais differe", () => {
   assert.match(models, /requestIdleCallback/);
 });
 
-test("les ecrans qui montrent des reliques declenchent le prechargement", () => {
-  for (const f of ["market.jsx", "screens.jsx"]) {
-    assert.match(lire(f), /preloadWhenIdle/, `${f} n'amorce pas les modeles de reliques`);
-  }
+test("equipment grids use WebP; only an opened 3D viewer loads a model", () => {
+  for (const f of ["market.jsx", "screens.jsx"]) assert.doesNotMatch(lire(f), /preloadWhenIdle\s*\(/);
+  for (const kind of ["RELIC", "CORE"]) assert.ok(lire("components.jsx").includes("FA_"+kind+"_ASSETS?.thumb(type) ||"));
 });
 
 // Garde-fou chiffré : ce qui part au boot doit rester borné. Sans seuil, la dette

@@ -1,0 +1,462 @@
+/* Entrée du jeu — prolongement de l'arène, 18 novembre 2026.
+   Styles limités à cet écran ; les titres utilisent Arthefacte Metal via
+   arthefacte-typography.css, les contrôles restent en police de lecture. */
+/* À 320 px, réserver aussi la place de la barre de défilement Windows. */
+body.new-interface:has(.entry-screen) { min-width: 0; }
+.entry-screen {
+  --entry-paper: #f3eee4;
+  --entry-muted: #b4c0bf;
+  --entry-copper: #d4a978;
+  --entry-cyan: #8ed0d5;
+  position: relative;
+  z-index: 1;
+  isolation: isolate;
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+  min-height: 100svh;
+  padding: max(24px, env(safe-area-inset-top)) 48px max(18px, env(safe-area-inset-bottom));
+  background: #080f12;
+  color: var(--entry-paper);
+  font-family: Plex, 'FA CJK UI', 'Microsoft YaHei', 'Segoe UI', sans-serif;
+  font-size: 15px;
+  line-height: 1.65;
+}
+
+.entry-screen .entry-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background-image:
+    linear-gradient(90deg, rgba(6, 14, 17, .77), rgba(6, 14, 17, .26) 52%, rgba(6, 14, 17, .7)),
+    linear-gradient(180deg, rgba(6, 14, 17, .45), rgba(6, 14, 17, .12) 42%, #080f12 100%),
+    url('assets/opening-design-20261101/arena-awakening.webp');
+  background-size: cover;
+  background-position: center;
+}
+
+.entry-screen .entry-header,
+.entry-screen .entry-layout,
+.entry-screen .entry-footer {
+  width: 100%;
+  max-width: 1320px;
+  margin-inline: auto;
+}
+
+.entry-screen .entry-header {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 24px;
+  min-height: 54px;
+}
+
+.entry-screen .entry-languages {
+  flex: 0 0 auto;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 3px;
+  border: 1px solid rgba(162, 187, 183, .19);
+  background: rgba(8, 15, 18, .6);
+}
+
+.entry-screen .entry-languages button {
+  min-height: 44px;
+  min-width: 44px;
+  padding: 8px 13px;
+  border: 1px solid transparent;
+  background: transparent;
+  color: #b4c0bf;
+  font-family: inherit;
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 1.4;
+  letter-spacing: 0;
+  transition: color .15s ease, background .15s ease, border-color .15s ease;
+}
+
+.entry-screen .entry-languages button[aria-pressed="true"],
+.entry-screen .entry-languages button.on {
+  background: rgba(142, 208, 213, .1);
+  border-color: rgba(142, 208, 213, .25);
+  color: #e5f4f1;
+}
+
+.entry-screen .entry-languages button:hover { color: #fff; background: rgba(142, 208, 213, .08); }
+
+.entry-screen .entry-layout {
+  flex: 1;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 440px;
+  align-items: center;
+  gap: clamp(48px, 7vw, 120px);
+  padding-block: 64px;
+}
+
+.entry-screen .entry-hero { min-width: 0; padding-block: 30px; }
+
+.entry-screen .entry-eyebrow {
+  display: block;
+  margin: 0 0 20px;
+  color: var(--entry-copper);
+  font-size: 11px;
+  font-weight: 600;
+  line-height: 1.6;
+  letter-spacing: .18em;
+  text-transform: uppercase;
+}
+
+.entry-screen .entry-title {
+  margin: 0;
+  font-size: clamp(56px, 6.7vw, 94px);
+  font-weight: 400;
+  line-height: 1.2;
+  letter-spacing: .015em;
+  color: var(--entry-paper);
+}
+
+.entry-screen .entry-title > span { display: block; }
+
+.entry-screen .entry-manifesto {
+  max-width: 390px;
+  margin: 26px 0 0;
+  color: #d5ded9;
+  font-size: clamp(17px, 1.7vw, 22px);
+  line-height: 1.65;
+  text-wrap: balance;
+}
+
+
+.entry-screen .entry-panel {
+  position: relative;
+  min-width: 0;
+  padding: 34px;
+  border: 1px solid rgba(164, 191, 184, .24);
+  background: linear-gradient(140deg, rgba(25, 38, 41, .97), rgba(10, 19, 22, .97));
+  box-shadow: 0 24px 70px rgba(0, 0, 0, .24);
+}
+
+.entry-screen .entry-panel::before {
+  content: '';
+  position: absolute;
+  top: -1px;
+  left: 34px;
+  width: 64px;
+  height: 2px;
+  background: var(--entry-copper);
+}
+
+.entry-screen .entry-panel-heading .entry-eyebrow { margin-bottom: 9px; font-size: 10px; }
+
+.entry-screen .entry-panel-title {
+  margin: 0;
+  font-size: 30px;
+  font-weight: 400;
+  line-height: 1.45;
+  letter-spacing: 0;
+  text-wrap: balance;
+}
+
+/* Le glyphe original est conservé, mais les apostrophes restent discrètes
+   près du haut des capitales, sans agrandir la hauteur de la ligne. */
+.entry-screen .entry-panel-title .entry-apostrophe {
+  display: inline-block;
+  font-size: .48em;
+  inline-size: .35em;
+  line-height: 1;
+  vertical-align: .42em;
+  margin-inline: .04em;
+  text-align: center;
+  font-kerning: none;
+  text-shadow: 0 0 2px #ffe5b970, 0 0 4px #73d9e54d;
+}
+/* Dégager la seconde apostrophe de la traverse du T, à taille identique. */
+.entry-screen .entry-panel-title .entry-apostrophe:nth-of-type(2) {
+  margin-inline-start: .22em;
+}
+
+.entry-screen .entry-description {
+  margin: 16px 0 24px;
+  color: #c3cdca;
+  font-size: 15px;
+  line-height: 1.7;
+  overflow-wrap: anywhere;
+}
+
+.entry-screen .entry-panel .btn {
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 12px;
+  min-height: 54px;
+  width: 100%;
+  padding: 13px 17px;
+  clip-path: none;
+  border: 1px solid #506263;
+  border-radius: 2px;
+  background: rgba(27, 46, 49, .6);
+  color: #e2eeeb;
+  font-family: Plex, 'FA CJK UI', 'Microsoft YaHei', 'Segoe UI', sans-serif;
+  font-size: 15px;
+  font-weight: 600;
+  line-height: 1.5;
+  letter-spacing: 0;
+  text-align: left;
+  text-transform: none;
+  white-space: normal;
+  box-shadow: none;
+  transition: background .16s ease, border-color .16s ease, color .16s ease;
+}
+
+.entry-screen .entry-panel .btn:hover {
+  background: #243c3f;
+  border-color: var(--entry-cyan);
+  box-shadow: none;
+  transform: none;
+}
+
+.entry-screen .entry-panel .btn:active { transform: none; background: #182c30; }
+.entry-screen .entry-panel .btn > span { min-width: 0; overflow-wrap: anywhere; }
+.entry-screen .entry-panel .btn svg { flex: 0 0 20px; width: 20px; height: 20px; }
+.entry-screen .entry-panel .btn .entry-arrow { flex-basis: 18px; width: 18px; height: 18px; margin-left: auto; }
+
+.entry-screen .entry-create .btn {
+  min-height: 58px;
+  padding-inline: 20px;
+  background: #d4a978;
+  border-color: #e2b986;
+  color: #182024;
+  font-size: 16px;
+  box-shadow: inset 0 1px 0 rgba(255, 244, 217, .28);
+}
+
+.entry-screen .entry-create .btn:hover { background: #e6be8c; border-color: #f0d1a8; }
+.entry-screen .entry-create .btn:active { background: #c89a68; }
+
+.entry-screen .entry-panel .btn:disabled {
+  cursor: wait;
+  opacity: .6;
+  filter: none;
+  pointer-events: none;
+  transform: none;
+}
+
+.entry-screen .entry-gift {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  margin: 13px 0 0;
+  color: #d7c7ab;
+  font-size: 12px;
+  line-height: 1.65;
+}
+
+.entry-screen .entry-gift svg { flex: 0 0 15px; width: 15px; height: 15px; margin-top: 2px; color: var(--entry-copper); }
+
+.entry-screen .entry-divider {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin: 28px 0 20px;
+  color: #a6b6b4;
+  font-size: 12px;
+  line-height: 1.5;
+}
+
+.entry-screen .entry-divider::after { content: ''; flex: 1; height: 1px; background: rgba(160, 188, 181, .2); }
+
+.entry-screen .entry-help {
+  margin: 9px 0 0;
+  color: var(--entry-muted);
+  font-size: 13px;
+  line-height: 1.65;
+  overflow-wrap: anywhere;
+}
+
+.entry-screen .entry-install {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  margin-top: 1px;
+  padding: 8px 0;
+  border: 0;
+  background: transparent;
+  color: var(--entry-cyan);
+  font-family: inherit;
+  font-size: 12px;
+  line-height: 1.6;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+
+.entry-screen .entry-install:hover { color: #e0f8f5; }
+
+.entry-screen .entry-wallet-help {
+  margin-top: 16px;
+  padding: 14px 16px;
+  border: 1px solid rgba(212, 169, 120, .32);
+  background: rgba(212, 169, 120, .06);
+  color: #ded7cb;
+  font-family: inherit;
+  font-size: 13px;
+  line-height: 1.65;
+  text-align: left;
+}
+
+.entry-screen .entry-wallet-help .btn { margin-top: 12px; font-size: 13px; min-height: 46px; }
+.entry-screen .entry-wallet-help .entry-help { font-size: 12px; }
+.entry-screen .entry-wallet-help .entry-install { font-size: 13px; }
+
+.entry-screen .entry-recovery { margin-top: 14px; }
+.entry-screen .entry-recovery .btn { min-height: 48px; background: transparent; border-color: rgba(160, 188, 181, .28); font-size: 14px; }
+.entry-screen .entry-recovery .btn:hover { background: rgba(142, 208, 213, .06); border-color: var(--entry-cyan); color: #e2eeeb; }
+.entry-screen .entry-recovery .entry-help { color: #a8b7b5; font-size: 12px; }
+
+.entry-screen .entry-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 16px 28px;
+  padding-top: 12px;
+  border-top: 1px solid rgba(162, 187, 183, .15);
+  color: #a2b0ad;
+  font-size: 10px;
+  line-height: 1.6;
+  letter-spacing: .1em;
+}
+
+.entry-screen .entry-footer .legal-links {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  flex-wrap: wrap;
+  gap: 4px 22px;
+  margin: 0;
+  font-family: inherit;
+  font-size: 12px;
+  letter-spacing: 0;
+}
+
+.entry-screen .entry-footer .legal-links a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  color: #b7c3bf;
+  opacity: 1;
+  text-decoration: none;
+}
+
+.entry-screen .entry-footer .legal-links a:hover { color: #f3eee4; text-decoration: underline; text-underline-offset: 4px; }
+.entry-screen :is(button, a, input):focus-visible { outline: 2px solid var(--entry-cyan); outline-offset: 4px; }
+
+@media (max-width: 1080px) {
+  .entry-screen { padding-inline: 32px; }
+  .entry-screen .entry-layout { display: flex; flex-direction: column; gap: 30px; padding-block: 36px 40px; }
+  .entry-screen .entry-hero { padding: 0; text-align: center; }
+  .entry-screen .entry-hero .entry-eyebrow { margin-bottom: 12px; }
+  .entry-screen .entry-title { display: flex; flex-wrap: wrap; justify-content: center; gap: 0 .22em; font-size: clamp(36px, 7.2vw, 66px); line-height: 1.25; }
+  .entry-screen .entry-manifesto { max-width: 480px; margin: 13px auto 0; font-size: 17px; }
+  .entry-screen .entry-panel { width: 100%; max-width: 460px; padding: 28px 32px; }
+  .entry-screen .entry-panel-title { font-size: 30px; }
+  .entry-screen .entry-description { margin: 12px 0 21px; }
+  .entry-screen .entry-divider { margin: 23px 0 17px; }
+  .entry-screen .entry-footer { justify-content: center; text-align: center; gap: 6px 24px; }
+  .entry-screen .entry-footer .legal-links { justify-content: center; }
+}
+
+@media (max-width: 600px) {
+  .entry-screen { padding: max(16px, env(safe-area-inset-top)) 18px max(14px, env(safe-area-inset-bottom)); }
+  .entry-screen .entry-backdrop {
+    background-image:
+      linear-gradient(180deg, rgba(6, 14, 17, .38), rgba(6, 14, 17, .2) 23%, rgba(6, 14, 17, .84) 65%, #080f12),
+      url('assets/opening-design-20261101/arena-awakening-mobile.webp');
+    background-position: center top;
+  }
+  .entry-screen .entry-header { min-height: 46px; gap: 12px; }
+  .entry-screen .entry-languages { padding: 2px; gap: 1px; }
+  .entry-screen .entry-languages button { padding-inline: 10px; font-size: 12px; }
+  .entry-screen .entry-layout { gap: 25px; padding-block: 29px 30px; }
+  .entry-screen .entry-hero .entry-eyebrow { font-size: 10px; letter-spacing: .15em; margin-bottom: 10px; }
+  .entry-screen .entry-title { font-size: clamp(32px, 8.2vw, 44px); gap: 0 .22em; }
+  .entry-screen .entry-manifesto { max-width: 300px; margin-top: 12px; font-size: 15px; line-height: 1.6; }
+  .entry-screen .entry-panel { padding: 25px 22px; }
+  .entry-screen .entry-panel::before { left: 22px; }
+  .entry-screen .entry-panel-title { font-size: clamp(24px, 6.6vw, 30px); }
+  .entry-screen .entry-panel-heading .entry-eyebrow { margin-bottom: 7px; }
+  .entry-screen .entry-description { font-size: 14px; line-height: 1.65; margin-bottom: 20px; }
+  .entry-screen .entry-panel .entry-create .btn { min-height: 56px; padding-inline: 16px; font-size: 15px; }
+  .entry-screen .entry-panel .btn { padding-inline: 14px; gap: 10px; font-size: 14px; }
+  .entry-screen .entry-gift { font-size: 11px; }
+  .entry-screen .entry-footer { padding-top: 16px; }
+  .entry-screen .entry-footer .legal-links { gap: 0 15px; font-size: 11px; }
+}
+
+@media (max-width: 360px) {
+  .entry-screen { padding-inline: 14px; }
+  .entry-screen .entry-panel { padding-inline: 18px; }
+  .entry-screen .entry-panel::before { left: 18px; }
+  .entry-screen .entry-languages button { padding-inline: 8px; }
+  .entry-screen .entry-title { font-size: 30px; }
+  .entry-screen .entry-footer .legal-links { gap: 0 12px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .entry-screen *, .entry-screen *::before, .entry-screen *::after { animation: none !important; transition: none !important; }
+}
+
+/* Portes de la Citadelle : relief sur le cadre, sans alourdir le fond. */
+.entry-screen .entry-panel {border-color:#647d7b;border-inline-start-color:#a97952;border-radius:3px 18px 3px 18px;background:radial-gradient(ellipse at 4% 0%,#8e58332d,transparent 48%),linear-gradient(140deg,#1a2a2f,#0e1c22 82%);box-shadow:0 25px 70px #02070aa8,inset 0 0 0 3px #0a131b75;}
+.entry-screen .entry-panel::after {position:absolute;inset:8px 8px auto auto;width:22px;height:22px;border-top:1px solid #d9b891a0;border-right:1px solid #d9b891a0;border-radius:0 11px 0 0;content:"";pointer-events:none;}
+.entry-screen .entry-manifesto {max-width:34ch;color:#f0e5d2;font-size:clamp(16px,1.8vw,23px);font-weight:500;line-height:1.5;text-shadow:0 2px 8px #000;}
+.entry-screen .entry-create .btn {background:linear-gradient(115deg,#f2ca9e,#cf925f);border-radius:3px 9px;box-shadow:inset 0 1px #ffe8c5,0 5px 15px #0005;}
+.entry-screen .entry-gift {align-items:center;gap:10px;padding:8px 10px;border:1px solid #52676a;border-radius:3px 8px;background:linear-gradient(115deg,#2e2c28,#15262d);}
+.entry-screen .entry-gift>svg {flex:0 0 19px;width:19px;height:19px;margin:0;}
+.entry-screen .entry-gift>div>span {display:block;color:#efcba5;font-size:10px;text-transform:uppercase;font-weight:700;letter-spacing:.09em;}
+.entry-screen .entry-gift ul {display:flex;flex-wrap:wrap;column-gap:13px;row-gap:2px;list-style:none;padding:0;margin:0;color:#d5e3e3;}
+.entry-screen .entry-gift li {font-size:12px;} .entry-screen .entry-gift li strong{color:#fff0d9;}
+.entry-screen .entry-recovery .btn {border-radius:3px 8px;background:#152b31;border-color:#56777b;}
+.entry-screen .entry-recovery .entry-action-icon {color:#a9e5e8;}
+@media(max-width:1080px){.entry-screen .entry-layout{gap:20px;}}
+@media(max-width:600px){.entry-screen .entry-layout{gap:17px;padding-top:22px;}.entry-screen .entry-manifesto{font-size:15px;}.entry-screen .entry-panel{padding-block:20px;}.entry-screen .entry-divider{margin-block:15px 10px;}.entry-screen .entry-description{margin-bottom:14px;}}
+
+/* Insigne de l’arène : typographie lisible, gravure et alliage bronze/cyan. */
+.entry-screen .entry-insignia {--insignia-edge:#a48162;position:relative;isolation:isolate;display:grid;grid-template-columns:62px minmax(0,1fr);align-items:center;gap:13px;width:fit-content;max-width:100%;margin:20px 0 0;padding:10px 28px 11px 13px;background:linear-gradient(100deg,#ba8f67,#507c81 66%,#415b63);clip-path:polygon(0 0,calc(100% - 13px) 0,100% 13px,100% 100%,13px 100%,0 calc(100% - 13px));text-align:left;}
+.entry-screen .entry-insignia::before {content:"";position:absolute;inset:1px;z-index:-1;clip-path:inherit;background:repeating-linear-gradient(125deg,#a9ccd009 0 1px,transparent 1px 6px),linear-gradient(106deg,#2f2927 0%,#131f26 50%,#14272e 100%);}
+.entry-screen .entry-insignia::after {content:"";position:absolute;inset:auto 14px 0 auto;width:49px;height:2px;background:#a4dde0;box-shadow:0 0 9px #94d9db;pointer-events:none;}
+.entry-screen .entry-insignia-mark {display:grid;place-items:center;align-self:stretch;padding-inline-end:12px;border-inline-end:1px solid #94725475;color:#eabd96;}
+.entry-screen .entry-insignia-mark img {display:block;width:48px;height:48px;object-fit:contain;filter:drop-shadow(0 2px 4px #070d11) drop-shadow(0 0 7px #d2804538);}
+.entry-screen .entry-insignia .entry-manifesto {display:block;margin:0;max-width:none;text-shadow:none;line-height:1.24;text-wrap:initial;}
+.entry-screen .entry-manifesto span {display:block;color:#e0dfd6;font-size:clamp(11px,1.25vw,14px);font-weight:600;line-height:1.35;}
+.entry-screen .entry-manifesto strong {display:block;margin-top:2px;color:#ffddae;font:700 clamp(19px,2.35vw,32px)/1.05 Rajdhani,Plex,"FA CJK UI",sans-serif;letter-spacing:.055em;text-transform:uppercase;}
+@media(max-width:1080px){.entry-screen .entry-insignia{margin:12px auto 0;}}
+@media(max-width:600px){.entry-screen .entry-insignia{grid-template-columns:49px minmax(0,1fr);gap:9px;padding:8px 14px 8px 9px;}.entry-screen .entry-insignia-mark{padding-inline-end:7px;}.entry-screen .entry-insignia-mark img{width:42px;height:42px;}}
+
+.entry-screen .entry-languages {border-radius:5px 11px;background:#101b23e0;border-color:#77909370;box-shadow:0 3px 12px #0006;}
+.entry-screen .entry-languages button {border-radius:3px 7px;}
+.entry-screen .entry-languages button[aria-pressed="true"] {box-shadow:inset 0 -2px #9cdade75;}
+
+/* Sauvegarde initiale : le coffre et ses garde-fous sont propres à cette fenêtre. */
+body .modal.acc-backup-vault {width:min(560px,calc(100vw - 24px));max-width:100%;max-height:calc(100dvh - 24px);overflow:auto;padding:0;border:1px solid #997d61;border-radius:5px 15px;background:#10212a;color:#edf0ef;box-shadow:0 24px 90px #040a0de0;}
+.acc-backup-hero {position:relative;display:grid;align-content:end;gap:5px;min-height:124px;padding:15px clamp(14px,4vw,25px);border-bottom:1px solid #897159;background:linear-gradient(90deg,#121b26eb,#14232c86),linear-gradient(0deg,#10212a,transparent),url("assets/backgrounds/wallet-desktop.avif") center 48%/cover;}
+.acc-backup-hero::after {content:"";position:absolute;bottom:-1px;left:0;width:78px;height:2px;background:#eabc90;}
+.acc-backup-hero>span {color:#efc8a0;font:700 11px/1.3 Plex,sans-serif;letter-spacing:.14em;text-transform:uppercase;}
+.acc-backup-hero h2 {margin:0;color:#fff1dd;font:700 clamp(27px,6vw,37px)/1.06 Rajdhani,Plex,"FA CJK UI",sans-serif;}
+.acc-backup-body {display:grid;gap:10px;padding:clamp(13px,3vw,21px) clamp(14px,4vw,25px);}
+.acc-backup-body p {margin:0;font-size:13px;line-height:1.45;}
+.acc-backup-intro {color:#dde6e6;}
+.acc-backup-code {min-width:0;display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:6px 10px;border:1px solid #748387;border-left:2px solid #deac7f;border-radius:4px 9px;background:linear-gradient(112deg,#2a2a2b,#122a33);padding:9px 10px;}
+.acc-backup-label,.acc-backup-code p,.acc-copy-status {grid-column:1/-1;}
+.acc-backup-label {color:#ffd6ae;font-size:11px;letter-spacing:.07em;text-transform:uppercase;font-weight:700;}
+.acc-backup-code code {min-width:0;font:600 clamp(13px,3vw,16px)/1.5 Plex,monospace;letter-spacing:.02em;color:#f8efd9;overflow-wrap:anywhere;user-select:all;}
+.acc-backup-code .acc-backup-copy {display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:44px;padding-inline:10px;background:#132c36;color:#c2f4f5;border:1px solid #6c999e;border-radius:4px 7px;}
+.acc-backup-code p {color:#c7d3d5;font-size:12px;}.acc-copy-status {color:#b7eee0;font-size:12px;}.acc-copy-status:empty {display:none;}
+.acc-backup-warning {padding:8px 10px;border-left:2px solid #ebaf84;background:#35272b;color:#fbe1d0;}
+.acc-backup-confirm {display:flex;align-items:center;gap:9px;min-height:44px;padding:7px 9px;border:1px solid #536c73;border-radius:4px 7px;background:#192f38;cursor:pointer;font-size:13px;}
+.acc-backup-confirm input {width:18px;height:18px;margin:0;accent-color:#96dbd9;flex:none;}
+.acc-backup-body .acc-backup-enter {display:flex;align-items:center;justify-content:center;gap:8px;min-height:46px;border:1px solid #f2cba1;border-radius:4px 8px;background:linear-gradient(114deg,#f3c79a,#d58d5e);color:#221d17;}
+.acc-backup-body .acc-backup-enter:disabled {background:#1a2830;border-color:#4b6068;color:#9badb4;opacity:1;}
+.acc-backup-vault :is(button,input):focus-visible {outline:2px solid #c1ffff;outline-offset:2px;}
+@media(max-width:420px){.acc-backup-code {grid-template-columns:minmax(0,1fr);}.acc-backup-code .acc-backup-copy {grid-column:1/-1;justify-self:start;}.acc-backup-hero{min-height:95px;}}

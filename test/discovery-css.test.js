@@ -8,12 +8,12 @@ const fs = require("node:fs");
 const path = require("node:path");
 
 const read = (f) => fs.readFileSync(path.join(__dirname, "..", f), "utf8");
-const CSS = read("styles.css");
+const CSS = [...read("index.html").matchAll(/href="([^"]+\.css)(?:\?[^"]*)?"/g)].map(([,file]) => file).filter(file => !/^https?:/.test(file)).map(read).join("\n");
 
 // Bloc du parcours dans chaque fichier : on ne valide que ce que ce lot a ajoute,
 // pas tout le depot.
 const ZONES = [
-  { f: "quests.jsx", from: "DISC_TITLE", len: 2500 },
+  { f: "design-progress.jsx", from: "function DesignQuests", len: 5200 },
   { f: "account.jsx", from: "DISC_CRYPTO_TITLE", len: 2500 },
 ];
 

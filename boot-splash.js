@@ -10,6 +10,7 @@
 
    Externalisé d'index.html pour que la CSP puisse refuser les scripts en ligne. */
 (function () {
+  if (typeof window !== "undefined" && (window.FA_LOCAL_PREVIEW || window.NewOpening)) { document.getElementById("boot")?.remove(); return; }
   // Ce fichier est aussi évalué hors navigateur (test/cine-startup.test.js le
   // charge dans un contexte Node sans `window`) : l'état de préparation s'écrit
   // donc sur le global disponible, jamais sur `window` en dur.

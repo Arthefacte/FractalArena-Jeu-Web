@@ -93,18 +93,25 @@ function storageLocal() {
 // `gain` : ce qui vient d'entrer dans ce pool, à annoncer une fois. La rangée
 // s'allume et le montant s'affiche — sinon un don part sans que rien ne bouge à
 // l'écran, et « Offrir » redevient un bouton qui ne produit rien de visible.
-function TickerRow({ kind, icon, label, total, threshold, sub, subExtra, gain, rachat, potLigne }) {
+function poolFmt(n) {
+  const lang = window.FA_I18N.getLang();
+  return Math.round(n || 0).toLocaleString(lang === "FR" ? "fr-FR" : lang === "ZH" ? "zh-CN" : "en-US");
+}
+function PoolMark({ type }) {
+  return <img src={"assets/pool-icons/" + type + ".webp?v=551"} alt="" width="32" height="32" decoding="async" draggable="false" />;
+}
+function TickerRow({ kind, icon, label, total, threshold, sub, subExtra, gain, rachat, potLigne, pool }) {
   const frac = buybackFraction(total, threshold);
   return (
-    <div className={"bb-row " + kind + (gain ? " bb-gain" : "") + (rachat ? " bb-rachat" : "")}>
+    <div data-pool={pool} className={"bb-row " + kind + (gain ? " bb-gain" : "") + (rachat ? " bb-rachat" : "")}>
       <div className="bb-line">
-        <span className="bb-icon">{icon}</span>
+        <span className="bb-icon" aria-hidden="true">{pool ? <PoolMark type={pool} /> : icon}</span>
         <span className="bb-label">{label}</span>
         <div className="bb-bar"><i style={{ width: (frac * 100) + "%" }} /></div>
         {/* Hors de .bb-bar : celle-ci a `overflow: hidden` pour arrondir son
             remplissage, le montant y serait rogné. */}
         {gain > 0 && <span className="bb-delta">+{bbFmt(gain)}</span>}
-        <span className="bb-nums">{bbFmt(total)} / {bbFmt(threshold)}</span>
+        <span className="bb-nums"><strong>{poolFmt(total)}</strong> <span>/ {poolFmt(threshold)} FA</span></span>
       </div>
       {sub && (
         <div className="bb-sub">
@@ -279,22 +286,23 @@ function RangeeBurn({ burn, split }) {
     <React.Fragment>
     <div
       key={"g" + gain.n + ":c" + ceremonie}
+      data-pool="burn"
       className={"bb-row burn" + (gain.montant > 0 ? " bb-gain" : "") + (ceremonie > 0 ? " bb-rachat" : "")}
     >
       <div className="bb-line">
-        <span className="bb-icon">🔥</span>
+        <span className="bb-icon" aria-hidden="true"><PoolMark type="burn" /></span>
         <span className="bb-label">{I.t("BURN_POOL_LABEL")}</span>
         <div className="bb-bar"><i style={{ width: (frac * 100) + "%" }} /></div>
         {gain.montant > 0 && <span className="bb-delta">+{bbFmt(gain.montant)}</span>}
-        <span className="bb-nums">{bbFmt(burn.owed)} / {bbFmt(burn.ceremony_threshold)}</span>
+        <span className="bb-nums"><strong>{poolFmt(burn.owed)}</strong> <span>/ {poolFmt(burn.ceremony_threshold)} FA</span></span>
       </div>
       <div className="bb-sub">
         <button className="bb-dex-btn" onClick={() => setVoirBurns(true)}>
-          <FaText text={I.t("BURN_ROW", bbFmt(burn.total_burned))} s={10} />
+          <FaText text={I.t("BURN_ROW", poolFmt(burn.total_burned))} s={10} />
         </button>
         {" "}
         <FaText text={"· " + (partTxt
-          ? I.t("BURN_SUB", partTxt, rateTxt, bbFmt(burn.next_halving_at_burned))
+          ? I.t("BURN_SUB", partTxt, rateTxt, poolFmt(burn.next_halving_at_burned))
           : I.t("BURN_SUB_NOPART", rateTxt, bbFmt(burn.next_halving_at_burned)))} s={10} />
         {" "}
         {/* UniScan, pas fractal.unisat.io : la page wallet d'UniSat affiche un panneau
@@ -480,7 +488,7 @@ function BuybackTicker() {
       // sans clé), et le bandeau n'affiche rien tant qu'elle n'a pas répondu.
       const [rb, dx, br, ph] = await Promise.all([
         fetch(API_URL + "/buyback/status").then((r) => r.json()).catch(() => null),
-        fetch(API_URL + "/dex/status").then((r) => (r.ok ? r.json() : null)).catch(() => null),
+        window.FA_LOCAL_CONNECTED ? Promise.resolve(null) : fetch(API_URL + "/dex/status").then((r) => (r.ok ? r.json() : null)).catch(() => null),
         fetch(API_URL + "/burn/status").then((r) => (r.ok ? r.json() : null)).catch(() => null),
         fetch(API_URL + "/pot/history?instance=human&limit=50").then((r) => (r.ok ? r.json() : null)).catch(() => null),
       ]);
@@ -565,13 +573,19 @@ function BuybackTicker() {
   // (retour user 22/10). Sur sa propre ligne, il flottait entre deux jauges.
   const dexCount = (dex && dex.buyback_totals && dex.buyback_totals.count) || 0;
   return (
-    <div className="bb-ticker" title={I.t("BB_TICK_TITLE")}>
+    <section className="bb-ticker pool-console" aria-label={I.t("DS_MENU_POOLS")}>
+      <header className="pool-console-head">
+        <h2>{I.t("DS_MENU_POOLS")}</h2>
+        {window.FA_LOCAL_CONNECTED && <span className="pool-console-local">{I.t("BB_LOCAL_DATA")}</span>}
+      </header>
+      <div className="pool-console-grid">
       {rows.map((p, i) => (
         <TickerRow
           key={p.tier + ":" + (gains.par[p.tier] ? gains.n : 0) + ":" + (rachat.tiers[p.tier] ? rachat.n : 0)}
           gain={gains.par[p.tier] || 0}
           rachat={rachat.tiers[p.tier] || 0}
           kind="buy"
+          pool={p.tier}
           icon=""
           label={labelPool(I, p.tier)}
           total={p.total}
@@ -590,11 +604,11 @@ function BuybackTicker() {
               <PotLigne etat={pot} s={10} sansLibelle />
               {/* Le bouton des paiements vit SOUS la ligne du joueur : il ne remplace aucun
                   libellé, il ouvre la preuve. Rien tant qu'aucune part n'est payée. */}
-              {paiements && paiements.paid_count > 0 && (
+              {paiements && (paiements.paid_count > 0 || window.FA_LOCAL_CONNECTED) && (
                 <React.Fragment>
                   {" "}
                   <button className="bb-dex-btn" onClick={() => setVoirPaiements(true)}>
-                    {I.t("POT_PAY_BTN", paiements.paid_count)}
+                    {paiements.paid_count > 0 ? I.t("POT_PAY_BTN", paiements.paid_count) : I.t("POT_PAY_HISTORY") }
                   </button>
                 </React.Fragment>
               )}
@@ -603,17 +617,18 @@ function BuybackTicker() {
         />
       ))}
       <RangeeBurn burn={burn} split={bb.split} />
+      </div>
       {/* Pied du bandeau : le prix spot seul. La ligne d'info ne se glisse jamais
           entre deux jauges (retour user 22/10) et le compte de rachats vérifiés
           est remonté sur la ligne du rachat, à la suite de son cumul. */}
       <RangeeDex dex={dex} />
       {/* La tape reçoit la valeur RÉSOLUE (plancher compris) : même chiffre que
           le sous-titre, jamais plus faible qu'un précédent de la session. */}
-      <TapeBoursiere pools={bb.pools} gainsSession={cumulGains.current} fraiche={fraiche} cumulOnChain={cumul.value} />
+      {!window.FA_LOCAL_CONNECTED && <TapeBoursiere pools={bb.pools} gainsSession={cumulGains.current} fraiche={fraiche} cumulOnChain={cumul.value} />}
       {rachat.n > 0 && Object.keys(rachat.tiers).length > 0 && <PluieOr graine={rachat.n} />}
       {voirRachats && dex && <PanneauRachats dex={dex} onClose={() => setVoirRachats(false)} />}
       {voirPaiements && paiements && <PanneauPaiements hist={paiements} onClose={() => setVoirPaiements(false)} />}
-    </div>
+    </section>
   );
 }
 

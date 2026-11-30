@@ -80,7 +80,7 @@ test("screens.jsx : le badge est à côté du pseudo (profil) et le panneau LP a
 });
 
 test("leaderboard.jsx : onglet LP branché sur fetchLpLeaderboard, 503 affiché, badge 3D pour G2", () => {
-  assert.match(leaderboard, /LB_SEC_LP/, "bouton de section LP manquant");
+  assert.match(leaderboard, /LB_TAB_LP/, "bouton de section LP manquant");
   const b = bloc(leaderboard, "function LpBoard", 3200);
   assert.match(b, /fetchLpLeaderboard\(\)/, "fetch du classement LP manquant");
   assert.match(b, /LP_LB_UNAVAILABLE/, "message InSwap injoignable manquant");
@@ -89,5 +89,5 @@ test("leaderboard.jsx : onglet LP branché sur fetchLpLeaderboard, 503 affiché,
   assert.match(b, /fmt\(h\.fa\)/, "montant fa formaté comme les soldes");
   // L'onglet LP ne doit PAS partir sur /leaderboard?board=lp ni sur le polling 20 s.
   assert.match(leaderboard, /if \(board === "lp"\) return undefined;/, "le polling générique doit ignorer l'onglet LP");
-  assert.match(leaderboard, /section === "lp" && <LpBoard/, "LpBoard doit être rendu pour la section LP");
+  assert.match(leaderboard, /isLP && <LpBoard/, "LpBoard doit être rendu pour la section LP");
 });

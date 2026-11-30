@@ -18,36 +18,23 @@ const path = require("node:path");
 
 const SRC = fs.readFileSync(path.join(__dirname, "..", "app.jsx"), "utf8");
 
-// Le bloc d'accueil : de son ouverture jusqu'au sous-titre « JOUER SANS WALLET ».
-function blocAccueil() {
-  const i = SRC.indexOf('className="app-shell" style={{ minHeight: "100vh"');
-  assert.ok(i >= 0, "bloc d'accueil introuvable dans app.jsx");
-  const j = SRC.indexOf("ACC_PLAY_NOW_SUB", i);
-  assert.ok(j > i, "fin du bloc d'accueil introuvable");
-  return SRC.slice(i, j);
-}
-
-test("le conteneur d'accueil tient dans l'écran (border-box + largeur 100%)", () => {
-  const b = blocAccueil();
-  assert.ok(/boxSizing: "border-box"/.test(b), "box-sizing: border-box a disparu : le padding ressort de l'écran");
-  assert.ok(/width: "100%"/.test(b), "largeur 100% a disparu : la boîte reprend la largeur de son contenu");
-  assert.ok(/maxWidth: 540/.test(b), "le plafond desktop (540) doit rester");
-  assert.ok(!/padding: 28[,\s}]/.test(b), "padding fixe 28 : le padding doit rester en clamp()");
+const css = fs.readFileSync(path.join(__dirname, "..", "onboarding-design.css"), "utf8");
+test("le nouvel accueil a un conteneur fluide", () => {
+  assert.match(SRC, /className="entry-screen/);
+  assert.match(css, /\.entry-screen \.entry-layout,\s*[\s\S]{0,90}width:\s*100%/);
+  assert.match(css, /\.entry-screen \.entry-layout\s*\{[^}]*minmax\(0, 1fr\)/);
+  assert.match(css, /\.entry-screen \.entry-layout\s*\{[^}]*flex-direction:\s*column/);
 });
-
-test("le titre s'adapte à la largeur d'écran au lieu de rester à 40 px", () => {
-  const b = blocAccueil();
-  assert.ok(/fontSize: "clamp\(23px, 7\.6vw, 40px\)"/.test(b), "le titre doit passer en clamp(23px, 7.6vw, 40px)");
-  assert.ok(/letterSpacing: "clamp\(1\.5px, 1\.1vw, 6px\)"/.test(b), "l'interlettre du titre doit passer en clamp");
-  assert.ok(!/fontSize: 40,/.test(b), "valeur fixe 40 px encore présente sur le titre");
+test("le titre se replie et s'adapte sur mobile", () => {
+  assert.match(SRC, /className="entry-title"[^>]*><span>FRACTAL<\/span><span>ARENA<\/span>/);
+  assert.match(css, /\.entry-title\s*\{[^}]*flex-wrap:\s*wrap[^}]*font-size:\s*clamp/);
+  assert.match(css, /font-size:\s*clamp\(32px, 8\.2vw, 44px\)/);
 });
-
-test("le logo d'accueil s'adapte aussi (168 px maximum)", () => {
-  const b = blocAccueil();
-  assert.ok(/width: "clamp\(104px, 30vw, 168px\)"/.test(b), "le logo doit passer en clamp(104px, 30vw, 168px)");
-  assert.ok(!/width: 168, height: 168/.test(b), "logo figé à 168 px encore présent");
+test("le logo est intégré à l’insigne, pas à l’en-tête", () => {
+  assert.doesNotMatch(SRC, /className="entry-brand"/);
+  assert.match(SRC, /className="entry-insignia-mark"[^>]*>\s*<img src="assets\/LOGO_cut\.webp"/);
+  assert.match(css, /\.entry-insignia-mark img\{width:42px;height:42px;/);
 });
-
 // Garde-fou numérique : à 390 px, le titre en clamp tient dans la zone utile du conteneur
 // (390 − 2 × padding 5vw = 351 px). Le ratio 7,6vw vient de cette mesure : 389 px à 40 px
 // de corps, donc ~351 px à 35 px. Un futur ajustement du clamp doit rester sous la marge.

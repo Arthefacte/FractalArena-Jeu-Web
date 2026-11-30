@@ -85,7 +85,7 @@ testServeur("serveur (source de vérité) : /pvp/opponents publie `opponent_id`"
 });
 
 testServeur("serveur : `wallet` est SORTI du payload public des adversaires", () => {
-  assert.match(SRV, /const \{ player_title, ordinal_name, ordinal_verified, linked_wallet, generated, wallet, \.\.\.pub \} = o;/,
+  assert.match(SRV, /const\s*\{[^}]*\bwallet\s*,[^}]*\.\.\.pub\s*\}\s*=\s*o;/,
     "l'adresse d'un autre joueur ne sort plus de /pvp/opponents — un client ne peut plus s'en servir");
 });
 

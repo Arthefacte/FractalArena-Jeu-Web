@@ -43,7 +43,7 @@
   // Les six étapes viennent maintenant du serveur pour tout le monde
   // (GET /guide/state), qui les recompte depuis l'historique réel du joueur.
   const STEPS = [
-    { id: "d_win",   view: "fosse",    target: "fosse-fight",      reward: 50 },
+    { id: "d_win",   view: "fosse",    target: "fosse-fight",      reward: 50, skip: false },
     { id: "d_paid",  view: "fosse",    target: "fosse-bet-bronze", reward: 75 },
     // skip: false — le passage d'office après trois échecs ne s'applique PAS à une
     // étape à progression CUMULATIVE. Le niveau monte à chaque victoire et ne
@@ -51,9 +51,9 @@
     // 15/10/2026 : le joueur tenait l'étape jusqu'au niveau 5, a perdu trois
     // combats en route, et l'étape s'est validée d'office au niveau 3 — il perdait
     // les 100 FA d'une étape qu'il était en train de réussir.
-    { id: "d_level", view: "fosse",    target: "fosse-fight",      reward: 100, skip: false },
+    { id: "d_level", view: "fosse",    target: "fosse-loop",       reward: 100, skip: false },
     { id: "d_camp",  view: "campaign", target: "camp-fight",       reward: 125 },
-    { id: "d_tower", view: "tour",     target: "tour-start",       reward: 150 },
+    { id: "d_tower", view: "tour",     target: "tour-start",       reward: 150, skip: false },
     { id: "d_pvp",   view: "arene",    target: "arene-attack",     reward: 175 },
   ];
   const TOTAL_REWARD = STEPS.reduce((n, s) => n + s.reward, 0); // 675
@@ -136,6 +136,14 @@
     return "GUIDE_" + res.step.id.toUpperCase(); // GUIDE_D_WIN, GUIDE_D_PAID…
   }
 
+  // Apprendre la boucle jusqu'au niveau 3 : orienter sans choisir de mise ni lancer
+  // de combat. Les limites et la validation de l'étape restent celles du jeu.
+  function loopGuidance({ active = false, freeSelected = false, freeFights } = {}) {
+    if (active) return { target: "fosse-loop", instructionKey: "GUIDE_LEVEL_LOOP_ACTIVE" };
+    if (freeSelected && freeFights === 0) return { target: "fosse-bet-bronze", instructionKey: "GUIDE_LEVEL_LOOP_BRONZE" };
+    return { target: "fosse-loop", instructionKey: "GUIDE_D_LEVEL" };
+  }
+
   // ---- Rail de la première session (2026-10-15) --------------------------
   // Le code disait l'étape ; il ne retenait RIEN : les 14 onglets restaient
   // ouverts dès le premier écran, le ✕ de la barre masquait le guide pour de bon
@@ -183,5 +191,37 @@
     return TAB_HINTS.includes(view) ? "HINT_TAB_" + view.toUpperCase() : null;
   }
 
-  return { STEPS, TOTAL_REWARD, localSummary, computeGuide, instructionKey, TAB_HINTS, tabHintKey, allowedViews, FAIL_SKIP };
+  // Placement de l'aide au-dessus de l'action. Le rectangle vient du DOM,
+  // mais ce calcul reste pur pour couvrir aussi les petits écrans et les
+  // cibles partiellement sorties de la fenêtre. Aucun déplacement de jeu.
+  function focusLayout(rect, viewport, cardHeight) {
+    const positive = (n) => Number.isFinite(n) && n > 0 ? n : 0;
+    const width = positive(viewport && viewport.width);
+    const height = positive(viewport && viewport.height);
+    const mobile = width <= 640;
+    const margin = Math.min(mobile ? 12 : 16, width / 2, height / 2);
+    const cardWidth = Math.min(440, Math.max(0, width - 2 * margin));
+    const card = { left: (width - cardWidth) / 2, top: margin, width: cardWidth };
+    const measuredHeight = Number.isFinite(cardHeight) && cardHeight >= 0 ? cardHeight : 240;
+    const cardBottom = card.top + measuredHeight;
+    const bottom = Math.max(0, height - (mobile ? 84 : 20));
+    const idealTop = Math.min(bottom, cardBottom + 48);
+    const targetY = (idealTop + bottom) / 2;
+    const top = cardBottom + 24;
+    let hole = null;
+    if (width > 0 && height > 0 && rect &&
+        Number.isFinite(rect.left) && Number.isFinite(rect.top) &&
+        positive(rect.width) && positive(rect.height) &&
+        rect.left < width - margin && rect.left + rect.width > margin &&
+        rect.top < bottom && rect.top + rect.height > top) {
+      const left = Math.max(margin, rect.left - 8);
+      const right = Math.min(width - margin, rect.left + rect.width + 8);
+      const upper = Math.max(top, rect.top - 8);
+      const lower = Math.min(bottom, rect.top + rect.height + 8);
+      if (right > left && lower > upper) hole = { left, top: upper, width: right - left, height: lower - upper };
+    }
+    return { card, hole, targetY };
+  }
+
+  return { STEPS, TOTAL_REWARD, localSummary, computeGuide, instructionKey, loopGuidance, TAB_HINTS, tabHintKey, allowedViews, FAIL_SKIP, focusLayout };
 });

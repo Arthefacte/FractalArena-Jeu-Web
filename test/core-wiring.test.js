@@ -15,16 +15,16 @@ function bloc(nom, taille = 1600) {
 }
 
 test("les deux routes forge des cores sont appelées", () => {
-  assert.match(APP, /\/forge\/core-summon/);
+  assert.match(APP, /coreSummon\(\) \{ return buyEquipmentSummon\("core", D\.ECON\.CORE_SUMMON_COST\)/); assert.match(APP,/kind\+"-summon"/);
   assert.match(APP, /\/forge\/core-equip/);
 });
 
 test("coreSummon : coût vérifié côté client (miroir D.ECON), Bearer, resync du save", () => {
-  const b = bloc("coreSummon");
-  assert.match(b, /D\.ECON\.CORE_SUMMON_COST/, "le coût vient du miroir ECON (5 000 depuis le 06/11/2026)");
+  const i=APP.indexOf("async function buyEquipmentSummon"); assert.ok(i>=0); const b=APP.slice(i, i+2500);
+  assert.match(APP, /buyEquipmentSummon\("core", D\.ECON\.CORE_SUMMON_COST\)/);
   assert.match(b, /Authorization/, "coreSummon n'authentifie pas sa requête");
   assert.match(b, /insufficient_balance/, "le cas solde insuffisant a son message");
-  assert.match(b, /\/save\//, "après summon, resync du save (solde + inventaire)");
+  assert.match(b, /syncEquipSummon\(syncing\)/, "après summon, resync du save (solde + inventaire)");
 });
 
 test("coreEquip : poste beast_id + core_id, Bearer, roster resynchronisé", () => {
@@ -36,7 +36,7 @@ test("coreEquip : poste beast_id + core_id, Bearer, roster resynchronisé", () =
 });
 
 test("aucune action core ne lève : elles rendent toutes {ok:false}", () => {
-  for (const nom of ["coreSummon", "coreEquip"]) {
-    assert.match(bloc(nom), /catch/, `${nom} doit capturer ses erreurs réseau`);
+  for (const nom of ["function buyEquipmentSummon", "coreEquip"]) {
+    assert.match(bloc(nom,2500), /catch/, `${nom} doit capturer ses erreurs réseau`);
   }
 });

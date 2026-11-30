@@ -18,36 +18,25 @@ test("auraSummary : pourcentages lisibles", () => {
   assert.strictEqual(TU.auraSummary({ ampSameType: 0, globalBuff: 0, signature: null }), "Aucun bonus (dormant)");
 });
 
-test("totemArt : artUrl présent → l'URL générée", () => {
-  assert.strictEqual(
-    TU.totemArt({ type: "HASH", tier: 2, artUrl: "https://totems.fractalarena.com/totem/bc1qx/2.webp" }),
-    "https://totems.fractalarena.com/totem/bc1qx/2.webp");
+test("le sceau ne trahit pas le type avant l'eveil", () => {
+  for (const t of [null, {}, { type:"HASH", tier:0, artUrl:"legacy.webp" }, {type:"UNKNOWN",tier:2}]) {
+    assert.equal(TU.isAwakened(t), false);
+    assert.equal(TU.totemArt(t), "assets/totem-sealed.webp");
+  }
 });
 
-test("totemArt : pas d'artUrl → repli par type", () => {
-  assert.strictEqual(TU.totemArt({ type: "GENESIS", tier: 1, artUrl: null }), "assets/GENESIS.webp");
-});
-
-test("totemArt : totem absent → repli HASHBYTE", () => {
-  assert.strictEqual(TU.totemArt(null), "assets/HASHBYTE.webp");
-});
-
-test("totemArt : privilégie displayArtUrl (image cosmétique choisie)", () => {
-  assert.strictEqual(TU.totemArt({ type:"HASH", artUrl:"a.webp", displayArtUrl:"d.webp" }), "d.webp");
-});
-test("totemArt : sans displayArtUrl, retombe sur artUrl", () => {
-  assert.strictEqual(TU.totemArt({ type:"HASH", artUrl:"a.webp", displayArtUrl:null }), "a.webp");
-});
-test("totemArt : sans image, fallback du type", () => {
-  assert.strictEqual(TU.totemArt({ type:"GENESIS" }), "assets/GENESIS.webp");
-});
-test("galleryItems : paliers révélés triés, [] si aucun", () => {
-  assert.deepStrictEqual(
-    TU.galleryItems({ revealedTier:3, artByTier:{ "1":"u1", "3":"u3" } }),
-    [{ tier:1, url:"u1" }, { tier:3, url:"u3" }]
-  );
-  assert.deepStrictEqual(TU.galleryItems({ revealedTier:0, artByTier:{} }), []);
-  assert.deepStrictEqual(TU.galleryItems(null), []);
+test("chaque type eveille garde le meme portrait du palier 1 au palier 5", () => {
+  const arts = new Set();
+  for (const type of ["HASH","MINING","LEDGER","NETWORK","BLOCK","GENESIS"]) {
+    const expected = TU.totemArtFallback(type);
+    arts.add(expected);
+    for (let tier=1;tier<=5;tier++) {
+      const t={type,tier,artUrl:"legacy.webp",displayArtUrl:"older.webp"};
+      assert.equal(TU.isAwakened(t),true);
+      assert.equal(TU.totemArt(t),expected);
+    }
+  }
+  assert.equal(arts.size,6);
 });
 
 // Parité STRICTE avec totem.js serveur (accomplishmentLevel) — les seuils

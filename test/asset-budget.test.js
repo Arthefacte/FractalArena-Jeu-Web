@@ -89,6 +89,8 @@ test("inspectGlb : un buffer qui n'est pas un GLB → null", () => {
 // vignette 32-112 px, jamais au premier écran. Plafonné tel quel : toute
 // régression au-delà refait échouer ce test.
 const TRIANGLE_EXCEPTIONS = {
+  "assets/brand-masters/fa-original.glb": 466014,
+  "assets/brand-masters/fb-original.glb": 345426,
   "assets/cores/regen_core.glb": 110000,
   // last_stand_core.glb (v231) : nouveau modèle (remplacement demandé le 29/08).
   // Livré à 176 464 triangles : géométrie facettée (plaques détachées + cœur exposé)
@@ -98,7 +100,8 @@ const TRIANGLE_EXCEPTIONS = {
 
 // Même modèle, mêmes raisons : il dépasse aussi le budget fichier (2,93 Mo) et
 // VRAM (24,31 Mo). Exceptions plafonnées — toute régression au-delà refait échouer.
-const GLB_FILE_EXCEPTIONS = { "assets/cores/last_stand_core.glb": 3 * MB };
+// Masters originaux approuvés, ouverture isolée et libérée à la fermeture ; voir docs/new-interface.md.
+const GLB_FILE_EXCEPTIONS = { "assets/brand-masters/fa-original.glb": 48487904, "assets/brand-masters/fb-original.glb": 39759956, "assets/cores/last_stand_core.glb": 3 * MB };
 const GLB_VRAM_EXCEPTIONS = { "assets/cores/last_stand_core.glb": 26 * MB };
 
 test("aucun .glb ne dépasse le budget de fichier ni de VRAM", () => {
@@ -119,9 +122,11 @@ test("aucun .glb ne dépasse le budget de fichier ni de VRAM", () => {
     if (info.triangles > maxTris) {
       dep.push(`${rel(f)} : ${info.triangles.toLocaleString("fr-FR")} triangles > ${maxTris.toLocaleString("fr-FR")}`);
     }
+    // Variante 2K locale : seul le modele de la fiche est charge, et uniquement sur poste de bureau.
+    const textureLimit = /^assets\/equipment-pilots\/[a-z_]+-hq\.glb$/.test(rel(f)) ? 2048 : MAX_TEXTURE_DIM;
     for (const t of info.textures) {
-      if (Math.max(t.width, t.height) > MAX_TEXTURE_DIM) {
-        dep.push(`${rel(f)} : texture ${t.width}×${t.height} > ${MAX_TEXTURE_DIM}px (${mb(t.vram)} de VRAM)`);
+      if (Math.max(t.width, t.height) > textureLimit) {
+        dep.push(`${rel(f)} : texture ${t.width}×${t.height} > ${textureLimit}px (${mb(t.vram)} de VRAM)`);
       }
     }
   }
@@ -204,11 +209,10 @@ test("la cinématique d'ouverture tient dans le budget du premier écran", () =>
 // ——————————————————————————————————————————————————————————————
 // App PC : les deux fichiers HD du logo
 // ——————————————————————————————————————————————————————————————
-// Ils sont dans assets/ (donc servis par le même CDN), mais aucun visiteur web
-// ne doit les DEMANDER : c'est tout l'objet de `?app=pc`. Ce test tient les
-// deux moitiés du contrat — le fichier existe et correspond à ses métadonnées,
-// et les seules références sont derrière la garde du mode app.
-test("les bandes HD du logo ne partent que vers l'app PC", () => {
+// L'ancien splash n'est plus chargé par index.html (18/11/2026). Ses fichiers
+// restent conservés et vérifiés ; le repli HD de la cinématique garde sa
+// protection derrière le mode app PC.
+test("les ressources HD conservées restent intègres et protégées par le mode app PC", () => {
   const ROOT2 = path.join(__dirname, "..");
   const lire = (f) => fs.readFileSync(path.join(ROOT2, f), "utf8");
 
@@ -221,22 +225,11 @@ test("les bandes HD du logo ne partent que vers l'app PC", () => {
   assert.strictEqual(meta.perteMax, 0, "la bande HD est encodée sans perte : tout écart est une régression");
 
   const html = lire("index.html");
-  // Le balisage statique reste en SD : sans JS (ou sans ?app=pc), le web reçoit
-  // exactement le fichier d'avant.
-  assert.match(html, /<link rel="preload" as="image" href="assets\/boot-strip\.webp\?v=\d+"/);
-  assert.match(html, /id="boot-emblem"[^>]*src="assets\/boot-strip\.webp\?v=\d+"/);
-  // La bande HD n'est nommée NULLE PART dans le balisage : elle ne peut donc pas
-  // être téléchargée par un visiteur web. Elle vit dans app-mode.js, chargé
-  // après le preload (pour le réécrire) et avant la cinématique (pour le marqueur).
-  assert.ok(!html.includes("boot-strip-hd"), "index.html ne doit pas nommer la bande HD dans son balisage");
+  // Aucune bande de l'ancien splash, SD ou HD, ne part au démarrage.
+  assert.doesNotMatch(html, /(?:src|href)=["'][^"']*boot-strip(?:-hd)?\.webp/);
   assert.match(html, /<script src="app-mode\.js\?v=\d+"><\/script>/);
-  assert.ok(html.indexOf('<link rel="preload" as="image"') < html.indexOf('src="app-mode.js'),
-    "app-mode.js doit venir APRÈS le preload : c'est le lien qu'il réécrit");
   assert.ok(html.indexOf('src="app-mode.js') < html.indexOf("build/cinematique.js"),
     "app-mode.js doit poser le marqueur avant le chargement de la cinématique");
-  assert.ok(html.indexOf('id="boot-emblem"') < html.indexOf('src="boot-emblem-hd.js?v='),
-    "boot-emblem-hd.js doit suivre l'image qu'il remplace");
-  assert.match(html, /<script src="boot-emblem-hd\.js\?v=\d+"><\/script>/);
 
   const mode = lire("app-mode.js");
   assert.match(mode, /\[\?&\]app=pc/, "app-mode.js doit tester le paramètre ?app=pc");

@@ -45,7 +45,8 @@ test("l'ecran Classement vit : polling 20 s, point vert, flash via diffChanges",
   assert.match(SRC, /clearInterval/);
   assert.match(SRC, /row\.live/);
   assert.match(SRC, /diffChanges/);
-  assert.match(SRC, /LB_LIVE_HINT/);
+  assert.match(SRC, /LB_CURRENTLY_PLAYING/);
+  assert.match(SRC, /data-flash=\{flash\.has/);
   assert.match(SRC, /formatAgo/, "la recence s'affiche a cote des joueurs sans point vert");
 });
 

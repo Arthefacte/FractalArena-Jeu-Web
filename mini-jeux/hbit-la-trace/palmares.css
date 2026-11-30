@@ -1,0 +1,62 @@
+#rankings {
+  min-height: 40px;
+  margin-inline-end: 8px;
+  border-color: #d8c5aa60;
+  border-radius: 2px;
+  background: #091016c9;
+  color: #efe5d4;
+}
+.ranking-icon {
+  width: 14px;
+  height: 13px;
+  border-bottom: 1px solid currentColor;
+  background: linear-gradient(currentColor, currentColor) left bottom / 3px 6px no-repeat,
+    linear-gradient(currentColor, currentColor) center bottom / 3px 11px no-repeat,
+    linear-gradient(currentColor, currentColor) right bottom / 3px 8px no-repeat;
+}
+#rules {
+  min-height: 40px;
+  margin-top: 7px;
+  padding: 4px 0;
+  border: none;
+  background: transparent;
+  color: #e1d8c8;
+  font-size: .9rem;
+  text-decoration: underline;
+  text-underline-offset: .23em;
+}
+#ranked-note {margin: 10px 0 0; font-size: .9rem; color: #ffe0af;}
+#ranked-note:empty, #ranking-personal:empty, #ranking-period:empty, #ranking-status:empty {display: none;}
+#ranked-note a {color: inherit;}
+#play-mode {align-self: center; color: var(--copper); font: 600 11px/1.2 var(--mono); letter-spacing: .04em;}
+#ranking-book {width: min(590px, calc(100vw - 24px)); max-height: 88svh; overscroll-behavior: contain;}
+.ranking-inner {padding: clamp(16px, 4vw, 30px);}
+.ranking-heading {display: flex; align-items: center; justify-content: space-between; gap: 12px;}
+.ranking-heading h2 {margin: 0; color: #f4e4cf; font: 700 clamp(28px,5vw,40px)/1.1 var(--display);}
+.ranking-heading button {min-height: 40px; flex-shrink: 0;}
+.ranking-tabs {display: grid; grid-template-columns: 1fr 1fr; gap: 4px; margin: 21px 0 13px; padding: 3px; background: #0b1519; border: 1px solid #505451; border-radius: 3px;}
+.ranking-tabs button {min-height: 40px; padding: 6px 8px; color: #bbc8c8; border: 1px solid transparent; border-radius: 2px; background: transparent;}
+.ranking-tabs [aria-selected=true] {border-color: #9f8155; color: #ffe0b0; background: #343029; font-weight: 600;}
+#ranking-panel:focus-visible {outline: 1px solid var(--aqua); outline-offset: 4px;}
+.ranking-period, #ranking-personal, #ranking-status {font: 400 .9rem/1.5 Plex,system-ui,sans-serif; color: #c7d1cf; margin: 10px 0;}
+#ranking-status:not(:empty) {padding: 14px 0;}
+#ranking-personal {padding-top: 12px; border-top: 1px solid #48524e; color: #ade7ea;}
+.ranking-table-wrap {max-height: min(46svh, 410px); overflow-y: auto; margin-top: 15px; scrollbar-width: thin;}
+.ranking-table {width: 100%; border-collapse: separate; border-spacing: 0; font-variant-numeric: tabular-nums; line-height: 1.35;}
+.ranking-table th, .ranking-table td {text-align: start; border-bottom: 1px solid #37474b; padding: 10px 6px;}
+.ranking-table th {position: sticky; top: 0; z-index: 1; font: 600 10px/1.4 var(--mono); letter-spacing: .055em; text-transform: uppercase; color: #aab8b7; background: #192226;}
+.ranking-table th:nth-last-child(-n+2), .ranking-table td:nth-last-child(-n+2) {text-align: end;}
+.ranking-table td:first-child {font: 600 .86rem var(--mono); color: #c2d1d2; width: 12%;}
+.ranking-table td:nth-child(2) {overflow-wrap: anywhere; font-weight: 600;}
+.ranking-table td:last-child {font-weight: 600; color: #cbe7e6; white-space: nowrap;}
+.ranking-table tr[data-leader] td {background: #ad7f381a; color: #f8dbab;}
+.ranking-table tr[data-leader] td:first-child {border-inline-start: 2px solid #e0b376;}
+.ranking-holder {display: block; margin-top: 2px; color: #dfc39f; font-size: .72rem; font-weight: 400;}
+@media (max-width:550px) {
+  #rankings {padding-inline: 9px; gap: 6px; font-size: 11px;}
+  .game-name:has(#play-mode:not([hidden])) {flex-wrap: wrap; row-gap: 0;}
+  .ranking-table th, .ranking-table td {padding-inline: 4px;}
+}
+@media (max-width:550px) and (max-height:680px) {
+  body[data-screen=play] #rankings {min-height: 32px;}
+}

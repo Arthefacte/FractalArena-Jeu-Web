@@ -22,7 +22,7 @@ const HELP_SEEN_KEY = "fractal_arena_arene_help_v1";
 function helpLsGet(k, dflt) { try { const v = localStorage.getItem(k); return v == null ? dflt : JSON.parse(v); } catch (e) { return dflt; } }
 function helpLsSet(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }
 
-function AreneHelp({ pvp, onClose }) {
+function AreneHelp({ pvp, onClose, initiallyOpen }) {
   const s = pvp.season || {};
   // Un serveur d'avant cette livraison ne connaît pas encore ces champs : mieux vaut
   // un tiret qu'un « undefined » ou un chiffre inventé par le client.
@@ -35,16 +35,13 @@ function AreneHelp({ pvp, onClose }) {
     I18N.t("AR2_HELP_LADDER", num(s.elo_start)),
   ];
   return (
-    <section className="panel oct" data-fa="arene-aide" role="region" aria-label={I18N.t("AR2_HELP_TITLE")}
-      style={{ border: "1px solid var(--elec)", padding: 16, marginBottom: 14 }}>
-      <div className="flex between center wrap" style={{ gap: 10 }}>
-        <span className="h2" style={{ fontSize: 14, color: "var(--elec)" }}>{I18N.t("AR2_HELP_TITLE")}</span>
+    <details className="arene-field-rules" data-fa="arene-aide" open={initiallyOpen || undefined}>
+      <summary><span className="arene-field-rule-icon" aria-hidden="true">?</span><span>{I18N.t("AR2_HELP_TITLE")}</span><span className="arene-field-rule-arrow" aria-hidden="true">⌄</span></summary>
+      <div className="arene-field-rule-body">
+        <ul>{lines.map((line, i) => <li key={i}>{line}</li>)}</ul>
         <button className="btn sm" data-fa="arene-aide-close" onClick={onClose}>{I18N.t("AR2_HELP_CLOSE")}</button>
       </div>
-      <ul style={{ margin: "10px 0 0", paddingLeft: 18, fontSize: 12, lineHeight: 1.6, color: "var(--text-dim)" }}>
-        {lines.map((line, i) => <li key={i} style={{ marginBottom: 4 }}>{line}</li>)}
-      </ul>
-    </section>
+    </details>
   );
 }
 
@@ -73,6 +70,8 @@ function TeamPreview({ team }) {
 
 
 function Arene() {
+
+
   const { g, actions, toast } = useFA();
   const pvp = g.pvp || {};
   const ladder = pvp.ladder || [];
@@ -104,6 +103,7 @@ function Arene() {
   const [helpSeen, setHelpSeen] = useState(() => helpLsGet(HELP_SEEN_KEY, false) === true);
   const [ticketPaid, setTicketPaid] = useState(false);
   const helpFromAccount = useRef(false);
+  const helpOpenedByPlayer = useRef(false);
   // L'état du COMPTE ne s'applique qu'une fois — sinon « Règles » se refermerait tout
   // seul au prochain re-render de g.uiState.
   useEffect(() => {
@@ -212,6 +212,7 @@ function Arene() {
   }
 
   function onTakeTopThree() {
+    setDesignTab("defense");
     if (busy || rankedRoster.length < 3) return;
     actions.selectTopThree();
     setReplacementIndex(null);
@@ -304,7 +305,7 @@ function Arene() {
       // « Adversaire invalide. » et le combat était impossible. La posture d'un agent
       // reste inconnue : le serveur ne l'expose jamais (c'est son pari caché).
       if (agent) {
-        setPick({ target: ref, revanche: false, agent: true, ids: [...g.selected], oppTeam: o.team || [], posture: "equilibre", oppPosture: null });
+        setPick({ target: ref, revanche: false, agent: true, ids: [...g.selected], oppTeam: o.team || [], posture: g.options?.posture || "equilibre", oppPosture: null });
         return;
       }
       const r = await actions.pvpDefenseOf(ref);
@@ -313,7 +314,7 @@ function Arene() {
         toast(serverError(r && r.error === "pas_de_fantome" ? "cible_sans_fantome" : r && r.error), "bad");
         return;
       }
-      setPick({ target: ref, revanche, ids: [...g.selected], oppTeam: r.team || o.team, posture: "equilibre", oppPosture: r.posture || null });
+      setPick({ target: ref, revanche, ids: [...g.selected], oppTeam: r.team || o.team, posture: g.options?.posture || "equilibre", oppPosture: r.posture || null });
     } catch (e) {
       toast(serverError("network"), "bad");
     } finally {
@@ -353,18 +354,12 @@ function Arene() {
   const modes = AU.entryModes(pvp, g);
   const ticketMode = modes.find((m) => m.key === "ticket");
 
+  const [designTab,setDesignTab]=useState("opponents");
   return (
-    <div className="container wide">
-      {/* Header */}
-      <div className="flex between center wrap" style={{ marginBottom: 14, gap: 12 }}>
-        <div>
-          <div className="eyebrow">{I18N.t("AR2_TAG")}</div>
-          <div className="h1" style={{ marginBottom: 0 }}>{I18N.t("AR2_TITLE")}</div>
-        </div>
-        <div className="flex gap8 wrap">
+    <div className="design-arena-content"><div className="play-arena-top"><div className="tabs">{[['opponents','PLAY_OPPONENTS'],['defense','PLAY_DEFENSE'],['history','PLAY_HISTORY']].map(([key,label])=><button key={key} className={'tab '+(designTab===key?'is-active':'')} aria-pressed={designTab===key} onClick={()=>setDesignTab(key)}>{I18N.t(label)}</button>)}</div><div className="play-arena-metrics"><div className="flex gap8 wrap">
           {myDefensePosted && <span className="pill" style={{ color: AU.leagueColor(pvp.league) }}>{AU.leagueLabel(pvp.league)}</span>}
           {myDefensePosted && <span className="pill" style={{ color: "var(--elec)" }}>ELO {pvp.rating != null ? pvp.rating : "—"}</span>}
-          <span className="pill" style={{ color: "var(--success)" }}>⚡ {pvp.free_remaining != null ? pvp.free_remaining : 0}</span>
+          <span className="pill arene-field-quota">{I18N.t("AR2_QUOTA_LABEL", pvp.free_remaining ?? "—")}</span>
           {pvp.season && <span className="pill" style={{ color: "var(--gold)" }}>{I18N.t("AR2_SEASON", pvp.season.season)} · {I18N.t("AR2_ENDS_IN", AU.fmtCountdown(seasonMs))}</span>}
           {/* Rafraîchir = ROTATION de la liste : le serveur sert une autre tranche du vivier. Le
               bouton existait déjà mais ne relançait que la même requête — la liste ne changeait
@@ -374,17 +369,10 @@ function Arene() {
           </button>}
           {/* Rouvrir les règles : le bandeau se ferme pour de bon, mais la règle reste
               consultable (le joueur qui revient trois semaines plus tard n'a plus à la deviner). */}
-          {helpSeen && <button className="btn sm" data-fa="arene-aide-open" onClick={() => setHelpSeen(false)}>{I18N.t("AR2_HELP_SHOW")}</button>}
-        </div>
-      </div>
-
-      {!helpSeen && <AreneHelp pvp={pvp} onClose={closeHelp} />}
-
-      {ticketPaid && <div className="panel oct mono" data-fa="arene-entry-paid" role="status" style={{ border: "1px solid var(--success)", color: "var(--success)", padding: 14, marginBottom: 14, fontSize: 12 }}>
+          {helpSeen && <button className="btn sm" data-fa="arene-aide-open" onClick={() => { helpOpenedByPlayer.current = true; setHelpSeen(false); }}>{I18N.t("AR2_HELP_SHOW")}</button>}
+        </div></div></div>{!helpSeen && <AreneHelp pvp={pvp} onClose={closeHelp} initiallyOpen={helpOpenedByPlayer.current} />}{ticketPaid && <div className="panel oct mono" data-fa="arene-entry-paid" role="status" style={{ border: "1px solid var(--success)", color: "var(--success)", padding: 14, marginBottom: 14, fontSize: 12 }}>
         {I18N.t("AR2_TICKET_PAID", ticketMode.count)}
-      </div>}
-
-      {defenseError ? (
+      </div>}{defenseError ? (
         <div className="panel oct" role="alert" style={{ border: "1px solid var(--alert)", padding: 20, marginBottom: 14 }}>
           <p>{I18N.t("AR2_DEFENSE_ERROR")}</p>
           <div className="mono" style={{ marginBottom: 12 }}>{serverError(defenseError)}</div>
@@ -398,13 +386,16 @@ function Arene() {
           <p style={{ color: "var(--text-dim)", lineHeight: 1.6 }}>{I18N.t("AR2_ENTRY_HINT")}</p>
           <div className="flex gap12 wrap" style={{ marginTop: 16 }}>
             <button className="btn btn-elec" onClick={() => actions.setView("team")}>{I18N.t("AR2_OPEN_TEAM")}</button>
-            <button className="btn" disabled={busy} onClick={() => setReplacementIndex(0)}>{I18N.t("AR2_CHOOSE_THREE")}</button>
+            <button className="btn" disabled={busy} onClick={() => {setDesignTab("defense");setReplacementIndex(0);}}>{I18N.t("AR2_CHOOSE_THREE")}</button>
           </div>
         </div>
-      ) : null}
-
-      {/* La carte affiche la défense posée ; la formation sous la carte reste celle à enregistrer. */}
-      <div className="panel oct" style={{ border: "1px solid var(--line)", padding: 14, marginBottom: 14 }}>
+      ) : null}{myDefensePosted && !defenseError && AU.defenseOutdated(myDefense) && <div className="panel oct" data-fa="arene-defense-outdated" role="status" style={{ border: "1px solid var(--gold)", padding: 14, marginBottom: 14 }}>
+        <div className="mono" style={{ color: "var(--gold)", fontSize: 12, lineHeight: 1.6 }}>{I18N.t("AR2_DEFENSE_OUTDATED")}</div>
+        <div className="flex gap8 wrap" style={{ marginTop: 10 }}>
+          <button className="btn btn-elec sm" disabled={busy} onClick={() => actions.setView("team")}>{I18N.t("AR2_OPEN_TEAM")}</button>
+          <button className="btn sm" disabled={busy || rankedRoster.length < 3} onClick={onTakeTopThree}>{I18N.t("AR2_TAKE_TOP_THREE")}</button>
+        </div>
+      </div>}{designTab==='defense'&&<section className="play-defense-stage"><div className="panel oct" style={{ border: "1px solid var(--line)", padding: 14, marginBottom: 14 }}>
         <div className="flex between center wrap" style={{ gap: 10 }}>
           <div className="flex center gap12">
             <span className="h2" style={{ fontSize: 14 }}>{I18N.t("AR2_MY_DEFENSE")}</span>
@@ -440,7 +431,7 @@ function Arene() {
           </div>}
         </div>}
         <div style={{ marginTop: 10 }}>
-          <PostureSelect value={defPosture} onChange={setDefPosture} disabled={busy} />
+          <PostureSelect value={defPosture} onChange={setDefPosture} disabled={busy} defense />
         </div>
         {/* Arène V2 : choisir une équipe ne suffit pas, il faut poser la défense côté serveur. */}
         {!myDefensePosted && <div className="mono" style={{ fontSize: 11, color: "var(--alert)", marginTop: 8 }}>{I18N.t("AR2_DEFENSE_HINT")}</div>}
@@ -497,45 +488,33 @@ function Arene() {
             </div>
           );
         })()}
-      </div>
-
-      {myDefensePosted && !defenseError && AU.defenseOutdated(myDefense) && <div className="panel oct" data-fa="arene-defense-outdated" role="status" style={{ border: "1px solid var(--gold)", padding: 14, marginBottom: 14 }}>
-        <div className="mono" style={{ color: "var(--gold)", fontSize: 12, lineHeight: 1.6 }}>{I18N.t("AR2_DEFENSE_OUTDATED")}</div>
-        <div className="flex gap8 wrap" style={{ marginTop: 10 }}>
-          <button className="btn btn-elec sm" disabled={busy} onClick={() => actions.setView("team")}>{I18N.t("AR2_OPEN_TEAM")}</button>
-          <button className="btn sm" disabled={busy || rankedRoster.length < 3} onClick={onTakeTopThree}>{I18N.t("AR2_TAKE_TOP_THREE")}</button>
-        </div>
-      </div>}
-
-      {pvp.me_defense_down && <div className="panel oct mono" data-fa="arene-ladder-defense-down" role="status" style={{ border: "1px solid var(--alert)", color: "var(--alert)", padding: 14, marginBottom: 14, fontSize: 12 }}>
+      </div></section>}{designTab==='opponents'&&<section className="play-arena-match">{pvp.me_defense_down && <div className="panel oct mono" data-fa="arene-ladder-defense-down" role="status" style={{ border: "1px solid var(--alert)", color: "var(--alert)", padding: 14, marginBottom: 14, fontSize: 12 }}>
         {I18N.t("AR2_ERR_DEFENSE_DOWN")}
-      </div>}
-
-      {myDefensePosted && !defenseError && (sc.prelaunch ? (
+      </div>}{myDefensePosted && !defenseError && (sc.prelaunch ? (
         <div className="panel oct" style={{ border: "1px solid var(--line)", padding: 24, textAlign: "center" }}>
           <div className="h1" style={{ color: "var(--elec)", marginBottom: 8 }}>{I18N.t("AR2_PRELAUNCH_TITLE")}</div>
           <div className="mono" style={{ fontSize: 28, color: "var(--gold)", margin: "12px 0" }}>{I18N.t("AR2_STARTS_IN", AU.fmtCountdownSec(sc.ms))}</div>
           <div className="mono" style={{ fontSize: 13, color: "var(--text-dim)" }}>{I18N.t("AR2_PRELAUNCH_HINT")}</div>
         </div>
       ) : (
-      <div style={{ display: "grid", gridTemplateColumns: "1.2fr 0.8fr", gap: 16 }} className="arena-lower">
+      <div className="arena-lower arene-field-grid">
         {/* Adversaires */}
-        <div className="panel oct" style={{ border: "1px solid var(--line)", padding: 16 }}>
-          <div className="flex between center wrap" style={{ marginBottom: 10, gap: 8 }}>
-            <span className="h2" style={{ fontSize: 14, color: "var(--fire)" }}>{I18N.t("AR2_OPPONENTS")}</span>
-            <div className="flex gap8 wrap">
+        <div className="arene-field-panel arene-field-scout">
+          <div className="arene-field-heading">
+            <h2>{I18N.t("AR2_OPPONENTS")}</h2>
+            <div className="arene-field-entries">
               <span className="mono" style={{ fontSize: 11, color: "var(--text-dim)", alignSelf: "center" }}>{I18N.t("AR2_ENTRY")} :</span>
               {modes.map((m) => (
                 <button key={m.key} className={cx("btn sm arene-entry-mode", m.available && entry === m.key && "on")} data-fa={`arene-entry-${m.key}`}
                   title={m.key === "ticket" ? `${I18N.t("AR2_TICKET")} ×${m.count}` : undefined}
                   aria-label={m.key === "ticket" ? `${I18N.t("AR2_TICKET")} ×${m.count}` : undefined}
-                  disabled={!m.available} onClick={() => setEntry(m.key)}>
-                  {m.key === "free" ? I18N.t("AR2_FREE") : m.key === "fa" ? <FaText text={I18N.t("AR2_FA", pvp.fa_cost ?? "—")} s={12} /> : `🎟 ×${m.count}`}
+                  aria-pressed={entry === m.key && m.available} disabled={!m.available} onClick={() => setEntry(m.key)}>
+                  {m.key === "free" ? I18N.t("AR2_FREE") : m.key === "fa" ? <FaText text={I18N.t("AR2_FA", pvp.fa_cost ?? "—")} s={12} /> : <><TicketIcon s={26} /> ×{m.count}</>}
                 </button>
               ))}
             </div>
           </div>
-          {(!pvp.opponents || pvp.opponents.length === 0) && <div className="mono" style={{ color: "var(--text-dim)", fontSize: 13 }}>{I18N.t("AR2_NO_OPPONENTS")}</div>}
+          {(!pvp.opponents || pvp.opponents.length === 0) && <div data-fa="arene-no-opponents" className="arene-field-empty">{I18N.t("AR2_NO_OPPONENTS")}</div>}
           {/* Arène V2, D1 : aucun combat sans défense posée, et c'est VOULU — on se bat toujours
               contre une défense, la sienne comme celle d'en face. Mais tant que rien ne le dit,
               le joueur voit six cartes dont chaque bouton « Attaquer » est grisé : l'écran laisse
@@ -582,15 +561,15 @@ function Arene() {
               // nomme l'écart au lieu de le chiffrer.
               const ecart = gap === null ? null : AU.powerGapLabel(gap);
               return (
-                <div key={oId} className="oct-sm" data-opponent-kind={agent ? "agent" : "human"} style={{ border: "1px solid var(--line-soft)", padding: 10, display: "flex", justifyContent: "space-between", alignItems: "center", gap: 10 }}>
+                <div key={oId} className="arene-field-opponent" data-tone={tone} data-opponent-kind={agent ? "agent" : "human"}>
                   <div style={{ minWidth: 0 }}>
                     {/* Nom composé serveur (décision user 2026-08-22) ; repli sur l'identifiant
                         opaque si un vieux serveur ne l'envoie pas encore — plus d'adresse ici.
                         Pour un agent, ce nom est son nom d'agent (jamais un wallet). */}
-                    <div className="mono" style={{ fontWeight: 700, fontSize: 13, marginBottom: 4, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>
+                    <div className="arene-field-name">
                       {o.name || oId}
                     </div>
-                    <div className="flex gap8 center">
+                    <div className="arene-field-tags">
                       {/* Étiquette du lot « Arène unifiée » : le joueur voit qu'il se bat contre
                           une équipe d'agent, pas contre une personne. */}
                       {agent && <span className="pill mono" data-fa="arene-card-agent" style={{ fontSize: 10, padding: "1px 6px", color: "var(--elec)" }}>{I18N.t("AR2_AGENT_TAG")}</span>}
@@ -608,7 +587,7 @@ function Arene() {
                       {o.out_of_band && <span className="mono" style={{ fontSize: 11, color: "var(--gold)" }}>{I18N.t("AR2_OUT_OF_BAND")}</span>}
                       {canRevanche && <span className="mono" style={{ fontSize: 11, color: "var(--success)" }}>🔥 {I18N.t("AR2_REVANCHE")}</span>}
                     </div>
-                    <div style={{ marginTop: 6 }}><TeamPreview team={o.team} /></div>
+                    <div className="arene-field-team"><TeamPreview team={o.team} /></div>
                   </div>
                   {canRevanche
                     ? <button className="btn btn-success sm" disabled={busy || !canAttack} title={canAttack ? undefined : I18N.t("AR2_NEED_DEFENSE_TIP")} onClick={() => onPickOpponent(o, true)}>{I18N.t("AR2_REVANCHE")}</button>
@@ -616,22 +595,22 @@ function Arene() {
                 </div>
               );
             };
-            return <div style={{ display: "flex", flexDirection: "column", gap: 10 }}>{(pvp.opponents || []).slice(0, 6).map(carte)}</div>;
+            return <div className="arene-field-opponents">{(pvp.opponents || []).slice(0, 6).map(carte)}</div>;
           })()}
         </div>
 
         {/* Classement */}
-        <div className="panel oct" style={{ border: "1px solid var(--line)", padding: 16 }}>
-          <span className="h2" style={{ fontSize: 14, color: "var(--gold)" }}>
+        <div className="arene-field-panel arene-field-ladder">
+          <h2>
             {I18N.t("AR2_LADDER")}
             {pvp.league && <span style={{ color: AU.leagueColor(pvp.league) }}>{I18N.t("AR2_LADDER_LEAGUE", AU.leagueLabel(pvp.league))}</span>}
-          </span>
+          </h2>
           {myLadderRow && pvp.league && <div className="mono" style={{ fontSize: 12, color: "var(--text-dim)", marginTop: 6 }}>
             {I18N.t("AR2_LADDER_POSITION", myLadderRow.rank, ladder.length, AU.leagueLabel(pvp.league))}
           </div>}
-          <div style={{ marginTop: 10, display: "flex", flexDirection: "column", gap: 4 }}>
+          <div className="arene-field-ranks">
             {ladder.map((row) => (
-              <div key={row.player_id || row.wallet} className="flex between center wrap" style={{ padding: "5px 8px", gap: 6, background: estMoi(row, g) ? "rgba(0,240,255,0.08)" : "transparent", fontSize: 12 }}>
+              <div key={row.player_id || row.wallet} className="arene-field-rank" aria-current={estMoi(row, g) ? "true" : undefined}>
                 {/* 24 : les noms composés du serveur dépassent les 14 caractères de l'ancienne
                     coupe (« Le Grand Arthefacte.fb » = 22) — à 14, un joueur ne se
                     reconnaissait plus dans sa propre ligne. Ellipse si ça dépasse. */}
@@ -647,15 +626,11 @@ function Arene() {
               </div>
             ))}
           </div>
-          {pvp.season && <div className="mono" style={{ fontSize: 11, color: "var(--text-dim)", marginTop: 12 }}><FaText text={I18N.t("AR2_PRIZE", pvp.season.dotation || 0)} s={11} /></div>}
+          {pvp.season && <div className="arene-field-prizes"><FaText text={I18N.t("AR2_PRIZE", pvp.season.dotation || 0)} s={11} /></div>}
           {pvp.season && <div className="mono" style={{ fontSize: 11, color: "var(--text-dim)", marginTop: 2 }}><FaText text={I18N.t("AR2_PRIZE_FLAT")} s={11} /></div>}
         </div>
       </div>
-      ))}
-
-      {/* Combats subis : derrière un bouton (25/10/2026). La liste étalée poussait le
-          classement hors de l'écran ; même présentation que l'historique des paiements. */}
-      <button
+      ))}{!myDefensePosted&&<button className="button button-primary" onClick={()=>setDesignTab('defense')}>{I18N.t('PLAY_SAVE_DEFENSE')} ↗</button>}</section>}{designTab==='history'&&<section className="card"><button
         className="btn block"
         style={{ marginTop: 14 }}
         data-fa="combats-open"
@@ -665,9 +640,17 @@ function Arene() {
         {pvp.attacks && pvp.attacks.length > 0 && (
           <span className="mono" style={{ opacity: .7 }}> · {pvp.attacks.length}</span>
         )}
-      </button>
-
-      {combatsOpen && (
+      </button><button
+        className="btn block"
+        style={{ marginTop: 14 }}
+        data-fa="hist-prix-open"
+        onClick={() => setHistOpen(true)}
+      >
+        {I18N.t("AR2_HIST_TITLE")}
+        {(Array.isArray(g.pvpPrizesHistory) ? g.pvpPrizesHistory.length : 0) > 0 && (
+          <span className="mono" style={{ opacity: .7 }}> · {g.pvpPrizesHistory.length}</span>
+        )}
+      </button></section>}{combatsOpen && (
       <Modal onClose={() => setCombatsOpen(false)} accent="var(--alert)">
         <div className="card">
           <h3 style={{ margin: "0 0 8px" }}>{I18N.t("AR2_ATTACKS_TITLE")}</h3>
@@ -704,25 +687,7 @@ function Arene() {
           </button>
         </div>
         </Modal>
-      )}
-
-      {/* Historique des paiements : derrière un bouton, dans une fenêtre défilante.
-          La liste était étalée sous les saisons et mangeait la page — le fondateur a tranché
-          (25/10/2026) : « pas très joli, étalé là comme ça, ça serait mieux que ce soit un
-          truc que tu cliques et qu'après tu scroll pour regarder ». Lecture seule. */}
-      <button
-        className="btn block"
-        style={{ marginTop: 14 }}
-        data-fa="hist-prix-open"
-        onClick={() => setHistOpen(true)}
-      >
-        {I18N.t("AR2_HIST_TITLE")}
-        {(Array.isArray(g.pvpPrizesHistory) ? g.pvpPrizesHistory.length : 0) > 0 && (
-          <span className="mono" style={{ opacity: .7 }}> · {g.pvpPrizesHistory.length}</span>
-        )}
-      </button>
-
-      {histOpen && (() => {
+      )}{histOpen && (() => {
         const hist = Array.isArray(g.pvpPrizesHistory) ? g.pvpPrizesHistory : [];
         const totalHist = hist.reduce((s, h) => s + (h.reward || 0), 0);
         return (
@@ -754,9 +719,7 @@ function Arene() {
             </button>
           </Modal>
         );
-      })()}
-
-      {pick && (() => {
+      })()}{pick && (() => {
         const byId = (id) => g.roster.find((b) => b.id === id);
         // Affinités face à l'équipe adverse affichée — cosmétique (arene-ui.js).
         const oppTypes = (pick.oppTeam || []).map((b) => b && b.type);
@@ -776,62 +739,73 @@ function Arene() {
           const ids = [...p.ids]; [ids[i], ids[j]] = [ids[j], ids[i]]; return { ...p, ids };
         });
         const ready = pick.ids.length === 3;
+        const formation = ["AR2_FORMATION_FRONT", "AR2_FORMATION_MIDDLE", "AR2_FORMATION_BACK"];
         return (
-          <div className="modal-backdrop" style={{ position: "fixed", inset: 0, background: "rgba(0,0,0,0.7)", display: "flex", alignItems: "center", justifyContent: "center", zIndex: 50, padding: 16 }} onClick={() => setPick(null)}>
-            <div className="panel oct" style={{ border: "1px solid var(--line)", padding: 16, maxWidth: 560, width: "100%", maxHeight: "90vh", overflow: "auto", background: "var(--bg)" }} onClick={(e) => e.stopPropagation()}>
-              <div className="h2" style={{ fontSize: 14, color: "var(--fire)", marginBottom: 8 }}>{I18N.t("AR2_ATTACK")}</div>
-              {/* Compo adverse + types */}
-              <div className="mono" style={{ fontSize: 11, color: "var(--text-dim)", marginBottom: 4 }}>
-                {I18N.t("AR2_OPPONENTS")} :
-                {/* Carte d'agent : l'étiquette suit jusqu'à la confirmation du combat — le
-                    joueur ne doit pas découvrir APRÈS coup qu'il a attaqué une IA. */}
-                {pick.agent && <span className="pill mono" data-fa="arene-pick-agent" style={{ fontSize: 10, padding: "1px 6px", marginLeft: 6, color: "var(--elec)" }}>{I18N.t("AR2_AGENT_TAG")}</span>}
-              </div>
-              <div className="flex gap8" style={{ marginBottom: 4 }}>
-                {(pick.oppTeam || []).slice(0, 3).map((b, i) => (
-                  <span key={i} className="pill" style={{ color: "var(--fire)" }}>{D.TYPE_LABEL ? (D.TYPE_LABEL[b.type] || b.type) : b.type}</span>
-                ))}
-              </div>
-              <div className="mono" style={{ fontSize: 11, color: "var(--text-dim)", marginBottom: 8 }}>
-                {I18N.t("POSTURE_ENEMY")} : {pick.oppPosture ? I18N.t("POSTURE_" + pick.oppPosture.toUpperCase()) : I18N.t("AR2_POS_UNKNOWN")}
-              </div>
-              <PostureSelect value={pick.posture || "equilibre"} onChange={(k) => setPick((p) => ({ ...p, posture: k }))} disabled={busy} />
-              <div className="mono" style={{ fontSize: 11, color: "var(--text-dim)", margin: "8px 0 2px" }}>⚔️ {I18N.t("AR2_ATTACK")} — Avant / Milieu / Arrière</div>
-              {/* Formation choisie (ordre) */}
-              {[0, 1, 2].map((i) => {
-                const b = byId(pick.ids[i]);
-                return (
-                  <div key={i} className="flex between center" style={{ gap: 8, padding: "2px 0", fontSize: 12 }}>
-                    <span>{["Avant", "Milieu", "Arrière"][i]} : {b ? (b.custom_name || b.name) : "—"} {b ? <span style={{ color: "var(--text-dim)" }}>({D.TYPE_LABEL ? (D.TYPE_LABEL[b.type] || b.type) : b.type})</span> : null}{affArrow(b)}</span>
-                    <span className="flex gap8">
-                      <button className="btn xs" disabled={i === 0} onClick={() => move(i, i - 1)}>↑</button>
-                      <button className="btn xs" disabled={i === 2} onClick={() => move(i, i + 1)}>↓</button>
-                    </span>
+          <div className="modal-backdrop" data-fa="arene-plan-overlay" onClick={() => setPick(null)} onKeyDown={(e) => {
+            if (e.key === "Escape") { e.stopPropagation(); setPick(null); }
+            if (e.key !== "Tab") return;
+            const buttons = Array.from(e.currentTarget.querySelectorAll("button:not(:disabled)"));
+            const first = buttons[0], last = buttons[buttons.length - 1];
+            if (e.shiftKey ? document.activeElement === first : document.activeElement === last) {
+              e.preventDefault(); (e.shiftKey ? last : first)?.focus();
+            }
+          }}>
+            <div className="arene-plan" role="dialog" aria-modal="true" aria-labelledby="arene-plan-title" onClick={(e) => e.stopPropagation()}>
+              <header className="arene-plan-header">
+                <div><span className="arene-plan-kicker">{I18N.t("AR2_PLAN_LABEL")}</span><h2 id="arene-plan-title">{I18N.t("AR2_PLAN_TITLE")}</h2></div>
+                <button type="button" className="arene-plan-close" onClick={() => setPick(null)} aria-label={I18N.t("CLOSE")} autoFocus>×</button>
+              </header>
+              <div className="arene-plan-body">
+                <section className="arene-plan-scout" aria-label={I18N.t("AR2_PLAN_SCOUT")}>
+                  <div className="arene-plan-scout-top"><strong>{I18N.t("AR2_PLAN_SCOUT")}</strong>
+                    {pick.agent && <span data-fa="arene-pick-agent">{I18N.t("AR2_AGENT_TAG")}</span>}
                   </div>
-                );
-              })}
-              {/* Roster : cocher 3 bêtes */}
-              <div className="mono" style={{ fontSize: 11, color: "var(--text-dim)", margin: "8px 0 2px" }}>{I18N.t("AR2_DEFENDER_EDGE_HINT")}</div>
-              <div style={{ display: "flex", flexWrap: "wrap", gap: 6, marginTop: 6 }}>
-                {(g.roster || []).map((b) => {
-                  const on = pick.ids.includes(b.id);
-                  return (
-                    <button key={b.id} className={cx("btn xs", on && "on")} onClick={() => toggle(b.id)} style={{ opacity: on ? 1 : 0.7 }}>
-                      {(b.custom_name || b.name)} · {D.TYPE_LABEL ? (D.TYPE_LABEL[b.type] || b.type) : b.type}{affArrow(b)}
-                    </button>
-                  );
-                })}
+                  <div className="arene-plan-enemies">
+                    {(pick.oppTeam || []).slice(0, 3).map((b, i) => (
+                      <span key={i}><b aria-hidden="true">{String(i + 1).padStart(2, "0")}</b>{D.TYPE_LABEL?.[b.type] || b.type}</span>
+                    ))}
+                  </div>
+                  <div className="arene-plan-intel">
+                    <span>{I18N.t("POSTURE_ENEMY")} · {pick.oppPosture ? I18N.t("POSTURE_" + pick.oppPosture.toUpperCase()) : I18N.t("AR2_PLAN_POSTURE_HIDDEN")}</span>
+                    <span>{I18N.t("AR2_DEFENDER_EDGE_HINT")}</span>
+                  </div>
+                </section>
+                <PostureSelect value={pick.posture || "equilibre"} onChange={(k) => setPick((p) => ({ ...p, posture: k }))} disabled={busy} />
+                <section className="arene-plan-formation" aria-labelledby="arene-plan-formation-title">
+                  <div className="arene-plan-formation-top"><h3 id="arene-plan-formation-title">{I18N.t("AR2_PLAN_FORMATION")}</h3><span>{pick.ids.length}/3</span></div>
+                  <ol className="arene-plan-slots">
+                    {formation.map((position, i) => {
+                      const b = byId(pick.ids[i]);
+                      const name = b?.custom_name || b?.name;
+                      return <li key={position}>
+                        <span className="arene-plan-position">{I18N.t(position)}</span>
+                        <span className="arene-plan-unit"><strong>{name || I18N.t("AR2_PLAN_EMPTY")}</strong>{b && <small>{D.TYPE_LABEL?.[b.type] || b.type}{affArrow(b)}</small>}</span>
+                        <span className="arene-plan-moves">
+                          <button type="button" disabled={busy || !b || i === 0} onClick={() => move(i, i - 1)} aria-label={I18N.t("AR2_MOVE_UP", name || "")}>↑</button>
+                          <button type="button" disabled={busy || !b || i + 1 >= pick.ids.length} onClick={() => move(i, i + 1)} aria-label={I18N.t("AR2_MOVE_DOWN", name || "")}>↓</button>
+                        </span>
+                      </li>;
+                    })}
+                  </ol>
+                  <p className="arene-plan-roster-label">{I18N.t("AR2_PLAN_ROSTER")}</p>
+                  <div className="arene-plan-roster">
+                    {(g.roster || []).map((b) => {
+                      const on = pick.ids.includes(b.id);
+                      return <button type="button" key={b.id} aria-pressed={on} disabled={busy || (!on && ready)} onClick={() => toggle(b.id)}>
+                        {on && <span aria-hidden="true">✓</span>}{b.custom_name || b.name}{affArrow(b)}
+                      </button>;
+                    })}
+                  </div>
+                </section>
               </div>
-              <div className="flex gap8" style={{ marginTop: 12, justifyContent: "flex-end" }}>
-                <button className="btn sm" onClick={() => setPick(null)}>{I18N.t("CANCEL")}</button>
-                <button className="btn btn-elec sm" disabled={!ready || busy || !canAttack || (!pick.revanche && entry === "ticket" && !ticketMode.available)} onClick={() => { const ids = [...pick.ids]; const t = pick.target, rv = pick.revanche, myPosture = pick.posture || "equilibre", oppPosture = pick.oppPosture || null; setPick(null); onAttack(t, rv, ids, myPosture, oppPosture); }}>{I18N.t("AR2_ATTACK")}</button>
-              </div>
+              <footer className="arene-plan-footer">
+                <button type="button" className="arene-plan-cancel" onClick={() => setPick(null)}>{I18N.t("CANCEL")}</button>
+                <button type="button" className="arene-plan-launch" disabled={!ready || busy || !canAttack || (!pick.revanche && entry === "ticket" && !ticketMode.available)} onClick={() => { const ids = [...pick.ids]; const t = pick.target, rv = pick.revanche, myPosture = pick.posture || "equilibre", oppPosture = pick.oppPosture || null; setPick(null); onAttack(t, rv, ids, myPosture, oppPosture); }}>{I18N.t("AR2_ATTACK")}</button>
+              </footer>
             </div>
           </div>
         );
-      })()}
-
-      {result && <AreneBattle
+      })()}{result && <AreneBattle
         events={result.events}
         p1Team={result.p1Team || []}
         p2Team={result.p2Team || []}
@@ -846,8 +820,7 @@ function Arene() {
           // Attendre la fermeture du rejeu pour que le paiement soit visible au retour.
           setTicketPaid(result.entry === "ticket");
           setResult(null); actions.pvpRefresh(); loadMyDefense();
-        }} />}
-    </div>
+        }} />}</div>
   );
 }
 

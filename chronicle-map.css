@@ -1,0 +1,182 @@
+/* Campaign chronicle: world dossiers, clear locks and progress. */
+.chronicle-map { --chronicle-line:#4c6a74; --chronicle-ink:#e9ede6; --chronicle-dim:#bed2d5; --chronicle-gold:#f1c38d; }
+.chronicle-header { display:flex; align-items:end; justify-content:space-between; flex-wrap:wrap; gap:8px; margin-bottom:12px; }
+.chronicle-kicker { display:block; color:var(--chronicle-gold); font:700 10px/1.3 var(--font-mono,monospace); letter-spacing:.13em; text-transform:uppercase; }
+.chronicle-map .chronicle-header h2 { margin:3px 0 0; color:#fff1db; font:700 clamp(24px,4vw,37px)/1.08 var(--font-display,Rajdhani,sans-serif); }
+.chronicle-total { display:grid; grid-template-columns:auto auto; align-items:center; justify-content:end; gap:2px 4px; min-width:0; padding:5px 9px; color:#ffcf90; border:1px solid #9b805e; border-radius:4px 9px; background:#302c29; }
+.chronicle-total strong { font:700 19px/1 var(--font-mono,monospace); }
+.chronicle-total small { grid-column:1/-1; color:#e4d6c2; font-size:9px; }
+.design-client .chronicle-map .world-track,.chronicle-map .world-track { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); overflow:visible; gap:8px; border:0; }
+.chronicle-map .world-item.chronicle-world,.design-client .design-main[data-forged-room="campaign"] .chronicle-map .world-item.chronicle-world {
+  --world-ink:#8ad9da; display:grid; grid-template-rows:auto 1fr auto; align-items:stretch; appearance:none;
+  text-align:start; min-width:0; padding:0; overflow:hidden; position:relative; opacity:1; border:1px solid #597784; border-top-color:#82afb4;
+  border-radius:4px 13px; background:#182b34; color:var(--chronicle-ink); box-shadow:0 6px 17px #06121650;
+}
+.chronicle-map .world-item.chronicle-world[data-world=MINING] { --world-ink:#e4a97a; }
+.chronicle-map .world-item.chronicle-world[data-world=LEDGER] { --world-ink:#b1a4f4; }
+.chronicle-map .world-item.chronicle-world[data-world=GENESIS] { --world-ink:#e4a6e8; }
+.chronicle-map .world-item.chronicle-world[data-world=MIX] { --world-ink:#f1a79b; }
+.chronicle-world:disabled { cursor:not-allowed; }
+.chronicle-world:not(:disabled):hover { border-color:var(--world-ink)!important; }
+.chronicle-world:focus-visible { outline:2px solid #bbf6f1; outline-offset:2px; }
+.chronicle-world-top { display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:3px 5px; padding:6px 7px; background:#132630; }
+.chronicle-world-top b { color:var(--world-ink); font:700 10px/1.15 var(--font-mono,monospace); }
+.chronicle-world-top small { padding:3px 5px; border-radius:3px; border:1px solid #597985; color:#aee3d9; background:#18353b; font-size:10px; font-weight:650; }
+.chronicle-world:disabled .chronicle-world-top small { color:#e7cda9; background:#312d2b; border-color:#857360; }
+.chronicle-art { display:grid; place-items:center; min-width:0; padding:6px 4px; overflow:hidden; border-block:1px solid #54747c5e; background:radial-gradient(ellipse at 50% 82%,color-mix(in srgb,var(--world-ink) 32%,transparent),transparent 65%),repeating-linear-gradient(130deg,#c3e9ed0c 0 1px,transparent 1px 12px),#112731; }
+.chronicle-map .chronicle-world .chronicle-art img { height:clamp(81px,17vw,150px); width:100%; object-fit:contain; margin:0; filter:drop-shadow(0 3px 8px #0009); }
+.chronicle-map .chronicle-world:disabled .chronicle-art img { filter:saturate(.66) brightness(.79) drop-shadow(0 3px 8px #0009); }
+.chronicle-map .chronicle-world[data-world=MIX] .chronicle-art img { width:auto; max-width:92%; aspect-ratio:1; object-fit:cover; object-position:left bottom; mix-blend-mode:screen; mask-image:radial-gradient(ellipse at 42% 59%,#000 36%,transparent 78%),linear-gradient(to right,transparent,#000 12%,#000 91%,transparent),linear-gradient(to top,transparent,#000 12%); mask-composite:intersect; }
+.chronicle-caption { display:grid; gap:5px; min-width:0; padding:8px 8px 9px; background:linear-gradient(130deg,#293d45,#102630); }
+.chronicle-world .chronicle-caption strong { margin:0; color:#fff1df; font:700 clamp(16px,2.1vw,22px)/1.12 var(--font-display,Rajdhani,sans-serif); overflow-wrap:anywhere; }
+.chronicle-world .chronicle-caption .world-state { margin:0; white-space:normal; color:#c6dadd; font:600 10px/1.25 var(--font-mono,monospace); }
+.chronicle-meter { display:block; height:4px; overflow:hidden; background:#101d23; border-radius:3px; }
+.chronicle-meter i { display:block; height:100%; background:#8ddbd4; }
+.chronicle-world:disabled .chronicle-meter i { background:#c89970; }
+.chronicle-titles { margin-top:12px; border:1px solid var(--chronicle-line); border-radius:4px 11px; background:#182d36; padding:10px; }
+.chronicle-titles h3 { margin:0 0 5px; color:#f0c189; font:700 12px/1.4 var(--font-display,Rajdhani,sans-serif); text-transform:uppercase; letter-spacing:.09em; }
+.chronicle-titles-empty { color:var(--chronicle-dim); }
+@media(max-width:600px){.design-client .chronicle-map .world-track,.chronicle-map .world-track{grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;} .chronicle-header{align-items:start;} }
+
+/* Shared ascent board for all six Campaign worlds. */
+.camp-route { --route-ink:#9ddedc; --route-panel:#172d36; --route-line:#547681; --route-dim:#c2d6d8; --route-gold:#f4bd89; display:grid; gap:9px; min-width:0; }
+.camp-route[data-world=MINING]{--route-ink:#eab27e;}
+.camp-route[data-world=LEDGER]{--route-ink:#c6b8ff;}
+.camp-route[data-world=NETWORK]{--route-ink:#9ed9fe;}
+.camp-route[data-world=GENESIS]{--route-ink:#dbabec;}
+.camp-route[data-world=MIX]{--route-ink:#f4aca2;}
+.camp-route-hero { display:grid; grid-template-columns:minmax(0,1fr) auto; align-items:center; gap:7px; min-width:0; padding:9px clamp(11px,2vw,19px); border:1px solid var(--route-line); border-top-color:var(--route-ink); border-radius:4px 15px;
+ background:radial-gradient(ellipse at 88% 62%,color-mix(in srgb,var(--route-ink) 27%,transparent),transparent 52%),repeating-linear-gradient(135deg,#e4f7fb0c 0 1px,transparent 1px 12px),#132a34; }
+.camp-route-heading { min-width:0; }
+.camp-route-back { padding:5px 7px; min-height:34px; border:1px solid #63808a; border-radius:3px 7px; background:#152a32; color:#def1ee; font-size:11px; }
+.camp-route-kicker { display:block; margin-top:6px; color:var(--route-ink); font:700 10px/1.2 var(--font-mono,monospace); letter-spacing:.12em; text-transform:uppercase; }
+.camp-route .camp-route-heading h2 { margin:4px 0 5px; color:#fff1df; font:700 clamp(24px,4vw,36px)/1 var(--font-display,Rajdhani,sans-serif); overflow-wrap:anywhere; }
+.camp-route-status { display:flex; align-items:center; flex-wrap:wrap; gap:3px 8px; color:var(--route-dim); font:650 11px/1.2 var(--font-mono,monospace); }
+.camp-route-status>span:first-child { color:var(--route-gold); }
+.camp-route-meter { display:block; width:min(280px,100%); height:4px; margin-top:7px; border-radius:3px; background:#081c24; overflow:hidden; }
+.camp-route-meter i { display:block; height:100%; background:var(--route-ink); }
+.camp-route-art { display:block; width:clamp(66px,18vw,150px); aspect-ratio:1; object-fit:contain; filter:drop-shadow(0 6px 7px #070e17a3); }
+.camp-route[data-world=MIX] .camp-route-art { mix-blend-mode:screen; mask-image:radial-gradient(ellipse at 42% 59%,#000 36%,transparent 78%),linear-gradient(to right,transparent,#000 12%,#000 91%,transparent),linear-gradient(to top,transparent,#000 12%); mask-composite:intersect; }
+.camp-route-mix { margin:0; color:var(--route-dim); font-size:12px; padding:7px 9px; border-left:2px solid var(--route-ink); background:#1a2c36; }
+.camp-route .camp-floor-grid { display:grid; grid-template-columns:repeat(5,minmax(0,1fr)); gap:7px; }
+.camp-floor-card { min-width:0; min-height:101px; align-content:start; display:grid; gap:5px; padding:8px; text-align:start; color:#eef1e9; background:#172e39; border:1px solid var(--route-line); border-radius:4px 10px; }
+.camp-floor-card:disabled { color:#c3d4d8; background:#13242d; border-color:#3f5864; cursor:not-allowed; opacity:1; }
+.camp-floor-card[data-cleared=true] { border-inline-start-color:#97d7c5; }
+.camp-floor-card[data-next=true] { border-color:var(--route-ink); background:linear-gradient(135deg,#2b4950,#16303a); box-shadow:inset 0 -2px var(--route-ink); }
+.camp-floor-card[data-boss=true] { border-color:#b08161; background:linear-gradient(135deg,#4a3229,#172833); }
+.camp-floor-card[data-boss=true][data-next=true] { border-color:#f4bd89; box-shadow:inset 0 -2px #f4bd89; }
+.camp-floor-card:enabled:hover { border-color:#d3eaec; }
+.camp-floor-head { display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:3px; }
+.camp-floor-head>strong { font:700 clamp(16px,2vw,23px)/1.15 var(--font-display,Rajdhani,sans-serif); }
+.camp-floor-head>b { color:#ffe0ba; background:#5b3b2a; border:1px solid #ad825e; border-radius:3px; padding:2px 4px; font:700 9px/1.2 var(--font-mono,monospace); text-transform:uppercase; }
+.camp-floor-state { color:var(--route-dim); font:650 10px/1.25 var(--font-mono,monospace); }
+.camp-floor-card[data-next=true] .camp-floor-state { color:#c4fff3; }
+.camp-floor-stars,.camp-floor-mod { min-width:0; overflow-wrap:anywhere; }
+.camp-floor-stars span[aria-hidden=true]>span { display:inline-flex; gap:2px; }
+.camp-week-card { min-width:0; display:grid; gap:3px; border:1px solid #52717d; border-radius:4px 7px; padding:5px; color:#c4dce0; background:#132630; font-size:10px; line-height:1.25; }
+.camp-week-card>span { display:flex; flex-wrap:wrap; gap:3px 5px; justify-content:space-between; }
+.camp-week-card b { font-size:10px; } .camp-week-card[data-available=true] { border-color:#7db5ac; color:#c2f4e5; }
+.camp-week-card small { color:#f1c995; font-size:10px; }
+.camp-route-help { padding:7px 9px; border:1px solid var(--route-line); border-radius:4px 8px; color:var(--route-dim); background:#132a34; font-size:11px; }
+.camp-route-help summary { cursor:pointer; color:var(--route-ink); font-weight:700; }
+.camp-route-help p { margin:7px 0 0; }
+.camp-route :is(button,summary):focus-visible { outline:2px solid #b6ebe7; outline-offset:2px; }
+@media(max-width:740px){.camp-route .camp-floor-grid{grid-template-columns:repeat(3,minmax(0,1fr));}}
+@media(max-width:510px){.camp-route .camp-floor-grid{grid-template-columns:repeat(2,minmax(0,1fr));} .camp-floor-card{min-height:81px;}}
+
+
+/* Les Blocs : briefing tactique avant d'engager un ticket. */
+.camp-brief {
+  display:grid; grid-template-columns:minmax(0, 1fr) minmax(0, 2.3fr); align-items:center;
+  gap:clamp(12px,2vw,24px); margin:0 0 16px; padding:14px 16px;
+  border:1px solid #567083; border-left:2px solid #95d8e1; border-radius:8px;
+  background:linear-gradient(115deg,#182934,#0d151d 56%,#131d24);
+}
+.camp-brief-copy h2 {
+  margin:0 0 5px; color:#bae9ee; font:700 13px/1.2 var(--font-mono, monospace);
+  letter-spacing:.07em; text-transform:uppercase;
+}
+.camp-brief-copy p { margin:0; color:#d2dce2; font-size:13px; line-height:1.4; }
+.camp-brief-formation {
+  display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:7px; margin:0; padding:0; list-style:none;
+}
+.camp-brief-formation li {
+  display:flex; align-items:center; gap:6px; min-width:0; padding:6px;
+  border:1px solid #435665; border-radius:5px; background:#0c141c;
+}
+.camp-brief-formation li[data-boss=true] { border-color:#b88646; background:#221b15; }
+.camp-brief-formation img { width:clamp(27px,4vw,50px); aspect-ratio:1; object-fit:contain; flex:none; }
+.camp-brief-formation li > div { min-width:0; overflow-wrap:anywhere; }
+.camp-brief-formation span,.camp-brief-formation strong,.camp-brief-formation small { display:block; line-height:1.24; }
+.camp-brief-formation span { font-size:10px; color:#b6c5d2; }
+.camp-brief-formation strong { margin:2px 0; font-size:13px; color:#f1f5fa; }
+.camp-brief-formation small { font-size:10px; color:#a6e3ea; }
+.camp-brief-formation li[data-boss=true] strong { color:#ffce84; }
+@media(max-width:720px) {
+  .camp-brief { grid-template-columns:minmax(0,1fr); padding:11px; gap:9px; }
+  .camp-brief-formation li { display:grid; gap:3px; align-content:start; }
+  .camp-brief-formation img { width:37px; }
+}
+
+.camp-own-order {min-width:0;margin:0;border:1px solid #435665;border-radius:5px;padding:7px 9px 9px;}
+.camp-own-order legend {color:#bae9ee;font-size:11px;padding:0 5px;}
+.camp-own-order ol {list-style:none;margin:0 0 7px;padding:0;display:flex;gap:7px;flex-wrap:wrap;}
+.camp-own-order li {min-width:0;overflow-wrap:anywhere;color:#dfe8ed;font-size:12px;}
+.camp-own-order li span {display:inline-block;margin-right:4px;color:#9dddE6;font-weight:bold;}
+.camp-own-order > div {display:flex;flex-wrap:wrap;gap:5px;}
+
+/* Bilan de campagne : verdict, étoiles et récompenses ne se répètent pas. */
+body .modal.camp-debrief {
+  --camp-result:#f5ab8a; --camp-edge:#ab735d;
+  width:min(520px,calc(100vw - 24px)); max-width:100%; max-height:calc(100dvh - 24px);
+  padding:0; overflow:auto; border:1px solid var(--camp-edge); border-radius:12px;
+  background:#101b24; color:#ebf1ef; box-shadow:0 28px 90px #02070cda;
+}
+body .modal.camp-debrief-win {--camp-result:#f9d399;--camp-edge:#a98756;}
+.camp-debrief-hero {
+  position:relative; display:grid; align-content:end; justify-items:start; gap:8px;
+  min-height:154px; padding:20px clamp(15px,4vw,25px) 15px;
+  background:linear-gradient(90deg,#101a24ed 12%,#101a2480 60%,#101a2420),
+    linear-gradient(0deg,#101b24 0%,#101b2400 95%),url('assets/backgrounds/campaign-desktop.avif') 60% 45%/cover;
+  border-bottom:1px solid var(--camp-edge);
+}
+.camp-debrief-hero::after {content:"";position:absolute;bottom:-1px;left:0;width:66px;height:2px;background:var(--camp-result);box-shadow:0 0 12px var(--camp-result);pointer-events:none;}
+.camp-debrief-context {display:flex;flex-wrap:wrap;align-items:center;gap:6px 8px;padding-inline-end:43px;color:#f3dfbd;font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;}
+.camp-debrief-context span:not(:first-child) {background:#101b24d9;border:1px solid #818b95;color:#dce9ee;border-radius:4px;padding:3px 6px;letter-spacing:0;text-transform:none;}
+.modal.camp-debrief h1.h1 {margin:0;font-size:clamp(26px,7.5vw,39px);line-height:1.12;color:var(--camp-result);overflow-wrap:anywhere;}
+.camp-debrief-stars {margin-top:2px;padding:3px 10px;border:1px solid #a98756;border-radius:5px;background:#111c24d9;line-height:1;}
+.camp-debrief .modal-close {z-index:1;min-width:41px;min-height:41px;background:#101b24e8;color:#edf0ee;}
+.camp-debrief-body {display:grid;gap:10px;padding:clamp(14px,3vw,21px) clamp(15px,4vw,25px);}
+.camp-debrief-rewards {margin:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,125px),1fr));gap:7px;}
+.camp-debrief-stat {min-width:0;padding:8px 10px;border:1px solid #485962;border-radius:6px;background:linear-gradient(135deg,#1e2e39,#172631);}
+.camp-debrief-stat dt {color:#c0cfd8;font-size:11px;margin-bottom:4px;}
+.camp-debrief-stat dd {display:flex;align-items:center;gap:5px;flex-wrap:wrap;margin:0;color:#d0e4ed;font:700 18px/1.2 Plex,monospace;overflow-wrap:anywhere;}
+.camp-debrief-stat[data-tone=mint] dd {color:#a6ead3;}
+.camp-debrief-stat[data-tone=gold] dd {color:#ffd18b;}
+.camp-debrief-note,.camp-debrief-award {margin:0;padding:10px 12px;font-size:13px;line-height:1.4;overflow-wrap:anywhere;}
+.camp-debrief-note {border-left:2px solid var(--camp-result);background:#192833;color:#d8e2e6;}
+.camp-debrief-award {border:1px solid #a98756;border-radius:5px;background:#32271b;color:#fae3bc;}
+.camp-debrief-actions {display:flex;justify-content:flex-end;padding-top:9px;border-top:1px solid #415461;}
+.camp-debrief-actions .camp-debrief-primary {min-width:180px;background:var(--camp-result);border-color:var(--camp-result);color:#172026;}
+.camp-debrief button:focus-visible {outline:2px solid #f8ead6;outline-offset:2px;}
+@media(max-width:420px) {
+ .camp-debrief-actions .camp-debrief-primary {width:100%;min-width:0;}
+ .camp-debrief-rewards > :nth-child(3):last-child {grid-column:1 / -1;}
+}
+
+/* La Campagne utilise la même grille d'arène que la Fosse. */
+.camp-battle-layout .play-battle-main,.camp-combat-controls {min-width:0;}
+.camp-combat-controls {display:flex;flex-direction:column;gap:13px;padding:12px;}
+.camp-combat-log {margin-top:16px;}
+
+.camp-debrief-loss .camp-debrief-hero {min-height:172px;isolation:isolate;overflow:hidden;background-position:60% 55%;}
+.camp-debrief-loss .camp-debrief-hero::before {content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(100deg,#19191ed9 6%,#151e2580 55%,transparent 84%);pointer-events:none;}
+.camp-debrief-world-art {position:absolute;z-index:-2;top:-26px;right:-30px;width:min(65%,345px);aspect-ratio:1;object-fit:contain;opacity:.8;filter:saturate(.64);mask-image:linear-gradient(90deg,transparent 0%,#000 35%);pointer-events:none;}
+.camp-debrief-signal {display:flex;gap:4px;height:5px;margin-bottom:4px;color:var(--camp-result);}
+.camp-debrief-signal i {width:12px;transform:skewX(-28deg);border:1px solid currentColor;opacity:.55;}
+.camp-debrief-signal i:first-child {background:currentColor;opacity:1;box-shadow:0 0 9px #ec8e6555;}
+.camp-debrief-loss .camp-debrief-context {padding-inline-end:48px;}
+.camp-debrief-loss .camp-debrief-recon {display:flex;gap:10px;align-items:center;border:1px solid #4f4f52;border-left:2px solid var(--camp-result);background:linear-gradient(105deg,#292027,#172632);}
+.camp-debrief-recon svg {color:var(--camp-result);flex:none;}
+.camp-debrief-loss .camp-debrief-primary {display:inline-flex;align-items:center;justify-content:center;gap:8px;background:linear-gradient(180deg,#f5b593,#db8c68);box-shadow:inset 0 1px #ffe1c5;}
+@media(max-width:420px){.camp-debrief-loss .camp-debrief-hero{min-height:138px;}.camp-debrief-world-art{top:-12px;right:-22px;}}

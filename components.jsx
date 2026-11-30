@@ -27,6 +27,23 @@ function TokenIcon({ s = 15 }) {
 // Convention d'affichage des montants : dans les chaînes i18n, un montant s'écrit
 // « %d FA » ; FaText remplace chaque « <nombre> FA » par le logo du token suivi du
 // nombre — aucune écriture « FA » à l'écran à côté d'un montant.
+function TicketIcon({ kind = "silver", s = 24, label }) {
+  const gold = kind === "gold";
+  return <img className="fa-ticket-icon" data-ticket={gold ? "gold" : "silver"}
+    src={gold ? "assets/ticket-or.svg" : "assets/ticket-argent.svg"}
+    width={s} height={Math.round(s * 2 / 3)} alt={label || ""} aria-hidden={label ? undefined : true} draggable="false"
+    style={{ display: "inline-block", verticalAlign: "middle", objectFit: "contain", flexShrink: 0 }} />;
+}
+
+function TicketInventory({ silver, gold }) {
+  const item = (kind, label, value) => <span style={{ whiteSpace: "nowrap" }}>
+    <TicketIcon kind={kind} /> {I18N.t(label)} {fmt(value ?? 0)}
+  </span>;
+  return <span style={{ display:"inline-flex", alignItems:"center", flexWrap:"wrap", gap:"2px 10px" }}>
+    {item("silver", "AR_SILVER", silver)}{item("gold", "AR_GOLD", gold)}
+  </span>;
+}
+
 function FaText({ text, s = 13 }) {
   const parts = String(text).split(/(\d[\d\s.,]*)\s*FA\b/);
   if (parts.length === 1) return text;
@@ -151,18 +168,73 @@ function StatGrid({ beast, compact }) {
 const FOIL_BY_RARITY = { Common: 0.4, Rare: 0.55, Epic: 0.72, Legendary: 0.92 };
 const MAX_TILT = 7; // degrés
 
-function CreatureCard({ beast, selected, onClick, selectable, showXp, badge }) {
+function CardRoll({ beast, starter = false }) {
+  const pct = starter ? 0 : beast.summon_roll_pct;
+  const max = !starter && beast.summon_roll_max;
+  const label = starter ? "CARD_STARTER_ROLL" : max ? "FG_SUMMON_GAUGE_MAX" : "FG_SUMMON_GAUGE";
+  return <div className="forge-roll" data-max={!!max} role="meter"
+    aria-label={I18N.t(label)} aria-valuemin={0} aria-valuemax={100} aria-valuenow={pct}
+  aria-valuetext={I18N.t(starter ? "CARD_STARTER_ROLL_VALUE" : max ? "FG_SUMMON_ROLL_MAX" : "FG_SUMMON_ROLL", pct)}
+  title={I18N.t(starter ? "CARD_STARTER_ROLL_TIP" : "CARD_ROLL_TIP")}>
+  <div className="forge-roll-label" aria-hidden="true">
+    <small>{I18N.t(label)}</small>
+    <b>{pct}<span> %</span></b>
+  </div>
+  <span className="forge-roll-segments" aria-hidden="true">
+    {Array.from({length:10}, (_, i) => <i key={i} data-lit={pct >= (i+1)*10 ? "true" : "false"} style={{"--step":i}} />)}
+  </span>
+</div>;
+}
+
+function EntityCardReadout({ beast, showXp, nameContent }) {
+  const rarityXpV2 = useFA()?.g?.rarityXpV2;
+  const rank=beast.rank||"C", accent=D.RANK_COLORS[rank], cap=beast.rarity==="Legendary"?D.ECON.MAX_LEVEL_CAP:D.ECON.MAX_LEVEL_UPGRADE;
+  const name=D.displayName(beast), xpMax=showXp?D.xpToNext(beast, rarityXpV2):0;
+  // Older packs had no origin marker. Their original template, name and
+  // identifier distinguish them from Forge invocations.
+  const starterSlot = {"HashByte-1":1, "Block-1":2, "Ledger-1":3}[beast.template_name];
+  const legacyStarter = starterSlot && /^beast_\d{1,9}_\d{1,6}$/.test(beast.id) &&
+    beast.name === D.TYPE_LABEL[beast.type] + " #" + starterSlot;
+  const value=stat=>D.eff(beast, stat);
+  const cell=(stat,glyph)=><div key={stat} className={stat==="hp"?"forge-vital":"forge-stat"}>
+    {glyph&&<svg viewBox="0 0 24 24" aria-hidden="true"><path d={glyph} /></svg>}
+    <div><dt>{I18N.t("MUT_STAT_"+stat.toUpperCase())}</dt><dd title={String(value(stat))}>{D.fmtStat(value(stat))}</dd></div>
+  </div>;
+  return <section className="body forge-calibration" aria-label={name} style={{"--forge-signal":accent}}>
+      <header className="forge-calibration-id">
+        <div><h3 title={name}>{nameContent || name}</h3><p>{presetLabel(beast.preset)} <span aria-hidden="true">/</span> {rarityLabel(beast.rarity)}</p></div>
+        <span className="forge-rank-seal" aria-label={I18N.t("FG_RANK")+" "+rank}>{rank}</span>
+      </header>
+      {Number.isFinite(beast.summon_roll_pct) && <CardRoll beast={beast} />}
+      {!Number.isFinite(beast.summon_roll_pct) && (Number.isFinite(beast.starter_roll_pct) || legacyStarter)
+        && <CardRoll beast={beast} starter />}
+      <dl className="forge-matrix">
+        {cell("hp","M2 12h5l3-7 4 14 3-7h5")}
+        {cell("atk","M6 18 18 6m-1-2h3v3M4 16v4h4")}
+        {cell("def","M12 3 5 6v6c0 4 3 6 7 9 4-3 7-5 7-9V6z")}
+        {cell("spd","m5 6 5 6-5 6m7-12 5 6-5 6")}
+        {cell("mag","M12 3 8 12l4 9 4-9zM3 12h4m10 0h4")}
+      </dl>
+      <div className="forge-calibration-level">
+        <span>{I18N.t("TAL_TIER",beast.level)}</span>
+        <span className="forge-cap-track" aria-hidden="true"><i style={{width:(Math.min(beast.level/cap,1)*100)+"%"}} /></span>
+        <span>{beast.level}/{cap}</span>
+      </div>
+      {showXp && <div className="forge-card-xp"><div className="bar-label"><span>XP</span><span>{beast.xp}/{xpMax}</span></div><Bar frac={xpMax>0?beast.xp/xpMax:0} kind="xp" /></div>}
+    </section>;
+}
+
+function CreatureCard({ beast, selected, onClick, selectable, showXp, badge, compact, result, nameContent, inspect, inspectLabel }) {
   const rc = D.RARITY_COLORS[beast.rarity];
-  const maxRarity = beast.rarity === "Legendary";   // hors du cycle des raretés
-  const pc = D.PRESET_COLORS[beast.preset];
-  const xpMax = D.xpToNext(beast);
+  const rarity = Object.hasOwn(D.RARITY_ORDER, beast.rarity) ? beast.rarity : "Common";
+  const facets = D.RARITY_ORDER[rarity] + 1;
   const ref = useRef(null);
   const raf = useRef(0);
 
   // Tilt parallax + position du reflet, pilotés par des vars CSS (pas de re-render).
   function onMove(e) {
     const el = ref.current; if (!el) return;
-    if (window.matchMedia && window.matchMedia("(hover: none)").matches) return; // tactile : pas de tilt
+    if (window.matchMedia && window.matchMedia("(hover: none), (prefers-reduced-motion: reduce)").matches) return; // tactile : pas de tilt
     const cx0 = e.clientX, cy0 = e.clientY;
     if (raf.current) return;
     raf.current = requestAnimationFrame(() => {
@@ -184,73 +256,36 @@ function CreatureCard({ beast, selected, onClick, selectable, showXp, badge }) {
     el.style.setProperty("--ry", "0deg");
   }
 
+  const image = <img src={window.NewInterface?.entityCardArt(beast)||D.artFor(beast)}
+    alt={D.displayName(beast)} draggable="false" loading={result ? "eager" : "lazy"} decoding="async"
+    onError={(e) => { const fb = D.ART[beast.image_key]; if (fb && !e.currentTarget.dataset.fb) { e.currentTarget.dataset.fb = "1"; e.currentTarget.src = fb; } }} />;
   return (
     <div
       ref={ref}
-      className={cx("card", "r-" + String(beast.rarity || "Common").toLowerCase(), selectable && "selectable", selected && "sel")}
+      className={cx("card", "design-entity-card", "rank-card", "entity-skin", result && "forge-calibration-card", D.fusionArtKey(beast) && "fusion-card", compact && "design-card-compact", "r-" + String(beast.rarity || "Common").toLowerCase(), selectable && "selectable", selected && "sel")}
+      data-card-rarity={rarity}
       style={{ "--rc": rc, "--foil": FOIL_BY_RARITY[beast.rarity] || 0.4 }}
       onClick={onClick}
-      onMouseMove={onMove}
-      onMouseLeave={onLeave}
+      onMouseMove={result||compact ? undefined : onMove}
+      onMouseLeave={result||compact ? undefined : onLeave}
     >
       <div className="art">
-        <img src={D.artFor(beast)} alt={beast.name} draggable="false"
-          onError={(e) => { const fb = D.ART[beast.image_key]; if (fb && !e.currentTarget.dataset.fb) { e.currentTarget.dataset.fb = "1"; e.currentTarget.src = fb; } }} />
+        {inspect ? <button type="button" className="entity-skin-inspect" onClick={inspect} aria-label={inspectLabel}>{image}</button> : image}
         {selectable && <div className="sel-check">✓</div>}
         {badge}
       </div>
-      <div className="body">
-        <div className="flex between center" style={{ gap: 6 }}>
-          <div className="cname" title={D.displayName(beast)}>{D.displayName(beast)}</div>
-        </div>
-        <div className="cpreset" style={{ color: pc }}>
-          {presetLabel(beast.preset)}
-          {/* Qualité du tirage d'invocation, en % du maximum de SON RANG (champ serveur) :
-              marqueur de DONNÉE, donc dans le corps de la carte — l'art ne porte que les
-              états d'interaction (coche, rôle). Le % suit l'entité à vie : le reroll
-              redistribue le même total de stats, il ne change pas le tirage. Absent = entité
-              antérieure au tirage chiffré, ou entité née d'une fusion : aucun marqueur,
-              jamais un faux. */}
-          {typeof beast.summon_roll_pct === "number" && (
-            <span className="mono" title={I18N.t("CARD_ROLL_TIP")}
-              style={{ marginLeft: 6, fontSize: 9, letterSpacing: 0.5, whiteSpace: "nowrap", padding: "0 4px", borderRadius: 3,
-                color: beast.summon_roll_max ? "var(--gold)" : "var(--text-dim)",
-                border: "1px solid " + (beast.summon_roll_max ? "var(--gold)" : "var(--line)") }}>
-              {beast.summon_roll_max ? "✦ " : ""}{beast.summon_roll_pct} %
-            </span>
-          )}
-        </div>
-        <StatGrid beast={beast} />
-        {showXp && (
-          <div style={{ marginTop: 9 }}>
-            <div className="bar-label"><span>XP</span><span>{beast.xp}/{xpMax}</span></div>
-            <Bar frac={beast.xp / xpMax} kind="xp" />
-          </div>
-        )}
-        {/* Rareté + niveau : ils étaient posés sur la vignette, où ils se
-            chevauchaient sur les petits écrans (mesuré : -11 px en Légendaire à
-            320 px, 9 px de marge à 360). Même jauge qu'en combat — à
-            MAX_LEVEL_UPGRADE la rareté monte d'un cran et le niveau repart à 1,
-            donc elle mesure la marche vers la rareté SUIVANTE.
-            La Légendaire est hors de ce cycle : elle ne repart jamais au niveau 1,
-            donc sa jauge vise le plafond absolu (MAX_LEVEL_CAP, 200) — elle a
-            une cible, et c'est celle-là qu'on affiche.
-            Toujours affichée : contrairement à l'XP, le niveau est une donnée
-            que la carte doit porter partout où elle apparaît. */}
-        <div style={{ marginTop: showXp ? 6 : 9 }}>
-          <div className="bar-label">
-            <span style={{ color: rc }}>{rarityLabel(beast.rarity)}</span>
-            <span style={{ color: "var(--text)" }}>{maxRarity ? "LV " + beast.level + "/" + D.ECON.MAX_LEVEL_CAP : beast.level + "/" + D.ECON.MAX_LEVEL_UPGRADE}</span>
-          </div>
-          <Bar frac={maxRarity ? Math.min(1, beast.level / D.ECON.MAX_LEVEL_CAP) : beast.level / D.ECON.MAX_LEVEL_UPGRADE} kind="rar" />
-        </div>
+      <div className="card-rarity-rail" aria-hidden="true" title={rarityLabel(rarity)}>
+        <span className="card-rarity-badge">
+          {Array.from({ length: facets }, (_, i) => <i key={i} />)}
+        </span>
       </div>
+      <EntityCardReadout beast={beast} showXp={showXp} nameContent={nameContent} />
       <div className="foil" aria-hidden="true" />
     </div>
   );
 }
 
-function Modal({ children, onClose, wide, accent, openSound = "open" }) {
+function Modal({ children, onClose, wide, accent, openSound = "open", className, titleId, closeLabel }) {
   useEffect(() => {
     const h = (e) => { if (e.key === "Escape") onClose && onClose(); };
     window.addEventListener("keydown", h);
@@ -264,9 +299,9 @@ function Modal({ children, onClose, wide, accent, openSound = "open" }) {
   }, []);
   return (
     <div className="overlay" onMouseDown={(e) => { if (e.target === e.currentTarget && onClose) onClose(); }}>
-      <div className={cx("modal", wide && "wide")} style={accent ? { borderColor: accent } : null}>
+      <div className={cx("modal", wide && "wide", className)} role={titleId ? "dialog" : undefined} aria-modal={titleId ? true : undefined} aria-labelledby={titleId} style={accent ? { borderColor: accent } : null}>
         {onClose && (
-          <button className="btn ghost sm" style={{ position: "absolute", top: 14, right: 14, padding: "5px 10px" }} onClick={onClose}>✕</button>
+          <button type="button" className="btn ghost sm modal-close" aria-label={closeLabel} style={{ position: "absolute", top: 14, right: 14, padding: "5px 10px" }} onClick={onClose}>✕</button>
         )}
         {children}
       </div>
@@ -301,26 +336,42 @@ function MiniStats({ beast }) {
 }
 
 // Posture pré-combat (1.3) — sélecteur partagé PvE/PvP
-const POSTURE_KEYS = ["equilibre", "assaut", "rempart", "tactique"];
-function PostureSelect({ value, onChange, disabled }) {
-  const active = POSTURE_KEYS.includes(value) ? value : "equilibre";
+// Display mirror of the combat engine's postureMultipliers fixtures.
+const POSTURE_EFFECTS = {
+  equilibre: [],
+  assaut: [["atk", 7], ["spd", 10], ["def", -12]],
+  rempart: [["def", 14], ["hp", 10], ["spd", -10]],
+  tactique: [["crit", 6], ["atk", -6]],
+};
+const POSTURE_MARKS = {
+  equilibre: "m12 3 9 5v8l-9 5-9-5V8l9-5Zm0 5 4 4-4 4-4-4 4-4Z",
+  assaut: "m4 14 7-9v6h8l-7 9v-6H4Zm1-5h3m8 8h3",
+  rempart: "m12 3 8 4v5c0 4-4 7-8 9-4-2-8-5-8-9V7l8-4Zm0 5v8m-4-4h8",
+  tactique: "M9 4H4v5m11-5h5v5M4 15v5h5m11-5v5h-5m-3-11 3 3-3 3-3-3 3-3Z",
+};
+function PostureSelect({ value, onChange, disabled, defense = false }) {
+  const active = Object.hasOwn(POSTURE_EFFECTS, value) ? value : "equilibre";
+  const keyFor = (k) => "POSTURE_" + k.toUpperCase();
+  const locale = ({ FR: "fr-FR", EN: "en", ZH: "zh-CN" })[I18N.getLang?.()] || "fr-FR";
+  const percent = new Intl.NumberFormat(locale, { style: "percent", signDisplay: "always" });
   return (
-    <div>
-      <div className="mono" style={{ fontSize: 11, color: "var(--text-dim)", marginBottom: 4 }}>{I18N.t("POSTURE_TITLE")}</div>
-      <div className="flex gap8" style={{ flexWrap: "wrap" }}>
-        {POSTURE_KEYS.map((k) => (
-          <button
-            key={k}
-            className={cx("btn sm", active === k && "on")}
-            disabled={disabled}
-            onClick={() => onChange && onChange(k)}
-          >
-            <div>{I18N.t("POSTURE_" + k.toUpperCase())}</div>
-            <div className="mono" style={{ fontSize: 10, color: "var(--text-dim)" }}>{I18N.t("POSTURE_" + k.toUpperCase() + "_D")}</div>
+    <fieldset className="combat-posture" disabled={disabled}>
+      <legend>{I18N.t(defense ? "POSTURE_DEFENSE_TITLE" : "POSTURE_TITLE")}</legend>
+      <div className="combat-posture-options">
+        {Object.entries(POSTURE_EFFECTS).map(([k, effects]) => (
+          <button key={k} type="button" className="combat-posture-tile" data-posture={k} aria-pressed={active === k} onClick={() => onChange?.(k)}>
+            <span className="combat-posture-head"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d={POSTURE_MARKS[k]} /></svg><strong>{I18N.t(keyFor(k))}</strong></span>
+            <span className="combat-posture-role">{I18N.t(keyFor(k) + "_ROLE")}</span>
+            <span className="combat-posture-stats">{effects.length ? effects.map(([stat, n]) =>
+              <span key={stat} className={n > 0 ? "is-bonus" : "is-cost"}><span>{I18N.t("POSTURE_STAT_" + stat.toUpperCase())}</span><b>{stat === "crit" ? I18N.t("POSTURE_CRIT_POINTS", n) : percent.format(n / 100)}</b></span>
+            ) : <span className="is-neutral">{I18N.t("POSTURE_UNCHANGED")}</span>}</span>
           </button>
         ))}
       </div>
-    </div>
+      <p className="combat-posture-effect" aria-live="polite" aria-atomic="true">
+        <strong>{I18N.t(keyFor(active))}</strong> <span>{I18N.t(keyFor(active) + "_TIP")}</span>
+      </p>
+    </fieldset>
   );
 }
 
@@ -331,10 +382,11 @@ function RelicIcon({ type, rarity, size }) {
   useEffect(() => {
     const onReady = (e) => { if (!e.detail || e.detail.type === type) force((n) => n + 1); };
     window.addEventListener("fa:relic-model-ready", onReady);
-    return () => window.removeEventListener("fa:relic-model-ready", onReady);
+    window.addEventListener("fa:3d-ready", onReady);
+    return () => { window.removeEventListener("fa:relic-model-ready", onReady); window.removeEventListener("fa:3d-ready",onReady); };
   }, [type]);
-  const url = (window.FA_RELIC_ICON && window.FA_RELIC_ICON.get(type, rarity, s * 2)) || null;
-  if (url) return <img src={url} alt="" width={s} height={s} draggable="false" style={{ display: "inline-block", verticalAlign: "middle" }} />;
+  const url = window.FA_RELIC_ASSETS?.thumb(type) || (window.FA_RELIC_ICON && window.FA_RELIC_ICON.get(type, rarity, s * 2)) || null;
+  if (url) return <img src={url} alt="" width={s} height={s} draggable="false" style={{ display: "inline-block", verticalAlign: "middle", objectFit: "contain", filter: rarity && rarity !== "Common" ? "drop-shadow(0 0 4px " + (window.FA_DATA?.RARITY_COLORS[rarity] || "transparent") + ")" : undefined }} />;
   const col = (window.FA_DATA && window.FA_DATA.RARITY_COLORS[rarity]) || "#9CA3AF";
   return <span style={{ width: Math.round(s * 0.45), height: Math.round(s * 0.45), display: "inline-block", background: col, clipPath: "polygon(50% 0,100% 50%,50% 100%,0 50%)" }} />;
 }
@@ -346,10 +398,11 @@ function CoreIcon({ type, rarity, size }) {
   useEffect(() => {
     const onReady = (e) => { if (!e.detail || e.detail.type === type) force((n) => n + 1); };
     window.addEventListener("fa:core-model-ready", onReady);
-    return () => window.removeEventListener("fa:core-model-ready", onReady);
+    window.addEventListener("fa:3d-ready", onReady);
+    return () => { window.removeEventListener("fa:core-model-ready", onReady); window.removeEventListener("fa:3d-ready",onReady); };
   }, [type]);
-  const url = (window.FA_CORE_ICON && window.FA_CORE_ICON.get(type, rarity, s * 2)) || null;
-  if (url) return <img src={url} alt="" width={s} height={s} draggable="false" style={{ display: "inline-block", verticalAlign: "middle" }} />;
+  const url = window.FA_CORE_ASSETS?.thumb(type) || (window.FA_CORE_ICON && window.FA_CORE_ICON.get(type, rarity, s * 2)) || null;
+  if (url) return <img src={url} alt="" width={s} height={s} draggable="false" style={{ display: "inline-block", verticalAlign: "middle", objectFit: "contain", filter: rarity && rarity !== "Common" ? "drop-shadow(0 0 4px " + (window.FA_DATA?.RARITY_COLORS[rarity] || "transparent") + ")" : undefined }} />;
   const col = (window.FA_DATA && window.FA_DATA.RARITY_COLORS[rarity]) || "#9CA3AF";
   return <span style={{ width: Math.round(s * 0.45), height: Math.round(s * 0.45), display: "inline-block", background: col, clipPath: "polygon(50% 0,100% 50%,50% 100%,0 50%)" }} />;
 }
@@ -443,4 +496,4 @@ function MarqueeName({ children }) {
 // #root reste vide et boot-splash.js n'enlève jamais l'écran de démarrage — le jeu
 // n'ouvre plus (incident du 21/09, v273). Tout composant appelé depuis un autre .jsx
 // DOIT figurer ici.
-Object.assign(window, { FA_Ctx, useFA, cx, fmt, presetLabel, rarityLabel, Coin, TokenIcon, FaText, Bar, StatGrid, CreatureCard, Modal, SectionHead, MiniStats, PostureSelect, RelicIcon, CoreIcon, LpBadge, MarqueeName, PotLigne, usePotEligibility });
+Object.assign(window, { FA_Ctx, useFA, cx, fmt, presetLabel, rarityLabel, Coin, TokenIcon, TicketIcon, TicketInventory, FaText, Bar, StatGrid, CreatureCard, Modal, SectionHead, MiniStats, PostureSelect, RelicIcon, CoreIcon, LpBadge, MarqueeName, PotLigne, usePotEligibility });

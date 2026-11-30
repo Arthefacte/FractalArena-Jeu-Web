@@ -1,7 +1,7 @@
 /* Généré par tools/precompile.mjs depuis campaign.jsx — NE PAS ÉDITER. */
 (function () {
 /* ============================================================
-   FRACTAL ARENA — PvE Campaign (Mode Histoire)
+   FRACTAL ARENA — Campagne PvE
    6 mondes × 10 étages. Le combat est résolu CÔTÉ SERVEUR (le moteur client
    FA_ENGINE/engine.js est obsolète et retiré) ; l'UI rejoue les events renvoyés.
    La progression est reflétée dans g.campaignProgress / g.campaignTitles.
@@ -25,6 +25,7 @@ const {
   SectionHead,
   PostureSelect,
   TokenIcon,
+  TicketInventory,
   LpBadge
 } = window;
 
@@ -80,32 +81,11 @@ function WeeklyBadge({
   const label = ready ? I18N.t("CAMP_WEEKLY_READY") : I18N.t("CAMP_WEEKLY_COOLDOWN", campWeeklyDur(state.remainingMs));
   const reward = preview.hint ? I18N.t("CAMP_WEEKLY_REWARD") : I18N.t("CAMP_WEEKLY_CRUMB", preview.fa);
   const title = preview.hint ? reward + " · " + I18N.t("CAMP_WEEKLY_HINT") : reward;
-  return /*#__PURE__*/React.createElement("div", {
-    style: {
-      marginTop: 6
-    },
-    title: title
-  }, /*#__PURE__*/React.createElement("span", {
-    className: "mono",
-    style: {
-      display: "inline-block",
-      fontSize: 9,
-      fontWeight: 700,
-      letterSpacing: 0.5,
-      padding: "2px 7px",
-      borderRadius: 999,
-      color: ready ? "var(--elec)" : "var(--text-dim)",
-      border: "1px solid " + (ready ? "var(--elec)" : "var(--line)"),
-      background: ready ? "rgba(0,240,255,0.10)" : "transparent"
-    }
-  }, I18N.t("CAMP_WEEKLY_BADGE"), " \u2014 ", label), /*#__PURE__*/React.createElement("div", {
-    className: "mono",
-    style: {
-      fontSize: 9,
-      color: "var(--text-faint)",
-      marginTop: 3
-    }
-  }, reward));
+  return /*#__PURE__*/React.createElement("span", {
+    className: "camp-week-card",
+    title: title,
+    "data-available": ready
+  }, /*#__PURE__*/React.createElement("span", null, /*#__PURE__*/React.createElement("b", null, I18N.t("CAMP_WEEKLY_BADGE")), /*#__PURE__*/React.createElement("span", null, label)), /*#__PURE__*/React.createElement("small", null, reward));
 }
 
 // ---- petits visuels ----
@@ -165,6 +145,7 @@ function campMeta(b) {
     image_key: b.image_key,
     rank: b.rank,
     preset: b.preset,
+    fusion_art: b.fusion_art,
     type: b.type,
     level: b.level,
     maxHp: D.eff(b, "hp"),
@@ -183,11 +164,12 @@ function champIdleMeta(champ) {
   const b = champ.beast,
     s = b.stats || {};
   return {
-    name: b.name,
+    name: D.displayName(b),
     rarity: b.rarity,
     image_key: b.image_key,
     rank: b.rank,
     preset: b.preset,
+    fusion_art: b.fusion_art,
     type: b.type,
     level: b.level,
     maxHp: s.hp ?? null,
@@ -237,7 +219,7 @@ function CampCombatCard({
   const frac = live ? live.hp / live.maxHp : 1;
   const dead = live && !live.alive;
   return /*#__PURE__*/React.createElement("div", {
-    className: cx("card", dead && "dead", meta.boss && "camp-boss-card"),
+    className: cx("card", "battle-entity-skin", dead && "dead", meta.boss && "camp-boss-card"),
     ref: cref,
     style: {
       "--rc": meta.boss ? "var(--gold)" : borrowTag ? "var(--elec)" : rc,
@@ -367,6 +349,36 @@ function CampCombatCard({
 }
 
 /* ---------------- ÉCRAN COMBAT PvE ---------------- */
+function BlockEncounterBrief({
+  floorIndex,
+  formation,
+  mirror,
+  bossName
+}) {
+  const notes = ["OPEN", "OPEN", "MINER_REAR", "MINER_FRONT", "LEDGER"];
+  const note = mirror ? "MIRROR" : floorIndex === D.BOSS_FLOOR ? "BOSS" : notes[floorIndex] || "MIX";
+  return /*#__PURE__*/React.createElement("section", {
+    className: "camp-brief",
+    "aria-labelledby": "camp-brief-title"
+  }, /*#__PURE__*/React.createElement("div", {
+    className: "camp-brief-copy"
+  }, /*#__PURE__*/React.createElement("h2", {
+    id: "camp-brief-title"
+  }, I18N.t("CAMP_ENCOUNTER_TITLE")), /*#__PURE__*/React.createElement("p", null, I18N.t("CAMP_ENCOUNTER_" + note))), /*#__PURE__*/React.createElement("ol", {
+    className: "camp-brief-formation"
+  }, formation.map((type, slot) => {
+    const boss = floorIndex === D.BOSS_FLOOR && slot === 1;
+    const art = D.TEMPLATES[D.TYPE_LABEL[type] + "-1"].img;
+    return /*#__PURE__*/React.createElement("li", {
+      key: slot,
+      "data-type": type,
+      "data-boss": boss
+    }, /*#__PURE__*/React.createElement("img", {
+      src: D.ART[art],
+      alt: ""
+    }), /*#__PURE__*/React.createElement("div", null, /*#__PURE__*/React.createElement("span", null, I18N.t("CAMP_ENCOUNTER_SLOT", slot + 1)), /*#__PURE__*/React.createElement("strong", null, boss ? bossName : D.TYPE_LABEL[type]), /*#__PURE__*/React.createElement("small", null, I18N.t("CAMP_ENCOUNTER_WEAK", D.TYPE_LABEL[D.TYPE_ADVANTAGE[type].weak]))));
+  })));
+}
 function CampaignCombat({
   worldIndex,
   floorIndex,
@@ -383,7 +395,16 @@ function CampaignCombat({
   const CU = window.FA_CHAMPION_UI;
   const champ = g.championBorrow;
   const ownNeeded = CU.requiredOwnCount(!!champ);
-  const selectedBeasts = g.selected.map(id => g.roster.find(b => b.id === id)).filter(Boolean).slice(0, ownNeeded);
+  const blockFormation = D.blockEncounter(worldIndex, floorIndex);
+  const [fightOrder, setFightOrder] = useState(null);
+  const ownIds = g.selected.slice(0, ownNeeded);
+  const selectedIds = blockFormation && fightOrder && fightOrder.length === ownIds.length && fightOrder.every(id => ownIds.includes(id)) ? fightOrder : ownIds;
+  const selectedBeasts = selectedIds.map(id => g.roster.find(b => b.id === id)).filter(Boolean);
+  function swapPositions(index) {
+    const next = selectedIds.slice();
+    [next[index], next[index + 1]] = [next[index + 1], next[index]];
+    setFightOrder(next);
+  }
   const ready = selectedBeasts.length === ownNeeded;
   const isBoss = floorIndex === D.BOSS_FLOOR;
   const bossName = I18N.t("CAMP_W" + (worldIndex + 1) + "_BOSS");
@@ -395,9 +416,12 @@ function CampaignCombat({
   const [logLines, setLogLines] = useState([]);
   const [round, setRound] = useState(0);
   const [result, setResult] = useState(null);
-  const [posture, setPosture] = useState("equilibre");
+  const [posture, setPosture] = useState(g.options?.posture || "equilibre");
   const runIdRef = useRef(0);
   const stepRef = useRef(null);
+  const replay = useRef(null);
+  if (!replay.current) replay.current = window.FA_REPLAY.createReplayClock();
+  useEffect(() => () => replay.current.dispose(), []);
   const battleRef = useRef(null);
   const logRef = useRef(null);
   const p1Refs = useRef([]);
@@ -433,7 +457,7 @@ function CampaignCombat({
       setP1Meta(metas);
       setP1Live(lives);
     }
-  }, [g.selected.join(","), playing, champ && champ.owner_wallet]);
+  }, [selectedIds.join(","), playing, champ && champ.owner_wallet]);
 
   // Même règle que la Fosse : pas de bulle de quiz pendant la résolution d'un
   // combat (quiz.jsx lit le drapeau `fa-busy` sur <body>).
@@ -446,7 +470,7 @@ function CampaignCombat({
   }, [playing]);
   useEffect(() => () => {
     runIdRef.current++;
-    if (stepRef.current) clearTimeout(stepRef.current);
+    if (stepRef.current) replay.current.cancel();
   }, []);
   useEffect(() => {
     if (logRef.current) logRef.current.scrollTop = logRef.current.scrollHeight;
@@ -472,7 +496,7 @@ function CampaignCombat({
     setPlaying(true); // verrou anti double-clic pendant l'appel serveur
 
     // Combat SERVEUR-AUTORITATIF : entrée, combat et récompenses gérés côté serveur.
-    const resp = await actions.campaignFight(worldIndex, floorIndex, g.selected.slice(0, ownNeeded), posture, champ);
+    const resp = await actions.campaignFight(worldIndex, floorIndex, selectedIds, posture, champ);
     if (!resp.ok) {
       setPlaying(false);
       // Champion disparu OU plafond de location atteint entre l'affichage et le
@@ -501,9 +525,10 @@ function CampaignCombat({
     if (champ) {
       const u = events.length ? events[0].state.p1[CU.CHAMPION_SLOT] : null;
       metas.push(u ? {
-        name: champ.beast.name,
+        name: D.displayName(champ.beast),
         rarity: champ.beast.rarity,
         image_key: champ.beast.image_key,
+        fusion_art: champ.beast.fusion_art,
         rank: champ.beast.rank,
         preset: champ.beast.preset,
         type: champ.beast.type,
@@ -536,8 +561,8 @@ function CampaignCombat({
       baseDelay,
       serverResult: resp
     };
-    if (stepRef.current) clearTimeout(stepRef.current);
-    stepRef.current = setTimeout(stepBattle, 220 / spd);
+    if (stepRef.current) replay.current.cancel();
+    stepRef.current = replay.current.schedule(stepBattle, 220 / spd);
   }
   function stepBattle() {
     const ctx = battleRef.current;
@@ -568,7 +593,7 @@ function CampaignCombat({
           const tEl = (ev.tside === "p1" ? p1Refs : p2Refs).current[ev.tidx];
           const tLive = (ev.tside === "p1" ? ev.state.p1 : ev.state.p2)[ev.tidx];
           if (J) {
-            J.lunge(aEl, ev.side);
+            if (!window.FA_COMBAT_VISUALS?.attack(boardRef.current, ev, aEl, tEl, spd, replay.current)) J.lunge(aEl, ev.side);
             J.hit(tEl, {
               dmg: ev.dmg,
               maxHp: tLive ? tLive.maxHp : 0,
@@ -585,6 +610,7 @@ function CampaignCombat({
             if (J) J.ko(tEl);
             log(I18N.t("L_DOWN", ev.tname), "lc-yellow");
           }
+          delay = Math.max(delay, 550 / spd);
           if (J) delay += J.hitStopMs(ev.crit) / spd;
           break;
         }
@@ -615,7 +641,7 @@ function CampaignCombat({
         delay = 40 / spd;
         break;
     }
-    stepRef.current = setTimeout(stepBattle, delay);
+    stepRef.current = replay.current.schedule(stepBattle, delay);
   }
   function settle() {
     const ctx = battleRef.current;
@@ -658,6 +684,7 @@ function CampaignCombat({
   const worldName = I18N.t("CAMP_W" + (worldIndex + 1) + "_NAME");
   const stars = worldStarsArr(g, worldIndex);
   const curStars = stars[floorIndex] || 0;
+  const mirror = !!(blockFormation && isBoss && curStars > 0);
   // Contrainte de l'étage — visible AVANT de lancer startFight (le serveur l'applique).
   const constraint = D.floorConstraint(worldIndex, floorIndex);
   const freeReady = Date.now() - (g.campaignFreeTs || 0) >= 86400000;
@@ -705,147 +732,93 @@ function CampaignCombat({
     style: {
       color: "var(--elec)"
     }
-  }, I18N.t("CAMP_TICKETS", g.ticketsSilver, g.ticketsGold)))), /*#__PURE__*/React.createElement("div", {
-    ref: boardRef,
-    className: "panel oct",
-    style: {
-      position: "relative",
-      overflow: "hidden",
-      border: "1px solid var(--line)",
-      padding: "26px 22px 22px"
-    }
-  }, /*#__PURE__*/React.createElement("div", {
-    style: {
-      position: "absolute",
-      inset: 0,
-      backgroundImage: "var(--filigrane)",
-      backgroundSize: "cover",
-      backgroundPosition: "center",
-      opacity: 0.16,
-      mixBlendMode: "luminosity"
-    }
+  }, /*#__PURE__*/React.createElement(TicketInventory, {
+    silver: g.ticketsSilver,
+    gold: g.ticketsGold
+  })))), blockFormation && !playing && !result && /*#__PURE__*/React.createElement(BlockEncounterBrief, {
+    floorIndex: floorIndex,
+    formation: mirror ? Array(3).fill(D.WORLDS[worldIndex].type) : blockFormation,
+    mirror: mirror,
+    bossName: bossName
   }), /*#__PURE__*/React.createElement("div", {
+    className: "play-battle-layout camp-battle-layout"
+  }, /*#__PURE__*/React.createElement("section", {
+    className: "play-battle-main"
+  }, /*#__PURE__*/React.createElement(window.CombatStage, {
+    mode: "campaign",
+    metaStats: true,
+    p1: p1Meta,
+    p2: p2Meta,
+    live1: p1Live,
+    live2: p2Live,
+    refs1: p1Refs,
+    refs2: p2Refs,
+    boardRef: boardRef,
+    cards1: [0, 1, 2].map(i => /*#__PURE__*/React.createElement(CampCombatCard, {
+      key: i,
+      side: "p1",
+      meta: p1Meta[i],
+      live: p1Live && p1Live[i],
+      oppTypes: p2Meta.map(m => m && m.type),
+      borrowTag: champ && i === CU.CHAMPION_SLOT ? I18N.t("CHAMP_BORROWED_TAG", champ.name) : null
+    })),
+    cards2: [0, 1, 2].map(i => /*#__PURE__*/React.createElement(CampCombatCard, {
+      key: i,
+      side: "p2",
+      meta: p2Meta[i],
+      live: p2Live && p2Live[i],
+      oppTypes: p1Meta.map(m => m && m.type)
+    }))
+  })), /*#__PURE__*/React.createElement("aside", {
+    className: "play-command-column camp-combat-controls",
+    "aria-label": I18N.t("PIT_CONSOLE")
+  }, !ready ? /*#__PURE__*/React.createElement(React.Fragment, null, /*#__PURE__*/React.createElement("div", {
+    className: "mono",
     style: {
-      position: "absolute",
-      inset: 0,
-      background: "linear-gradient(180deg, rgba(6,9,18,0.55), rgba(6,9,18,0.82))"
-    }
-  }), /*#__PURE__*/React.createElement("div", {
-    style: {
-      position: "relative"
-    }
-  }, /*#__PURE__*/React.createElement("div", {
-    className: "flex center arena-board-row",
-    style: {
-      gap: 18,
-      alignItems: "stretch"
-    }
-  }, /*#__PURE__*/React.createElement("div", {
-    style: {
-      flex: 1
-    }
-  }, /*#__PURE__*/React.createElement("div", {
-    className: "flex between center",
-    style: {
-      marginBottom: 10
-    }
-  }, /*#__PURE__*/React.createElement("span", {
-    className: "h2",
-    style: {
-      color: "var(--elec)",
-      fontSize: 15
-    }
-  }, /*#__PURE__*/React.createElement(LpBadge, {
-    tier: g.lpTier,
-    fa: g.lpFa,
-    size: 18
-  }), g.lpTier ? " " : "", g.playerName || g.ordinalName || I18N.t("AR_YOU")), round > 0 && /*#__PURE__*/React.createElement("span", {
-    className: "pill mono",
-    style: {
-      fontSize: 10
-    }
-  }, I18N.t("AR_ROUND", round))), /*#__PURE__*/React.createElement("div", {
-    className: "team-row",
-    style: {
-      gridTemplateColumns: "repeat(3,minmax(0,1fr))"
-    }
-  }, [0, 1, 2].map(i => /*#__PURE__*/React.createElement(CampCombatCard, {
-    key: i,
-    side: "p1",
-    meta: p1Meta[i],
-    live: p1Live && p1Live[i],
-    oppTypes: p2Meta.map(m => m && m.type),
-    borrowTag: champ && i === CU.CHAMPION_SLOT ? I18N.t("CHAMP_BORROWED_TAG", champ.name) : null,
-    cref: el => p1Refs.current[i] = el
-  })))), /*#__PURE__*/React.createElement("div", {
-    className: "flex center arena-vs",
-    style: {
-      flexDirection: "column",
-      justifyContent: "center",
-      flex: "none",
-      width: 70
-    }
-  }, /*#__PURE__*/React.createElement("div", {
-    className: "hex",
-    style: {
-      width: 64,
-      height: 70,
-      background: "linear-gradient(160deg, var(--fire), #7a1f0a)",
-      display: "grid",
-      placeItems: "center",
-      boxShadow: "0 0 30px rgba(247,147,26,0.4)"
-    }
-  }, /*#__PURE__*/React.createElement("div", {
-    className: "hex",
-    style: {
-      width: 56,
-      height: 62,
-      background: "var(--bg-0)",
-      display: "grid",
-      placeItems: "center"
-    }
-  }, /*#__PURE__*/React.createElement("span", {
-    style: {
-      fontWeight: 700,
-      fontSize: 18,
-      letterSpacing: 1,
-      color: "var(--fire)"
-    }
-  }, "VS")))), /*#__PURE__*/React.createElement("div", {
-    style: {
-      flex: 1
-    }
-  }, /*#__PURE__*/React.createElement("div", {
-    className: "flex between center",
-    style: {
-      marginBottom: 10
-    }
-  }, /*#__PURE__*/React.createElement("span", {
-    className: "h2",
-    style: {
+      fontSize: 12,
       color: "var(--alert)",
-      fontSize: 15
+      textAlign: "center"
     }
-  }, I18N.t("CAMP_VS"))), /*#__PURE__*/React.createElement("div", {
-    className: "team-row",
+  }, I18N.t(champ ? "CHAMP_NEED2" : "CAMP_NEED3")), /*#__PURE__*/React.createElement("button", {
+    className: "btn btn-elec block lg",
+    onClick: () => actions.setView("team")
+  }, I18N.t("CAMP_GOTO_TEAM"))) : /*#__PURE__*/React.createElement(React.Fragment, null, /*#__PURE__*/React.createElement("div", {
+    className: "mono",
     style: {
-      gridTemplateColumns: "repeat(3,minmax(0,1fr))"
+      fontSize: 11,
+      textAlign: "center",
+      color: freeReady ? "var(--success)" : "var(--text-dim)"
     }
-  }, [0, 1, 2].map(i => /*#__PURE__*/React.createElement(CampCombatCard, {
+  }, freeReady ? I18N.t("CAMP_FREE_TODAY") : I18N.t("CAMP_FREE_NEXT", campFreeCompact((g.campaignFreeTs || 0) + 86400000 - Date.now()))), blockFormation && /*#__PURE__*/React.createElement("fieldset", {
+    className: "camp-own-order",
+    disabled: playing
+  }, /*#__PURE__*/React.createElement("legend", null, I18N.t("CAMP_ENCOUNTER_OWN")), /*#__PURE__*/React.createElement("ol", {
+    "aria-live": "polite"
+  }, selectedBeasts.map((b, i) => /*#__PURE__*/React.createElement("li", {
+    key: b.id
+  }, /*#__PURE__*/React.createElement("span", null, i + 1), D.displayName(b))), champ && /*#__PURE__*/React.createElement("li", null, /*#__PURE__*/React.createElement("span", null, CU.CHAMPION_SLOT + 1), D.displayName(champ.beast))), /*#__PURE__*/React.createElement("div", null, [0, 1].slice(0, ownNeeded - 1).map(i => /*#__PURE__*/React.createElement("button", {
     key: i,
-    side: "p2",
-    meta: p2Meta[i],
-    live: p2Live && p2Live[i],
-    oppTypes: p1Meta.map(m => m && m.type),
-    cref: el => p2Refs.current[i] = el
-  }))))))), /*#__PURE__*/React.createElement("div", {
-    style: {
-      display: "grid",
-      gridTemplateColumns: "1.1fr 0.9fr",
-      gap: 16,
-      marginTop: 16
-    },
-    className: "arena-lower"
+    type: "button",
+    className: "btn ghost sm",
+    onClick: () => swapPositions(i)
+  }, I18N.t("CAMP_ENCOUNTER_SWAP", i + 1, i + 2))))), /*#__PURE__*/React.createElement(PostureSelect, {
+    value: posture,
+    onChange: setPosture,
+    disabled: playing
+  }), /*#__PURE__*/React.createElement("button", {
+    className: "btn btn-fire block lg",
+    "data-guide": "camp-fight",
+    disabled: playing,
+    onClick: startFight
+  }, isBoss ? "⚔️ " + bossName : I18N.t("CAMP_FIGHT"))), !playing && /*#__PURE__*/React.createElement(window.ChampionRow, {
+    champions: g.championsList,
+    activeOwner: champ ? champ.owner_id || champ.owner_wallet : null,
+    myWallet: g.wallet,
+    myId: g.publicId,
+    onPick: e => actions.championPickBorrow(e),
+    onClear: () => actions.championClearBorrow()
+  }))), /*#__PURE__*/React.createElement("div", {
+    className: "camp-combat-log"
   }, /*#__PURE__*/React.createElement("div", {
     className: "panel oct",
     style: {
@@ -884,52 +857,11 @@ function CampaignCombat({
   }, "> ", I18N.t("CAMP_FIGHT"), "\u2026"), logLines.map((l, i) => /*#__PURE__*/React.createElement("div", {
     key: i,
     className: cx("log-line", l.cls)
-  }, l.text)))), /*#__PURE__*/React.createElement("div", {
-    className: "panel oct",
-    style: {
-      border: "1px solid var(--line)",
-      padding: 18,
-      display: "flex",
-      flexDirection: "column",
-      gap: 14,
-      justifyContent: "center"
-    }
-  }, !ready ? /*#__PURE__*/React.createElement(React.Fragment, null, /*#__PURE__*/React.createElement("div", {
-    className: "mono",
-    style: {
-      fontSize: 12,
-      color: "var(--alert)",
-      textAlign: "center"
-    }
-  }, I18N.t(champ ? "CHAMP_NEED2" : "CAMP_NEED3")), /*#__PURE__*/React.createElement("button", {
-    className: "btn btn-elec block lg",
-    onClick: () => actions.setView("team")
-  }, I18N.t("CAMP_GOTO_TEAM"))) : /*#__PURE__*/React.createElement(React.Fragment, null, /*#__PURE__*/React.createElement("div", {
-    className: "mono",
-    style: {
-      fontSize: 11,
-      textAlign: "center",
-      color: freeReady ? "var(--success)" : "var(--text-dim)"
-    }
-  }, freeReady ? I18N.t("CAMP_FREE_TODAY") : I18N.t("CAMP_FREE_NEXT", campFreeCompact((g.campaignFreeTs || 0) + 86400000 - Date.now()))), /*#__PURE__*/React.createElement(PostureSelect, {
-    value: posture,
-    onChange: setPosture,
-    disabled: playing
-  }), /*#__PURE__*/React.createElement("button", {
-    className: "btn btn-fire block lg",
-    "data-guide": "camp-fight",
-    disabled: playing,
-    onClick: startFight
-  }, isBoss ? "⚔️ " + bossName : I18N.t("CAMP_FIGHT"))), !playing && /*#__PURE__*/React.createElement(window.ChampionRow, {
-    champions: g.championsList,
-    activeOwner: champ ? champ.owner_id || champ.owner_wallet : null,
-    myWallet: g.wallet,
-    myId: g.publicId,
-    onPick: e => actions.championPickBorrow(e),
-    onClear: () => actions.championClearBorrow()
-  }))), result && /*#__PURE__*/React.createElement(CampResultModal, {
+  }, l.text))))), result && /*#__PURE__*/React.createElement(CampResultModal, {
     data: result,
-    bossName: bossName,
+    worldName: worldName,
+    worldType: D.WORLDS[worldIndex].type,
+    floorIndex: floorIndex,
     isBoss: isBoss,
     onClose: () => setResult(null),
     onNext: result.win && floorIndex < D.FLOORS_PER_WORLD - 1 ? () => {
@@ -943,149 +875,129 @@ function CampaignCombat({
 }
 function CampResultModal({
   data,
+  worldName,
+  worldType,
+  floorIndex,
   isBoss,
   onClose,
   onNext,
   onRetry
 }) {
-  const win = data.win;
+  const {
+    win
+  } = data;
+  const starMax = D.STARS_PER_WORLD / D.FLOORS_PER_WORLD;
+  const stars = Math.max(0, Math.min(starMax, data.stars || 0));
+  const hasRewards = data.lockedGain > 0 || data.silver > 0 || data.gold > 0 || data.commission > 0;
   return /*#__PURE__*/React.createElement(Modal, {
     onClose: onClose,
-    accent: win ? "var(--success)" : "var(--alert)",
+    className: cx("camp-debrief", win ? "camp-debrief-win" : "camp-debrief-loss"),
+    titleId: "camp-debrief-title",
+    closeLabel: I18N.t("CLOSE"),
     openSound: null
-  }, /*#__PURE__*/React.createElement("div", {
-    style: {
-      textAlign: "center",
-      marginBottom: 16
-    }
-  }, /*#__PURE__*/React.createElement("div", {
+  }, /*#__PURE__*/React.createElement("header", {
+    className: "camp-debrief-hero"
+  }, !win && worldType && /*#__PURE__*/React.createElement("img", {
+    className: "camp-debrief-world-art",
+    src: worldType === "MIX" ? "assets/core-shard.webp" : window.NewInterface.entityArt({
+      type: worldType
+    }),
+    alt: ""
+  }), !win && /*#__PURE__*/React.createElement("div", {
+    className: "camp-debrief-signal",
+    "aria-hidden": "true"
+  }, /*#__PURE__*/React.createElement("i", null), /*#__PURE__*/React.createElement("i", null), /*#__PURE__*/React.createElement("i", null)), /*#__PURE__*/React.createElement("div", {
+    className: "camp-debrief-context"
+  }, /*#__PURE__*/React.createElement("span", null, worldName), /*#__PURE__*/React.createElement("span", null, I18N.t("CAMP_FLOOR_N", floorIndex + 1)), isBoss && /*#__PURE__*/React.createElement("span", null, I18N.t("CAMP_ROUTE_BOSS"))), /*#__PURE__*/React.createElement("h1", {
     className: "h1",
-    style: {
-      fontSize: 30,
-      color: win ? "var(--success)" : "var(--alert)",
-      margin: "4px 0"
-    }
-  }, win ? I18N.t("CAMP_VICTORY") : I18N.t("CAMP_DEFEAT")), win && /*#__PURE__*/React.createElement("div", {
-    style: {
-      margin: "8px 0"
-    }
+    id: "camp-debrief-title"
+  }, I18N.t(win ? "CAMP_VICTORY" : "CAMP_DEFEAT")), win && /*#__PURE__*/React.createElement("div", {
+    className: "camp-debrief-stars",
+    role: "img",
+    "aria-label": I18N.t("CAMP_STARS_EARNED", stars)
+  }, /*#__PURE__*/React.createElement("span", {
+    "aria-hidden": "true"
   }, /*#__PURE__*/React.createElement(Stars, {
-    n: data.stars,
-    size: 30
-  }))), win ? /*#__PURE__*/React.createElement("div", {
-    style: {
-      display: "flex",
-      flexDirection: "column",
-      gap: 9
-    }
-  }, /*#__PURE__*/React.createElement(CampResRow, {
-    label: I18N.t("CAMP_STARS_EARNED", data.stars),
-    value: "★".repeat(data.stars),
-    color: "var(--gold)"
-  }), data.lockedGain > 0 && /*#__PURE__*/React.createElement(CampResRow, {
+    n: stars,
+    max: starMax,
+    size: 25
+  })))), /*#__PURE__*/React.createElement("div", {
+    className: "camp-debrief-body"
+  }, win && hasRewards && /*#__PURE__*/React.createElement("dl", {
+    className: "camp-debrief-rewards"
+  }, data.lockedGain > 0 && /*#__PURE__*/React.createElement(CampResRow, {
     fa: true,
-    label: "FRACTALARENA \uD83D\uDD12",
-    value: "+" + fmt(data.lockedGain),
-    color: "var(--success)"
+    tone: "mint",
+    label: I18N.t("PIT_RESULT_LOCKED"),
+    value: "+" + fmt(data.lockedGain)
+  }), data.silver > 0 && /*#__PURE__*/React.createElement(CampResRow, {
+    tone: "silver",
+    label: I18N.t("AR_SILVER"),
+    value: "+" + fmt(data.silver),
+    ticket: true
+  }), data.gold > 0 && /*#__PURE__*/React.createElement(CampResRow, {
+    tone: "gold",
+    label: I18N.t("AR_GOLD"),
+    value: "+" + fmt(data.gold),
+    ticket: true
   }), data.commission > 0 && /*#__PURE__*/React.createElement(CampResRow, {
     fa: true,
+    tone: "silver",
     label: I18N.t("CHAMP_COMMISSION_ROW", data.champName),
-    value: fmt(data.commission),
-    color: "var(--elec)"
-  }), data.silver > 0 && /*#__PURE__*/React.createElement(CampResRow, {
-    label: I18N.t("CAMP_REWARD_SILVER", data.silver),
-    value: "\uD83C\uDF9F",
-    color: "var(--elec)"
-  }), data.gold > 0 && /*#__PURE__*/React.createElement(CampResRow, {
-    label: I18N.t("CAMP_REWARD_GOLD", data.gold),
-    value: "\uD83C\uDF9F",
-    color: "var(--gold)"
-  }), data.titleUnlocked && /*#__PURE__*/React.createElement("div", {
-    className: "oct-sm",
-    style: {
-      marginTop: 6,
-      padding: "12px 14px",
-      background: "rgba(255,230,0,0.08)",
-      border: "1px solid rgba(255,230,0,0.4)",
-      textAlign: "center"
-    }
-  }, /*#__PURE__*/React.createElement("span", {
-    className: "mono",
-    style: {
-      color: "var(--gold)",
-      fontSize: 13
-    }
-  }, I18N.t("CAMP_WORLD_CLEAR", I18N.t(data.titleUnlocked)))), data.legend && /*#__PURE__*/React.createElement("div", {
-    className: "oct-sm",
-    style: {
-      marginTop: 6,
-      padding: "12px 14px",
-      background: "rgba(247,147,26,0.12)",
-      border: "1px solid rgba(247,147,26,0.5)",
-      textAlign: "center"
-    }
-  }, /*#__PURE__*/React.createElement("span", {
-    className: "mono",
-    style: {
-      color: "var(--fire)",
-      fontSize: 13
-    }
-  }, I18N.t("CAMP_ALL_CLEAR", I18N.t("CAMP_LEGEND_TITLE"))))) : /*#__PURE__*/React.createElement("div", {
-    className: "mono",
-    style: {
-      textAlign: "center",
-      color: "var(--text-dim)",
-      fontSize: 13,
-      padding: "8px 0 4px"
-    }
-  }, I18N.t("CAMP_DEFEAT_HINT")), /*#__PURE__*/React.createElement("div", {
-    className: "flex gap8",
-    style: {
-      marginTop: 20
-    }
-  }, win && onNext ? /*#__PURE__*/React.createElement("button", {
-    className: "btn btn-success block lg",
-    style: {
-      flex: 1
-    },
-    onClick: onNext
-  }, I18N.t("CAMP_NEXT_FLOOR")) : /*#__PURE__*/React.createElement("button", {
-    className: cx("btn block lg", win ? "btn-elec" : "btn-fire"),
-    style: {
-      flex: 1
-    },
-    onClick: win ? onClose : onRetry
-  }, win ? I18N.t("CAMP_CONTINUE") : I18N.t("CAMP_RETRY"))));
+    value: fmt(data.commission)
+  })), win && !hasRewards && /*#__PURE__*/React.createElement("p", {
+    className: "camp-debrief-note"
+  }, I18N.t("CAMP_RESULT_NO_REWARD")), !win && /*#__PURE__*/React.createElement("p", {
+    className: "camp-debrief-note camp-debrief-recon"
+  }, /*#__PURE__*/React.createElement("svg", {
+    viewBox: "0 0 24 24",
+    width: "24",
+    height: "24",
+    fill: "none",
+    stroke: "currentColor",
+    strokeWidth: "1.5",
+    "aria-hidden": "true"
+  }, /*#__PURE__*/React.createElement("path", {
+    d: "M12 2.5 21 7.5v9l-9 5-9-5v-9zM7 11h10m-10 4h6m1-7h3"
+  })), /*#__PURE__*/React.createElement("span", null, I18N.t("CAMP_RESULT_PREP_HINT"))), win && data.titleUnlocked && /*#__PURE__*/React.createElement("p", {
+    className: "camp-debrief-award"
+  }, I18N.t("CAMP_WORLD_CLEAR", I18N.t(data.titleUnlocked))), win && data.legend && /*#__PURE__*/React.createElement("p", {
+    className: "camp-debrief-award"
+  }, I18N.t("CAMP_ALL_CLEAR", I18N.t("CAMP_LEGEND_TITLE"))), /*#__PURE__*/React.createElement("div", {
+    className: "camp-debrief-actions"
+  }, /*#__PURE__*/React.createElement("button", {
+    type: "button",
+    autoFocus: true,
+    className: "btn lg camp-debrief-primary",
+    onClick: win ? onNext || onClose : onRetry
+  }, !win && /*#__PURE__*/React.createElement("svg", {
+    viewBox: "0 0 20 20",
+    width: "18",
+    height: "18",
+    fill: "none",
+    stroke: "currentColor",
+    strokeWidth: "1.6",
+    "aria-hidden": "true"
+  }, /*#__PURE__*/React.createElement("path", {
+    d: "m9 4-6 6 6 6M3 10h14"
+  })), I18N.t(win ? onNext ? "CAMP_NEXT_FLOOR" : "CAMP_CONTINUE" : "CAMP_RESULT_BACK")))));
 }
 function CampResRow({
   label,
   value,
-  color,
-  fa
+  tone,
+  fa,
+  ticket
 }) {
   return /*#__PURE__*/React.createElement("div", {
-    className: "flex between center",
-    style: {
-      padding: "9px 14px",
-      background: "rgba(255,255,255,0.02)",
-      border: "1px solid var(--line-soft)"
-    }
-  }, /*#__PURE__*/React.createElement("span", {
-    className: "mono",
-    style: {
-      fontSize: 13,
-      color: "var(--text-dim)"
-    }
-  }, label), /*#__PURE__*/React.createElement("span", {
-    className: "mono",
-    style: {
-      fontSize: 16,
-      fontWeight: 700,
-      color
-    }
-  }, fa && /*#__PURE__*/React.createElement(TokenIcon, {
-    s: 14
-  }), " ", value));
+    className: "camp-debrief-stat",
+    "data-tone": tone
+  }, /*#__PURE__*/React.createElement("dt", null, label), /*#__PURE__*/React.createElement("dd", null, fa && /*#__PURE__*/React.createElement(TokenIcon, {
+    s: 16
+  }), ticket && /*#__PURE__*/React.createElement(TicketIcon, {
+    kind: tone,
+    s: 30
+  }), value, fa && " FA"));
 }
 
 /* ---------------- SÉLECTEUR D'ÉTAGE ---------------- */
@@ -1110,126 +1022,90 @@ function FloorSelect({
     progressFlat[worldIndex + "-" + f] = s || 0;
   });
   const campaignWeekly = g.campaignWeekly || {};
-  return /*#__PURE__*/React.createElement("div", {
-    className: "container"
+  const nextFloor = stars.findIndex(n => !(n > 0));
+  const cleared = stars.filter(n => n > 0).length;
+  const worldArt = world.type === "MIX" ? "assets/core-shard.webp" : window.NewInterface.entityArt({
+    type: world.type
+  });
+  return /*#__PURE__*/React.createElement("section", {
+    className: "camp-route",
+    "data-world": world.type,
+    "aria-labelledby": "camp-route-title"
+  }, /*#__PURE__*/React.createElement("header", {
+    className: "camp-route-hero"
   }, /*#__PURE__*/React.createElement("div", {
-    className: "flex between center wrap",
-    style: {
-      marginBottom: 18,
-      gap: 12
-    }
-  }, /*#__PURE__*/React.createElement("div", null, /*#__PURE__*/React.createElement("button", {
-    className: "btn ghost sm",
+    className: "camp-route-heading"
+  }, /*#__PURE__*/React.createElement("button", {
+    type: "button",
+    className: "camp-route-back",
     onClick: onBack
-  }, I18N.t("CAMP_BACK_WORLDS")), /*#__PURE__*/React.createElement("div", {
-    className: "h1",
-    style: {
-      marginBottom: 0,
-      marginTop: 8
-    }
+  }, I18N.t("CAMP_BACK_WORLDS")), /*#__PURE__*/React.createElement("span", {
+    className: "camp-route-kicker"
+  }, I18N.t("CAMP_ROUTE_WORLD", worldIndex + 1)), /*#__PURE__*/React.createElement("h2", {
+    id: "camp-route-title"
   }, worldName), /*#__PURE__*/React.createElement("div", {
-    className: "muted mono",
+    className: "camp-route-status"
+  }, /*#__PURE__*/React.createElement("span", null, I18N.t("CAMP_STARS", total, D.STARS_PER_WORLD)), /*#__PURE__*/React.createElement("span", null, I18N.t("CAMP_ROUTE_COUNT", cleared, D.FLOORS_PER_WORLD))), /*#__PURE__*/React.createElement("span", {
+    className: "camp-route-meter",
+    "aria-hidden": "true"
+  }, /*#__PURE__*/React.createElement("i", {
     style: {
-      fontSize: 13,
-      marginTop: 4
+      width: 100 * total / D.STARS_PER_WORLD + "%"
     }
-  }, I18N.t("CAMP_STARS", total, D.STARS_PER_WORLD))), /*#__PURE__*/React.createElement("span", {
-    className: "pill",
-    style: {
-      color: "var(--gold)"
-    }
-  }, I18N.t("CAMP_STARS", total, D.STARS_PER_WORLD))), /*#__PURE__*/React.createElement("div", {
+  }))), /*#__PURE__*/React.createElement("img", {
+    className: "camp-route-art",
+    src: worldArt,
+    alt: ""
+  })), world.type === "MIX" && /*#__PURE__*/React.createElement("p", {
+    className: "camp-route-mix"
+  }, I18N.t("CAMP_ROUTE_MIX")), /*#__PURE__*/React.createElement("div", {
     className: "camp-floor-grid",
-    style: {
-      display: "grid",
-      gridTemplateColumns: "repeat(auto-fill, minmax(150px, 1fr))",
-      gap: 12
-    }
+    role: "group",
+    "aria-label": worldName
   }, Array.from({
     length: D.FLOORS_PER_WORLD
   }).map((_, i) => {
-    const unlocked = floorUnlocked(stars, i);
-    const isBoss = i === D.BOSS_FLOOR;
-    const fs = stars[i] || 0;
+    const unlocked = floorUnlocked(stars, i),
+      isBoss = i === D.BOSS_FLOOR,
+      fs = stars[i] || 0;
+    const next = unlocked && i === nextFloor;
+    const label = I18N.t("CAMP_FLOOR_N", i + 1);
     const constraint = unlocked ? D.floorConstraint(worldIndex, i) : null;
     const weekly = D.floorWeeklyState(progressFlat, campaignWeekly, worldIndex, i, now);
+    const status = !unlocked ? I18N.t("CAMP_ROUTE_AFTER", i) : I18N.t(next ? "CAMP_ROUTE_NEXT" : fs > 0 ? "CAMP_ROUTE_CLEAR" : "CAMP_MAP_OPEN");
     return /*#__PURE__*/React.createElement("button", {
+      type: "button",
       key: i,
       disabled: !unlocked,
+      "data-boss": isBoss,
+      "data-next": next,
+      "data-cleared": fs > 0,
       onClick: () => unlocked && onPickFloor(i),
-      className: "panel oct",
-      style: {
-        border: "1px solid " + (isBoss ? "rgba(247,147,26,0.5)" : "var(--line)"),
-        padding: "16px 12px",
-        textAlign: "center",
-        cursor: unlocked ? "pointer" : "not-allowed",
-        opacity: unlocked ? 1 : 0.45,
-        position: "relative",
-        background: isBoss ? "rgba(247,147,26,0.06)" : undefined
-      }
-    }, isBoss && /*#__PURE__*/React.createElement("div", {
-      style: {
-        fontSize: 10,
-        fontWeight: 700,
-        color: "var(--gold)",
-        letterSpacing: 1,
-        marginBottom: 4
-      }
-    }, I18N.t("CAMP_BOSS")), /*#__PURE__*/React.createElement("div", {
-      className: "h2",
-      style: {
-        fontSize: 22,
-        color: isBoss ? "var(--gold)" : "var(--text)"
-      }
-    }, i + 1), /*#__PURE__*/React.createElement("div", {
-      className: "mono",
-      style: {
-        fontSize: 10,
-        color: "var(--text-dim)",
-        margin: "2px 0 8px"
-      }
-    }, I18N.t("CAMP_FLOOR_N", i + 1)), unlocked ? /*#__PURE__*/React.createElement(Stars, {
+      className: "camp-floor-card"
+    }, /*#__PURE__*/React.createElement("span", {
+      className: "camp-floor-head"
+    }, /*#__PURE__*/React.createElement("strong", null, label), isBoss && /*#__PURE__*/React.createElement("b", null, I18N.t("CAMP_ROUTE_BOSS"))), /*#__PURE__*/React.createElement("span", {
+      className: "camp-floor-state"
+    }, status), unlocked && /*#__PURE__*/React.createElement("span", {
+      className: "camp-floor-stars",
+      "aria-label": I18N.t("CAMP_STARS", fs, D.STARS_PER_WORLD / D.FLOORS_PER_WORLD)
+    }, /*#__PURE__*/React.createElement("span", {
+      "aria-hidden": "true"
+    }, /*#__PURE__*/React.createElement(Stars, {
       n: fs,
-      size: 16
-    }) : /*#__PURE__*/React.createElement("div", {
-      className: "mono",
-      style: {
-        fontSize: 16
-      }
-    }, "\uD83D\uDD12"), constraint && /*#__PURE__*/React.createElement("div", {
-      style: {
-        marginTop: 6
-      }
+      size: 15
+    }))), constraint && /*#__PURE__*/React.createElement("span", {
+      className: "camp-floor-mod"
     }, /*#__PURE__*/React.createElement(ConstraintChip, {
-      c: constraint
+      c: constraint,
+      size: 10
     })), weekly.cleared && /*#__PURE__*/React.createElement(WeeklyBadge, {
       state: weekly,
       preview: D.weeklyRewardPreview(worldIndex, i)
-    }), isBoss && unlocked && /*#__PURE__*/React.createElement("div", {
-      style: {
-        position: "absolute",
-        inset: 0,
-        pointerEvents: "none",
-        boxShadow: "inset 0 0 18px rgba(247,147,26,0.18)"
-      }
     }));
-  })), /*#__PURE__*/React.createElement("div", {
-    className: "muted mono",
-    style: {
-      fontSize: 12,
-      marginTop: 16,
-      textAlign: "center",
-      color: "var(--text-faint)"
-    }
-  }, world.type === "MIX" ? "★ Legendary · " : "", I18N.t("CAMP_FLOOR_LOCKED")), /*#__PURE__*/React.createElement("div", {
-    className: "mono",
-    style: {
-      fontSize: 11,
-      marginTop: 8,
-      textAlign: "center",
-      color: "var(--elec)"
-    }
-  }, "\uD83D\uDCA1 ", I18N.t("CAMP_TICKET_HINT")));
+  })), /*#__PURE__*/React.createElement("details", {
+    className: "camp-route-help"
+  }, /*#__PURE__*/React.createElement("summary", null, I18N.t("CAMP_ROUTE_TICKETS")), /*#__PURE__*/React.createElement("p", null, I18N.t("CAMP_ROUTE_TICKET_HINT", D.ECON.MILESTONE_EVERY, D.ECON.TICKET_SILVER_PER_MS))));
 }
 
 /* ---------------- SÉLECTEUR DE MONDE ---------------- */
@@ -1240,138 +1116,57 @@ function WorldSelect({
     g
   } = useFA();
   const allStars = totalStarsAll(g);
-  return /*#__PURE__*/React.createElement("div", {
-    className: "container"
-  }, /*#__PURE__*/React.createElement(SectionHead, {
-    eyebrow: "\uD83D\uDCDC PVE",
-    title: I18N.t("CAMP_TITLE"),
-    sub: I18N.t("CAMP_SUB")
-  }), /*#__PURE__*/React.createElement("div", {
-    className: "flex between center wrap",
-    style: {
-      marginBottom: 16,
-      gap: 10
-    }
+  return /*#__PURE__*/React.createElement("section", {
+    className: "world-section chronicle-map",
+    "aria-labelledby": "chronicle-title"
+  }, /*#__PURE__*/React.createElement("header", {
+    className: "chronicle-header"
+  }, /*#__PURE__*/React.createElement("div", null, /*#__PURE__*/React.createElement("span", {
+    className: "chronicle-kicker"
+  }, I18N.t('DS_WORLDS')), /*#__PURE__*/React.createElement("h2", {
+    id: "chronicle-title"
+  }, I18N.t('DS_CHAPTERS'))), /*#__PURE__*/React.createElement("div", {
+    className: "chronicle-total"
   }, /*#__PURE__*/React.createElement("span", {
-    className: "pill",
-    style: {
-      color: "var(--gold)"
-    }
-  }, I18N.t("CAMP_TOTAL_STARS", allStars)), /*#__PURE__*/React.createElement("span", {
-    className: "pill",
-    style: {
-      color: "var(--elec)"
-    }
-  }, I18N.t("CAMP_TICKETS", g.ticketsSilver, g.ticketsGold))), /*#__PURE__*/React.createElement("div", {
-    className: "camp-world-grid",
-    style: {
-      display: "grid",
-      gridTemplateColumns: "repeat(auto-fill, minmax(260px, 1fr))",
-      gap: 14
-    }
-  }, D.WORLDS.map(w => {
-    const unlocked = allStars >= w.starsReq;
-    const total = worldStarTotal(g, w.id);
-    const done = total === D.STARS_PER_WORLD;
-    const name = I18N.t("CAMP_W" + (w.id + 1) + "_NAME");
+    "aria-hidden": "true"
+  }, "\u2605"), /*#__PURE__*/React.createElement("strong", null, fmt(allStars)), /*#__PURE__*/React.createElement("small", null, I18N.t('CAMP_MAP_TOTAL')))), /*#__PURE__*/React.createElement("div", {
+    className: "world-track"
+  }, D.WORLDS.map((w, i) => {
+    const total = worldStarTotal(g, w.id),
+      unlocked = allStars >= w.starsReq;
+    const name = I18N.t('CAMP_W' + (w.id + 1) + '_NAME');
+    const complete = total >= D.STARS_PER_WORLD;
+    const mark = unlocked ? complete ? 'CAMP_MAP_COMPLETE' : 'CAMP_MAP_OPEN' : 'CAMP_MAP_LOCKED';
+    const starLine = unlocked ? I18N.t('CAMP_STARS', total, D.STARS_PER_WORLD) : I18N.t('CAMP_MAP_REQUIREMENT', w.starsReq);
     return /*#__PURE__*/React.createElement("button", {
+      type: "button",
+      className: "world-item chronicle-world",
       key: w.id,
+      "data-world": w.type,
       disabled: !unlocked,
-      onClick: () => unlocked && onPickWorld(w.id),
-      className: "panel oct",
-      style: {
-        border: "1px solid " + (done ? "rgba(247,147,26,0.6)" : "var(--line)"),
-        padding: 0,
-        textAlign: "left",
-        cursor: unlocked ? "pointer" : "not-allowed",
-        opacity: unlocked ? 1 : 0.5,
-        overflow: "hidden",
-        position: "relative"
-      }
-    }, /*#__PURE__*/React.createElement("div", {
-      style: {
-        display: "flex",
-        gap: 12,
-        alignItems: "center",
-        padding: 14
-      }
-    }, /*#__PURE__*/React.createElement("div", {
-      style: {
-        width: 64,
-        height: 64,
-        flex: "none",
-        display: "grid",
-        placeItems: "center",
-        background: "rgba(0,0,0,0.3)",
-        borderRadius: 8,
-        border: "1px solid " + w.color
-      }
+      "aria-label": name + ' · ' + I18N.t(mark) + ' · ' + starLine,
+      onClick: () => onPickWorld(w.id)
+    }, /*#__PURE__*/React.createElement("span", {
+      className: "chronicle-world-top"
+    }, /*#__PURE__*/React.createElement("b", null, String(i + 1).padStart(2, '0')), /*#__PURE__*/React.createElement("small", null, I18N.t(mark))), /*#__PURE__*/React.createElement("span", {
+      className: "chronicle-art"
     }, /*#__PURE__*/React.createElement("img", {
-      src: D.ART[w.img],
-      alt: name,
-      draggable: "false",
+      src: w.type === 'MIX' ? 'assets/core-shard.webp' : window.NewInterface.entityArt({
+        type: w.type
+      }),
+      alt: ""
+    })), /*#__PURE__*/React.createElement("span", {
+      className: "chronicle-caption"
+    }, /*#__PURE__*/React.createElement("strong", null, name), /*#__PURE__*/React.createElement("span", {
+      className: "world-state"
+    }, starLine), /*#__PURE__*/React.createElement("span", {
+      className: "chronicle-meter",
+      "aria-hidden": "true"
+    }, /*#__PURE__*/React.createElement("i", {
       style: {
-        width: 52,
-        height: 52,
-        objectFit: "contain",
-        filter: unlocked ? "none" : "grayscale(1)"
+        width: Math.min(100, 100 * (unlocked ? total / D.STARS_PER_WORLD : allStars / w.starsReq)) + '%'
       }
-    })), /*#__PURE__*/React.createElement("div", {
-      style: {
-        flex: 1,
-        minWidth: 0
-      }
-    }, /*#__PURE__*/React.createElement("div", {
-      className: "mono",
-      style: {
-        fontSize: 10,
-        color: "var(--text-dim)"
-      }
-    }, I18N.t("CAMP_FLOOR_N", w.id + 1)), /*#__PURE__*/React.createElement("div", {
-      className: "h2",
-      style: {
-        fontSize: 17,
-        color: unlocked ? "var(--text)" : "var(--text-dim)"
-      }
-    }, name), /*#__PURE__*/React.createElement("div", {
-      className: "mono",
-      style: {
-        fontSize: 10,
-        color: "var(--text-faint)",
-        marginTop: 2,
-        fontStyle: "italic"
-      }
-    }, I18N.t("CAMP_W" + (w.id + 1) + "_DESC")), unlocked ? /*#__PURE__*/React.createElement("div", {
-      style: {
-        marginTop: 4
-      }
-    }, /*#__PURE__*/React.createElement(Stars, {
-      n: Math.round(total / 10),
-      size: 13
-    }), /*#__PURE__*/React.createElement("span", {
-      className: "mono",
-      style: {
-        fontSize: 11,
-        color: "var(--text-dim)",
-        marginLeft: 8
-      }
-    }, I18N.t("CAMP_STARS", total, D.STARS_PER_WORLD))) : /*#__PURE__*/React.createElement("div", {
-      className: "mono",
-      style: {
-        fontSize: 12,
-        color: "var(--alert)",
-        marginTop: 4
-      }
-    }, I18N.t("CAMP_LOCKED", w.starsReq)))), done && /*#__PURE__*/React.createElement("div", {
-      style: {
-        position: "absolute",
-        top: 8,
-        right: 10,
-        fontSize: 11,
-        fontWeight: 700,
-        color: "var(--gold)"
-      }
-    }, "100% \u2713"));
+    }))));
   })), /*#__PURE__*/React.createElement(CampaignTitles, null));
 }
 function CampaignTitles() {
@@ -1380,21 +1175,9 @@ function CampaignTitles() {
   } = useFA();
   const titles = g.campaignTitles || [];
   return /*#__PURE__*/React.createElement("div", {
-    className: "panel oct",
-    style: {
-      border: "1px solid var(--line)",
-      padding: 16,
-      marginTop: 20
-    }
-  }, /*#__PURE__*/React.createElement("div", {
-    className: "h2",
-    style: {
-      fontSize: 14,
-      color: "var(--fire)",
-      marginBottom: 10
-    }
-  }, "\uD83C\uDFC5 ", I18N.t("CAMP_TITLES")), titles.length === 0 ? /*#__PURE__*/React.createElement("div", {
-    className: "muted mono",
+    className: "chronicle-titles"
+  }, /*#__PURE__*/React.createElement("h3", null, I18N.t("CAMP_TITLES")), titles.length === 0 ? /*#__PURE__*/React.createElement("div", {
+    className: "chronicle-titles-empty",
     style: {
       fontSize: 12
     }
@@ -1434,28 +1217,25 @@ function Campaign() {
       })
     });
   }
-  if (nav.screen === "floors") {
-    return /*#__PURE__*/React.createElement(FloorSelect, {
-      worldIndex: nav.world,
-      onBack: () => setNav({
-        screen: "worlds",
-        world: 0,
-        floor: 0
-      }),
-      onPickFloor: f => setNav({
-        screen: "combat",
-        world: nav.world,
-        floor: f
-      })
-    });
-  }
-  return /*#__PURE__*/React.createElement(WorldSelect, {
+  return /*#__PURE__*/React.createElement(React.Fragment, null, window.FA_LOCAL_PREVIEW && /*#__PURE__*/React.createElement(window.PreviewTools, null), nav.screen === "floors" ? /*#__PURE__*/React.createElement(FloorSelect, {
+    worldIndex: nav.world,
+    onBack: () => setNav({
+      screen: "worlds",
+      world: 0,
+      floor: 0
+    }),
+    onPickFloor: f => setNav({
+      screen: "combat",
+      world: nav.world,
+      floor: f
+    })
+  }) : /*#__PURE__*/React.createElement(WorldSelect, {
     onPickWorld: w => setNav({
       screen: "floors",
       world: w,
       floor: 0
     })
-  });
+  }));
 }
 Object.assign(window, {
   Campaign

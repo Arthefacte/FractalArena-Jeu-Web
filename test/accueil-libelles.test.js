@@ -56,7 +56,7 @@ test("connectUnisat n'appelle JAMAIS connectWallet sans jeton", () => {
 test("une action en cours desactive toujours les autres boutons", () => {
   // Separer les libelles ne doit pas rouvrir la porte au double-clic : deux
   // creations concurrentes feraient deux comptes, dont un orphelin.
-  const zone = APP.slice(APP.indexOf("function Onboarding"), APP.indexOf("function Onboarding") + 8000);
+  const zone = APP.slice(APP.indexOf("function Onboarding"), APP.indexOf("\nfunction ", APP.indexOf("function Onboarding") + 1));
   const boutons = [...zone.matchAll(/disabled=\{([^}]*)\}/g)].map((m) => m[1]);
   assert.ok(boutons.length >= 3, `attendu au moins 3 boutons gardes, vu ${boutons.length}`);
   for (const b of boutons) {

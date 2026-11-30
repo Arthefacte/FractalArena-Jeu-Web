@@ -1,0 +1,37 @@
+/* Keep the original loading layout while only the visible glyphs change. */
+#boot .boot-title, #boot .boot-kicker, #boot .boot-signature {
+  animation: none; transition: opacity .22s ease;
+}
+#boot:not(.boot-visual-ready) .boot-title,
+#boot:not(.boot-visual-ready) .boot-kicker,
+#boot:not(.boot-visual-ready) .boot-signature { opacity: 0; }
+#boot.boot-visual-ready .boot-title,
+#boot.boot-visual-ready .boot-kicker,
+#boot.boot-visual-ready .boot-signature { opacity: 1; }
+/* The loading message is informative rather than decorative. Keep it readable
+   while the models, textures and shaders are still being prepared. */
+#boot .boot-loading { animation: none; }
+#boot #boot-status { opacity: 1; visibility: visible; }
+#boot .boot-decrypt { position: relative; display: inline-block; font: inherit; }
+#boot .boot-decrypt > b { font: inherit; letter-spacing: inherit; color: inherit; }
+#boot .boot-decrypt-layout { visibility: hidden; }
+#boot .boot-decrypt-visual { position: absolute; inset: 0; overflow: hidden; }
+#boot .boot-decrypt[data-decrypt-state="decoding"] .boot-decrypt-visual {
+  transform: translateX(var(--decrypt-dx, 0px));
+  text-shadow: -.65px 0 #68ced68c, .65px 0 #edb76880, 0 0 8px #75b9ad40;
+}
+#boot .boot-decrypt[data-decrypt-state="decoding"]::after {
+  content: ''; position: absolute; inset: 1px 0; pointer-events: none;
+  background: repeating-linear-gradient(0deg, transparent 0 2px, #cfdfd21f 2px 3px);
+  opacity: .34; transform: translateY(var(--decrypt-grain-offset, 0px));
+}
+#boot .boot-decrypt-source {
+  position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px;
+  overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0;
+}
+@media (prefers-reduced-motion: reduce) {
+  #boot .boot-decrypt::after { display: none !important; }
+  #boot .boot-decrypt-visual { transform: none !important; text-shadow: none !important; }
+}
+html[data-opening-reduced="true"] #boot .boot-decrypt::after { display: none !important; }
+html[data-opening-reduced="true"] #boot .boot-decrypt-visual { transform: none !important; text-shadow: none !important; }

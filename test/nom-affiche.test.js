@@ -68,7 +68,7 @@ test("app.jsx ne fabrique plus aucun nom depuis une adresse", () => {
 
 test("l'écran de compte n'affiche pas l'adresse du compte en guise de nom", () => {
   // screens.jsx repliait sur g.wallet tronqué quand il n'y avait pas d'ordinal.
-  const i = SCREENS.indexOf("g.ordinalName");
+  const i = SCREENS.indexOf("const nom = g.playerName", SCREENS.indexOf("function Options"));
   assert.ok(i > 0, "bloc du nom introuvable dans screens.jsx");
   const bloc = SCREENS.slice(i - 400, i + 700);
   assert.ok(!FABRIQUE.test(bloc), "l'adresse du compte ne doit pas servir de nom affiché");

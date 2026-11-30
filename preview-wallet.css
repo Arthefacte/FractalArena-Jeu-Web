@@ -1,0 +1,231 @@
+/* Local classic UI: a cold vault, not the account dashboard. */
+.wallet-vault {
+  --vault-brass:#efbd87;
+  --vault-teal:#9be3e1;
+  --vault-rule:#33464d;
+  --vault-muted:#aabcc2;
+  color:#e5eeed;
+}
+.wallet-vault .wallet-sigil,.wallet-history-state .wallet-sigil {
+  width:18px;height:18px;display:block;flex:none;
+}
+.design-client .wallet-vault .account-toolrow {
+  display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:4px 20px;
+  padding:18px 22px;margin:0 0 14px;position:relative;isolation:isolate;
+  border:1px solid #64737b;border-left:3px solid var(--vault-brass);
+  background:
+    linear-gradient(90deg,#10191ff2 0%,#10191fd1 49%,#111a21aa 73%,#10191fe8 100%),
+    url("assets/backgrounds/wallet-desktop.webp") center 52% / cover no-repeat,#121b20;
+  box-shadow:0 9px 26px #06090a66,inset 0 0 0 3px #080d1180;
+}
+.wallet-vault .account-toolrow::after {
+  content:"";pointer-events:none;position:absolute;right:5px;bottom:5px;width:46px;height:6px;
+  background:repeating-linear-gradient(120deg,#ffc38555 0 3px,transparent 3px 7px);
+}
+.wallet-vault-heading {display:flex;align-items:center;gap:11px;min-width:0;}
+.wallet-vault-heading strong {font:700 clamp(24px,3vw,34px)/1 Rajdhani,sans-serif;letter-spacing:.035em;}
+.wallet-emblem {
+  display:grid;place-items:center;width:44px;height:44px;flex:none;color:#ffd4a3;
+  background:linear-gradient(145deg,#624632,#2b211d 56%,#342620);border:1px solid #aa7852;
+  clip-path:polygon(8px 0,100% 0,100% calc(100% - 8px),calc(100% - 8px) 100%,0 100%,0 8px);
+}
+.wallet-vault .wallet-emblem img {width:40px;height:40px;object-fit:contain;display:block;}
+.wallet-vault .account-status {grid-column:1;min-width:0;color:#d7c8b9;font-size:11px;line-height:1.4;padding-left:55px;}
+.wallet-vault .account-status i {display:block;flex:none;width:6px;height:6px;background:#e4a873;transform:rotate(45deg);box-shadow:0 0 9px #e4a87450;}
+.design-client .wallet-vault .account-toolrow>.flex {grid-column:2;grid-row:1/3;display:flex;justify-content:end;align-items:stretch;}
+.design-client .wallet-vault .account-toolrow>.flex .btn,
+.design-client .wallet-vault .account-ledger>.btn,
+.design-client .wallet-vault .account-balance-bitcoin>.button {
+  display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:9px 13px;
+  white-space:normal;line-height:1.25;text-align:center;border:1px solid #576e76;
+  background:linear-gradient(180deg,#26383f,#14232b);color:#dff3f3;font-size:11px;
+}
+.design-client .wallet-vault .account-toolrow>.flex .btn-elec {
+  min-width:145px;
+  background:linear-gradient(175deg,#f7d2a7,#cc9465 80%);border-color:#f0bf91;color:#231710;
+}
+.design-client .wallet-vault :is(.account-toolrow>.flex .btn,.account-ledger>.btn,.account-balance-bitcoin>.button):hover {border-color:#b9eceb;filter:brightness(1.13);}
+.wallet-vault button:focus-visible {outline:2px solid #b6ffff;outline-offset:2px;}
+.design-client .wallet-vault .account-balances{gap:12px;margin:0 0 16px;}
+.design-client .wallet-vault .account-balance,
+.design-client .wallet-vault .account-ledger,
+.design-client .wallet-vault .account-aside>.card {
+  position:relative;isolation:isolate;min-width:0;padding:16px;
+  border:1px solid var(--vault-rule);border-radius:0;
+  background:linear-gradient(155deg,#1e2b31,#101b21 72%);box-shadow:inset 0 0 0 3px #0c141856;
+}
+.design-client .wallet-vault .account-balance {
+  --wallet-tone:#edb985;--wallet-glow:#da926531;
+  display:flex;align-items:stretch;flex-direction:column;gap:0;overflow:hidden;
+  border-top-color:var(--wallet-tone);
+  background:radial-gradient(ellipse at 100% 0,var(--wallet-glow),transparent 62%),linear-gradient(155deg,#1e2b31,#101b21 76%);
+}
+.design-client .wallet-vault .account-balance-locked {--wallet-tone:#8cdadd;--wallet-glow:#69c7cc2b;}
+.design-client .wallet-vault .account-balance-bitcoin {--wallet-tone:#f2d299;--wallet-glow:#e6b55c24;}
+.wallet-vault .account-balance::before {
+  content:"";position:absolute;inset:4px 4px auto auto;width:58px;height:13px;pointer-events:none;
+  background:linear-gradient(90deg,transparent,var(--wallet-tone)) bottom / 100% 1px no-repeat;
+  border-right:2px solid var(--wallet-tone);opacity:.45;
+}
+.wallet-vault .account-balance::after {
+  z-index:-1;width:126px;height:126px;right:-52px;top:5px;
+  border:1px solid var(--wallet-tone);box-shadow:0 0 0 13px #859ca810,0 0 0 26px #859ca80c;
+  opacity:.18;transform:rotate(45deg);
+}
+.design-client .wallet-vault .account-balance .section-label {
+  gap:10px;font-size:11px;letter-spacing:.13em;font-weight:700;color:var(--wallet-tone);
+}
+.design-client .wallet-vault .account-balance-coin {
+  width:43px;height:43px;object-fit:contain;margin:0;padding:3px;
+  background:linear-gradient(135deg,#33434b,#0f181c 76%);border:1px solid #52616a;
+  clip-path:polygon(8px 0,100% 0,100% calc(100% - 8px),calc(100% - 8px) 100%,0 100%,0 8px);
+  filter:drop-shadow(0 2px 4px #05090b);
+}
+.design-client .wallet-vault .account-amount {
+  display:flex;align-items:baseline;gap:9px;min-height:0;margin:12px 0 6px;
+}
+.design-client .wallet-vault .account-amount strong {
+  color:#f2f5ed;font:700 clamp(33px,4vw,53px)/.94 Rajdhani,sans-serif;
+}
+.design-client .wallet-vault .account-amount>span {color:var(--wallet-tone);font-size:16px;line-height:1.1;}
+.design-client .wallet-vault .account-balance p {
+  font-size:12px;line-height:1.5;max-width:none;color:var(--vault-muted);margin:5px 0 0;
+}
+.design-client .wallet-vault .account-balance-bitcoin>.button {align-self:start;margin:9px 0 0;min-height:38px;}
+.design-client .wallet-vault .account-ledger-layout {grid-template-columns:minmax(0,1.55fr) minmax(230px,1fr);gap:12px;align-items:start;}
+.design-client .wallet-vault .account-aside {gap:12px;}
+.design-client .wallet-vault .account-ledger>.tabs {
+  display:flex;align-items:stretch;gap:5px;margin:0 0 12px;padding:0;border-bottom:1px solid var(--vault-rule);
+}
+.design-client .wallet-vault .account-ledger .tab {
+  display:inline-flex;justify-content:center;align-items:center;gap:7px;min-height:44px;
+  margin:0;padding:8px 11px;color:var(--vault-muted);border:0;border-bottom:2px solid transparent;
+  background:#131d22;line-height:1.2;white-space:normal;
+}
+.design-client .wallet-vault .account-ledger .tab.active {
+  color:var(--vault-teal);background:linear-gradient(0deg,#243b43,#19282f);border-bottom-color:var(--vault-teal);
+}
+.design-client .wallet-vault .design-history {min-height:0;}
+.wallet-history-state {
+  display:flex;align-items:center;gap:12px;min-height:74px;padding:12px;
+  border:1px solid #3e555e;background:linear-gradient(110deg,#203540,#141f26 70%);
+  color:#c2d3d9;font-size:12px;line-height:1.5;
+}
+.wallet-history-state .wallet-sigil {width:24px;height:24px;color:#8bd3db;}
+.design-client .wallet-vault .account-ledger>.btn {width:auto;}
+.design-client .wallet-vault :is(.account-aside,.account-ledger) h2 {
+  display:flex;align-items:center;gap:9px;color:#e4eae8;font:700 23px/1.11 Rajdhani,sans-serif;margin:0 0 10px;
+}
+.wallet-vault .account-aside h2 svg {color:var(--vault-brass);}
+.design-client .wallet-vault .wallet-destination>.panel {
+  border:0!important;border-left:2px solid #bd865a!important;border-radius:0;clip-path:none;
+  background:#0e171c!important;margin:0!important;padding:10px 12px!important;
+}
+.design-client .wallet-vault .account-rules .stat {
+  display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;justify-content:space-between;gap:10px;
+  text-align:left;border:0;border-top:1px solid var(--vault-rule);padding:8px 0;background:none;min-height:34px;
+}
+.design-client .wallet-vault .account-rules .stat>span {color:var(--vault-muted);font-size:11px;}
+.design-client .wallet-vault .account-rules .stat>strong {font:700 20px/1 Rajdhani,sans-serif;color:var(--vault-brass);white-space:nowrap;}
+@media(max-width:680px) {
+  .design-client .wallet-vault .account-ledger-layout{grid-template-columns:minmax(0,1fr);}
+}
+@media(max-width:600px) {
+  .design-client .wallet-vault .account-toolrow {grid-template-columns:1fr;padding:13px 12px;row-gap:7px;}
+  .design-client .wallet-vault .account-toolrow>.flex {grid-column:1;grid-row:auto;justify-content:stretch;margin-top:4px!important;}
+  .design-client .wallet-vault .account-toolrow>.flex .btn-elec {min-width:0;}
+  .design-client .wallet-vault .account-balances {grid-template-columns:minmax(0,1fr);gap:8px;}
+  .design-client .wallet-vault .account-balance {display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 10px;padding:11px 12px;}
+  .design-client .wallet-vault .account-balance .section-label {gap:7px;grid-column:1;}
+  .design-client .wallet-vault .account-balance-coin {width:34px;height:34px;}
+  .design-client .wallet-vault .account-amount {grid-row:1;grid-column:2;align-self:center;margin:0;}
+  .design-client .wallet-vault .account-balance p {grid-column:1/-1;margin:0;}
+  .design-client .wallet-vault .account-balance-bitcoin>.button {grid-column:1/-1;margin:2px 0 0;justify-self:start;min-height:44px;}
+  .design-client .wallet-vault .account-ledger,.design-client .wallet-vault .account-aside>.card {padding:12px;}
+}
+
+
+/* The same vault layout on the playable client, including narrow split panes. */
+.design-client .wallet-vault {container:wallet-vault / inline-size; min-width:0;}
+.design-client .wallet-vault .account-toolrow,
+.design-client .wallet-vault :is(.account-balance,.account-ledger,.account-aside>.card) {border-radius:5px 15px;}
+.design-client .wallet-vault .account-toolrow>h2 {margin:0;}
+.design-client .wallet-vault .account-toolrow>.flex {gap:8px;}
+.design-client .wallet-vault .account-balances {grid-template-columns:repeat(3,minmax(0,1fr));}
+.design-client .wallet-vault .account-balance .section-label {display:flex;align-items:center;margin:0;min-width:0;overflow-wrap:anywhere;}
+.design-client .wallet-vault .account-amount {flex-wrap:wrap;gap:2px 7px;}
+.design-client .wallet-vault .account-amount strong {font-size:clamp(28px,4.6cqw,51px);font-variant-numeric:tabular-nums;overflow-wrap:anywhere;}
+.design-client .wallet-vault .account-amount[data-unavailable] strong {color:#adc0c5;}
+.design-client .wallet-vault .account-balance-bitcoin {justify-content:start;}
+.design-client .wallet-vault .account-ledger :is(.account-history-rows,.account-history-row) {min-width:0;}
+.design-client .wallet-vault .account-history-row {padding:10px 8px!important;background:#0d1a2066;}
+.design-client .wallet-vault .account-history-row:nth-child(even) {background:#29414a3d;}
+.design-client .wallet-vault .account-history-row>.flex {flex-wrap:wrap;}
+.design-client .wallet-vault .wallet-history-state {min-height:62px;border-radius:4px 9px;}
+.design-client .wallet-vault .wallet-history-retry.btn {min-height:40px;white-space:normal;margin-top:10px;padding:7px 12px;border:1px solid #7298a4;border-radius:4px 8px;background:#203c48;color:#d5f2f5;}
+.design-client .wallet-vault .wallet-history-retry.btn:hover {background:#315564;}
+.design-client .wallet-vault .wallet-destination code {overflow-wrap:anywhere;word-break:break-word;}
+.design-client .wallet-vault .account-rules .stat>strong {color:#ffe1b8;}
+@container wallet-vault (max-width:620px) {
+  .design-client .wallet-vault .account-toolrow {grid-template-columns:minmax(0,1fr);padding:13px 12px;row-gap:7px;}
+  .design-client .wallet-vault .account-toolrow>.flex {grid-column:1;grid-row:auto;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));margin-top:4px!important;}
+  .design-client .wallet-vault .account-toolrow>.flex .btn {min-width:0;padding:8px 7px;}
+  .design-client .wallet-vault .account-ledger-layout {grid-template-columns:minmax(0,1fr);}
+}
+@container wallet-vault (max-width:480px) {
+  .design-client .wallet-vault .account-balances {grid-template-columns:minmax(0,1fr);gap:8px;}
+  .design-client .wallet-vault .account-balance {display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:6px 9px;padding:11px 12px;}
+  .design-client .wallet-vault .account-amount {justify-self:end;justify-content:end;text-align:right;grid-row:1;grid-column:2;align-self:center;margin:0;}
+  .design-client .wallet-vault .account-amount strong {font-size:30px;}
+  .design-client .wallet-vault .account-balance p,.design-client .wallet-vault .account-balance-bitcoin>.button {grid-column:1/-1;margin-top:0;}
+  .design-client .wallet-vault .account-balance-coin {width:34px;height:34px;}
+  .design-client .wallet-vault .account-aside {grid-template-columns:minmax(0,1fr);}
+}
+
+/* Deposit and withdrawal terminals, scoped to the vault dialogs. */
+.modal.wallet-transfer {
+ --transfer:#9de3e4; box-sizing:border-box; width:min(100% - 24px,640px); max-width:640px;
+ max-height:calc(100dvh - 30px); overflow-y:auto; overscroll-behavior:contain; padding:clamp(15px,3.5vw,27px);
+ color:#f4ede1; border:1px solid var(--transfer); border-radius:6px 18px 6px 18px;
+ background:radial-gradient(ellipse at 9% 0,#31545d70,transparent 64%),linear-gradient(150deg,#182a33,#101d25 70%);
+ box-shadow:0 22px 70px #060d13c9,inset 0 0 0 3px #101b2269; text-align:start;
+}
+.modal.wallet-transfer-withdraw {--transfer:#f3c58e; background:radial-gradient(ellipse at 9% 0,#68482f67,transparent 60%),linear-gradient(150deg,#222c31,#101d25 72%);}
+.wallet-transfer-heading{padding:0 43px 13px 0; margin:0 0 13px; border-bottom:1px solid #63808776;}
+.wallet-transfer-kicker{display:block;color:var(--transfer);font:700 11px/1.15 Plex,system-ui,sans-serif;letter-spacing:.14em;text-transform:uppercase;margin-bottom:6px;}
+.wallet-transfer-heading h2{margin:0;font:700 clamp(23px,4.5vw,35px)/1.02 Rajdhani,system-ui,sans-serif;color:#fff1dc;overflow-wrap:anywhere;}
+.modal.wallet-transfer .modal-close{min-width:36px;min-height:36px;color:#d9e8e8;border-color:#607e89;}
+.wallet-transfer-choices{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;}
+.wallet-transfer .wallet-transfer-choice{
+ --asset:#f4c48d; display:grid;grid-template-columns:40px minmax(0,1fr);align-items:center;gap:9px; min-width:0;min-height:64px;
+ border:1px solid #5b7881;border-top-color:var(--asset);border-radius:4px 10px;padding:7px 10px;
+ color:#f5e9d6;background:#152a33;text-align:left;font:700 13px/1.25 Plex,system-ui,sans-serif;overflow-wrap:anywhere;
+}
+.wallet-transfer .wallet-transfer-choice[data-asset="fb"]{--asset:#9ce3e5;}
+.wallet-transfer .wallet-transfer-choice img{width:40px;height:40px;object-fit:contain;padding:3px;background:#10202a;border:1px solid #48646d;border-radius:3px 8px;}
+.wallet-transfer .wallet-transfer-choice:hover:not(:disabled),.wallet-transfer .wallet-transfer-choice[aria-pressed="true"]{
+ border-color:var(--asset);color:#fff7e8;background:#2a424a;box-shadow:inset 0 0 0 1px var(--asset);
+}
+.wallet-transfer-body{display:grid;gap:10px;margin-top:13px;min-width:0;}
+.wallet-transfer-copy,.wallet-transfer-note{margin:0;color:#d5e2e2;font:400 13px/1.55 Plex,system-ui,sans-serif;overflow-wrap:anywhere;}
+.wallet-transfer-note{color:#d5f9f9;padding:8px 11px;border-left:2px solid var(--transfer);background:#25424d75;border-radius:0 6px 6px 0;}
+.wallet-transfer-error{color:#ffd3c8;border-color:#f3a28d;}
+.wallet-transfer-receipt{
+ min-width:0;padding:10px 12px;border:1px solid #5e7d87;border-radius:4px 9px;background:linear-gradient(130deg,#203742,#11232d);
+}
+.wallet-transfer-receipt-head{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:6px;color:#f1e4d3;font-size:13px;}
+.wallet-transfer-receipt code,.wallet-transfer-receipt p{display:block;margin:7px 0 0;color:#c6e5e8;overflow-wrap:anywhere;font-size:12px;}
+.wallet-transfer-receipt p{color:#ffd4a4;}
+.wallet-transfer-input{display:grid;gap:4px;color:#e1e8e4;font-size:13px;}
+.wallet-transfer .field{min-width:0;width:100%;height:auto;min-height:44px;color:#f9f0e1;background:#101c23;border-color:#70898f;border-radius:4px 8px;}
+.wallet-transfer .wallet-transfer-submit{
+ width:100%;min-height:45px;white-space:normal;line-height:1.3;border:1px solid #efc391;border-radius:4px 9px;
+ background:linear-gradient(112deg,#ffdbab,#dfa16c);color:#211b13;padding:9px 12px;text-align:center;
+}
+.wallet-transfer .wallet-transfer-submit:not(:disabled):hover{background:#ffdfb6;}
+.wallet-transfer .wallet-transfer-submit:disabled{background:#273840;border-color:#5e747a;color:#bbccd0;opacity:1;cursor:not-allowed;}
+.wallet-transfer :is(button,input):focus-visible{outline:2px solid #a7e8ec;outline-offset:2px;}
+.wallet-transfer-liquid{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;padding:9px 12px;border:1px solid #926d50;border-radius:4px 10px;background:#47352869;color:#ffe0b5;}
+.wallet-transfer-liquid strong{font:700 26px/1.15 Rajdhani,system-ui,sans-serif;overflow-wrap:anywhere;}
+.wallet-transfer-liquid small{font-size:.54em;}
+@media(max-width:380px){.wallet-transfer-choices{grid-template-columns:minmax(0,1fr);gap:6px;}.wallet-transfer .wallet-transfer-choice{min-height:45px;grid-template-columns:34px minmax(0,1fr);}.wallet-transfer .wallet-transfer-choice img{width:33px;height:33px;}}

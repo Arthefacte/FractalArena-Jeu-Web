@@ -5,8 +5,9 @@ const path = require("node:path");
 
 const src = fs.readFileSync(path.join(__dirname, "..", "chain-bg.js"), "utf8");
 
-test("expose FA_CHAIN_BG.mount", () => {
-  assert.match(src, /window\.FA_CHAIN_BG\s*=\s*\{\s*mount\s*\}/);
+test("expose FA_CHAIN_BG.mount et la présentation du même canvas", () => {
+  assert.match(src, /window\.FA_CHAIN_BG\s*=\s*\{\s*mount, present\s*\}/);
+  assert.match(src, /host\.appendChild\(cv\)/);
 });
 
 test("mount idempotent (garde sur l'instance)", () => {

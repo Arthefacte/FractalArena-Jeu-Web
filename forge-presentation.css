@@ -1,0 +1,34 @@
+dialog.demo-dialog.ni-forge-result {
+  box-sizing: border-box;
+  width: min(680px, calc(100vw - 20px));
+  max-width: calc(100vw - 20px);
+  padding: clamp(12px, 3vw, 24px);
+}
+.ni-forge-result .ni-forge-controls {
+  flex-wrap: wrap;
+}
+.ni-forge-result .ni-forge-controls button {
+  max-width: 100%;
+  min-height: 42px;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+.ni-forge-result .forge-gear-intake{
+  position:absolute;inset:auto 0 calc(100% - 2px);height:220px;overflow:hidden;
+  visibility:hidden;z-index:4;pointer-events:none;
+}
+.ni-forge-result .demo-theatre[data-intake=dropping] .forge-gear-intake{visibility:visible}
+.ni-forge-result .forge-gear-intake .demo-model{
+  position:absolute;inset:auto auto 0 50%;width:140px;height:140px;
+  animation:forge-gear-drop var(--forge-gear-beat,1030ms) linear both;
+}
+.ni-forge-result .forge-gear-intake canvas{
+  display:block;width:100%;height:100%;
+  filter:drop-shadow(0 0 6px color-mix(in srgb,var(--gear-intake-rim) 58%,transparent));
+}
+@keyframes forge-gear-drop{
+  0%{opacity:0;transform:translate(-70%,-79px) scale(.79) rotate(-12deg)}
+  19%{opacity:1;transform:translate(-60%,-63px) scale(.94) rotate(-7deg)}
+  43%{opacity:1;transform:translate(-53%,-54px) scale(1) rotate(4deg);animation-timing-function:cubic-bezier(.52,.05,.85,.51)}
+  100%{opacity:1;transform:translate(-50%,125px) scale(.68) rotate(15deg)}
+}

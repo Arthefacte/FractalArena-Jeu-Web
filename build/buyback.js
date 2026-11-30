@@ -130,6 +130,22 @@ function storageLocal() {
 // `gain` : ce qui vient d'entrer dans ce pool, à annoncer une fois. La rangée
 // s'allume et le montant s'affiche — sinon un don part sans que rien ne bouge à
 // l'écran, et « Offrir » redevient un bouton qui ne produit rien de visible.
+function poolFmt(n) {
+  const lang = window.FA_I18N.getLang();
+  return Math.round(n || 0).toLocaleString(lang === "FR" ? "fr-FR" : lang === "ZH" ? "zh-CN" : "en-US");
+}
+function PoolMark({
+  type
+}) {
+  return /*#__PURE__*/React.createElement("img", {
+    src: "assets/pool-icons/" + type + ".webp?v=551",
+    alt: "",
+    width: "32",
+    height: "32",
+    decoding: "async",
+    draggable: "false"
+  });
+}
 function TickerRow({
   kind,
   icon,
@@ -140,16 +156,21 @@ function TickerRow({
   subExtra,
   gain,
   rachat,
-  potLigne
+  potLigne,
+  pool
 }) {
   const frac = buybackFraction(total, threshold);
   return /*#__PURE__*/React.createElement("div", {
+    "data-pool": pool,
     className: "bb-row " + kind + (gain ? " bb-gain" : "") + (rachat ? " bb-rachat" : "")
   }, /*#__PURE__*/React.createElement("div", {
     className: "bb-line"
   }, /*#__PURE__*/React.createElement("span", {
-    className: "bb-icon"
-  }, icon), /*#__PURE__*/React.createElement("span", {
+    className: "bb-icon",
+    "aria-hidden": "true"
+  }, pool ? /*#__PURE__*/React.createElement(PoolMark, {
+    type: pool
+  }) : icon), /*#__PURE__*/React.createElement("span", {
     className: "bb-label"
   }, label), /*#__PURE__*/React.createElement("div", {
     className: "bb-bar"
@@ -161,7 +182,7 @@ function TickerRow({
     className: "bb-delta"
   }, "+", bbFmt(gain)), /*#__PURE__*/React.createElement("span", {
     className: "bb-nums"
-  }, bbFmt(total), " / ", bbFmt(threshold))), sub && /*#__PURE__*/React.createElement("div", {
+  }, /*#__PURE__*/React.createElement("strong", null, poolFmt(total)), " ", /*#__PURE__*/React.createElement("span", null, "/ ", poolFmt(threshold), " FA"))), sub && /*#__PURE__*/React.createElement("div", {
     className: "bb-sub"
   }, /*#__PURE__*/React.createElement(FaText, {
     text: sub,
@@ -356,12 +377,16 @@ function RangeeBurn({
   const partTxt = partBp == null ? null : Math.round(partBp / 100) + " %";
   return /*#__PURE__*/React.createElement(React.Fragment, null, /*#__PURE__*/React.createElement("div", {
     key: "g" + gain.n + ":c" + ceremonie,
+    "data-pool": "burn",
     className: "bb-row burn" + (gain.montant > 0 ? " bb-gain" : "") + (ceremonie > 0 ? " bb-rachat" : "")
   }, /*#__PURE__*/React.createElement("div", {
     className: "bb-line"
   }, /*#__PURE__*/React.createElement("span", {
-    className: "bb-icon"
-  }, "\uD83D\uDD25"), /*#__PURE__*/React.createElement("span", {
+    className: "bb-icon",
+    "aria-hidden": "true"
+  }, /*#__PURE__*/React.createElement(PoolMark, {
+    type: "burn"
+  })), /*#__PURE__*/React.createElement("span", {
     className: "bb-label"
   }, I.t("BURN_POOL_LABEL")), /*#__PURE__*/React.createElement("div", {
     className: "bb-bar"
@@ -373,16 +398,16 @@ function RangeeBurn({
     className: "bb-delta"
   }, "+", bbFmt(gain.montant)), /*#__PURE__*/React.createElement("span", {
     className: "bb-nums"
-  }, bbFmt(burn.owed), " / ", bbFmt(burn.ceremony_threshold))), /*#__PURE__*/React.createElement("div", {
+  }, /*#__PURE__*/React.createElement("strong", null, poolFmt(burn.owed)), " ", /*#__PURE__*/React.createElement("span", null, "/ ", poolFmt(burn.ceremony_threshold), " FA"))), /*#__PURE__*/React.createElement("div", {
     className: "bb-sub"
   }, /*#__PURE__*/React.createElement("button", {
     className: "bb-dex-btn",
     onClick: () => setVoirBurns(true)
   }, /*#__PURE__*/React.createElement(FaText, {
-    text: I.t("BURN_ROW", bbFmt(burn.total_burned)),
+    text: I.t("BURN_ROW", poolFmt(burn.total_burned)),
     s: 10
   })), " ", /*#__PURE__*/React.createElement(FaText, {
-    text: "· " + (partTxt ? I.t("BURN_SUB", partTxt, rateTxt, bbFmt(burn.next_halving_at_burned)) : I.t("BURN_SUB_NOPART", rateTxt, bbFmt(burn.next_halving_at_burned))),
+    text: "· " + (partTxt ? I.t("BURN_SUB", partTxt, rateTxt, poolFmt(burn.next_halving_at_burned)) : I.t("BURN_SUB_NOPART", rateTxt, bbFmt(burn.next_halving_at_burned))),
     s: 10
   }), " ", /*#__PURE__*/React.createElement("a", {
     className: "bb-burn-lien",
@@ -666,7 +691,7 @@ function BuybackTicker() {
       // (fa:buyback-refresh à chaque dépense) ne coûtent aucun appel UniSat de plus.
       // /pot/history en parallèle : même famille d'appel que les trois autres (lecture publique,
       // sans clé), et le bandeau n'affiche rien tant qu'elle n'a pas répondu.
-      const [rb, dx, br, ph] = await Promise.all([fetch(API_URL + "/buyback/status").then(r => r.json()).catch(() => null), fetch(API_URL + "/dex/status").then(r => r.ok ? r.json() : null).catch(() => null), fetch(API_URL + "/burn/status").then(r => r.ok ? r.json() : null).catch(() => null), fetch(API_URL + "/pot/history?instance=human&limit=50").then(r => r.ok ? r.json() : null).catch(() => null)]);
+      const [rb, dx, br, ph] = await Promise.all([fetch(API_URL + "/buyback/status").then(r => r.json()).catch(() => null), window.FA_LOCAL_CONNECTED ? Promise.resolve(null) : fetch(API_URL + "/dex/status").then(r => r.ok ? r.json() : null).catch(() => null), fetch(API_URL + "/burn/status").then(r => r.ok ? r.json() : null).catch(() => null), fetch(API_URL + "/pot/history?instance=human&limit=50").then(r => r.ok ? r.json() : null).catch(() => null)]);
       if (!alive) return;
       if (seq !== loadSeq.current) return; // réponse périmée : une plus récente est arrivée
       if (dx && dx.dex) setDex(dx.dex);
@@ -764,14 +789,21 @@ function BuybackTicker() {
   // il vit sur la ligne du rachat, à la suite du texte « cumul vérifié on-chain »
   // (retour user 22/10). Sur sa propre ligne, il flottait entre deux jauges.
   const dexCount = dex && dex.buyback_totals && dex.buyback_totals.count || 0;
-  return /*#__PURE__*/React.createElement("div", {
-    className: "bb-ticker",
-    title: I.t("BB_TICK_TITLE")
+  return /*#__PURE__*/React.createElement("section", {
+    className: "bb-ticker pool-console",
+    "aria-label": I.t("DS_MENU_POOLS")
+  }, /*#__PURE__*/React.createElement("header", {
+    className: "pool-console-head"
+  }, /*#__PURE__*/React.createElement("h2", null, I.t("DS_MENU_POOLS")), window.FA_LOCAL_CONNECTED && /*#__PURE__*/React.createElement("span", {
+    className: "pool-console-local"
+  }, I.t("BB_LOCAL_DATA"))), /*#__PURE__*/React.createElement("div", {
+    className: "pool-console-grid"
   }, rows.map((p, i) => /*#__PURE__*/React.createElement(TickerRow, {
     key: p.tier + ":" + (gains.par[p.tier] ? gains.n : 0) + ":" + (rachat.tiers[p.tier] ? rachat.n : 0),
     gain: gains.par[p.tier] || 0,
     rachat: rachat.tiers[p.tier] || 0,
     kind: "buy",
+    pool: p.tier,
     icon: "",
     label: labelPool(I, p.tier),
     total: p.total,
@@ -785,16 +817,16 @@ function BuybackTicker() {
       etat: pot,
       s: 10,
       sansLibelle: true
-    }), paiements && paiements.paid_count > 0 && /*#__PURE__*/React.createElement(React.Fragment, null, " ", /*#__PURE__*/React.createElement("button", {
+    }), paiements && (paiements.paid_count > 0 || window.FA_LOCAL_CONNECTED) && /*#__PURE__*/React.createElement(React.Fragment, null, " ", /*#__PURE__*/React.createElement("button", {
       className: "bb-dex-btn",
       onClick: () => setVoirPaiements(true)
-    }, I.t("POT_PAY_BTN", paiements.paid_count)))) : null
+    }, paiements.paid_count > 0 ? I.t("POT_PAY_BTN", paiements.paid_count) : I.t("POT_PAY_HISTORY")))) : null
   })), /*#__PURE__*/React.createElement(RangeeBurn, {
     burn: burn,
     split: bb.split
-  }), /*#__PURE__*/React.createElement(RangeeDex, {
+  })), /*#__PURE__*/React.createElement(RangeeDex, {
     dex: dex
-  }), /*#__PURE__*/React.createElement(TapeBoursiere, {
+  }), !window.FA_LOCAL_CONNECTED && /*#__PURE__*/React.createElement(TapeBoursiere, {
     pools: bb.pools,
     gainsSession: cumulGains.current,
     fraiche: fraiche,

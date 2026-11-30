@@ -116,3 +116,5 @@ import * as THREE from "three";
   // affiche un repli en attendant (comportement déjà en place ci-dessus).
   window.FA_RELIC_ICON = { get };
 })();
+
+window.dispatchEvent(new Event("fa:3d-ready"));

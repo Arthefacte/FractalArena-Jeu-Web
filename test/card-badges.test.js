@@ -72,7 +72,7 @@ test("le roster suit la même règle (mesuré : -11 px en Légendaire à 320 px)
   const src = read("components.jsx");
   assert.doesNotMatch(src, /className="rar-tag"/, "la rareté ne doit plus être posée sur l'art");
   assert.doesNotMatch(src, /className="lvl-tag"/, "le niveau ne doit plus être posé sur l'art");
-  assert.match(src, /kind="rar"/, "le roster doit porter la même jauge qu'en combat");
+  assert.match(src, /forge-cap-track/, "le roster doit porter la même jauge qu'en combat");
   assert.match(src, /D\.ECON\.MAX_LEVEL_UPGRADE/, "le palier doit venir de la constante");
 });
 

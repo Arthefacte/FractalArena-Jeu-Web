@@ -6,7 +6,7 @@
  * s'exécuterait avec tous les droits, dont l'accès au jeton de session.
  *
  * Le remède n'est pas d'ajouter des empreintes partout mais d'EXTERNALISER :
- * trois fichiers .js couverts par 'self'. Reste l'importmap, qui ne PEUT pas
+ * les fichiers .js couverts par 'self'. Reste l'importmap, qui ne PEUT pas
  * être externe (la spec l'interdit) et vit donc sous empreinte.
  *
  * Piège majeur, payé d'avance : le contenu haché est celui SERVI. Ce dépôt
@@ -69,16 +69,14 @@ test("l'empreinte déclarée dans la CSP est bien celle de l'importmap", () => {
     "empreinte absente ou périmée.\n  attendue : " + attendu + "\n  déclarées : " + jetons("script-src").join(" "));
 });
 
-test("les trois scripts externalisés existent et sont chargés", () => {
-  for (const f of ["boot-hash.js", "boot-splash.js", "sw-register.js"]) {
+test("les scripts externalisés du démarrage courant existent et sont chargés", () => {
+  for (const f of ["opening.js", "sw-register.js"]) {
     assert.ok(fs.existsSync(path.join(ROOT, f)), "fichier manquant : " + f);
     assert.match(HTML, new RegExp('src="' + f.replace(".", "\\.") + '\\?v='), f + " n'est pas chargé (ou pas cache-busté)");
   }
 });
 
-test("le retrait du splash reste APRÈS les écrans, l'amorce du boot AVANT", () => {
-  // L'ordre porte le sens : le hash de minage doit tourner tout de suite,
-  // le retrait du splash doit voir #root déjà peuplé.
-  assert.ok(HTML.indexOf("boot-hash.js") < HTML.indexOf("build/components.js"));
-  assert.ok(HTML.indexOf("boot-splash.js") > HTML.indexOf("build/app.js"));
+test("l'introduction est disponible avant le montage du jeu", () => {
+  assert.ok(HTML.indexOf('src="opening.js') < HTML.indexOf('src="build/app.js'),
+    "le montage du jeu doit pouvoir ouvrir l'introduction");
 });

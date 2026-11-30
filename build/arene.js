@@ -50,52 +50,33 @@ function helpLsSet(k, v) {
 }
 function AreneHelp({
   pvp,
-  onClose
+  onClose,
+  initiallyOpen
 }) {
   const s = pvp.season || {};
   // Un serveur d'avant cette livraison ne connaît pas encore ces champs : mieux vaut
   // un tiret qu'un « undefined » ou un chiffre inventé par le client.
   const num = v => v == null || !Number.isFinite(Number(v)) ? "—" : Number(v);
   const lines = [I18N.t("AR2_HELP_DEFENSE", num(pvp.heal_cost)), I18N.t("AR2_HELP_ATTACKS", num(s.free_per_day), num(pvp.fa_cost)), I18N.t("AR2_HELP_POOL", num(pvp.refresh_cost)), I18N.t("AR2_HELP_ELO", num(s.elo_daily_limit)), I18N.t("AR2_HELP_LADDER", num(s.elo_start))];
-  return /*#__PURE__*/React.createElement("section", {
-    className: "panel oct",
+  return /*#__PURE__*/React.createElement("details", {
+    className: "arene-field-rules",
     "data-fa": "arene-aide",
-    role: "region",
-    "aria-label": I18N.t("AR2_HELP_TITLE"),
-    style: {
-      border: "1px solid var(--elec)",
-      padding: 16,
-      marginBottom: 14
-    }
-  }, /*#__PURE__*/React.createElement("div", {
-    className: "flex between center wrap",
-    style: {
-      gap: 10
-    }
-  }, /*#__PURE__*/React.createElement("span", {
-    className: "h2",
-    style: {
-      fontSize: 14,
-      color: "var(--elec)"
-    }
-  }, I18N.t("AR2_HELP_TITLE")), /*#__PURE__*/React.createElement("button", {
+    open: initiallyOpen || undefined
+  }, /*#__PURE__*/React.createElement("summary", null, /*#__PURE__*/React.createElement("span", {
+    className: "arene-field-rule-icon",
+    "aria-hidden": "true"
+  }, "?"), /*#__PURE__*/React.createElement("span", null, I18N.t("AR2_HELP_TITLE")), /*#__PURE__*/React.createElement("span", {
+    className: "arene-field-rule-arrow",
+    "aria-hidden": "true"
+  }, "\u2304")), /*#__PURE__*/React.createElement("div", {
+    className: "arene-field-rule-body"
+  }, /*#__PURE__*/React.createElement("ul", null, lines.map((line, i) => /*#__PURE__*/React.createElement("li", {
+    key: i
+  }, line))), /*#__PURE__*/React.createElement("button", {
     className: "btn sm",
     "data-fa": "arene-aide-close",
     onClick: onClose
-  }, I18N.t("AR2_HELP_CLOSE"))), /*#__PURE__*/React.createElement("ul", {
-    style: {
-      margin: "10px 0 0",
-      paddingLeft: 18,
-      fontSize: 12,
-      lineHeight: 1.6,
-      color: "var(--text-dim)"
-    }
-  }, lines.map((line, i) => /*#__PURE__*/React.createElement("li", {
-    key: i,
-    style: {
-      marginBottom: 4
-    }
-  }, line))));
+  }, I18N.t("AR2_HELP_CLOSE"))));
 }
 
 // E3 (clôture de l'audit complet 2026-09, D10/M4, emplacement 5) : « c'est toi » se décide sur
@@ -178,6 +159,7 @@ function Arene() {
   const [helpSeen, setHelpSeen] = useState(() => helpLsGet(HELP_SEEN_KEY, false) === true);
   const [ticketPaid, setTicketPaid] = useState(false);
   const helpFromAccount = useRef(false);
+  const helpOpenedByPlayer = useRef(false);
   // L'état du COMPTE ne s'applique qu'une fois — sinon « Règles » se refermerait tout
   // seul au prochain re-render de g.uiState.
   useEffect(() => {
@@ -295,6 +277,7 @@ function Arene() {
     setReplacementIndex(null);
   }
   function onTakeTopThree() {
+    setDesignTab("defense");
     if (busy || rankedRoster.length < 3) return;
     actions.selectTopThree();
     setReplacementIndex(null);
@@ -401,7 +384,7 @@ function Arene() {
           agent: true,
           ids: [...g.selected],
           oppTeam: o.team || [],
-          posture: "equilibre",
+          posture: g.options?.posture || "equilibre",
           oppPosture: null
         });
         return;
@@ -417,7 +400,7 @@ function Arene() {
         revanche,
         ids: [...g.selected],
         oppTeam: r.team || o.team,
-        posture: "equilibre",
+        posture: g.options?.posture || "equilibre",
         oppPosture: r.posture || null
       });
     } catch (e) {
@@ -463,22 +446,21 @@ function Arene() {
   const seasonMs = pvp.season ? Number(pvp.season.ends_at) - Date.now() : 0;
   const modes = AU.entryModes(pvp, g);
   const ticketMode = modes.find(m => m.key === "ticket");
+  const [designTab, setDesignTab] = useState("opponents");
   return /*#__PURE__*/React.createElement("div", {
-    className: "container wide"
+    className: "design-arena-content"
   }, /*#__PURE__*/React.createElement("div", {
-    className: "flex between center wrap",
-    style: {
-      marginBottom: 14,
-      gap: 12
-    }
-  }, /*#__PURE__*/React.createElement("div", null, /*#__PURE__*/React.createElement("div", {
-    className: "eyebrow"
-  }, I18N.t("AR2_TAG")), /*#__PURE__*/React.createElement("div", {
-    className: "h1",
-    style: {
-      marginBottom: 0
-    }
-  }, I18N.t("AR2_TITLE"))), /*#__PURE__*/React.createElement("div", {
+    className: "play-arena-top"
+  }, /*#__PURE__*/React.createElement("div", {
+    className: "tabs"
+  }, [['opponents', 'PLAY_OPPONENTS'], ['defense', 'PLAY_DEFENSE'], ['history', 'PLAY_HISTORY']].map(([key, label]) => /*#__PURE__*/React.createElement("button", {
+    key: key,
+    className: 'tab ' + (designTab === key ? 'is-active' : ''),
+    "aria-pressed": designTab === key,
+    onClick: () => setDesignTab(key)
+  }, I18N.t(label)))), /*#__PURE__*/React.createElement("div", {
+    className: "play-arena-metrics"
+  }, /*#__PURE__*/React.createElement("div", {
     className: "flex gap8 wrap"
   }, myDefensePosted && /*#__PURE__*/React.createElement("span", {
     className: "pill",
@@ -491,11 +473,8 @@ function Arene() {
       color: "var(--elec)"
     }
   }, "ELO ", pvp.rating != null ? pvp.rating : "—"), /*#__PURE__*/React.createElement("span", {
-    className: "pill",
-    style: {
-      color: "var(--success)"
-    }
-  }, "\u26A1 ", pvp.free_remaining != null ? pvp.free_remaining : 0), pvp.season && /*#__PURE__*/React.createElement("span", {
+    className: "pill arene-field-quota"
+  }, I18N.t("AR2_QUOTA_LABEL", pvp.free_remaining ?? "—")), pvp.season && /*#__PURE__*/React.createElement("span", {
     className: "pill",
     style: {
       color: "var(--gold)"
@@ -508,10 +487,14 @@ function Arene() {
   }, I18N.t("AR2_REFRESH"), " \xB7 ", (pvp.refresh_free || 0) > 0 ? I18N.t("AR2_REFRESH_FREE") : refreshCostKnown ? `${pvp.refresh_cost} FA` : "—"), helpSeen && /*#__PURE__*/React.createElement("button", {
     className: "btn sm",
     "data-fa": "arene-aide-open",
-    onClick: () => setHelpSeen(false)
-  }, I18N.t("AR2_HELP_SHOW")))), !helpSeen && /*#__PURE__*/React.createElement(AreneHelp, {
+    onClick: () => {
+      helpOpenedByPlayer.current = true;
+      setHelpSeen(false);
+    }
+  }, I18N.t("AR2_HELP_SHOW"))))), !helpSeen && /*#__PURE__*/React.createElement(AreneHelp, {
     pvp: pvp,
-    onClose: closeHelp
+    onClose: closeHelp,
+    initiallyOpen: helpOpenedByPlayer.current
   }), ticketPaid && /*#__PURE__*/React.createElement("div", {
     className: "panel oct mono",
     "data-fa": "arene-entry-paid",
@@ -577,8 +560,42 @@ function Arene() {
   }, I18N.t("AR2_OPEN_TEAM")), /*#__PURE__*/React.createElement("button", {
     className: "btn",
     disabled: busy,
-    onClick: () => setReplacementIndex(0)
-  }, I18N.t("AR2_CHOOSE_THREE")))) : null, /*#__PURE__*/React.createElement("div", {
+    onClick: () => {
+      setDesignTab("defense");
+      setReplacementIndex(0);
+    }
+  }, I18N.t("AR2_CHOOSE_THREE")))) : null, myDefensePosted && !defenseError && AU.defenseOutdated(myDefense) && /*#__PURE__*/React.createElement("div", {
+    className: "panel oct",
+    "data-fa": "arene-defense-outdated",
+    role: "status",
+    style: {
+      border: "1px solid var(--gold)",
+      padding: 14,
+      marginBottom: 14
+    }
+  }, /*#__PURE__*/React.createElement("div", {
+    className: "mono",
+    style: {
+      color: "var(--gold)",
+      fontSize: 12,
+      lineHeight: 1.6
+    }
+  }, I18N.t("AR2_DEFENSE_OUTDATED")), /*#__PURE__*/React.createElement("div", {
+    className: "flex gap8 wrap",
+    style: {
+      marginTop: 10
+    }
+  }, /*#__PURE__*/React.createElement("button", {
+    className: "btn btn-elec sm",
+    disabled: busy,
+    onClick: () => actions.setView("team")
+  }, I18N.t("AR2_OPEN_TEAM")), /*#__PURE__*/React.createElement("button", {
+    className: "btn sm",
+    disabled: busy || rankedRoster.length < 3,
+    onClick: onTakeTopThree
+  }, I18N.t("AR2_TAKE_TOP_THREE")))), designTab === 'defense' && /*#__PURE__*/React.createElement("section", {
+    className: "play-defense-stage"
+  }, /*#__PURE__*/React.createElement("div", {
     className: "panel oct",
     style: {
       border: "1px solid var(--line)",
@@ -680,7 +697,8 @@ function Arene() {
   }, /*#__PURE__*/React.createElement(PostureSelect, {
     value: defPosture,
     onChange: setDefPosture,
-    disabled: busy
+    disabled: busy,
+    defense: true
   })), !myDefensePosted && /*#__PURE__*/React.createElement("div", {
     className: "mono",
     style: {
@@ -826,36 +844,9 @@ function Arene() {
         marginRight: 6
       }
     }, s.label, " \xB7 ", s.effect))));
-  })()), myDefensePosted && !defenseError && AU.defenseOutdated(myDefense) && /*#__PURE__*/React.createElement("div", {
-    className: "panel oct",
-    "data-fa": "arene-defense-outdated",
-    role: "status",
-    style: {
-      border: "1px solid var(--gold)",
-      padding: 14,
-      marginBottom: 14
-    }
-  }, /*#__PURE__*/React.createElement("div", {
-    className: "mono",
-    style: {
-      color: "var(--gold)",
-      fontSize: 12,
-      lineHeight: 1.6
-    }
-  }, I18N.t("AR2_DEFENSE_OUTDATED")), /*#__PURE__*/React.createElement("div", {
-    className: "flex gap8 wrap",
-    style: {
-      marginTop: 10
-    }
-  }, /*#__PURE__*/React.createElement("button", {
-    className: "btn btn-elec sm",
-    disabled: busy,
-    onClick: () => actions.setView("team")
-  }, I18N.t("AR2_OPEN_TEAM")), /*#__PURE__*/React.createElement("button", {
-    className: "btn sm",
-    disabled: busy || rankedRoster.length < 3,
-    onClick: onTakeTopThree
-  }, I18N.t("AR2_TAKE_TOP_THREE")))), pvp.me_defense_down && /*#__PURE__*/React.createElement("div", {
+  })())), designTab === 'opponents' && /*#__PURE__*/React.createElement("section", {
+    className: "play-arena-match"
+  }, pvp.me_defense_down && /*#__PURE__*/React.createElement("div", {
     className: "panel oct mono",
     "data-fa": "arene-ladder-defense-down",
     role: "status",
@@ -893,32 +884,13 @@ function Arene() {
       color: "var(--text-dim)"
     }
   }, I18N.t("AR2_PRELAUNCH_HINT"))) : /*#__PURE__*/React.createElement("div", {
-    style: {
-      display: "grid",
-      gridTemplateColumns: "1.2fr 0.8fr",
-      gap: 16
-    },
-    className: "arena-lower"
+    className: "arena-lower arene-field-grid"
   }, /*#__PURE__*/React.createElement("div", {
-    className: "panel oct",
-    style: {
-      border: "1px solid var(--line)",
-      padding: 16
-    }
+    className: "arene-field-panel arene-field-scout"
   }, /*#__PURE__*/React.createElement("div", {
-    className: "flex between center wrap",
-    style: {
-      marginBottom: 10,
-      gap: 8
-    }
-  }, /*#__PURE__*/React.createElement("span", {
-    className: "h2",
-    style: {
-      fontSize: 14,
-      color: "var(--fire)"
-    }
-  }, I18N.t("AR2_OPPONENTS")), /*#__PURE__*/React.createElement("div", {
-    className: "flex gap8 wrap"
+    className: "arene-field-heading"
+  }, /*#__PURE__*/React.createElement("h2", null, I18N.t("AR2_OPPONENTS")), /*#__PURE__*/React.createElement("div", {
+    className: "arene-field-entries"
   }, /*#__PURE__*/React.createElement("span", {
     className: "mono",
     style: {
@@ -932,17 +904,17 @@ function Arene() {
     "data-fa": `arene-entry-${m.key}`,
     title: m.key === "ticket" ? `${I18N.t("AR2_TICKET")} ×${m.count}` : undefined,
     "aria-label": m.key === "ticket" ? `${I18N.t("AR2_TICKET")} ×${m.count}` : undefined,
+    "aria-pressed": entry === m.key && m.available,
     disabled: !m.available,
     onClick: () => setEntry(m.key)
   }, m.key === "free" ? I18N.t("AR2_FREE") : m.key === "fa" ? /*#__PURE__*/React.createElement(FaText, {
     text: I18N.t("AR2_FA", pvp.fa_cost ?? "—"),
     s: 12
-  }) : `🎟 ×${m.count}`)))), (!pvp.opponents || pvp.opponents.length === 0) && /*#__PURE__*/React.createElement("div", {
-    className: "mono",
-    style: {
-      color: "var(--text-dim)",
-      fontSize: 13
-    }
+  }) : /*#__PURE__*/React.createElement(React.Fragment, null, /*#__PURE__*/React.createElement(TicketIcon, {
+    s: 26
+  }), " \xD7", m.count))))), (!pvp.opponents || pvp.opponents.length === 0) && /*#__PURE__*/React.createElement("div", {
+    "data-fa": "arene-no-opponents",
+    className: "arene-field-empty"
   }, I18N.t("AR2_NO_OPPONENTS")), !myDefensePosted && (pvp.opponents || []).length > 0 && /*#__PURE__*/React.createElement("div", {
     "data-fa": "arene-need-defense",
     className: "mono",
@@ -985,32 +957,17 @@ function Arene() {
       const ecart = gap === null ? null : AU.powerGapLabel(gap);
       return /*#__PURE__*/React.createElement("div", {
         key: oId,
-        className: "oct-sm",
-        "data-opponent-kind": agent ? "agent" : "human",
-        style: {
-          border: "1px solid var(--line-soft)",
-          padding: 10,
-          display: "flex",
-          justifyContent: "space-between",
-          alignItems: "center",
-          gap: 10
-        }
+        className: "arene-field-opponent",
+        "data-tone": tone,
+        "data-opponent-kind": agent ? "agent" : "human"
       }, /*#__PURE__*/React.createElement("div", {
         style: {
           minWidth: 0
         }
       }, /*#__PURE__*/React.createElement("div", {
-        className: "mono",
-        style: {
-          fontWeight: 700,
-          fontSize: 13,
-          marginBottom: 4,
-          whiteSpace: "nowrap",
-          overflow: "hidden",
-          textOverflow: "ellipsis"
-        }
+        className: "arene-field-name"
       }, o.name || oId), /*#__PURE__*/React.createElement("div", {
-        className: "flex gap8 center"
+        className: "arene-field-tags"
       }, agent && /*#__PURE__*/React.createElement("span", {
         className: "pill mono",
         "data-fa": "arene-card-agent",
@@ -1050,9 +1007,7 @@ function Arene() {
           color: "var(--success)"
         }
       }, "\uD83D\uDD25 ", I18N.t("AR2_REVANCHE"))), /*#__PURE__*/React.createElement("div", {
-        style: {
-          marginTop: 6
-        }
+        className: "arene-field-team"
       }, /*#__PURE__*/React.createElement(TeamPreview, {
         team: o.team
       }))), canRevanche ? /*#__PURE__*/React.createElement("button", {
@@ -1069,25 +1024,11 @@ function Arene() {
       }, I18N.t("AR2_ATTACK")));
     };
     return /*#__PURE__*/React.createElement("div", {
-      style: {
-        display: "flex",
-        flexDirection: "column",
-        gap: 10
-      }
+      className: "arene-field-opponents"
     }, (pvp.opponents || []).slice(0, 6).map(carte));
   })()), /*#__PURE__*/React.createElement("div", {
-    className: "panel oct",
-    style: {
-      border: "1px solid var(--line)",
-      padding: 16
-    }
-  }, /*#__PURE__*/React.createElement("span", {
-    className: "h2",
-    style: {
-      fontSize: 14,
-      color: "var(--gold)"
-    }
-  }, I18N.t("AR2_LADDER"), pvp.league && /*#__PURE__*/React.createElement("span", {
+    className: "arene-field-panel arene-field-ladder"
+  }, /*#__PURE__*/React.createElement("h2", null, I18N.t("AR2_LADDER"), pvp.league && /*#__PURE__*/React.createElement("span", {
     style: {
       color: AU.leagueColor(pvp.league)
     }
@@ -1099,21 +1040,11 @@ function Arene() {
       marginTop: 6
     }
   }, I18N.t("AR2_LADDER_POSITION", myLadderRow.rank, ladder.length, AU.leagueLabel(pvp.league))), /*#__PURE__*/React.createElement("div", {
-    style: {
-      marginTop: 10,
-      display: "flex",
-      flexDirection: "column",
-      gap: 4
-    }
+    className: "arene-field-ranks"
   }, ladder.map(row => /*#__PURE__*/React.createElement("div", {
     key: row.player_id || row.wallet,
-    className: "flex between center wrap",
-    style: {
-      padding: "5px 8px",
-      gap: 6,
-      background: estMoi(row, g) ? "rgba(0,240,255,0.08)" : "transparent",
-      fontSize: 12
-    }
+    className: "arene-field-rank",
+    "aria-current": estMoi(row, g) ? "true" : undefined
   }, /*#__PURE__*/React.createElement("span", {
     className: "mono"
   }, /*#__PURE__*/React.createElement("span", {
@@ -1151,12 +1082,7 @@ function Arene() {
       color: "var(--text-dim)"
     }
   }, I18N.t("AR2_LADDER_PAIR_LIMIT", pvp.pair_limit ?? "—")) : null)))), pvp.season && /*#__PURE__*/React.createElement("div", {
-    className: "mono",
-    style: {
-      fontSize: 11,
-      color: "var(--text-dim)",
-      marginTop: 12
-    }
+    className: "arene-field-prizes"
   }, /*#__PURE__*/React.createElement(FaText, {
     text: I18N.t("AR2_PRIZE", pvp.season.dotation || 0),
     s: 11
@@ -1170,7 +1096,12 @@ function Arene() {
   }, /*#__PURE__*/React.createElement(FaText, {
     text: I18N.t("AR2_PRIZE_FLAT"),
     s: 11
-  }))))), /*#__PURE__*/React.createElement("button", {
+  }))))), !myDefensePosted && /*#__PURE__*/React.createElement("button", {
+    className: "button button-primary",
+    onClick: () => setDesignTab('defense')
+  }, I18N.t('PLAY_SAVE_DEFENSE'), " \u2197")), designTab === 'history' && /*#__PURE__*/React.createElement("section", {
+    className: "card"
+  }, /*#__PURE__*/React.createElement("button", {
     className: "btn block",
     style: {
       marginTop: 14
@@ -1182,7 +1113,19 @@ function Arene() {
     style: {
       opacity: .7
     }
-  }, " \xB7 ", pvp.attacks.length)), combatsOpen && /*#__PURE__*/React.createElement(Modal, {
+  }, " \xB7 ", pvp.attacks.length)), /*#__PURE__*/React.createElement("button", {
+    className: "btn block",
+    style: {
+      marginTop: 14
+    },
+    "data-fa": "hist-prix-open",
+    onClick: () => setHistOpen(true)
+  }, I18N.t("AR2_HIST_TITLE"), (Array.isArray(g.pvpPrizesHistory) ? g.pvpPrizesHistory.length : 0) > 0 && /*#__PURE__*/React.createElement("span", {
+    className: "mono",
+    style: {
+      opacity: .7
+    }
+  }, " \xB7 ", g.pvpPrizesHistory.length))), combatsOpen && /*#__PURE__*/React.createElement(Modal, {
     onClose: () => setCombatsOpen(false),
     accent: "var(--alert)"
   }, /*#__PURE__*/React.createElement("div", {
@@ -1273,19 +1216,7 @@ function Arene() {
       marginTop: 14
     },
     onClick: () => setCombatsOpen(false)
-  }, I18N.t("CLOSE")))), /*#__PURE__*/React.createElement("button", {
-    className: "btn block",
-    style: {
-      marginTop: 14
-    },
-    "data-fa": "hist-prix-open",
-    onClick: () => setHistOpen(true)
-  }, I18N.t("AR2_HIST_TITLE"), (Array.isArray(g.pvpPrizesHistory) ? g.pvpPrizesHistory.length : 0) > 0 && /*#__PURE__*/React.createElement("span", {
-    className: "mono",
-    style: {
-      opacity: .7
-    }
-  }, " \xB7 ", g.pvpPrizesHistory.length)), histOpen && (() => {
+  }, I18N.t("CLOSE")))), histOpen && (() => {
     const hist = Array.isArray(g.pvpPrizesHistory) ? g.pvpPrizesHistory : [];
     const totalHist = hist.reduce((s, h) => s + (h.reward || 0), 0);
     return /*#__PURE__*/React.createElement(Modal, {
@@ -1388,146 +1319,122 @@ function Arene() {
       };
     });
     const ready = pick.ids.length === 3;
+    const formation = ["AR2_FORMATION_FRONT", "AR2_FORMATION_MIDDLE", "AR2_FORMATION_BACK"];
     return /*#__PURE__*/React.createElement("div", {
       className: "modal-backdrop",
-      style: {
-        position: "fixed",
-        inset: 0,
-        background: "rgba(0,0,0,0.7)",
-        display: "flex",
-        alignItems: "center",
-        justifyContent: "center",
-        zIndex: 50,
-        padding: 16
-      },
-      onClick: () => setPick(null)
+      "data-fa": "arene-plan-overlay",
+      onClick: () => setPick(null),
+      onKeyDown: e => {
+        if (e.key === "Escape") {
+          e.stopPropagation();
+          setPick(null);
+        }
+        if (e.key !== "Tab") return;
+        const buttons = Array.from(e.currentTarget.querySelectorAll("button:not(:disabled)"));
+        const first = buttons[0],
+          last = buttons[buttons.length - 1];
+        if (e.shiftKey ? document.activeElement === first : document.activeElement === last) {
+          e.preventDefault();
+          (e.shiftKey ? last : first)?.focus();
+        }
+      }
     }, /*#__PURE__*/React.createElement("div", {
-      className: "panel oct",
-      style: {
-        border: "1px solid var(--line)",
-        padding: 16,
-        maxWidth: 560,
-        width: "100%",
-        maxHeight: "90vh",
-        overflow: "auto",
-        background: "var(--bg)"
-      },
+      className: "arene-plan",
+      role: "dialog",
+      "aria-modal": "true",
+      "aria-labelledby": "arene-plan-title",
       onClick: e => e.stopPropagation()
+    }, /*#__PURE__*/React.createElement("header", {
+      className: "arene-plan-header"
+    }, /*#__PURE__*/React.createElement("div", null, /*#__PURE__*/React.createElement("span", {
+      className: "arene-plan-kicker"
+    }, I18N.t("AR2_PLAN_LABEL")), /*#__PURE__*/React.createElement("h2", {
+      id: "arene-plan-title"
+    }, I18N.t("AR2_PLAN_TITLE"))), /*#__PURE__*/React.createElement("button", {
+      type: "button",
+      className: "arene-plan-close",
+      onClick: () => setPick(null),
+      "aria-label": I18N.t("CLOSE"),
+      autoFocus: true
+    }, "\xD7")), /*#__PURE__*/React.createElement("div", {
+      className: "arene-plan-body"
+    }, /*#__PURE__*/React.createElement("section", {
+      className: "arene-plan-scout",
+      "aria-label": I18N.t("AR2_PLAN_SCOUT")
     }, /*#__PURE__*/React.createElement("div", {
-      className: "h2",
-      style: {
-        fontSize: 14,
-        color: "var(--fire)",
-        marginBottom: 8
-      }
-    }, I18N.t("AR2_ATTACK")), /*#__PURE__*/React.createElement("div", {
-      className: "mono",
-      style: {
-        fontSize: 11,
-        color: "var(--text-dim)",
-        marginBottom: 4
-      }
-    }, I18N.t("AR2_OPPONENTS"), " :", pick.agent && /*#__PURE__*/React.createElement("span", {
-      className: "pill mono",
-      "data-fa": "arene-pick-agent",
-      style: {
-        fontSize: 10,
-        padding: "1px 6px",
-        marginLeft: 6,
-        color: "var(--elec)"
-      }
+      className: "arene-plan-scout-top"
+    }, /*#__PURE__*/React.createElement("strong", null, I18N.t("AR2_PLAN_SCOUT")), pick.agent && /*#__PURE__*/React.createElement("span", {
+      "data-fa": "arene-pick-agent"
     }, I18N.t("AR2_AGENT_TAG"))), /*#__PURE__*/React.createElement("div", {
-      className: "flex gap8",
-      style: {
-        marginBottom: 4
-      }
+      className: "arene-plan-enemies"
     }, (pick.oppTeam || []).slice(0, 3).map((b, i) => /*#__PURE__*/React.createElement("span", {
-      key: i,
-      className: "pill",
-      style: {
-        color: "var(--fire)"
-      }
-    }, D.TYPE_LABEL ? D.TYPE_LABEL[b.type] || b.type : b.type))), /*#__PURE__*/React.createElement("div", {
-      className: "mono",
-      style: {
-        fontSize: 11,
-        color: "var(--text-dim)",
-        marginBottom: 8
-      }
-    }, I18N.t("POSTURE_ENEMY"), " : ", pick.oppPosture ? I18N.t("POSTURE_" + pick.oppPosture.toUpperCase()) : I18N.t("AR2_POS_UNKNOWN")), /*#__PURE__*/React.createElement(PostureSelect, {
+      key: i
+    }, /*#__PURE__*/React.createElement("b", {
+      "aria-hidden": "true"
+    }, String(i + 1).padStart(2, "0")), D.TYPE_LABEL?.[b.type] || b.type))), /*#__PURE__*/React.createElement("div", {
+      className: "arene-plan-intel"
+    }, /*#__PURE__*/React.createElement("span", null, I18N.t("POSTURE_ENEMY"), " \xB7 ", pick.oppPosture ? I18N.t("POSTURE_" + pick.oppPosture.toUpperCase()) : I18N.t("AR2_PLAN_POSTURE_HIDDEN")), /*#__PURE__*/React.createElement("span", null, I18N.t("AR2_DEFENDER_EDGE_HINT")))), /*#__PURE__*/React.createElement(PostureSelect, {
       value: pick.posture || "equilibre",
       onChange: k => setPick(p => ({
         ...p,
         posture: k
       })),
       disabled: busy
-    }), /*#__PURE__*/React.createElement("div", {
-      className: "mono",
-      style: {
-        fontSize: 11,
-        color: "var(--text-dim)",
-        margin: "8px 0 2px"
-      }
-    }, "\u2694\uFE0F ", I18N.t("AR2_ATTACK"), " \u2014 Avant / Milieu / Arri\xE8re"), [0, 1, 2].map(i => {
+    }), /*#__PURE__*/React.createElement("section", {
+      className: "arene-plan-formation",
+      "aria-labelledby": "arene-plan-formation-title"
+    }, /*#__PURE__*/React.createElement("div", {
+      className: "arene-plan-formation-top"
+    }, /*#__PURE__*/React.createElement("h3", {
+      id: "arene-plan-formation-title"
+    }, I18N.t("AR2_PLAN_FORMATION")), /*#__PURE__*/React.createElement("span", null, pick.ids.length, "/3")), /*#__PURE__*/React.createElement("ol", {
+      className: "arene-plan-slots"
+    }, formation.map((position, i) => {
       const b = byId(pick.ids[i]);
-      return /*#__PURE__*/React.createElement("div", {
-        key: i,
-        className: "flex between center",
-        style: {
-          gap: 8,
-          padding: "2px 0",
-          fontSize: 12
-        }
-      }, /*#__PURE__*/React.createElement("span", null, ["Avant", "Milieu", "Arrière"][i], " : ", b ? b.custom_name || b.name : "—", " ", b ? /*#__PURE__*/React.createElement("span", {
-        style: {
-          color: "var(--text-dim)"
-        }
-      }, "(", D.TYPE_LABEL ? D.TYPE_LABEL[b.type] || b.type : b.type, ")") : null, affArrow(b)), /*#__PURE__*/React.createElement("span", {
-        className: "flex gap8"
+      const name = b?.custom_name || b?.name;
+      return /*#__PURE__*/React.createElement("li", {
+        key: position
+      }, /*#__PURE__*/React.createElement("span", {
+        className: "arene-plan-position"
+      }, I18N.t(position)), /*#__PURE__*/React.createElement("span", {
+        className: "arene-plan-unit"
+      }, /*#__PURE__*/React.createElement("strong", null, name || I18N.t("AR2_PLAN_EMPTY")), b && /*#__PURE__*/React.createElement("small", null, D.TYPE_LABEL?.[b.type] || b.type, affArrow(b))), /*#__PURE__*/React.createElement("span", {
+        className: "arene-plan-moves"
       }, /*#__PURE__*/React.createElement("button", {
-        className: "btn xs",
-        disabled: i === 0,
-        onClick: () => move(i, i - 1)
+        type: "button",
+        disabled: busy || !b || i === 0,
+        onClick: () => move(i, i - 1),
+        "aria-label": I18N.t("AR2_MOVE_UP", name || "")
       }, "\u2191"), /*#__PURE__*/React.createElement("button", {
-        className: "btn xs",
-        disabled: i === 2,
-        onClick: () => move(i, i + 1)
+        type: "button",
+        disabled: busy || !b || i + 1 >= pick.ids.length,
+        onClick: () => move(i, i + 1),
+        "aria-label": I18N.t("AR2_MOVE_DOWN", name || "")
       }, "\u2193")));
-    }), /*#__PURE__*/React.createElement("div", {
-      className: "mono",
-      style: {
-        fontSize: 11,
-        color: "var(--text-dim)",
-        margin: "8px 0 2px"
-      }
-    }, I18N.t("AR2_DEFENDER_EDGE_HINT")), /*#__PURE__*/React.createElement("div", {
-      style: {
-        display: "flex",
-        flexWrap: "wrap",
-        gap: 6,
-        marginTop: 6
-      }
+    })), /*#__PURE__*/React.createElement("p", {
+      className: "arene-plan-roster-label"
+    }, I18N.t("AR2_PLAN_ROSTER")), /*#__PURE__*/React.createElement("div", {
+      className: "arene-plan-roster"
     }, (g.roster || []).map(b => {
       const on = pick.ids.includes(b.id);
       return /*#__PURE__*/React.createElement("button", {
+        type: "button",
         key: b.id,
-        className: cx("btn xs", on && "on"),
-        onClick: () => toggle(b.id),
-        style: {
-          opacity: on ? 1 : 0.7
-        }
-      }, b.custom_name || b.name, " \xB7 ", D.TYPE_LABEL ? D.TYPE_LABEL[b.type] || b.type : b.type, affArrow(b));
-    })), /*#__PURE__*/React.createElement("div", {
-      className: "flex gap8",
-      style: {
-        marginTop: 12,
-        justifyContent: "flex-end"
-      }
+        "aria-pressed": on,
+        disabled: busy || !on && ready,
+        onClick: () => toggle(b.id)
+      }, on && /*#__PURE__*/React.createElement("span", {
+        "aria-hidden": "true"
+      }, "\u2713"), b.custom_name || b.name, affArrow(b));
+    })))), /*#__PURE__*/React.createElement("footer", {
+      className: "arene-plan-footer"
     }, /*#__PURE__*/React.createElement("button", {
-      className: "btn sm",
+      type: "button",
+      className: "arene-plan-cancel",
       onClick: () => setPick(null)
     }, I18N.t("CANCEL")), /*#__PURE__*/React.createElement("button", {
-      className: "btn btn-elec sm",
+      type: "button",
+      className: "arene-plan-launch",
       disabled: !ready || busy || !canAttack || !pick.revanche && entry === "ticket" && !ticketMode.available,
       onClick: () => {
         const ids = [...pick.ids];

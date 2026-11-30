@@ -26,16 +26,21 @@ function screenSource(name) {
   const end = SCREENS.indexOf("\nfunction ", start);
   return SCREENS.slice(start, end < 0 ? undefined : end);
 }
+function appFunction(name) {
+  const start = APP.indexOf("  async function " + name + "(");
+  assert.ok(start >= 0);
+  return APP.slice(start, APP.indexOf("\n  }", start) + 4);
+}
 
 test("relicFuse : POST /forge/relic-fuse authentifié, body relic_ids, resync /save", () => {
   const b = actionSource("relicFuse");
-  assert.match(b, /forge\/relic-fuse/);
-  assert.match(b, /Authorization/, "Bearer manquant");
-  assert.match(b, /API_URL/, "API_URL manquant");
+  assert.match(b, /route:"relic-fuse"/);
+  assert.match(appFunction("buyEquipmentSummon"), /Authorization/, "Bearer manquant");
+  assert.match(appFunction("buyEquipmentSummon"), /API_URL/, "API_URL manquant");
   assert.ok(!/https?:\/\//.test(b), "URL en dur interdite");
   assert.match(b, /relic_ids/, "relic_ids absent du body");
-  assert.match(b, /svOpts\(\)/, "resync /save manquant (solde + inventaire bougent)");
-  assert.match(b, /applySave\(save, s\.wallet, s\.authToken\)/, "la réponse /save doit passer par la garde d'identité applySave");
+  assert.match(b, /buyEquipmentSummon/);
+  assert.match(appFunction("syncEquipSummon"), /applySave\(save, task\.wallet, task\.authToken/);
 });
 
 test("equipDisenchant : POST /forge/equip-disenchant authentifié, body item_id, resync /save", () => {
@@ -45,16 +50,16 @@ test("equipDisenchant : POST /forge/equip-disenchant authentifié, body item_id,
   assert.match(b, /API_URL/, "API_URL manquant");
   assert.ok(!/https?:\/\//.test(b), "URL en dur interdite");
   assert.match(b, /item_id/, "item_id absent du body");
-  assert.match(b, /svOpts\(\)/, "resync /save manquant");
-  assert.match(b, /applySave\(save, s\.wallet, s\.authToken\)/, "la réponse /save doit passer par la garde d'identité applySave");
+  assert.match(b, /syncEquipSummon\(syncing\)/);
+  assert.match(appFunction("syncEquipSummon"), /applySave\(save, task\.wallet, task\.authToken/);
 });
 
 test("les deux actions traduisent les codes serveur (jamais de code brut au joueur)", () => {
   for (const name of ["relicFuse", "equipDisenchant"]) {
-    const b = actionSource(name);
+    const b = name === "relicFuse" ? appFunction("buyEquipmentSummon") : actionSource(name);
     assert.match(b, /equipForgeErrText/, name + " : mapping i18n des erreurs manquant");
   }
-  assert.match(actionSource("relicFuse"), /insufficient_balance/, "la fusion exige toujours son solde en FA");
+  assert.match(appFunction("buyEquipmentSummon"), /insufficient_balance/, "la fusion exige toujours son solde en FA");
   assert.doesNotMatch(actionSource("equipDisenchant"), /DISENCHANT_FEE|BUYBACK|insufficient_balance/,
     "le recyclage ne doit plus exiger de frais ni convertir l'objet en FA");
 });
@@ -62,16 +67,15 @@ test("les deux actions traduisent les codes serveur (jamais de code brut au joue
 test("écran : section Forge d'équipement branchée sur les helpers purs", () => {
   const b = screenSource("ForgeEquipement");
   assert.match(b, /isRelicItem/, "la section doit filtrer les reliques (jamais les cores)");
-  assert.match(b, /equipSelToggle/);
-  assert.match(b, /relicFuseState/);
+  assert.match(screenSource("RelicFusionBench"), /relicFuseState/);
   assert.match(b, /disenchantState/);
-  assert.match(b, /actions\.relicFuse\(/);
+  assert.match(screenSource("RelicFusionBench"), /actions\.relicFuse\(/);
   assert.match(b, /actions\.equipDisenchant\(/);
-  assert.match(b, /FG_EQ_DIS_CONFIRM/, "le désenchantement détruit : confirmation requise");
+  assert.match(b, /FG_RECYCLE_RELIC_CONFIRM/, "le désenchantement détruit : confirmation requise");
 });
 
 test("écran : la section est rendue dans l'onglet Reliques de la Forge", () => {
-  const b = screenSource("ForgeReliques");
+  const b = screenSource("Forge");
   assert.match(b, /<ForgeEquipement/, "ForgeEquipement non rendue dans ForgeReliques");
 });
 
@@ -80,6 +84,10 @@ function recycleAction(state, response, save, expeditionState) {
   const applied = [];
   const saveOptions = { headers: { Authorization: `Bearer ${state.authToken}` } };
   const context = {
+    equipSummonRef: { current: null },
+    equipSessionMatches: (task) => task.wallet === state.wallet && task.authToken === state.authToken,
+    updateEquipSummon: (task) => { context.equipSummonRef.current = task; },
+    AbortSignal,
     gRef: { current: state },
     API_URL: "https://api.example.test",
     window: {
@@ -88,18 +96,22 @@ function recycleAction(state, response, save, expeditionState) {
     },
     setG: (update) => { context.gRef.current = update(context.gRef.current); },
     svOpts: () => saveOptions,
-    applySave: (...args) => applied.push(args),
+    applySave: (payload, wallet, token, patch) => {
+      applied.push([payload, wallet, token]);
+      if (patch) Object.assign(state, patch(state));
+    },
     fetch: async (url, options) => {
       requests.push({ url, options });
       if (url.endsWith("/forge/equip-disenchant")) return { json: async () => response };
       if (url.endsWith("/expeditions/state")) return { ok: true, json: async () => expeditionState };
       assert.strictEqual(url, "https://api.example.test/save/compte-test");
-      assert.strictEqual(options, saveOptions, "la sauvegarde est demandée avec les options authentifiées");
+      assert.equal(options.headers.Authorization, saveOptions.headers.Authorization);
       return { ok: true, json: async () => ({ save }) };
     },
   };
-  context.actions = vm.runInNewContext(`({${actionSource("equipDisenchant")},${actionSource("expeditionsState")}})`, context);
-  return { run: context.actions.equipDisenchant, requests, applied, state: () => context.gRef.current };
+  context.syncEquipSummon = vm.runInNewContext(`(${appFunction("syncEquipSummon")})`, context);
+  context.actions = vm.runInNewContext(`({${actionSource("equipDisenchant")}})`, context);
+  return { run: async id => { const result = await context.actions.equipDisenchant(id); await new Promise(setImmediate); return result; }, requests, applied, state: () => context.gRef.current };
 }
 
 test("equipDisenchant : à 0 FA, relique et core resynchronisent l'inventaire et le compteur de fragments", async () => {

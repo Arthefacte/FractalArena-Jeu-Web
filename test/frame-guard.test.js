@@ -64,7 +64,8 @@ test("le garde est chargé EN TÊTE, avant tout le reste", () => {
   const i = HTML.indexOf("frame-guard.js");
   assert.ok(i > 0, "frame-guard.js n'est pas chargé");
   assert.ok(i < HTML.indexOf("</head>"), "il doit être dans le <head>");
-  assert.ok(i < HTML.indexOf("boot-hash.js"), "il doit précéder les scripts d'affichage");
+  assert.ok(i < HTML.indexOf('id="root"'), "il doit précéder le point de montage visible du jeu");
+  assert.ok(i < HTML.indexOf('src="build/components.js'), "il doit précéder les scripts d'affichage");
 });
 
 test("il n'essaie pas de forcer la navigation du parent", () => {

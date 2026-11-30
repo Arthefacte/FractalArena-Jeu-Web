@@ -1,0 +1,1210 @@
+{
+  "source": "output/fusion-cartes-2026-11-06/livraison.json",
+  "originalLogoHashes": {
+    "FA": "b4d8087e1a6a01fc4edfa3162203cf4d7b6229db5b2188ffe86fde3592851c97",
+    "FB": "e155259c8236542f8f506b98f2e2966aa35eb0bf18b2a07da9998b975e392317"
+  },
+  "format": "WebP 768 × 1024, carte entière, proportions conservées",
+  "cards": [
+    {
+      "file": "hbit-block-C.webp",
+      "rank": "C",
+      "fusion": "Hbit – Block",
+      "source": "hbit-block/hbit-block-C.png",
+      "sourceSha256": "a1be7b387b4fc5dfbe752d4c5dfa7a90ecd21d5098650b8798520edeb9a14376",
+      "sha256": "1e75d8f382b270c0d46cec9e2e0dbce35da49914f46cc788e91ae4dd3ee0292f",
+      "bytes": 226578,
+      "quality": 90
+    },
+    {
+      "file": "hbit-block-B.webp",
+      "rank": "B",
+      "fusion": "Hbit – Block",
+      "source": "hbit-block/hbit-block-B.png",
+      "sourceSha256": "6c246d735e23531df83f3e40a6b89d4971c620713deb9e99c669682e54335bc3",
+      "sha256": "324c7752fc51cc5a1d6eae62e8b29674a722b573e39dec865ed7cb911c373292",
+      "bytes": 236212,
+      "quality": 90
+    },
+    {
+      "file": "hbit-block-A.webp",
+      "rank": "A",
+      "fusion": "Hbit – Block",
+      "source": "hbit-block/hbit-block-A.png",
+      "sourceSha256": "d4ac064458594ab7142a73db19abe3c196aa486c81cdbce4d263d08bf02550ea",
+      "sha256": "68b542528249d31fcf5379e7f386c6e2a80075aebf1376b4723764e7fcd43ce3",
+      "bytes": 243830,
+      "quality": 90
+    },
+    {
+      "file": "hbit-block-S.webp",
+      "rank": "S",
+      "fusion": "Hbit – Block",
+      "source": "hbit-block/hbit-block-S.png",
+      "sourceSha256": "b2e9b297c7b6034d448d18457da400113b80645a79289110ac8214a34d9fbe81",
+      "sha256": "6010b72aea0fb5d973e81930a19eef272970724365adb7b4f800d98986c78dcc",
+      "bytes": 247040,
+      "quality": 90
+    },
+    {
+      "file": "hbit-genesis-C.webp",
+      "rank": "C",
+      "fusion": "Hbit – Genesis",
+      "source": "hbit-genesis/hbit-genesis-C.png",
+      "sourceSha256": "2d9b1aef934ac83660e5d51757798aafa45a339ecf70319bdca858e4cfde4fb0",
+      "sha256": "f923674b88535fd3cd2c75912a2acaebdf4688266ae9857e095bbfe53e8cf897",
+      "bytes": 299340,
+      "quality": 90
+    },
+    {
+      "file": "hbit-genesis-B.webp",
+      "rank": "B",
+      "fusion": "Hbit – Genesis",
+      "source": "hbit-genesis/hbit-genesis-B.png",
+      "sourceSha256": "169262d8d98142b1c92e43aa93fc677ee490ff6cd6a6b1005dff7533f34f109e",
+      "sha256": "9a7b281f628091effddf3545ebf4bc24556973d0378b3ce155d3439ed3ef658b",
+      "bytes": 305948,
+      "quality": 90
+    },
+    {
+      "file": "hbit-genesis-A.webp",
+      "rank": "A",
+      "fusion": "Hbit – Genesis",
+      "source": "hbit-genesis/hbit-genesis-A.png",
+      "sourceSha256": "92fb2cc7d06d3e14904cbe5a92270337df12c44cf8a7a4b37b33b812e44e17e0",
+      "sha256": "20d84ce91114c2f9b172ead59d3bfd31f814e7f702f5f1b814befb8631c712e9",
+      "bytes": 318606,
+      "quality": 90
+    },
+    {
+      "file": "hbit-genesis-S.webp",
+      "rank": "S",
+      "fusion": "Hbit – Genesis",
+      "source": "hbit-genesis/hbit-genesis-S.png",
+      "sourceSha256": "cd4aa0d5a9cd2e8351c6114503a3fe66ab08343bfbb315614a45a6408bc25dd8",
+      "sha256": "1557920eddb7c1e05c63a0b321a2555691277110379926a8b2dc5d26212d9c69",
+      "bytes": 353066,
+      "quality": 90
+    },
+    {
+      "file": "hbit-ledger-C.webp",
+      "rank": "C",
+      "fusion": "Hbit – Ledger",
+      "source": "hbit-ledger/hbit-ledger-C.png",
+      "sourceSha256": "e14a39c9e6c32d568fcc58a041b6f4f5b4ac873587407b2cd68d472ef9840de5",
+      "sha256": "51aaa9453175888af3868e80919c22b930529f53ff02fb354364f0ea1cbf51e2",
+      "bytes": 333334,
+      "quality": 90
+    },
+    {
+      "file": "hbit-ledger-B.webp",
+      "rank": "B",
+      "fusion": "Hbit – Ledger",
+      "source": "hbit-ledger/hbit-ledger-B.png",
+      "sourceSha256": "04219b813529af187ae7e49b6e1773430209698e069c025bc36c8a41362dc5c8",
+      "sha256": "2150fceb966cccecdef0c22579cd164981d3574ad311358285c01ced2302308b",
+      "bytes": 350090,
+      "quality": 90
+    },
+    {
+      "file": "hbit-ledger-A.webp",
+      "rank": "A",
+      "fusion": "Hbit – Ledger",
+      "source": "hbit-ledger/hbit-ledger-A.png",
+      "sourceSha256": "1552164406a10b90f2e652582770ae3b97d7baf941484d80d3f5863d50ef7a9d",
+      "sha256": "c150f81a95609cfb9eea05a36dc9162f5b5e4601ab2bec3db5aaa50e5aa3bfcd",
+      "bytes": 365662,
+      "quality": 90
+    },
+    {
+      "file": "hbit-ledger-S.webp",
+      "rank": "S",
+      "fusion": "Hbit – Ledger",
+      "source": "hbit-ledger/hbit-ledger-S.png",
+      "sourceSha256": "56dabc9b48512b38cdbfb2bfb693e34e2f37c951ce0380699d0d66a5b720c9df",
+      "sha256": "a04516e2568a61346ed2837533f92eb87f323c89e4d640295cedc012908b61ac",
+      "bytes": 402752,
+      "quality": 90
+    },
+    {
+      "file": "hbit-network-C.webp",
+      "rank": "C",
+      "fusion": "Hbit – Network",
+      "source": "hbit-network/hbit-network-C.png",
+      "sourceSha256": "6f00d2c15d48af58279d8613475416e8fb42ded48c65138bca516006b0fbef53",
+      "sha256": "ecdfe1eb0f5fcd056cc809430a8e8e4bb5cfc97fa6bfc020f0918b5c6be7c799",
+      "bytes": 304950,
+      "quality": 90
+    },
+    {
+      "file": "hbit-network-B.webp",
+      "rank": "B",
+      "fusion": "Hbit – Network",
+      "source": "hbit-network/hbit-network-B.png",
+      "sourceSha256": "393a7c0911c91061ad6ab3f6c9bcf188b6380918914d4c2e131cc73c6adf0b0a",
+      "sha256": "9602a6aeb219e2742d242079d06ad6357e5712be27bf48a5a726bdc575f42bf1",
+      "bytes": 308616,
+      "quality": 90
+    },
+    {
+      "file": "hbit-network-A.webp",
+      "rank": "A",
+      "fusion": "Hbit – Network",
+      "source": "hbit-network/hbit-network-A.png",
+      "sourceSha256": "e3e95150e046443fd5e0bd16a413aaa04eae053769a0ba4ab0d190c4e0ccba1f",
+      "sha256": "fd12be847245519d087c0a1efd968011644b3c7f31e5f4e1ccc7fbf4a9b2d587",
+      "bytes": 325954,
+      "quality": 90
+    },
+    {
+      "file": "hbit-network-S.webp",
+      "rank": "S",
+      "fusion": "Hbit – Network",
+      "source": "hbit-network/hbit-network-S.png",
+      "sourceSha256": "a025ba5b14a91e3088dc765ec10f89411e99ccf5beb668065b88adeaea936fac",
+      "sha256": "1b7efc791377f4127c8d05e71d89db78635503f78590460c46790e046e032051",
+      "bytes": 358662,
+      "quality": 90
+    },
+    {
+      "file": "hbit-miner-C.webp",
+      "rank": "C",
+      "fusion": "Hbit – Miner",
+      "source": "hbit-miner/hbit-miner-C.png",
+      "sourceSha256": "63b56f8e951b37a130b73d285a419baa59b0c254db23ee2b8926f86cc4a8fd68",
+      "sha256": "c798a22d68556fdf495043cc73622f1ec6b9d75fe9b8fddd48a5ea2eb57d2a6e",
+      "bytes": 327268,
+      "quality": 90
+    },
+    {
+      "file": "hbit-miner-B.webp",
+      "rank": "B",
+      "fusion": "Hbit – Miner",
+      "source": "hbit-miner/hbit-miner-B.png",
+      "sourceSha256": "ecca1a050b3215dfdb2625faa3bc324d528117e716623b4d54b2f5a8aaf2f6a7",
+      "sha256": "378a6ba3ca8449a5b9d3da17b6638196c45a0f26c890dc9f058a191d379ede13",
+      "bytes": 358218,
+      "quality": 90
+    },
+    {
+      "file": "hbit-miner-A.webp",
+      "rank": "A",
+      "fusion": "Hbit – Miner",
+      "source": "hbit-miner/hbit-miner-A.png",
+      "sourceSha256": "d1ca0571a1d9601d55af3ab102aee032d483fb2be0c7e2b78032ae9457f7afc1",
+      "sha256": "a0cc646e50f32bbf27cc724803efb15159a7f93fd3e6fd50bc1cce529f6f9f88",
+      "bytes": 369492,
+      "quality": 90
+    },
+    {
+      "file": "hbit-miner-S.webp",
+      "rank": "S",
+      "fusion": "Hbit – Miner",
+      "source": "hbit-miner/hbit-miner-S.png",
+      "sourceSha256": "90ace010d5d33d638f92994c08ad946e8ce96c93fa2f0b9790451a279c1addbb",
+      "sha256": "2b4ea579936e80e92d888c1d033b914177f7c1dfbda9f8ba35438c2c781c579e",
+      "bytes": 384416,
+      "quality": 88
+    },
+    {
+      "file": "block-hbit-C.webp",
+      "rank": "C",
+      "fusion": "Block – Hbit",
+      "source": "block-hbit/block-hbit-C.png",
+      "sourceSha256": "358a0470e87b20be8bf7d82e246ddd771a2c1b6f3e6c39ddc67601eb7f6c0a40",
+      "sha256": "8bac5c35a1706e4f0511966aef0646b27be6c584b7a1e802fb28dceb171017b1",
+      "bytes": 306368,
+      "quality": 90
+    },
+    {
+      "file": "block-hbit-B.webp",
+      "rank": "B",
+      "fusion": "Block – Hbit",
+      "source": "block-hbit/block-hbit-B.png",
+      "sourceSha256": "48604b1bab508223f433aaaa56b4ceb3308a5a764acb289ee38e69b2d6ac6194",
+      "sha256": "e0a4960ba23866fae7c17533d271a391b9641e932065cfb5cd5bc4cc51032bd2",
+      "bytes": 313602,
+      "quality": 90
+    },
+    {
+      "file": "block-hbit-A.webp",
+      "rank": "A",
+      "fusion": "Block – Hbit",
+      "source": "block-hbit/block-hbit-A.png",
+      "sourceSha256": "2a2fd05951504d21f2ee1ee7678244cc63155db74bebe2354c28bb0257cdd10b",
+      "sha256": "539f220cb2284c7af9887190f5f391df67fc5ff32b29e844d96e0de596ec9de7",
+      "bytes": 332432,
+      "quality": 90
+    },
+    {
+      "file": "block-hbit-S.webp",
+      "rank": "S",
+      "fusion": "Block – Hbit",
+      "source": "block-hbit/block-hbit-S.png",
+      "sourceSha256": "fa7caafc8eb385b52a76abbb0e9af33cab1ae5d27b0a58c3cca497400ba2d2e0",
+      "sha256": "4e294c2673598b8ad1222aae260a9f19e67249c2d4884a78e28e133d8d679f33",
+      "bytes": 369984,
+      "quality": 90
+    },
+    {
+      "file": "block-genesis-C.webp",
+      "rank": "C",
+      "fusion": "Block – Genesis",
+      "source": "block-genesis/block-genesis-C.png",
+      "sourceSha256": "4aa9ef32100f56a29f2d58e71226cb41da11950c3b3547fb8b8182d8e87b90b6",
+      "sha256": "d0eb00e4bae7c96775355833e2d64878f7ff0ff5c2df50650a9b1e1246683cc8",
+      "bytes": 301670,
+      "quality": 90
+    },
+    {
+      "file": "block-genesis-B.webp",
+      "rank": "B",
+      "fusion": "Block – Genesis",
+      "source": "block-genesis/block-genesis-B.png",
+      "sourceSha256": "5b02913a98b53812b0402d418b6f1c8e28e0d9dbe0dc54ff96bef87db7f7c5ca",
+      "sha256": "d16412f25041d4780b8314058f2a875c118dd4629b51b4ace1d29186c3c1bb58",
+      "bytes": 320826,
+      "quality": 90
+    },
+    {
+      "file": "block-genesis-A.webp",
+      "rank": "A",
+      "fusion": "Block – Genesis",
+      "source": "block-genesis/block-genesis-A.png",
+      "sourceSha256": "2ba303cb86356cb6f81b0c083349d10cf526dc0c0688c69ebaa8b0dc70b12890",
+      "sha256": "8009cc0db288165f9bab56d8312b2dc098777373d2355f7f7a7edfda4f101c74",
+      "bytes": 321290,
+      "quality": 90
+    },
+    {
+      "file": "block-genesis-S.webp",
+      "rank": "S",
+      "fusion": "Block – Genesis",
+      "source": "block-genesis/block-genesis-S.png",
+      "sourceSha256": "5bf1820e0bd5e2304e5e31c0f0439d9ddc74c1d104b5b82f48bed70ccbe8210d",
+      "sha256": "c045c6d66eaccf77b56055dc262f0bcf84db82bc4da859987e9ead7c0621fde8",
+      "bytes": 348982,
+      "quality": 90
+    },
+    {
+      "file": "block-ledger-C.webp",
+      "rank": "C",
+      "fusion": "Block – Ledger",
+      "source": "block-ledger/block-ledger-C.png",
+      "sourceSha256": "6a1362f17ba230c9a7d6d78031982814010d7eea389b00babe8d3a3d43a6aca1",
+      "sha256": "cdbdbab581becc084f9ccc909a416d515e07e53822d53bcc861edd7e0cacd5ef",
+      "bytes": 308188,
+      "quality": 90
+    },
+    {
+      "file": "block-ledger-B.webp",
+      "rank": "B",
+      "fusion": "Block – Ledger",
+      "source": "block-ledger/block-ledger-B.png",
+      "sourceSha256": "b7b295b384931ef49ed500f6d95f5f777a06e311c5f1a035892acef98985a9cb",
+      "sha256": "866b02f8cc02d2dbccc202f3274034ff6590f6fc0c1703e16e969f4965da39d2",
+      "bytes": 326276,
+      "quality": 90
+    },
+    {
+      "file": "block-ledger-A.webp",
+      "rank": "A",
+      "fusion": "Block – Ledger",
+      "source": "block-ledger/block-ledger-A.png",
+      "sourceSha256": "eb89aac3c68f763daca05e27d83bfb4e076b65d408184cf5c2a9da555fdc5a5a",
+      "sha256": "f8fb3437c6a13fb21d9c2076a1fa9076b1ed8ed08c25c5b2a2c1ac687acaad1f",
+      "bytes": 329224,
+      "quality": 90
+    },
+    {
+      "file": "block-ledger-S.webp",
+      "rank": "S",
+      "fusion": "Block – Ledger",
+      "source": "block-ledger/block-ledger-S.png",
+      "sourceSha256": "e6e9174aafcfdb2df3f22bab1372556f627746baa17ad9947a5e1267b9e199f1",
+      "sha256": "458be038240ad99f31e2c5a8aed0e80428d9bf4b76f456a79d0965abf23c81df",
+      "bytes": 356590,
+      "quality": 90
+    },
+    {
+      "file": "block-network-C.webp",
+      "rank": "C",
+      "fusion": "Block – Network",
+      "source": "block-network/block-network-C.png",
+      "sourceSha256": "6676e079f65397c1b8f07025bfb2ce8dfc885ba9ab415f1f8f4720a4d304a229",
+      "sha256": "931c983ab02b60023528f28d8e60dc3c15bb017cb59e0722b34f0f11c0e17a48",
+      "bytes": 286530,
+      "quality": 90
+    },
+    {
+      "file": "block-network-B.webp",
+      "rank": "B",
+      "fusion": "Block – Network",
+      "source": "block-network/block-network-B.png",
+      "sourceSha256": "942b21abc38304baa9a47701d8d726c0a1d76ea3398f3ca7c416889774fdecaf",
+      "sha256": "a2f8b786d68378013158aae3237d3e14ee53102646efb18d903b9a7e7e1c8e5a",
+      "bytes": 308690,
+      "quality": 90
+    },
+    {
+      "file": "block-network-A.webp",
+      "rank": "A",
+      "fusion": "Block – Network",
+      "source": "block-network/block-network-A.png",
+      "sourceSha256": "0c198345d15bb893b7b399b1db5b63607826d4eff714f5c500e4af36cf6ad2ab",
+      "sha256": "f0ec6d0c4cc541f4a1b3ecd5b1908d5ea1012477235cf67ac7e7e1615f493850",
+      "bytes": 317998,
+      "quality": 90
+    },
+    {
+      "file": "block-network-S.webp",
+      "rank": "S",
+      "fusion": "Block – Network",
+      "source": "block-network/block-network-S.png",
+      "sourceSha256": "8a94af9c7a67894b8e62b0cd73ceaf0c868b8183d691ddf82ad8f2be4f1f7d40",
+      "sha256": "fc15a3898c9d4b4c210d1046d38aa48356e61859d8f5565d39259cca3ec91963",
+      "bytes": 341814,
+      "quality": 90
+    },
+    {
+      "file": "block-miner-C.webp",
+      "rank": "C",
+      "fusion": "Block – Miner",
+      "source": "block-miner/block-miner-C.png",
+      "sourceSha256": "8a0f18d55e86a5b9d60abb6059657291212930be0b35867ae2f5f36ea9baa9ff",
+      "sha256": "8cd9fbfaf9fbc3d34b46b3cf8614c6e59349aab5906ec01bc3144cea5352c709",
+      "bytes": 335850,
+      "quality": 90
+    },
+    {
+      "file": "block-miner-B.webp",
+      "rank": "B",
+      "fusion": "Block – Miner",
+      "source": "block-miner/block-miner-B.png",
+      "sourceSha256": "ffdc7858fc1a3e7ac43f5f228cbf813b5d7933ba2d0e935764f197422137d603",
+      "sha256": "be42b0ba9ee2074a94660469b09a0865560d44d6d935140315f238b84fbc25f4",
+      "bytes": 351532,
+      "quality": 90
+    },
+    {
+      "file": "block-miner-A.webp",
+      "rank": "A",
+      "fusion": "Block – Miner",
+      "source": "block-miner/block-miner-A.png",
+      "sourceSha256": "69b8be4777d83e515d0a130c6f339c69994fbd456d3ad741d2b55934371a8945",
+      "sha256": "bed6808437a41e68132e4e1f81def04f0f6298ebff573708a5804b50d3706c62",
+      "bytes": 364752,
+      "quality": 90
+    },
+    {
+      "file": "block-miner-S.webp",
+      "rank": "S",
+      "fusion": "Block – Miner",
+      "source": "block-miner/block-miner-S.png",
+      "sourceSha256": "5f30a12f05dee01ffe0e360b51aea302545661ea075544e79b5360e104df0738",
+      "sha256": "2ad1290545787524729fd0da0cbf18160244a66363a215147bf10319612fe0f9",
+      "bytes": 399646,
+      "quality": 90
+    },
+    {
+      "file": "genesis-hbit-C.webp",
+      "rank": "C",
+      "fusion": "Genesis – Hbit",
+      "source": "genesis-hbit/genesis-hbit-C.png",
+      "sourceSha256": "9655aacf0f1a503eca83b0ffbebee3beae71dad0ef6ea39bcdaa37469fd3c35d",
+      "sha256": "251f19df569d5070e3d2bc4b160e1217bc499ba3473c409fff102ce265f279cb",
+      "bytes": 318340,
+      "quality": 90
+    },
+    {
+      "file": "genesis-hbit-B.webp",
+      "rank": "B",
+      "fusion": "Genesis – Hbit",
+      "source": "genesis-hbit/genesis-hbit-B.png",
+      "sourceSha256": "de1f18c569085bfa67a23dfe1801d8eed4cbcfe6d2bcd113a4d1ddc23606bd46",
+      "sha256": "1f5f51084ba0788e4cf410844dc3075fce2f9f268c54d4b98ca943677475dfa4",
+      "bytes": 316790,
+      "quality": 90
+    },
+    {
+      "file": "genesis-hbit-A.webp",
+      "rank": "A",
+      "fusion": "Genesis – Hbit",
+      "source": "genesis-hbit/genesis-hbit-A.png",
+      "sourceSha256": "37435acdfe3d1955ac99a5a9032b238465886145994d259f2b0a2e70987090df",
+      "sha256": "945216853e7467c01d25fe3b1c73fec13e34e94c2bd1db31c49f696569344784",
+      "bytes": 325642,
+      "quality": 90
+    },
+    {
+      "file": "genesis-hbit-S.webp",
+      "rank": "S",
+      "fusion": "Genesis – Hbit",
+      "source": "genesis-hbit/genesis-hbit-S.png",
+      "sourceSha256": "e5f723e948cd11f7fa4ce9eefbe16b55b33d875e438deaa4f87ac7c4740e493f",
+      "sha256": "34fe046c4bf0b23219a60172d5f91a33e9663f2a46594c14c55f60a41aa18d66",
+      "bytes": 351988,
+      "quality": 90
+    },
+    {
+      "file": "genesis-block-C.webp",
+      "rank": "C",
+      "fusion": "Genesis – Block",
+      "source": "genesis-block/genesis-block-C.png",
+      "sourceSha256": "94bbc06bc63bb7a54789bc60c93d25a23ce2ee35ef4d0a6fe8f026f670778ed7",
+      "sha256": "cd1f674ad85004cc121d2a19a102cecde61fb45c5d3a50cd306f2e1347a2a84c",
+      "bytes": 285600,
+      "quality": 90
+    },
+    {
+      "file": "genesis-block-B.webp",
+      "rank": "B",
+      "fusion": "Genesis – Block",
+      "source": "genesis-block/genesis-block-B.png",
+      "sourceSha256": "34cfc062f091ec47dd6fa893b22468c986a65e4cb0f8fc7c868b0a2357134af7",
+      "sha256": "d28193979034581e1c0d3526fdb07546dacc10275d63c470e3a9306ff01240ca",
+      "bytes": 294794,
+      "quality": 90
+    },
+    {
+      "file": "genesis-block-A.webp",
+      "rank": "A",
+      "fusion": "Genesis – Block",
+      "source": "genesis-block/genesis-block-A.png",
+      "sourceSha256": "9dd84576833fb3583668e048a90a55a8ed4846fe5992b194d984e840fb666e83",
+      "sha256": "c1e3600c0966f35ad9cfd1618804143ba30aa773d1f40128e91bd44ac82aa674",
+      "bytes": 308218,
+      "quality": 90
+    },
+    {
+      "file": "genesis-block-S.webp",
+      "rank": "S",
+      "fusion": "Genesis – Block",
+      "source": "genesis-block/genesis-block-S.png",
+      "sourceSha256": "3f1e59b23c494acc59cdc1e259f3ec2dfd187b099a1fcf06d1a1740800c3dd91",
+      "sha256": "55508a4f09f992e813366c224ed3ecdcb82ead51f5c0ffed0bf125c5f31bc7db",
+      "bytes": 333782,
+      "quality": 90
+    },
+    {
+      "file": "genesis-ledger-C.webp",
+      "rank": "C",
+      "fusion": "Genesis – Ledger",
+      "source": "genesis-ledger/genesis-ledger-C.png",
+      "sourceSha256": "df11aa6cf76e7fe766716c7a7cb7fa44257440cb19eee47ae721948fd2a43c33",
+      "sha256": "14da1a7bb187b64a306dc85bf0ab158adc5719debd1ed7f29fa8917b7e97be7c",
+      "bytes": 318820,
+      "quality": 90
+    },
+    {
+      "file": "genesis-ledger-B.webp",
+      "rank": "B",
+      "fusion": "Genesis – Ledger",
+      "source": "genesis-ledger/genesis-ledger-B.png",
+      "sourceSha256": "8478a9388f2bed29d1c03a94103d3025a7efa7a42c2446680ebabdf5cb697fcc",
+      "sha256": "0e13801d80f5587f6efd98f8f9b1b4a58dea92172a30869c7b46e00377376735",
+      "bytes": 326604,
+      "quality": 90
+    },
+    {
+      "file": "genesis-ledger-A.webp",
+      "rank": "A",
+      "fusion": "Genesis – Ledger",
+      "source": "genesis-ledger/genesis-ledger-A.png",
+      "sourceSha256": "7535863ac84529c01e7be1c3af31b5541848c58211b92021b8f38cdd06dd3e3d",
+      "sha256": "518ff8c656ad5bd99fb826be6295db899dcf3ba689613eef80bc12f8176f9a81",
+      "bytes": 328688,
+      "quality": 90
+    },
+    {
+      "file": "genesis-ledger-S.webp",
+      "rank": "S",
+      "fusion": "Genesis – Ledger",
+      "source": "genesis-ledger/genesis-ledger-S.png",
+      "sourceSha256": "93a4317e89e75767106dfbe098d0aab1725356d2b36d38eeef698a04a374b98f",
+      "sha256": "008de706a198f563c1b69702fc7770e18f195428eec1873cb6824e822b6a9dac",
+      "bytes": 356698,
+      "quality": 90
+    },
+    {
+      "file": "genesis-network-C.webp",
+      "rank": "C",
+      "fusion": "Genesis – Network",
+      "source": "genesis-network/genesis-network-C.png",
+      "sourceSha256": "8b384445fc323e3cd0145e960da7afe5240bfa60ca278cd7f067359bd0fb585e",
+      "sha256": "67dbb61b806639c1d842c5ada3d465128fef2dec8d92f0106ff0ba3cbbc31031",
+      "bytes": 297304,
+      "quality": 90
+    },
+    {
+      "file": "genesis-network-B.webp",
+      "rank": "B",
+      "fusion": "Genesis – Network",
+      "source": "genesis-network/genesis-network-B.png",
+      "sourceSha256": "79c553696901323457ba73ee7808dc2d198325e52c79d522568864c26b1e9c6b",
+      "sha256": "edfed59f58da981289be664d4866c4a1b89e2cf324ffcd3cab850da479f2dfb2",
+      "bytes": 295714,
+      "quality": 90
+    },
+    {
+      "file": "genesis-network-A.webp",
+      "rank": "A",
+      "fusion": "Genesis – Network",
+      "source": "genesis-network/genesis-network-A.png",
+      "sourceSha256": "3ddaf7e17a2d4658d9d29354ab83b4e7687d62943ec6c8d5e570a31e26f3426e",
+      "sha256": "41283859cf7a8bf1f4fa0861b1a5ae3f7431df8a8bbfe7bf5b2d9c2728d81a6e",
+      "bytes": 312146,
+      "quality": 90
+    },
+    {
+      "file": "genesis-network-S.webp",
+      "rank": "S",
+      "fusion": "Genesis – Network",
+      "source": "genesis-network/genesis-network-S.png",
+      "sourceSha256": "71f880a8e64edaf27be32dcba7c28fd2c84e44a3f3a3275a9b9f80edb9952b7c",
+      "sha256": "5de54b21f0f6dc12c0dbfe16bd3c70b384cc5b257743145ff3d9271e627b427f",
+      "bytes": 347986,
+      "quality": 90
+    },
+    {
+      "file": "genesis-miner-C.webp",
+      "rank": "C",
+      "fusion": "Genesis – Miner",
+      "source": "genesis-miner/genesis-miner-C.png",
+      "sourceSha256": "57b4674633e644fa8194dee1fa9adb1e62d08625d54659c2d9676cbae72ad70c",
+      "sha256": "990c2c38a541b2ed3ca84d9ded40439babec8cb312a72a6274f08607bdbf7638",
+      "bytes": 313150,
+      "quality": 90
+    },
+    {
+      "file": "genesis-miner-B.webp",
+      "rank": "B",
+      "fusion": "Genesis – Miner",
+      "source": "genesis-miner/genesis-miner-B.png",
+      "sourceSha256": "ecb9c73fe2ced1459080e664cc0b791ff250077065168a304468fd3719bf1064",
+      "sha256": "471fb0aa036f0d01bc938b96171d649cdc85b5d87b5b15197128223ac9478003",
+      "bytes": 322508,
+      "quality": 90
+    },
+    {
+      "file": "genesis-miner-A.webp",
+      "rank": "A",
+      "fusion": "Genesis – Miner",
+      "source": "genesis-miner/genesis-miner-A.png",
+      "sourceSha256": "b079608b583eb7a6f614f395457aebed7d1dfafe5c16aa4a87809483e55aff2d",
+      "sha256": "83f8a352f6ce2b342f0d938f64fc226725aa4cdddcbce28bf98aee3f3adbe7ab",
+      "bytes": 333588,
+      "quality": 90
+    },
+    {
+      "file": "genesis-miner-S.webp",
+      "rank": "S",
+      "fusion": "Genesis – Miner",
+      "source": "genesis-miner/genesis-miner-S.png",
+      "sourceSha256": "07c55892dde448680b5cfdb8e38e8669eeade23f7ea043e8fa0cb2dec8b3311f",
+      "sha256": "cd17bd3b2243f1ba9cfcabb947bf10e19405939cc5c9f488b3f26625493507d0",
+      "bytes": 359166,
+      "quality": 90
+    },
+    {
+      "file": "ledger-hbit-C.webp",
+      "rank": "C",
+      "fusion": "Ledger – Hbit",
+      "source": "ledger-hbit/ledger-hbit-C.png",
+      "sourceSha256": "4aa78f79f77d6369a2590cea19ca63fe0c2f251a90c2dc9cd18ccce9af97dc21",
+      "sha256": "883ddde67b897e38f1d879faadd96ed0c30fb5773d523db230d6a74334bf7040",
+      "bytes": 311310,
+      "quality": 90
+    },
+    {
+      "file": "ledger-hbit-B.webp",
+      "rank": "B",
+      "fusion": "Ledger – Hbit",
+      "source": "ledger-hbit/ledger-hbit-B.png",
+      "sourceSha256": "958e88af7e533632ef9487579b5fae45c8a0ef49895e314ccb1f64e4253bc7f8",
+      "sha256": "dedd1695721b9cc8f0c1dd7aafb6643bd5833da891da36760cd25470dc107f21",
+      "bytes": 328142,
+      "quality": 90
+    },
+    {
+      "file": "ledger-hbit-A.webp",
+      "rank": "A",
+      "fusion": "Ledger – Hbit",
+      "source": "ledger-hbit/ledger-hbit-A.png",
+      "sourceSha256": "0693f95f2e3ec0a6d9833727dfb6be8aacf7c2df9e17687a6b28279b1147bfa2",
+      "sha256": "97ca05a4209bc6e5e7f3c13638a3176e7d956a703bfe60228bc890bf3500e214",
+      "bytes": 349178,
+      "quality": 90
+    },
+    {
+      "file": "ledger-hbit-S.webp",
+      "rank": "S",
+      "fusion": "Ledger – Hbit",
+      "source": "ledger-hbit/ledger-hbit-S.png",
+      "sourceSha256": "631381a6991e47856fbf6e284adce7b1a1e767795fd9bcb2efab892a9ac96cb1",
+      "sha256": "5d872aaf9f82645e8b9d7046b34c5ad077b1997e79bde0b197fa8982645785e2",
+      "bytes": 380116,
+      "quality": 90
+    },
+    {
+      "file": "ledger-block-C.webp",
+      "rank": "C",
+      "fusion": "Ledger – Block",
+      "source": "ledger-block/ledger-block-C.png",
+      "sourceSha256": "d1aede93d563d11f93748b268236c0001ddad4e7ae387787d867558deef1574c",
+      "sha256": "279601f25f04e09db1a6702d09b7a07eda4b0184ca18135c2b4460469791f108",
+      "bytes": 292530,
+      "quality": 90
+    },
+    {
+      "file": "ledger-block-B.webp",
+      "rank": "B",
+      "fusion": "Ledger – Block",
+      "source": "ledger-block/ledger-block-B.png",
+      "sourceSha256": "0e95b2735b3b37238e0946200d37547db52329723ea937acfc670c50282c0f67",
+      "sha256": "e43628bfc7006177a8eb6c6e1f58475e7260b1856b13644e109c9d151efd35f2",
+      "bytes": 302886,
+      "quality": 90
+    },
+    {
+      "file": "ledger-block-A.webp",
+      "rank": "A",
+      "fusion": "Ledger – Block",
+      "source": "ledger-block/ledger-block-A.png",
+      "sourceSha256": "524d025b2dca9807a31110c5c5364d47bcc148cd8513e85c3b52cee1b5732063",
+      "sha256": "5e979a33e61a0904897ac5d6d3d79fe1eb066189bec67162764f36d3c669fca5",
+      "bytes": 302372,
+      "quality": 90
+    },
+    {
+      "file": "ledger-block-S.webp",
+      "rank": "S",
+      "fusion": "Ledger – Block",
+      "source": "ledger-block/ledger-block-S.png",
+      "sourceSha256": "857cdc1c10f1eda64ac08b0b6cda8d7f7d6d9d88fc85309a495beb2d2640d434",
+      "sha256": "e63f68b89eef4ecd70b0054c7274d728c088e142a5338b54ea4d02b2b6b9c7bc",
+      "bytes": 349016,
+      "quality": 90
+    },
+    {
+      "file": "ledger-genesis-C.webp",
+      "rank": "C",
+      "fusion": "Ledger – Genesis",
+      "source": "ledger-genesis/ledger-genesis-C.png",
+      "sourceSha256": "ef724f479f6f106b5444468d515f69ffe8dca1954259104219db42f5fa56c7be",
+      "sha256": "054ca355e7b5a0e11565b015f1038d4790c34d9e450c4be17c41b163b8b6e2b3",
+      "bytes": 299822,
+      "quality": 90
+    },
+    {
+      "file": "ledger-genesis-B.webp",
+      "rank": "B",
+      "fusion": "Ledger – Genesis",
+      "source": "ledger-genesis/ledger-genesis-B.png",
+      "sourceSha256": "e643bb392e2b74943df46eef637865b8c95edaf54c8d7aa1f7916556cdb5a694",
+      "sha256": "13492231b3a32d9462682790cdc736292df5d1a525ddf65c992d4518bd60e0f2",
+      "bytes": 314446,
+      "quality": 90
+    },
+    {
+      "file": "ledger-genesis-A.webp",
+      "rank": "A",
+      "fusion": "Ledger – Genesis",
+      "source": "ledger-genesis/ledger-genesis-A.png",
+      "sourceSha256": "429252f93001b83f801d339ac0d3e852779fc0a5614342f519444bd028d777b2",
+      "sha256": "ffa497422e1b86e17847eb481be023f51aba8307c53ff7602e473410cee896fa",
+      "bytes": 316332,
+      "quality": 90
+    },
+    {
+      "file": "ledger-genesis-S.webp",
+      "rank": "S",
+      "fusion": "Ledger – Genesis",
+      "source": "ledger-genesis/ledger-genesis-S.png",
+      "sourceSha256": "d230439159dea85cdf973ddee6d79c14e537e6a99ffd18c1f9a4a7e226535d61",
+      "sha256": "52e222c0374d06b29964b6de27ccca72c7d988c120aaedf9227b3cd808769dbd",
+      "bytes": 341898,
+      "quality": 90
+    },
+    {
+      "file": "ledger-network-C.webp",
+      "rank": "C",
+      "fusion": "Ledger – Network",
+      "source": "ledger-network/ledger-network-C.png",
+      "sourceSha256": "bc79b5e2586d236927a259a1dbad52b49b1437b3ff0d5573ed08d0a75b9a1db0",
+      "sha256": "7705926046d4d0ace0a086c9eaf17675308c9c27d458e00bdb2a2531f33d8f0d",
+      "bytes": 327604,
+      "quality": 90
+    },
+    {
+      "file": "ledger-network-B.webp",
+      "rank": "B",
+      "fusion": "Ledger – Network",
+      "source": "ledger-network/ledger-network-B.png",
+      "sourceSha256": "11fa12f8c7eab6c249d794bb94c5b9e8b78b5abf81571a45928246dda69834d3",
+      "sha256": "a55ce959c4bbe2168d2e8406308fb176eaff4430d3d238fc0cd986099fdda0cb",
+      "bytes": 329590,
+      "quality": 90
+    },
+    {
+      "file": "ledger-network-A.webp",
+      "rank": "A",
+      "fusion": "Ledger – Network",
+      "source": "ledger-network/ledger-network-A.png",
+      "sourceSha256": "74235cf767f4dce62bfbb1b06e9738f00780d4d479c7002c72c15e0d7c861067",
+      "sha256": "092ec28096fc94116e0c145b4bb72ec3b2154c5aaf70b3da2ad3c6913e9baf55",
+      "bytes": 329672,
+      "quality": 90
+    },
+    {
+      "file": "ledger-network-S.webp",
+      "rank": "S",
+      "fusion": "Ledger – Network",
+      "source": "ledger-network/ledger-network-S.png",
+      "sourceSha256": "4c0756cc0f927bbb141d98f6fdea84d325b95ff4c525f1f0fb6d38bff72962c8",
+      "sha256": "8388484635f1406c031ccc6b4eb316967dfdbb6cc874f084afa6e1c180c58f58",
+      "bytes": 359030,
+      "quality": 90
+    },
+    {
+      "file": "ledger-miner-C.webp",
+      "rank": "C",
+      "fusion": "Ledger – Miner",
+      "source": "ledger-miner/ledger-miner-C.png",
+      "sourceSha256": "f8df90459c662d101b7b147ba5393d09aad92734e0cc96be5731313c1dd07dbe",
+      "sha256": "f2390c7922c66e07797cc076d951c753c5b5415150469b27153f03d016694e5a",
+      "bytes": 336816,
+      "quality": 90
+    },
+    {
+      "file": "ledger-miner-B.webp",
+      "rank": "B",
+      "fusion": "Ledger – Miner",
+      "source": "ledger-miner/ledger-miner-B.png",
+      "sourceSha256": "94439b0ffff95afd811872352c1c8e72448bb8bc24a30ce65f86a398e9379540",
+      "sha256": "a2a386349512cd54ed2bd2c5c901094c0e4b94deeb09e8c23753377613716e1c",
+      "bytes": 347416,
+      "quality": 90
+    },
+    {
+      "file": "ledger-miner-A.webp",
+      "rank": "A",
+      "fusion": "Ledger – Miner",
+      "source": "ledger-miner/ledger-miner-A.png",
+      "sourceSha256": "ed551fcae5d06a0dfa9b8563533056b25632ccfe2b3f6ec785211f50f6462bac",
+      "sha256": "947da8a9466691459011a981ebff8c97604824071068597218df61adffcf0bd8",
+      "bytes": 360140,
+      "quality": 90
+    },
+    {
+      "file": "ledger-miner-S.webp",
+      "rank": "S",
+      "fusion": "Ledger – Miner",
+      "source": "ledger-miner/ledger-miner-S.png",
+      "sourceSha256": "f29fb0ac3ed1bb64d429bbc2b892f2475afca5d5fb2b179805a9cf0be55db2e8",
+      "sha256": "b464de126a92e8c93f693c07204f96cb559c07e3f4e1100bd53ea20bd59a817e",
+      "bytes": 395334,
+      "quality": 90
+    },
+    {
+      "file": "network-hbit-C.webp",
+      "rank": "C",
+      "fusion": "Network – Hbit",
+      "source": "network-hbit/network-hbit-C.png",
+      "sourceSha256": "32355238f44017df06cc32504645931f0ec02035ab4b79c183f7bf34066a7633",
+      "sha256": "1017ace6be68006a1c9c9251d004089d41d507e9ba1c5dc2afe85f9df6f0c9a6",
+      "bytes": 323586,
+      "quality": 90
+    },
+    {
+      "file": "network-hbit-B.webp",
+      "rank": "B",
+      "fusion": "Network – Hbit",
+      "source": "network-hbit/network-hbit-B.png",
+      "sourceSha256": "d11d016eb605c87cec40eb792cac967856260b0dd492b8b51041ca637c609f82",
+      "sha256": "583c203a8d3045b6e7717508d3bb781c6c28e0907ba67019798f1d22b4eb18d7",
+      "bytes": 310780,
+      "quality": 90
+    },
+    {
+      "file": "network-hbit-A.webp",
+      "rank": "A",
+      "fusion": "Network – Hbit",
+      "source": "network-hbit/network-hbit-A.png",
+      "sourceSha256": "b7009a47cc2dc85bbfdccd8c894c9ed88f54bd68e45e3d1c8491632ac23dcc97",
+      "sha256": "63108887100dc5cda4309606c5a63aa4c7aa991b20a32a2ad734f41332735f72",
+      "bytes": 341586,
+      "quality": 90
+    },
+    {
+      "file": "network-hbit-S.webp",
+      "rank": "S",
+      "fusion": "Network – Hbit",
+      "source": "network-hbit/network-hbit-S.png",
+      "sourceSha256": "e2dc1059477318502d1efdaab87178249061eb5ba3ed09bf1d486ee41899f3df",
+      "sha256": "6ef206b9ef62faa0cb164eba76b7019bafcc315a9d1fa6b56ca489e898d424ec",
+      "bytes": 376936,
+      "quality": 90
+    },
+    {
+      "file": "network-block-C.webp",
+      "rank": "C",
+      "fusion": "Network – Block",
+      "source": "network-block/network-block-C.png",
+      "sourceSha256": "afe0f591f802ca433b61ca8216b0c3b1186ee9c53e79da4e30d91a35f6c75168",
+      "sha256": "a32f88b419b0d910d6c306312e917043f847a69332121c2272aae8663fc72b84",
+      "bytes": 299764,
+      "quality": 90
+    },
+    {
+      "file": "network-block-B.webp",
+      "rank": "B",
+      "fusion": "Network – Block",
+      "source": "network-block/network-block-B.png",
+      "sourceSha256": "054e3af71b10d063fe0a47cb3cc0e776ad480588c90119ac11b4427053fb7963",
+      "sha256": "407d264d4ffe84d1f96a784130c01bbb008715d8b714f72de6dc7980825d58c3",
+      "bytes": 306498,
+      "quality": 90
+    },
+    {
+      "file": "network-block-A.webp",
+      "rank": "A",
+      "fusion": "Network – Block",
+      "source": "network-block/network-block-A.png",
+      "sourceSha256": "52d57f4f87683e6f74bd03cb2f593f83675c96aca465112d0d33713f5e567641",
+      "sha256": "7e75d965d4caad136b553ed921f3e2c96889ca1aee2b44081362d620a23a2f89",
+      "bytes": 324070,
+      "quality": 90
+    },
+    {
+      "file": "network-block-S.webp",
+      "rank": "S",
+      "fusion": "Network – Block",
+      "source": "network-block/network-block-S.png",
+      "sourceSha256": "4462b0022c740e94cb5bccede55c3bc95756217d2ce990ce2925e23826169097",
+      "sha256": "1027ec26e1059243dbc7867ece2e8d819f7c290e795985120cbf948d70278e6a",
+      "bytes": 360672,
+      "quality": 90
+    },
+    {
+      "file": "network-genesis-C.webp",
+      "rank": "C",
+      "fusion": "Network – Genesis",
+      "source": "network-genesis/network-genesis-C.png",
+      "sourceSha256": "231d55c4cf7e0f7e98399016567ec87154d8250bb20b21e898e424f2f9c36dfa",
+      "sha256": "9dd692168dece18d246e3340a43df63be4fdfb0994da0fad596fde24f7603c27",
+      "bytes": 309340,
+      "quality": 90
+    },
+    {
+      "file": "network-genesis-B.webp",
+      "rank": "B",
+      "fusion": "Network – Genesis",
+      "source": "network-genesis/network-genesis-B.png",
+      "sourceSha256": "5c5b7b22f9847dbe0af0ae71cb55ce619a1e42c3ac2b48a5c4ea758dc20a3a1a",
+      "sha256": "b07ac41f4539e6db96b04d2e10177a47537d4f3552e9f0f1f463b3250b341817",
+      "bytes": 327880,
+      "quality": 90
+    },
+    {
+      "file": "network-genesis-A.webp",
+      "rank": "A",
+      "fusion": "Network – Genesis",
+      "source": "network-genesis/network-genesis-A.png",
+      "sourceSha256": "38a457624af5a8119ae8c5c8bd47be4bd706f72c68eed3c992c37c929ed8ae6e",
+      "sha256": "3c802e54e8d911f0187cd9519f99d0b384ecbf044ea6f1e5ba63a1fbbe2afd12",
+      "bytes": 342414,
+      "quality": 90
+    },
+    {
+      "file": "network-genesis-S.webp",
+      "rank": "S",
+      "fusion": "Network – Genesis",
+      "source": "network-genesis/network-genesis-S.png",
+      "sourceSha256": "252360827956f8765900e2292188f73adf6ce55da2f5842ebdb6f1e641a5db5e",
+      "sha256": "b80ae8c918adad10ece91d1d0cbd9dcb0ee8dcfd5ad389ac743f14ff77251a26",
+      "bytes": 366126,
+      "quality": 90
+    },
+    {
+      "file": "network-ledger-C.webp",
+      "rank": "C",
+      "fusion": "Network – Ledger",
+      "source": "network-ledger/network-ledger-C.png",
+      "sourceSha256": "6c1d273990d6e7366b63190c1013b6dbced2ce64884a744d12f543cb697351fe",
+      "sha256": "a5034b0b6835a48cbfbd16ea664b1bb92e23d8f2bb7a68807200e5821e2642f2",
+      "bytes": 337188,
+      "quality": 90
+    },
+    {
+      "file": "network-ledger-B.webp",
+      "rank": "B",
+      "fusion": "Network – Ledger",
+      "source": "network-ledger/network-ledger-B.png",
+      "sourceSha256": "7c741dc6b6b09b09239994d2ad3eb9987980ea3ec3430860fa344ce044d69f47",
+      "sha256": "ffade85139ee609a6071efad0841e1cb7f4946442b1c58868dedbe9a8de3bb75",
+      "bytes": 342152,
+      "quality": 90
+    },
+    {
+      "file": "network-ledger-A.webp",
+      "rank": "A",
+      "fusion": "Network – Ledger",
+      "source": "network-ledger/network-ledger-A.png",
+      "sourceSha256": "dd9a56ebe9bebc2d93c84921170d9459de6d09c9fbee2a296280f0b364c15260",
+      "sha256": "0c1014d245bb94b30e6d9364188dfb8b285a018f7b303f68559c397efb9f7620",
+      "bytes": 360348,
+      "quality": 90
+    },
+    {
+      "file": "network-ledger-S.webp",
+      "rank": "S",
+      "fusion": "Network – Ledger",
+      "source": "network-ledger/network-ledger-S.png",
+      "sourceSha256": "ad119160d23e8820985a80996e4ca9538def3d254f4c03414a1fd7c072f157a6",
+      "sha256": "e65da7c126672a21962a306c404e13687b14ddaec06008361a1297519e762306",
+      "bytes": 369862,
+      "quality": 90
+    },
+    {
+      "file": "network-miner-C.webp",
+      "rank": "C",
+      "fusion": "Network – Miner",
+      "source": "network-miner/network-miner-C.png",
+      "sourceSha256": "9eaa231f3f17345128887d8ea23b891d265869921702bd0932a71669df492d42",
+      "sha256": "39d7c153f5aa274c5e5b645feae346699b996b6438dfc9b5483078c0e2580c06",
+      "bytes": 324132,
+      "quality": 90
+    },
+    {
+      "file": "network-miner-B.webp",
+      "rank": "B",
+      "fusion": "Network – Miner",
+      "source": "network-miner/network-miner-B.png",
+      "sourceSha256": "884a85d464bab177679495dec267485b7a592b6c8a7527767aeef9ec276601a5",
+      "sha256": "cefc6e6c6e12dc984d7274a0593bc7bb7a3f1f01e5185b93a5ac78b818f8a673",
+      "bytes": 338592,
+      "quality": 90
+    },
+    {
+      "file": "network-miner-A.webp",
+      "rank": "A",
+      "fusion": "Network – Miner",
+      "source": "network-miner/network-miner-A.png",
+      "sourceSha256": "8befea5a046969109c6dce8e339550355f91c8e336a2750228e0b7713f1c6431",
+      "sha256": "924bc7a44ea20734e71b72927372b2444e21e4d83b5bcfe9bfb7e1b3334d7c18",
+      "bytes": 356018,
+      "quality": 90
+    },
+    {
+      "file": "network-miner-S.webp",
+      "rank": "S",
+      "fusion": "Network – Miner",
+      "source": "network-miner/network-miner-S.png",
+      "sourceSha256": "217a13044f9a34e0650111a44f80aa1062e4273d235a8c94a00ec55406dc75f9",
+      "sha256": "67966ac0b47bcaac7ee74f2ea885a36d1bdc059d8fa88d37044fc2dcc652c19f",
+      "bytes": 394698,
+      "quality": 90
+    },
+    {
+      "file": "miner-hbit-C.webp",
+      "rank": "C",
+      "fusion": "Miner – Hbit",
+      "source": "miner-hbit/miner-hbit-C.png",
+      "sourceSha256": "6ceaede56af1530842c8d811ad91ec2e5fcbf45fa93833e72100527e21373aa9",
+      "sha256": "f853f9aa5d4570831dc2f7dd98a170e76f4e7bf0a26be11024ef1682a14b7467",
+      "bytes": 328022,
+      "quality": 90
+    },
+    {
+      "file": "miner-hbit-B.webp",
+      "rank": "B",
+      "fusion": "Miner – Hbit",
+      "source": "miner-hbit/miner-hbit-B.png",
+      "sourceSha256": "f4781b4fb05d1836c0732eed944a4ac3c13058d94fa94698cf5666c48f975407",
+      "sha256": "03840c70f29f1df392f5c0196c864fafff47ef5b48336dc03492021398df2a34",
+      "bytes": 335084,
+      "quality": 90
+    },
+    {
+      "file": "miner-hbit-A.webp",
+      "rank": "A",
+      "fusion": "Miner – Hbit",
+      "source": "miner-hbit/miner-hbit-A.png",
+      "sourceSha256": "88080f54e0121bd358f27fe645b3b27d6b0fde462716768cc9d53a3d005db46d",
+      "sha256": "52bfa88279e2b3586ddd3cac5ad2ce363c9ed37cf31fbee9ac346bbcc4e596c0",
+      "bytes": 352136,
+      "quality": 90
+    },
+    {
+      "file": "miner-hbit-S.webp",
+      "rank": "S",
+      "fusion": "Miner – Hbit",
+      "source": "miner-hbit/miner-hbit-S.png",
+      "sourceSha256": "b94327ececf1f79f1cc5ab7ceb85c3afb97f35ccd91fbe0e040556269f90c5ea",
+      "sha256": "ae8fd09dc867cd78e323b80385f5e1ae2e1727ce748457a459a0d03359f14b92",
+      "bytes": 388616,
+      "quality": 90
+    },
+    {
+      "file": "miner-block-C.webp",
+      "rank": "C",
+      "fusion": "Miner – Block",
+      "source": "miner-block/miner-block-C.png",
+      "sourceSha256": "d29e5077edd725b2a3e5cfe4397051a49b816040e05a1796f24fecd92fb910c8",
+      "sha256": "9fc023e4be9d7f22980acf5798a2f769458d1833b539a7318d226312e03afc04",
+      "bytes": 313930,
+      "quality": 90
+    },
+    {
+      "file": "miner-block-B.webp",
+      "rank": "B",
+      "fusion": "Miner – Block",
+      "source": "miner-block/miner-block-B.png",
+      "sourceSha256": "21561d288ce5c975edb960cf6d3c782dc0e362d5d86ee8dc886c2af942cb5a14",
+      "sha256": "d756b2f82b1e29024a22a9e7322721aa7e1b3a8ce3be983ce7abdb542b5aa0ba",
+      "bytes": 331306,
+      "quality": 90
+    },
+    {
+      "file": "miner-block-A.webp",
+      "rank": "A",
+      "fusion": "Miner – Block",
+      "source": "miner-block/miner-block-A.png",
+      "sourceSha256": "534cbb25fccd064a644a9a1ad64a0c3b0cb8758ea4086056ead73fd046a9a471",
+      "sha256": "91aa4c59f4b7f8e3237b8c2cb440f6a336d96a707555488d06e1cecc05c73f70",
+      "bytes": 336862,
+      "quality": 90
+    },
+    {
+      "file": "miner-block-S.webp",
+      "rank": "S",
+      "fusion": "Miner – Block",
+      "source": "miner-block/miner-block-S.png",
+      "sourceSha256": "6f9fdb04363cde1ab6269558dba5c5158f850adeb30de76ed1d79b076ef76d05",
+      "sha256": "00d6487dfc3dff378e9c194c3b0e802a4dea64c21f4af1e737e77d626df8777f",
+      "bytes": 365936,
+      "quality": 90
+    },
+    {
+      "file": "miner-genesis-C.webp",
+      "rank": "C",
+      "fusion": "Miner – Genesis",
+      "source": "miner-genesis/miner-genesis-C.png",
+      "sourceSha256": "a8c62003d318e0d2990df9a3a4d63c55f105b3d85145cb3caae54ec65e4bd561",
+      "sha256": "6d3013498ea787a01e1f87257153a585ba819ee03ed208f35821f59c462425cd",
+      "bytes": 335832,
+      "quality": 90
+    },
+    {
+      "file": "miner-genesis-B.webp",
+      "rank": "B",
+      "fusion": "Miner – Genesis",
+      "source": "miner-genesis/miner-genesis-B.png",
+      "sourceSha256": "9831442dde80c0623829d4aec9e4ebb3b4ce7450bf5c21bd452026bb90e898a4",
+      "sha256": "cc014dfa087c4715193bc7ccecd20752894c919f365494f0930297ca233fb85d",
+      "bytes": 337044,
+      "quality": 90
+    },
+    {
+      "file": "miner-genesis-A.webp",
+      "rank": "A",
+      "fusion": "Miner – Genesis",
+      "source": "miner-genesis/miner-genesis-A.png",
+      "sourceSha256": "7dd0d2b76b173506b107fed7f8af46a2f8a7ea5ed6d0a42f31fb42a7b7c4c5a1",
+      "sha256": "25fb9983faa970ae54dc2fea9ab57c999925de07cb2ec34b706ad4ef1839b462",
+      "bytes": 352266,
+      "quality": 90
+    },
+    {
+      "file": "miner-genesis-S.webp",
+      "rank": "S",
+      "fusion": "Miner – Genesis",
+      "source": "miner-genesis/miner-genesis-S.png",
+      "sourceSha256": "18220de0481d4b814a6394d2807e7309a6a4c5cfdc640fe79ed7eb154ca754f9",
+      "sha256": "62aeb67d2e4ac7f7418cf30fd31c9c8971e621951fea3c4cf823afd76095495e",
+      "bytes": 387722,
+      "quality": 90
+    },
+    {
+      "file": "miner-ledger-C.webp",
+      "rank": "C",
+      "fusion": "Miner – Ledger",
+      "source": "miner-ledger/miner-ledger-C.png",
+      "sourceSha256": "c53fd069e7c86fc4c2afeeaa3addea8b54953bc859d0ed3976e5ad0075eecc1d",
+      "sha256": "453252d0c418db74d3b76cb54cabfd44dd6a4bf9e1dfff55fd5c1c24fdb78363",
+      "bytes": 356116,
+      "quality": 90
+    },
+    {
+      "file": "miner-ledger-B.webp",
+      "rank": "B",
+      "fusion": "Miner – Ledger",
+      "source": "miner-ledger/miner-ledger-B.png",
+      "sourceSha256": "7e4e8e681950c1e3be887d1db41754641cb9456ca9d65053fb528e148d57be4c",
+      "sha256": "7cf90a2f03b268c71664f08d71e8d8669caa10d8b0d2285ec80e72a14bbf1fe5",
+      "bytes": 359472,
+      "quality": 90
+    },
+    {
+      "file": "miner-ledger-A.webp",
+      "rank": "A",
+      "fusion": "Miner – Ledger",
+      "source": "miner-ledger/miner-ledger-A.png",
+      "sourceSha256": "60ce551e7c2f2cd633ba0e9965d8991338851b9ee41a494fcc13f5196c1da79c",
+      "sha256": "355b15f40613cf6d3445a1e2129491ce4565adfc1380c20dd9bccd7d0665b3c2",
+      "bytes": 375064,
+      "quality": 90
+    },
+    {
+      "file": "miner-ledger-S.webp",
+      "rank": "S",
+      "fusion": "Miner – Ledger",
+      "source": "miner-ledger/miner-ledger-S.png",
+      "sourceSha256": "36882f9713a79d50a21c2ec27844719fa67dfb41a147059dcf303193472f9441",
+      "sha256": "79bf9f30eac75e6a95b9ec124227e534311896eaacfdd9a16561924d80c41d2c",
+      "bytes": 406702,
+      "quality": 90
+    },
+    {
+      "file": "miner-network-C.webp",
+      "rank": "C",
+      "fusion": "Miner – Network",
+      "source": "miner-network/miner-network-C.png",
+      "sourceSha256": "36046a532cc9fabb31314a6cd040a51e809fe5dc2fab6758c4a09fce95422e3c",
+      "sha256": "29ffcc2e20c2f70e8c24bc601537fa3418b3b6c1cba551ca871faf9d13615464",
+      "bytes": 343490,
+      "quality": 90
+    },
+    {
+      "file": "miner-network-B.webp",
+      "rank": "B",
+      "fusion": "Miner – Network",
+      "source": "miner-network/miner-network-B.png",
+      "sourceSha256": "7e57b8ededb23f5e763a810307f0a04c7b8e5e8f2fa2ee5fa92a442f05f59298",
+      "sha256": "b9cdc87a2a965d429f1e637c90aedd62f894c991c400fe24fdec8bc766097e35",
+      "bytes": 327704,
+      "quality": 90
+    },
+    {
+      "file": "miner-network-A.webp",
+      "rank": "A",
+      "fusion": "Miner – Network",
+      "source": "miner-network/miner-network-A.png",
+      "sourceSha256": "147a0f6ed819be97585842e89d967f6a2b1bc992cc23915b1785b43c157dd292",
+      "sha256": "f4cd5d1c4da1ca880cec18ef5182b690a1ca7847f89f553497f9e2240065bee2",
+      "bytes": 354008,
+      "quality": 90
+    },
+    {
+      "file": "miner-network-S.webp",
+      "rank": "S",
+      "fusion": "Miner – Network",
+      "source": "miner-network/miner-network-S.png",
+      "sourceSha256": "c8ab1cd130597bdccd2bf5c8a024a3fcf9a188687aa7aecdb0e5e0a7b55bb41f",
+      "sha256": "6d33d6a20d0c300ae1b1c736ff9fde4a1a0e08b55a79beaff93add60a9b3da2e",
+      "bytes": 390962,
+      "quality": 90
+    }
+  ]
+}

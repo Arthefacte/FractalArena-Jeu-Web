@@ -5,7 +5,7 @@
 // Aiguillage API — une seule source pour toute l'app : stack locale quand la
 // page tourne sur localhost (cf. _dev/ du repo serveur), prod Railway sinon.
 // Garde typeof : les tests node chargent ce fichier sans objet location.
-window.FA_API_URL = (typeof location !== "undefined" &&
+window.FA_API_URL = window.FA_LOCAL_CONNECTED ? "/api" : (typeof location !== "undefined" &&
   (location.hostname === "localhost" || location.hostname === "127.0.0.1"))
   ? "http://localhost:3000"
   : "https://fractal-arena-server-production.up.railway.app";
@@ -26,7 +26,7 @@ window.FA_API_URL = (typeof location !== "undefined" &&
 // l'installation alors que la prod servait le nouveau depuis une heure.
 // Ne sert plus que de REPLI : un asset absent du manifeste doit rester cache-busté
 // plutôt que servi indéfiniment par le CDN.
-window.FA_ASSET_V = "477";
+window.FA_ASSET_V = "576";
 
 // L'URL porte l'empreinte du CONTENU du fichier (asset-hashes.js, généré au build),
 // et non la version du jeu. Versionner par la version du jeu — ce que faisait la
@@ -89,6 +89,7 @@ window.FA_ASSET_URL = function (chemin) {
   // Fusion : 3 reliques de même rareté → 1 relique de la rareté supérieure
   // (RARITY_UPGRADE), succès 100 %. Legendary = rareté max, absente de la table.
   const RELIC_FUSE_COSTS = { Common: 2000, Rare: 5000, Epic: 15000 };
+  const RELIC_UPGRADE_COSTS = Object.freeze({ Common: 8000, Rare: 20000, Epic: 50000 });
   // Anciens barèmes FA conservés pour compatibilité. Le recyclage ne les lit plus :
   // forge-ui.js calcule les fragments, sans crédit ni frais FA (15/11/2026).
   const RELIC_BUYBACK = { Common: 1600, Rare: 4000, Epic: 10000, Legendary: 25000 };
@@ -149,17 +150,36 @@ window.FA_ASSET_URL = function (chemin) {
   const RANK_ODDS = [ ["C", 0.55], ["B", 0.28], ["A", 0.13], ["S", 0.04] ];
   const RANK_COLORS = { C: "#9CA3AF", B: "#38BDF8", A: "#FB923C", S: "#FACC15" };
 
-  // Art par rang : cartes complètes bakées type × rang (assets/{TYPE}_{RANG}.webp).
+  // Cartes originales évolutives C/B/A/S (7 novembre 2026), distinctes des fusions.
   // image_key (clé ART) → préfixe de fichier.
   const ART_FILE_KEY = {
-    HashByte: "HASHBYTE", Miner: "MINER", LEDGER: "LEDGER",
-    NETWORK: "NETWORK", BLOCK: "BLOCK", GENESIS: "GENESIS",
+    HashByte: "HASHBYTE", Miner: "miner-ecusson-fa/MINER", LEDGER: "LEDGER",
+    NETWORK: "network-full-body/NETWORK", BLOCK: "BLOCK", GENESIS: "GENESIS",
   };
+  // Référence cosmétique persistée par la Forge : l'ordre conservée/sacrifiée compte.
+  const FUSION_ART_TYPES = { HASH:'hbit', BLOCK:'block', GENESIS:'genesis', LEDGER:'ledger', NETWORK:'network', MINING:'miner' };
+  function fusionParentName(type) {
+    return type === 'HASH' ? 'Hbit' : TYPE_LABEL[type];
+  }
+  function fusionArtKey(b) {
+    const art = b && b.fusion_art;
+    if (!art || art.primary !== b.type || art.primary === art.secondary) return null;
+    const primary = Object.hasOwn(FUSION_ART_TYPES,art.primary) && FUSION_ART_TYPES[art.primary];
+    const secondary = Object.hasOwn(FUSION_ART_TYPES,art.secondary) && FUSION_ART_TYPES[art.secondary];
+    return primary && secondary ? primary + '-' + secondary : null;
+  }
   function artFor(b) {
-    const fk = b && ART_FILE_KEY[b.image_key];
-    if (!fk) return ART[b && b.image_key]; // repli : art de base du type
-    const rk = b.rank && RANK_FACTOR[b.rank] ? b.rank : "C"; // défaut paresseux legacy
-    return "assets/" + fk + "_" + rk + ".webp";
+    const fusion = fusionArtKey(b);
+    const rk = RANK_LIST.includes(b?.rank) ? b.rank : "C";
+    if (fusion) return 'assets/fusions/' + fusion + '-' + rk + '.webp';
+    const imageKey = b?.image_key;
+    const identity = imageKey || b?.type;
+    let key = imageKey;
+    if (/^network$/i.test(identity)) key = "NETWORK";
+    if (/^(miner|mining)$/i.test(identity)) key = "Miner";
+    const fk = ART_FILE_KEY[key];
+    if (!fk) return ART[imageKey]; // repli : art de base du type
+    return "assets/original-evolutions/" + fk + "_" + rk + ".webp";
   }
 
   // ---- Affinités entre types (cf. specs/GAMEPLAY_DEPTH_PACK.md §1) ----
@@ -279,9 +299,10 @@ window.FA_ASSET_URL = function (chemin) {
   function pick(arr) { return arr[(rng() * arr.length) | 0]; }
   function levelMult(level) { return 1 + 0.03 * (level - 1); }
 
+  const STARTER_ROLL_MIN = 0.85, STARTER_ROLL_MAX = 1;
   function rarityVariance(rarity) {
     switch (rarity) {
-      case "Common": return rand(0.85, 1.0);
+      case "Common": return rand(STARTER_ROLL_MIN, STARTER_ROLL_MAX);
       case "Rare": return rand(1.2, 1.4);
       case "Epic": return rand(1.65, 1.9);
       case "Legendary": return rand(2.25, 2.6);
@@ -318,7 +339,7 @@ window.FA_ASSET_URL = function (chemin) {
   }
 
   // Make a beast from template
-  function mintBeast(templateName, forceRarity, idx, rank) {
+  function mintBeast(templateName, forceRarity, idx, rank, starter = false) {
     const tpl = TEMPLATES[templateName];
     const rarity = forceRarity || rollRarity();
     const rk = RANK_FACTOR[rank] ? rank : "C";
@@ -341,6 +362,7 @@ window.FA_ASSET_URL = function (chemin) {
       reroll_count: 0,
       name: TYPE_LABEL[tpl.type] + " #" + (idx == null ? ((Math.random() * 900 + 100) | 0) : idx),
       custom_name: null,
+      ...(starter ? { starter_roll_pct: 0 } : {}),
       sv: 1, // version de stats (rééquilibrage des types) — évite un double-scaling à la migration
     };
     return b;
@@ -348,14 +370,59 @@ window.FA_ASSET_URL = function (chemin) {
 
   function starterRoster() {
     return [
-      mintBeast("HashByte-1", "Common", 1, "C"),
-      mintBeast("Block-1", "Common", 2, "C"),
-      mintBeast("Ledger-1", "Common", 3, "C"),
+      mintBeast("HashByte-1", "Common", 1, "C", true),
+      mintBeast("Block-1", "Common", 2, "C", true),
+      mintBeast("Ledger-1", "Common", 3, "C", true),
     ];
   }
 
-  function xpToNext(beast) { return beast.level * 100; }
-  function displayName(b) { return b.custom_name || b.name; }
+  const PREVIEW_SPECIALIZE_LIMIT = 20;
+  const specializeStats = Object.freeze(["hp","atk","def","spd","mag"]);
+  function specializeQuote(beast, from, to, points) {
+    const stats = specializeStats;
+    const i=stats.indexOf(from),j=stats.indexOf(to),cost=beast&&FORGE.REROLL_BASE[beast.rarity];
+    if(!beast||!cost||i<0||j<0||i===j||!Number.isSafeInteger(points)||points<1)return null;
+    const current=stats.map(k=>beast["base_"+k]),anchor=beast.previewSpecAnchor||current;
+    const valid=list=>Array.isArray(list)&&list.length===stats.length&&list.every(v=>Number.isSafeInteger(v)&&v>0);
+    if(!valid(current)||!valid(anchor))return null;
+    const sum=list=>list.reduce((a,b)=>a+b,0);
+    const scale=sum(current)/sum(anchor),limit=PREVIEW_SPECIALIZE_LIMIT/100;
+    const ref=anchor.map(v=>Math.round(v*scale)),spread=v=>Math.floor(v*limit);
+    const min=Math.max(1,ref[i]-spread(ref[i])),max=ref[j]+spread(ref[j]);
+    const available=Math.max(0,Math.min(current[i]-min,max-current[j]));
+    const next=points<=available?{...beast,["base_"+from]:current[i]-points,["base_"+to]:current[j]+points,previewSpecAnchor:anchor.slice()}:null;
+    const token=next?JSON.stringify([beast.id,beast.rank,beast.rarity,beast.level,current,anchor,from,to,points,cost]):null;
+    return {cost,available,next,token};
+  }
+  const PREVIEW_RANK_DONORS = Object.freeze({ C: 1, B: 1, A: 2 });
+  // Local rank pricing; gold is an alternative only for the final promotion.
+  const PREVIEW_RANK_PAY = Object.freeze({
+    C: Object.freeze({ fa: 10000, silver: 10 }),
+    B: Object.freeze({ fa: 30000, silver: 30 }),
+    A: Object.freeze({ fa: 50000, silver: 50, gold: 4 }),
+  });
+  const RARITY_XP_FA_PER_1000 = Object.freeze({ Common: 6, Rare: 12, Epic: 24, Legendary: 32 });
+  const RARITY_XP_MULTIPLIERS = Object.freeze({ Common: 1, Rare: 1.25, Epic: 1.5, Legendary: 1.5 });
+  function rarityXpActive(serverRule) {
+    return typeof serverRule === "boolean" ? serverRule : window.FA_LOCAL_CONNECTED === true || window.FA_LOCAL_PREVIEW === true;
+  }
+  function xpToNext(beast, serverRule) { return beast.level * 100 * (rarityXpActive(serverRule) ? (RARITY_XP_MULTIPLIERS[beast.rarity] ?? 1) : 1); }
+  function rarityXpQuote(beast, serverRule) {
+    if (!beast || !Number.isSafeInteger(beast.level) || beast.level < 1 || !Object.hasOwn(RARITY_XP_FA_PER_1000, beast.rarity)) return null;
+    const rarityUpgrade = beast.rarity !== "Legendary";
+    const threshold = rarityUpgrade ? ECON.MAX_LEVEL_UPGRADE : ECON.MAX_LEVEL_CAP;
+    if (beast.level >= threshold) return null;
+    const earned = Number.isSafeInteger(beast.xp) ? Math.max(0, Math.min(beast.xp, xpToNext(beast, serverRule) - 1)) : 0;
+    let xp = -earned;
+    for (let level = beast.level; level < threshold; level++) xp += xpToNext({level, rarity:beast.rarity}, serverRule);
+    const cost = Math.ceil(RARITY_XP_FA_PER_1000[beast.rarity] * xp / 1000);
+    return {xp, cost, next:RARITY_UPGRADE[beast.rarity], threshold, rarityUpgrade, stamp:[beast.rarity,beast.level,earned].join(":")};
+  }
+  function displayName(b) {
+    if (b.custom_name) return b.custom_name;
+    if (fusionArtKey(b)) return [b.fusion_art.primary,b.fusion_art.secondary].map(fusionParentName).join(' – ');
+    return b.name;
+  }
 
   // Grant XP to a team, returns events
 
@@ -407,6 +474,23 @@ window.FA_ASSET_URL = function (chemin) {
     { id: 5, type: "MIX",     img: "NETWORK", color: "#FF3B5C", starsReq: 90 },
   ];
 
+  // Les Blocs (pilote) : ordre des slots utilisé par le ciblage du moteur.
+  const BLOCK_ENCOUNTERS = [
+    ["BLOCK", "BLOCK", "BLOCK"],
+    ["BLOCK", "BLOCK", "BLOCK"],
+    ["BLOCK", "BLOCK", "BLOCK"],
+    ["MINING", "BLOCK", "BLOCK"],
+    ["BLOCK", "LEDGER", "BLOCK"],
+    ["BLOCK", "BLOCK", "HASH"],
+    ["BLOCK", "MINING", "MINING"],
+    ["LEDGER", "BLOCK", "LEDGER"],
+    ["HASH", "BLOCK", "MINING"],
+    ["MINING", "BLOCK", "LEDGER"],
+  ];
+  function blockEncounter(w, f) {
+    return w === 0 && BLOCK_ENCOUNTERS[f] ? BLOCK_ENCOUNTERS[f].slice() : null;
+  }
+
   // Rareté/niveau AFFICHÉS par bande de difficulté (cf. spec §2.3). Purement
   // cosmétiques : la PUISSANCE réelle est pilotée par pveAbsPower (absolue, fixée
   // par l'étage) — la campagne se joue aux stats des entités, pas en relatif au joueur.
@@ -436,11 +520,14 @@ window.FA_ASSET_URL = function (chemin) {
   // (un starter Common passe les 2-3 premiers étages), raide en fin de monde, +scaling/monde.
   const PVE_BOSS_MULT = 1.12;
   function pveAbsPower(worldIndex, floorIndex) {
+    // Les trois premiers étages terminent le guide (une seule entité niv. 3 suffit).
+    if (worldIndex === 0 && floorIndex === 2) return 0.85;
     return 0.72 + 0.08 * floorIndex + 0.018 * floorIndex * floorIndex + 0.40 * worldIndex;
   }
   function generatePvEBeast(worldIndex, floorIndex, slot) {
     const world = WORLDS[worldIndex];
-    const type = world.type === "MIX" ? pick(ALL_ENEMY_TYPES) : world.type;
+    const formation = blockEncounter(worldIndex, floorIndex);
+    const type = formation ? formation[slot] : world.type === "MIX" ? pick(ALL_ENEMY_TYPES) : world.type;
     const isBoss = floorIndex === BOSS_FLOOR && slot === 1;
     const level = pveLevel(worldIndex, floorIndex);
     const rarity = pveRarity(worldIndex, floorIndex);        // rareté/niveau = affichage cosmétique
@@ -573,22 +660,44 @@ window.FA_ASSET_URL = function (chemin) {
 
   window.FA_DATA = {
     RARITY_ORDER, RARITY_LIST, RARITY_COLORS, RARITY_UPGRADE, MINT_ODDS,
-    RANK_LIST, RANK_FACTOR, RANK_ODDS, RANK_COLORS, rollRank, artFor,
+    RANK_LIST, RANK_FACTOR, RANK_ODDS, RANK_COLORS, rollRank, artFor, fusionArtKey, fusionParentName, FUSION_ART_TYPES,
     RELICS, RELIC_KEYS, RELIC_RARITY_MULT, relicEffect, relicStatDelta,
-    RELIC_FUSE_COSTS, RELIC_BUYBACK, DISENCHANT_FEE, CORE_FUSE_COSTS, CORE_BUYBACK,
+    RELIC_FUSE_COSTS, RELIC_UPGRADE_COSTS, RELIC_BUYBACK, DISENCHANT_FEE, CORE_FUSE_COSTS, CORE_BUYBACK,
     CORES, CORE_KEYS, CORE_RARITY_MULT, isRelicItem, isCoreItem,
     PRESET_COLORS, TYPE_TO_PRESET, TYPE_LABEL, ART,
     TYPE_ADVANTAGE, getTypeMultiplier,
     TEMPLATES, TEMPLATE_KEYS, TEMPLATES_BY_TYPE,
     ECON, FORGE, BOOSTS,
     rand, pick, rng, setRng, getRng, levelMult, rarityVariance, newId,
-    eff, maxHp, fmtStat, mintBeast, starterRoster, xpToNext, displayName,
+    eff, maxHp, fmtStat, mintBeast, starterRoster, xpToNext, rarityXpQuote, rarityXpActive, PREVIEW_SPECIALIZE_LIMIT, specializeQuote, specializeStats, PREVIEW_RANK_DONORS, PREVIEW_RANK_PAY, PREVIEW_RARITY_XP_FA_PER_1000: RARITY_XP_FA_PER_1000, displayName,
     avgRarity, avgLevel,
     // PvE Campaign
     WORLDS, FLOORS_PER_WORLD, BOSS_FLOOR, STARS_PER_WORLD,
-    campReward,
+    campReward, blockEncounter,
     deriveCampaignTitles,
     CONSTRAINTS, floorConstraint, hash32,
     WEEKLY_COOLDOWN_MS, WEEKLY_REWARD, floorWeeklyState, bossWeeklyState, weeklyRewardPreview,
   };
 })();
+
+// Définitions de démonstration du projet Design ; jamais utilisées pour attribuer une récompense.
+window.FA_DATA.QUEST_PREVIEW = {
+    daily: [
+      { id: "wins", target: 20, reward: 40 },
+      { id: "paid", target: 50, reward: 75 },
+      { id: "chat", target: 1, reward: 10 },
+    ],
+    weekly: [
+      { id: "w_pvp", target: 5, reward: 80 },
+      { id: "w_tower", target: 5, reward: 100 },
+      { id: "w_fosse", target: 150, reward: 70 },
+    ],
+    discovery: [
+      { id: "d_win", target: 1, reward: 50 },
+      { id: "d_paid", target: 1, reward: 75 },
+      { id: "d_level", target: 3, reward: 100 },
+      { id: "d_camp", target: 3, reward: 125 },
+      { id: "d_tower", target: 1, reward: 150 },
+      { id: "d_pvp", target: 1, reward: 175 },
+    ],
+  };

@@ -1,0 +1,168 @@
+/* Présentation commune : les données et les actions restent celles de useFA. */
+const {useEffect,useRef,useState}=React;
+const D=window.FA_DATA,I=window.FA_I18N;
+const GROUPS=[['team','NAV_TEAM',['team','perso','lien']],['fosse','NI_PLAY',['fosse','arene','tour','leaderboard']],['campaign','NI_ADVENTURE',['campaign','expeditions','quests']],['forge','NAV_FORGE',['forge','boosts']],['market','NAV_MARKET',['market']],['wallet','NI_ACCOUNT',['wallet','parrainage','options']]];
+const titleKey=k=>({lien:'LINK_TITLE',parrainage:'OP_REFERRAL_BTN'}[k]||'NAV_'+k.toUpperCase());
+function NewGroups(){const {g,actions}=window.useFA();return <nav className="ni-groups" aria-label={I.t('NAV_MORE')}>{GROUPS.map(([target,label,views])=><button type="button" key={target} aria-current={views.includes(g.view)?'page':undefined} onClick={()=>actions.setView(target)}>{I.t(label)}</button>)}</nav>;}
+function NewFrame({children}){
+ const {g}=window.useFA();const bg=['perso','lien','parrainage'].includes(g.view)?'team':g.view;
+ useEffect(()=>{document.body.dataset.view=g.view;document.title=I.t(titleKey(g.view))+' · Fractal Arena';},[g.view,g.lang]);
+ useEffect(()=>{document.documentElement.dataset.reducedMotion=String(!!g.options.reducedMotion);},[g.options.reducedMotion]);
+ return <main className="ni-main" id="main" tabIndex="-1"><div className="ni-heading">
+  <picture aria-hidden="true"><source media="(max-width:600px)" srcSet={`assets/backgrounds/${bg}-mobile.webp`}/><img src={`assets/backgrounds/${bg}-desktop.webp`} alt=""/></picture>
+  <div><div className="eyebrow">FRACTAL ARENA</div><h1>{I.t(titleKey(g.view))}</h1></div>
+ </div>{children}{g.view==='forge'&&<ForgePreview/>}<footer className="ni-footer"><span>FRACTAL ARENA</span><button className="btn ghost sm" onClick={()=>window.DesignOpening.start({lang:g.lang,reducedMotion:g.options.reducedMotion,onDone:()=>{}})}>{I.t('NI_OPENING')}</button></footer></main>;
+}
+const CUTOUT={HASH:'HashByte',MINING:'Miner',BLOCK:'Block',LEDGER:'LEDGER',NETWORK:'Network',GENESIS:'Genesis'};
+function entityName(b){
+ if(D.fusionArtKey(b))return 'Fusion';
+ if(CUTOUT[b?.type])return CUTOUT[b.type];
+ if(/^miner$/i.test(b?.image_key)||/miner/i.test(b?.name))return 'Miner';
+ return /hash/i.test(b?.name)?'HashByte':null;
+}
+// Silhouettes pour les scènes ; les cartes conservent leur illustration complète.
+function entityArt(b){
+ const fusion=D.fusionArtKey(b);
+ if(fusion)return `assets/entities/fusions/${fusion}-${D.RANK_LIST.includes(b.rank)?b.rank:'C'}.webp`;
+ const name=entityName(b);
+ if(name==='Miner')return 'assets/entities/miner-articulated/Miner.webp';
+ return name?`assets/entities/${name}.webp`:b?D.artFor(b):'';
+}
+function entityCardArt(b){return D.artFor(b)||entityArt(b);}
+function TeamStage(){
+ const {g}=window.useFA();const [paused,setPaused]=useState(false),[flat,setFlat]=useState(false);
+ useEffect(()=>{import(new URL('assets/25d/equipe-relief.js?v='+window.FA_ASSET_V,document.baseURI).href).catch(()=>{});},[]);
+ return <section className="ni-team team25" data-paused={paused||g.options.reducedMotion?'true':'false'} data-flat={flat?'true':'false'} data-amount="0.72">
+  <div className="ni-stage-head"><span className="eyebrow">{I.t('NI_TRIO')}</span><div className="flex gap8"><button className="btn ghost sm" aria-pressed={paused} onClick={()=>setPaused(!paused)}>{I.t(paused?'NI_RESUME':'NI_PAUSE')}</button><button className="btn ghost sm" aria-pressed={flat} onClick={()=>setFlat(!flat)}>{I.t(flat?'NI_MOTION':'NI_FIXED')}</button></div></div>
+  <div className="team-stage ni-trio">{[0,1,2].map((i)=>{const b=g.roster.find(b=>b.id===g.selected[i]);return <div className="ni-stage-member" key={b?.id||i}>
+   <div className="stage-slot"><span className="ni-plinth"/>{b?<img className="stage-entity" src={entityArt(b)} alt={D.displayName(b)} draggable="false"/>:<span className="ni-empty-slot">+</span>}</div>
+   <div className="ni-stage-name">{b?D.displayName(b):'—'}</div><small className="muted">{b?I.t(b.rarity)+' · '+b.level:''}</small>
+  </div>;})}</div>
+ </section>;
+}
+// Un seul placement pour la Fosse, l'Arène, la Tour et les défis PvE.
+// Les cartes sous le plateau gardent les statistiques et les affinités du mode.
+function CombatTelemetry({side,team,cards,live,label}){
+ return <section className={'cit-faction '+side} aria-label={label}>
+  <div className="cit-faction-heading"><span aria-hidden="true" className="cit-side-glyph">{side==='p1'?'◆':'◇'}</span>{label}</div>
+  <div className={'ni-roster '+side}>{React.Children.map(cards,(card,i)=>{
+   const unit=team[i], isDown=live?.[i]?.alive===false;
+   return <div className="cit-unit-plate" data-ko={isDown} data-empty={!unit}>
+    <div className="cit-unit-sigil" aria-hidden="true">{unit&&<img src={entityArt(unit)} alt="" draggable="false"/>}<b>{'0'+(i+1)}</b>{isDown&&<span>K.O.</span>}</div>
+    {card}
+   </div>;
+  })}</div>
+ </section>;
+}
+const TELEMETRY_STATS=[
+ ['atk','MUT_STAT_ATK','M17 3h4v4L10 18l-4-4L17 3ZM4 16l4 4m-2-2-3 3'],
+ ['def','MUT_STAT_DEF','M12 3l7 3v5c0 5-3 8-7 10-4-2-7-5-7-10V6l7-3Z'],
+ ['spd','MUT_STAT_SPD','m13 2-8 12h6l-1 8 9-12h-6l1-8Z'],
+ ['mag','MUT_STAT_MAG','M12 2l2.8 7.2L22 12l-7.2 2.8L12 22l-2.8-7.2L2 12l7.2-2.8L12 2Z'],
+];
+function TelemetryReadout({side,label,team,metaStats,scales}){
+ return <section className={'cit-faction cit-readout '+side} aria-label={label}>
+  <table aria-label={I.t('NI_DETAILS')+' · '+label}>
+   <thead><tr><td>{label}</td>{[0,1,2].map(i=><th scope="col" key={i} title={team[i]&&(metaStats?team[i].name:D.displayName(team[i]))}><span aria-hidden="true">{'0'+(i+1)}</span><span className="cit-stat-sr">{team[i]?(metaStats?team[i].name:D.displayName(team[i])):'0'+(i+1)}</span></th>)}</tr></thead>
+   <tbody>{TELEMETRY_STATS.map(([key,labelKey,icon])=><tr key={key}><th scope="row"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinejoin="round" strokeLinecap="round" aria-hidden="true"><path d={icon}/></svg>{I.t(labelKey)}</th>{[0,1,2].map(i=>{
+    const unit=team[i], raw=unit&&(metaStats?unit[key]:D.eff(unit,key));
+    const value=raw!=null&&scales?Math.round(raw*(scales[i]||1)):raw;
+    return <td key={i} title={value==null?undefined:String(value)}>{value==null?'—':D.fmtStat(value)}</td>;
+   })}</tr>)}</tbody>
+  </table>
+ </section>;
+}
+function CombatStage({mode='fosse',p1=[],p2=[],live1,live2,refs1,refs2,boardRef,cards1,cards2,playerName,opponentName,metaStats=false,scales2}){
+ const {g,citadelle}=window.useFA();const [details,setDetails]=useState(false);
+ const ownLabel=playerName||g.playerName||I.t('NI_TRIO'), enemyLabel=opponentName||I.t('CAMP_VS');
+ const hasEnemy=(!window.FA_LOCAL_CONNECTED&&mode!=='campaign')||p2.some(Boolean);
+ const platformMode={arene:'arene',tour:'tour',campaign:'tour'}[mode];
+ const platform=platformMode?`assets/combat-platforms/${platformMode}-platform-v1.webp`:null;
+ useEffect(()=>{import(new URL('assets/25d/equipe-relief.js?v='+window.FA_ASSET_V,document.baseURI).href).catch(()=>{});},[]);
+ useEffect(()=>{window.FA_COMBAT_VISUALS?.prepare();return()=>window.FA_COMBAT_VISUALS?.stop(boardRef?.current);},[]);
+ return <section className="ni-combat" data-mode={mode} data-amount={mode==="fosse"?"0.9":undefined} data-paused={g.options.reducedMotion?'true':'false'}>
+  <div className="ni-battlefield" ref={boardRef} style={{'--arena':`url('assets/backgrounds/${mode==='fosse'?'training-room-v1':mode+'-desktop'}.webp')`}}>
+   {platform&&<img className="ni-combat-platform" src={platform} alt="" aria-hidden="true" draggable="false"/>}
+   <div className="ni-battle-labels"><span>{playerName||g.playerName||I.t('AR_YOU')}</span><span>{playerName&&opponentName?opponentName:I.t(mode==='campaign'?'CAMP_VS':'AR_VERSUS')}</span></div>
+   {[['p1',p1,live1,refs1],['p2',p2,live2,refs2]].map(([side,team,live,refs])=>[0,1,2].map(i=>{const b=team[i],name=entityName(b);return <div key={side+i} className={'ni-fighter ni-pos-'+i+' '+side+(live?.[i]?.alive===false?' ni-ko':'')} data-entity={name}>
+    {b&&<div className="ni-contact" aria-hidden="true"/>}<div className="duel-motion" ref={el=>{if(refs)refs.current[i]=el;}}>{b&&<img className="ni-fighter-art" src={entityArt(b)} alt={b.name||D.displayName(b)} draggable="false"/>}</div>
+   </div>;}))}
+  </div>
+  {(citadelle||window.FA_LOCAL_CONNECTED)?<div className="ni-combat-rosters cit-combat-hud">
+   <div className="cit-hud-tools"><div className="cit-hud-label"><i aria-hidden="true"/>{I.t('NI_CIT_TELEMETRY')}</div><div className="ni-stat-toggle flex gap8"><button type="button" className="btn ghost sm" aria-expanded={details} onClick={()=>setDetails(!details)}>{I.t('NI_DETAILS')} <span aria-hidden="true">{details?'−':'+'}</span></button></div></div>
+   <div className="cit-matchup"><CombatTelemetry side="p1" team={p1} live={live1} cards={cards1} label={ownLabel}/>
+    <span className="cit-versus" aria-hidden="true">VS</span>
+    {!hasEnemy?<p className="camp-enemy-pending">{I.t('CAMP_ENEMY_PENDING')}</p>:<CombatTelemetry side="p2" team={p2} live={live2} cards={cards2} label={enemyLabel}/>}
+   </div>
+   {details&&<div className="cit-matchup cit-stat-drawer">
+    <TelemetryReadout side="p1" label={ownLabel} team={p1} metaStats={metaStats}/>
+    {hasEnemy&&<TelemetryReadout side="p2" label={enemyLabel} team={p2} metaStats={metaStats} scales={scales2}/>}
+   </div>}
+  </div>:<div className={'ni-combat-rosters'+(details?' ni-details':'')}>
+   <div className="ni-stat-toggle flex gap8"><button type="button" className="btn ghost sm" aria-expanded={details} onClick={()=>setDetails(!details)}>{I.t('NI_DETAILS')} {details?'−':'+'}</button></div>
+   <div className="ni-roster p1">{cards1}</div>{mode==='campaign'&&!p2.some(Boolean)?<p className="camp-enemy-pending">{I.t('CAMP_ENEMY_PENDING')}</p>:<div className="ni-roster p2">{cards2}</div>}
+  </div>}
+ </section>;
+}
+function ForgePreview(){
+ const {g}=window.useFA();const [kind,setKind]=useState('entity');
+ const escape=value=>String(value??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+ function open(operation){const UI={t:(...args)=>I.t(...args),esc:escape,asset:p=>window.FA_ASSET_URL(p),icon:n=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" aria-hidden="true"><path d="${n==='close'?'m6 6 12 12M6 18 18 6':'M4 12h16m-6-6 6 6-6 6'}"/></svg>`,entityImage:(type,cls='')=>`<img class="${escape(cls)}" src="${entityArt({type})}" alt="${escape(D.TYPE_LABEL[type])}" loading="lazy">`};window.DesignDemo.open({kind,operation}, {lang:g.lang,reducedMotion:g.options.reducedMotion},UI);}
+ return <section className="ni-preview-tools"><h2>{I.t('DEMO_HUB')}</h2><p>{I.t('DEMO_HUB_BODY')}</p><div className="flex gap8 wrap" style={{marginBottom:12}}>{['entity','relic','core','boost'].map(k=><button className={'btn'+(k===kind?' btn-elec':'')} key={k} aria-pressed={k===kind} onClick={()=>setKind(k)}>{I.t('DEMO_'+k.toUpperCase())}</button>)}</div><div className="flex gap8 wrap">{(kind==='boost'?['purchase']:kind==='entity'?['invoke','fusion','reroll']:['invoke','fusion','disenchant','purchase']).map(op=><button className="btn" key={op} onClick={()=>open(op)}>{I.t('DEMO_'+op.toUpperCase())}</button>)}</div></section>;
+}
+function PreviewTools(){
+ const {g,actions}=window.useFA();
+ const [duel]=useState(()=>{
+  if(!window.FA_LOCAL_PREVIEW||g.view!=='arene'||new URLSearchParams(location.search).get('duel')!=='1')return null;
+  const profile=(id,name,entities)=>({id,name,team:entities.map((entity,i)=>({
+   ...D.mintBeast(entity+'-1','Common',i+1,'C'),id:'local-duel-'+id+'-'+i
+  }))});
+  return {
+   player:profile('kobalt','Kobalt',['HashByte','Block','Ledger']),
+   rival:profile('vanta','Vanta',['Miner','Network','Genesis']),
+  };
+ });
+ const playerName=duel?.player.name;
+ const opponentName=duel?.rival.name||I.t('NI_TRIAL_OPPONENT_NAME');
+ const duelTitle=duel?I.t('NI_DUEL_MATCH',playerName,opponentName):null;
+ const enemyPosture=duel?'rempart':'equilibre';
+ const [battle,setBattle]=useState(null),[busy,setBusy]=useState(false),[error,setError]=useState(''),[opponent,setOpponent]=useState(0);
+ const [posture,setPosture]=useState(duel?'assaut':g.options?.posture || 'equilibre');
+ const alive=useRef(true),board=useRef(null);
+ useEffect(()=>()=>{alive.current=false;},[]);
+ const mode=['arene','tour','campaign'].includes(g.view)?g.view:'fosse';
+ const left=duel?.player.team||g.selected.map(id=>g.roster.find(b=>b.id===id)).filter(Boolean).slice(0,3);
+ const pool=g.roster.filter(b=>!g.selected.includes(b.id));
+ const stride=Math.max(1,Math.floor(pool.length/3));
+ const right=duel?.rival.team||(pool.length>=3?[0,1,2].map(i=>pool[(opponent+i*stride)%pool.length]):[]);
+ async function start(){
+  if(busy||left.length!==3||right.length!==3)return;
+  setBusy(true);setError('');
+  try {
+   await Promise.all([import(new URL('preview-combat-engine.js?v='+window.FA_ASSET_V,document.baseURI).href),window.FA_COMBAT_VISUALS.prepare()]);
+   if(!alive.current)return;
+   const opts=mode==='fosse'?undefined:{formation:true,posture,posture2:enemyPosture,defenderEdge:mode==='arene',enemySynergies:mode==='arene'};
+   const result=window.FA_PREVIEW_ENGINE.runBattle(left,right,opts);
+   setBattle({...result,p1Team:left,p2Team:right,posture:opts?.posture});
+  }catch(e){if(alive.current)setError(I.t('NI_TRIAL_ERROR'));}
+  finally{if(alive.current)setBusy(false);}
+ }
+ return <section className="ni-preview-tools ni-combat-trial" aria-label={duelTitle||I.t('NI_TRIAL_TITLE')}>
+  <h2>{duelTitle||I.t('NI_TRIAL_TITLE')}</h2><p>{I.t(duel?'NI_DUEL_BODY':'NI_TRIAL_BODY')}</p>
+  {!battle && mode!=='fosse' && <window.PostureSelect value={posture} onChange={setPosture} disabled={busy}/>}
+  <div className="flex gap8 wrap" style={{marginBottom:14}}>
+   <button className="button button-primary" data-fa="preview-combat-start" disabled={busy||left.length!==3||right.length!==3} onClick={start}>{I.t(busy?'NI_TRIAL_LOADING':'NI_TRIAL_START')}</button>
+   {!duel&&<><button className="button button-quiet" disabled={busy} onClick={()=>actions.setView('team')}>{I.t('NI_TRIAL_TEAM')}</button>
+   <button className="button button-quiet" disabled={busy||pool.length<=3} onClick={()=>setOpponent(n=>n+1)}>{I.t('NI_TRIAL_OPPONENT')}</button></>}
+  </div>
+  {left.length!==3&&<p role="status">{I.t('NI_TRIAL_NEED_TEAM')}</p>}
+  {error&&<p role="alert">{error}</p>}
+  {battle ? <window.AreneBattle preview mode={mode} events={battle.events} p1Team={battle.p1Team} p2Team={battle.p2Team} won={battle.winner==='p1'} p1Posture={battle.posture} p2Posture={mode==='fosse'?null:enemyPosture} playerName={playerName} duelTitle={duelTitle} opponentName={opponentName} onClose={()=>setBattle(null)}/> :
+   <CombatStage mode={mode} playerName={playerName} opponentName={opponentName} p1={left} p2={right} boardRef={board}
+   cards1={left.map(b=><window.AB_Unit key={b.id} beast={b} oppTypes={right.map(x=>x.type)}/>)}
+   cards2={right.map(b=><window.AB_Unit key={b.id} beast={b} oppTypes={left.map(x=>x.type)}/>)}/>}
+ </section>;
+}
+function NewOpening({onEnter}){const {g}=window.useFA();useEffect(()=>window.DesignOpening.start({lang:g.lang,reducedMotion:g.options.reducedMotion,onDone:onEnter}),[]);return <div/>;}
+window.NewInterface={GROUPS,titleKey,entityArt,entityCardArt,entityName};
+Object.assign(window,{NewGroups,NewFrame,TeamStage,CombatStage,NewOpening,PreviewTools});

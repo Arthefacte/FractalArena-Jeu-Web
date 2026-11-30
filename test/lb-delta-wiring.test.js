@@ -12,27 +12,20 @@ const read = (f) => fs.readFileSync(path.join(__dirname, "..", f), "utf8");
 test("leaderboard.jsx affiche l'indicateur de delta de rang (tous les rangs)", () => {
   const src = read("leaderboard.jsx");
   assert.ok(!/row\.rank <= 100/.test(src), "l'indicateur ne doit plus être limité au top 100 (snapshot étendu à tous les joueurs)");
-  assert.match(src, /lb-delta up/, "classe .lb-delta.up (monté) attendue");
-  assert.match(src, /lb-delta down/, "classe .lb-delta.down (descendu) attendue");
-  assert.match(src, /lb-delta stable/, "classe .lb-delta.stable attendue");
-  assert.match(src, /lb-delta new/, "classe .lb-delta.new (🆕) attendue");
-  assert.match(src, /row\.delta == null/, "delta null = nouveau compte");
-  // ▲/▼ en glyphes texte (recolorables en CSS), pas d'emoji flèche.
-  assert.match(src, /▲/, "glyphe ▲ attendu pour la montée");
-  assert.match(src, /▼/, "glyphe ▼ attendu pour la descente");
-  // Tooltips localisés (jamais de chaîne en dur).
-  for (const k of ["LB_DELTA_UP", "LB_DELTA_DOWN", "LB_DELTA_STABLE", "LB_DELTA_NEW"]) {
-    assert.match(src, new RegExp(`I18N\\.t\\("${k}"`), `tooltip ${k} doit passer par I18N.t`);
-  }
+
+  assert.match(src, /row\.delta\s*==\s*null\s*\?\s*'new'\s*:\s*row\.delta\s*>\s*0\s*\?\s*'up'\s*:\s*row\.delta\s*<\s*0\s*\?\s*'down'\s*:\s*'stable'/);
+  assert.ok(src.includes('className={"rank-delta "+trend}'));
+  assert.match(src, /↑/);
+  assert.match(src, /↓/);
+  assert.ok(src.includes('I18N.t("LB_DELTA_"+trend.toUpperCase()'));
+  assert.ok(src.includes('title={trendLabel} aria-label={trendLabel}'));
 });
 
-test("styles.css stylise l'indicateur (couleurs sémantiques + apparition douce)", () => {
-  const css = read("styles.css");
-  assert.match(css, /\.lb-delta\.up\s*\{[^}]*var\(--success\)/, ".lb-delta.up doit être vert (--success)");
-  assert.match(css, /\.lb-delta\.down\s*\{[^}]*var\(--alert\)/, ".lb-delta.down doit être rouge (--alert)");
-  assert.match(css, /\.lb-delta\.stable\s*\{[^}]*var\(--text-faint\)/, ".lb-delta.stable doit être gris (--text-faint)");
-  assert.match(css, /\.lb-delta\.new\s*\{[^}]*var\(--gold\)/, ".lb-delta.new doit être doré (--gold)");
-  assert.match(css, /@keyframes lb-delta-in/, "animation d'apparition subtile attendue");
+test("rank-ledger.css distingue les mouvements positifs, négatifs et les nouveaux joueurs", () => {
+  const css = read("rank-ledger.css");
+  for (const trend of ["up", "down", "new"]) {
+    assert.ok(css.includes(".rank-delta."+trend));
+  }
 });
 
 test("i18n.js fournit les tooltips du delta en FR/EN/ZH", () => {

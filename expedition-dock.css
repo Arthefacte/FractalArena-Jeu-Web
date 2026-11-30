@@ -1,0 +1,94 @@
+/* Centre de départ : plaques de secteur, équipage et console de mission. */
+.design-client .design-exp-layout {
+  --dock-bronze:#edbb8e; --dock-ice:#a5e6e9; --dock-edge:#56717a;
+  align-items:start; gap:clamp(10px,1.5vw,22px);
+}
+.design-client .design-exp-layout .exq-summary {background:#0c1820;border:1px solid #3f5761;padding:8px 9px;gap:7px;flex-wrap:wrap;color:#e0ebeb}
+.design-client .design-exp-layout .exq-worlds {gap:6px}
+.design-client .design-main[data-forged-room="expeditions"] .design-exp-layout .progress-destinations .exq-world {
+  min-width:0;min-height:70px;padding:8px 8px 8px 12px;gap:5px;text-align:left;
+  background:linear-gradient(110deg,#21323a,#132027);border-color:#3e5660!important;border-radius:3px 9px 3px 3px;
+}
+.design-client .design-main[data-forged-room="expeditions"] .design-exp-layout .progress-destinations .exq-world[aria-pressed=true] {
+  background:linear-gradient(105deg,color-mix(in srgb,var(--sector) 23%,#16232b),#111e25 78%);
+  border-color:color-mix(in srgb,var(--sector) 48%,var(--dock-edge))!important;
+}
+.design-client .design-exp-layout .exq-worldbar {display:block;opacity:.64;width:2px}
+.design-client .design-exp-layout .exq-world[aria-pressed=true] .exq-worldbar {opacity:1;width:3px}
+.design-client .design-exp-layout .exq-worldhead {display:flex;flex-wrap:wrap;gap:4px 7px;align-items:baseline}
+.design-client .design-exp-layout .exq-worldhead b {font:700 15px/1.15 'Chakra Petch',system-ui,sans-serif;overflow-wrap:anywhere}
+.design-client .design-exp-layout .exq-world .exq-dim {color:#bacdd2}
+.design-client .design-exp-layout .progress-destination-hero {
+  min-height:clamp(130px,20vw,210px);padding:16px;margin-bottom:12px;align-items:end;
+  border:1px solid #486673;border-bottom:2px solid var(--sector);border-radius:4px 12px 4px 4px;
+}
+.design-client .design-exp-layout .progress-destination-hero::after {
+  content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(0deg,#081318f2,transparent 83%),linear-gradient(90deg,#0d1b24a8,transparent 78%);
+}
+.design-client .design-exp-layout .progress-destination-hero>.decor-backdrop {opacity:.88}
+.design-client .design-exp-layout .progress-destination-hero>div:not(.decor-backdrop) {z-index:2}
+.design-client .design-exp-layout .progress-destination-hero .exq-sector-title {display:block;margin:3px 0 0;font:700 clamp(26px,4vw,40px)/1.08 'Chakra Petch',system-ui,sans-serif;color:#fbebd9;text-shadow:0 2px 6px #05090c}
+.design-client .design-exp-layout .exq-sector-title {font-size:19px}
+.design-client .design-exp-layout .design-exp-settings {gap:10px}
+.design-client .design-exp-layout .design-exp-settings>.eyebrow,
+.design-client .design-exp-layout .exq-steprow>.eyebrow {margin:0;color:var(--dock-bronze);font-weight:700}
+.design-client .design-exp-layout .design-exp-settings>.eyebrow {margin-top:8px}
+.design-client .design-exp-layout .exq-steprow {min-width:0;gap:8px;align-items:center}
+.design-client .design-exp-layout .exq-crew-meter {white-space:nowrap;padding:3px 8px;border:1px solid var(--dock-edge);background:#0b171e;color:var(--dock-ice);border-radius:4px;font-size:13px}
+.design-client .design-exp-layout .exq-crew-meter[data-ready=true]{border-color:var(--dock-ice);background:#213d43}
+.design-client .design-exp-layout .design-exp-settings .exq-beast {
+  border-color:#48616a!important;border-radius:4px 10px 4px 4px;padding:6px;
+  background:linear-gradient(155deg,color-mix(in srgb,var(--entity-tone) 16%,#162730),#111c24 65%)!important;
+}
+.design-client .design-exp-layout .design-exp-settings .exq-beast[aria-pressed=true] {
+  border-color:var(--dock-bronze)!important;box-shadow:inset 0 -3px var(--dock-bronze)!important;
+  background:linear-gradient(155deg,#4e3c2e,#142730 72%)!important;
+}
+.design-client .design-exp-layout .exq-beastart {width:100%;height:clamp(64px,12vw,138px);overflow:hidden;position:relative}
+.design-client .design-exp-layout .exq-beastart::before {position:absolute;content:"";inset:auto 8% 6% 8%;height:21%;border-radius:50%;background:radial-gradient(ellipse,color-mix(in srgb,var(--entity-tone) 34%,transparent),transparent 71%);pointer-events:none}
+.design-client .design-exp-layout .design-exp-settings .exq-beastart img {position:absolute;inset:0;width:100%;height:100%;object-fit:contain;object-position:center;transform:none;z-index:1;filter:drop-shadow(0 5px 5px #02080bc0)}
+.design-client .design-exp-layout .exq-beastart :is(.exq-lvl,.exq-check) {z-index:2}
+.design-client .design-exp-layout .exq-beastname {font-weight:700;font-size:clamp(12px,1.35vw,17px);overflow-wrap:anywhere}
+.design-client .design-exp-layout .exq-beasttag {font-size:9px}
+.design-client .design-exp-layout .design-exp-settings .exq-durbox {
+  border:1px solid #536b75;border-top-color:#987654;border-radius:5px 11px 5px 5px;
+  padding:10px 12px;background:linear-gradient(150deg,#24333a,#0e1a22)!important;
+}
+.design-client .design-exp-layout .exq-durhead {gap:8px;flex-wrap:wrap}
+.design-client .design-exp-layout .exq-slider {width:100%;min-height:24px;accent-color:var(--dock-bronze)}
+.design-client .design-exp-layout :is(.exq-durticks,.exq-durnote) {color:#adc3ca}
+.design-client .design-exp-layout .design-exp-settings .exq-toggle {
+  min-height:58px;min-width:0;border:1px solid #48616b!important;border-radius:4px 9px 4px 4px;
+  background:linear-gradient(145deg,#25343b,#132029)!important;overflow-wrap:anywhere;
+}
+.design-client .design-exp-layout .design-exp-settings .exq-toggle[aria-pressed=true] {
+  border-color:var(--dock-ice)!important;background:linear-gradient(145deg,#28444b,#12232c)!important;
+  box-shadow:inset 0 -2px var(--dock-ice);
+}
+.design-client .design-exp-layout .design-exp-settings .exq-toggle[data-mode=risquee][aria-pressed=true] {
+  border-color:#f9a7a8!important;background:linear-gradient(145deg,#493239,#24212b)!important;box-shadow:inset 0 -2px #f9a7a8;
+}
+.design-client .design-exp-layout .design-exp-settings .exq-ticket[aria-pressed=true] {border-color:var(--dock-bronze)!important;box-shadow:inset 0 -2px var(--dock-bronze)}
+.design-client .design-exp-layout .design-exp-preparation .progress-exp-return {display:flex;flex-direction:column;align-items:stretch;min-width:0;gap:8px}
+.design-client .design-exp-layout .design-exp-preparation .progress-exp-return>.panel {
+  padding:13px!important;border:1px solid #49616a!important;border-radius:5px 11px 5px 5px;background:linear-gradient(160deg,#20323a,#111c25)!important;
+}
+.design-client .design-exp-layout .progress-exp-return .section-label {margin-bottom:0}
+.design-client .design-exp-layout .progress-exp-return .exq-launch {margin-top:4px;min-height:46px;height:auto}
+.design-client .design-exp-layout .progress-exp-return .exq-lootprev {margin-bottom:0}
+@media(max-width:950px) and (min-width:460px) {
+  .design-client .design-exp-layout .progress-exp-return .exq-lootprev {display:grid;grid-template-columns:1fr 1fr;gap:12px}
+  .design-client .design-exp-layout .progress-exp-return .exq-lootsep {display:none}
+}
+.design-client .design-exp-layout .progress-exp-return .exq-launch:not(:disabled) {background:linear-gradient(#ffd6ab,#d39564)!important}
+.design-client .design-exp-layout .progress-exp-return .exq-launch:disabled {background:#22333a!important;border-color:#425c64!important;color:#afc2c7!important}
+@media(max-width:950px) {
+  .design-client .design-exp-layout .design-exp-preparation {grid-template-columns:minmax(0,1fr);gap:16px}
+  .design-client .design-exp-layout .progress-exp-return {padding:12px 0 0;border-left:0;border-top:1px solid #516872}
+}
+@media(max-width:650px) {
+  .design-client .design-exp-layout {grid-template-columns:minmax(0,1fr)}
+  .design-client .design-exp-layout .progress-destinations .exq-worlds {grid-template-columns:repeat(3,minmax(0,1fr))}
+  .design-client .design-main[data-forged-room="expeditions"] .design-exp-layout .progress-destinations .exq-world {min-height:65px;padding:7px 5px 7px 9px}
+  .design-client .design-exp-layout .exq-worldhead b {font-size:12px}
+}

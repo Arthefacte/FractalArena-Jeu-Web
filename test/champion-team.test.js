@@ -5,7 +5,7 @@ const assert = require("node:assert");
 const fs = require("node:fs");
 const path = require("node:path");
 const SRC = fs.readFileSync(path.join(__dirname, "..", "screens.jsx"), "utf8");
-const TEAM = SRC.slice(SRC.indexOf("function Team("), SRC.indexOf("function RelicSlot"));
+const TEAM = SRC.slice(SRC.indexOf("function Team("), SRC.indexOf("function RelicSlot")) + fs.readFileSync(path.join(__dirname,"..","design-layout.jsx"),"utf8");
 
 test("l ecran Equipe charge la designation et permet de designer", () => {
   assert.match(TEAM, /championGet\(\)/);

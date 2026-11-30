@@ -51,6 +51,14 @@ function Quests() {
   };
   useEffect(() => { load(); }, []);
   useEffect(() => {
+    if (!st.data) return;
+    // Décompte arrondi côté serveur : relire après la vraie relève UTC.
+    const delays = [st.data.reset_in_seconds, st.data.weekly?.week_ends_in].filter(n => Number.isFinite(n) && n >= 0);
+    if (!delays.length) return;
+    const timer = setTimeout(load, (Math.min(...delays) + 2) * 1000);
+    return () => clearTimeout(timer);
+  }, [st.data]);
+  useEffect(() => {
     const id = setInterval(() => {
       setReset((s) => (s > 0 ? s - 1 : 0));
       setResetW((s) => (s > 0 ? s - 1 : 0));
@@ -62,11 +70,13 @@ function Quests() {
     setClaiming(id);
     let r;
     try {
-      r = await actions.claimQuest(id);
+      const period = id.startsWith("rw_") ? st.data?.weekly?.week_key : id.startsWith("r_") ? st.data?.date : undefined;
+      r = await actions.claimQuest(id, period);
+      if (r.reason === "retry") r = await actions.claimQuest(id, period);
     } finally {
       setClaiming(null);
     }
-    if (r.ok) load();
+    if (r.ok || r.reason === "quest_period_changed" || r.reason === "quest_not_active") load();
   };
 
   // --- Parcours de découverte ---
@@ -112,101 +122,7 @@ function Quests() {
 
   const d = st.data;
   return (
-    <div className="container" style={{ maxWidth: 640 }}>
-      {showDisc && (
-        <div style={{ marginBottom: 22 }}>
-          <SectionHead eyebrow="🎓 START" title={I18N.t("DISC_TITLE")} />
-          <div className="muted" style={{ fontSize: 12, margin: "0 0 10px" }}>{I18N.t("DISC_SUB")}</div>
-          <div className="q-list">
-            {disc.steps.map((s) => {
-              const pct = s.target > 0 ? Math.min(100, Math.round((s.progress / s.target) * 100)) : 0;
-              return (
-                <div key={s.id} className={cx("q-row", (s.claimed || s.skipped) && "done")}>
-                  <div className="q-info">
-                    <span className="q-name">{I18N.t(D_LABEL[s.id])}</span>
-                    <span className="q-reward">+<TokenIcon s={12} /> {s.reward} 🔒</span>
-                  </div>
-                  <div className="q-bar"><div className="q-fill" style={{ width: pct + "%" }} /></div>
-                  <div className="q-foot">
-                    <span className="q-prog">{s.progress}/{s.target}</span>
-                    {s.claimed
-                      ? <span className="q-claimed">{I18N.t("DISC_CLAIMED")}</span>
-                      : s.skipped
-                        ? <span className="q-claimed">{I18N.t("DISC_SKIPPED")}</span>
-                        : <button className="q-claim" data-guide={"quest-claim-" + s.id} disabled={!s.done || claimingDisc === s.id} onClick={() => onClaimDisc(s.id)}>{I18N.t("DISC_CLAIM")}</button>}
-                  </div>
-                </div>
-              );
-            })}
-          </div>
-          {etapeCrypto && (
-            <button className="btn btn-gold block" style={{ marginTop: 12 }} onClick={() => setFinish(true)}>
-              {I18N.t("DISC_FINISH_OPEN")}
-            </button>
-          )}
-        </div>
-      )}
-      {finish && <DiscoveryFinish disc={disc} reload={loadDisc} onClose={() => setFinish(false)} />}
-      <SectionHead eyebrow="🎯 DAILY" title={I18N.t("Q_TITLE")} />
-      {st.loading && <div className="muted" style={{ textAlign: "center", padding: 24 }}>{I18N.t("Q_LOADING")}</div>}
-      {st.error && <div className="muted" style={{ textAlign: "center", padding: 24, color: "var(--alert)" }}>{I18N.t("Q_ERROR")}</div>}
-      {!st.loading && !st.error && d && (
-        <>
-          <div className="q-head">
-            <span className="q-streak">🔥 {I18N.t("Q_STREAK", d.streak)}</span>
-            <span className="q-reset">{I18N.t("Q_RESET_IN", fmtCountdown(reset))}</span>
-          </div>
-          <div className="q-list">
-            {d.quests.map((q) => {
-              const pct = q.target > 0 ? Math.min(100, Math.round((q.progress / q.target) * 100)) : 0;
-              return (
-                <div key={q.id} className={cx("q-row", q.claimed && "done")}>
-                  <div className="q-info">
-                    <span className="q-name">{I18N.t(Q_LABEL[q.id], q.target)}</span>
-                    <span className="q-reward">+<TokenIcon s={12} /> {q.reward} 🔒</span>
-                  </div>
-                  <div className="q-bar"><div className="q-fill" style={{ width: pct + "%" }} /></div>
-                  <div className="q-foot">
-                    <span className="q-prog">{q.progress}/{q.target}</span>
-                    {q.claimed
-                      ? <span className="q-claimed">{I18N.t("Q_CLAIMED")}</span>
-                      : <button className="q-claim" disabled={!q.done || claiming === q.id} onClick={() => onClaim(q.id)}>{I18N.t("Q_CLAIM")}</button>}
-                  </div>
-                </div>
-              );
-            })}
-          </div>
-          {d.weekly && (
-            <>
-              <div className="q-head" style={{ marginTop: 18 }}>
-                <span className="q-streak">📅 {I18N.t("QW_TITLE")}</span>
-                <span className="q-reset">{I18N.t("QW_RESET_IN", fmtCountdownWeek(resetW))}</span>
-              </div>
-              <div className="q-list">
-                {d.weekly.quests.map((q) => {
-                  const pct = q.target > 0 ? Math.min(100, Math.round((q.progress / q.target) * 100)) : 0;
-                  return (
-                    <div key={q.id} className={cx("q-row", q.claimed && "done")}>
-                      <div className="q-info">
-                        <span className="q-name">{I18N.t(QW_LABEL[q.id], q.target)}</span>
-                        <span className="q-reward">+<TokenIcon s={12} /> {q.reward} 🔒</span>
-                      </div>
-                      <div className="q-bar"><div className="q-fill" style={{ width: pct + "%" }} /></div>
-                      <div className="q-foot">
-                        <span className="q-prog">{q.progress}/{q.target}</span>
-                        {q.claimed
-                          ? <span className="q-claimed">{I18N.t("Q_CLAIMED")}</span>
-                          : <button className="q-claim" disabled={!q.done || claiming === q.id} onClick={() => onClaim(q.id)}>{I18N.t("Q_CLAIM")}</button>}
-                      </div>
-                    </div>
-                  );
-                })}
-              </div>
-            </>
-          )}
-        </>
-      )}
-    </div>
+    <window.DesignQuests {...{st,disc,showDisc,etapeCrypto,finish,setFinish,loadDisc,claiming,claimingDisc,onClaim,onClaimDisc,reset,resetW}} retry={load}/>
   );
 }
 

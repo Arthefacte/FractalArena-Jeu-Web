@@ -51,8 +51,8 @@ function QuizPrestige() {
   ];
 
   return (
-    <div className="panel oct" style={{ border: "1px solid var(--line)", padding: 20, marginTop: 16 }}>
-      <div className="eyebrow" style={{ color: "var(--elec)", marginBottom: 12 }}>{I18N.t("QUIZ_PRESTIGE")}</div>
+    <div className="profile-insignia profile-quiz-insignia">
+      <ProfileInsigniaHead kind="title" heading={I18N.t("QUIZ_PRESTIGE")} />
 
       <div className="flex between center" style={{ marginBottom: 4 }}>
         <span className="mono" style={{ fontSize: 12, color: "var(--text-dim)" }}>{I18N.t("QUIZ_TITLE_KNOWLEDGE")}</span>
@@ -132,359 +132,364 @@ function Team() {
     else actions.toggleSelect(b.id);
   }
 
-  return (
-    <div className="container">
-      <div className="flex between center wrap" style={{ marginBottom: 22, gap: 12 }}>
-        <div>
-          <div className="eyebrow">{I18N.t("TEAM_COUNT", g.roster.length)}</div>
-          <div className="h1" style={{ marginBottom: 0 }}>{I18N.t("TEAM_TITLE")}</div>
-          <div className="muted mono" style={{ fontSize: 13, marginTop: 4 }}>{I18N.t("TEAM_HINT")}</div>
-          {/* Le badge Liquidity Guardian suit le pseudo partout — ici le bandeau
-              d'équipe est le premier écran vu après connexion. */}
-          {(g.playerName || g.ordinalName) && (
-            <div className="mono" style={{ fontSize: 13, marginTop: 6, color: "var(--elec)" }}>
-              <LpBadge tier={g.lpTier} fa={g.lpFa} size={18} />{g.lpTier ? " " : ""}{g.playerName || g.ordinalName}
-            </div>
-          )}
-        </div>
-        <div className="flex gap12 center">
-          <span className="pill" style={{ color: selCount === 3 ? "var(--success)" : "var(--text-dim)", fontSize: 13 }}>{I18N.t("TEAM_SELECTED", selCount)}</span>
-          <button className="btn btn-elec lg" data-guide="team-enter" disabled={selCount !== 3} onClick={() => actions.setView("fosse")}>{I18N.t("TEAM_ENTER")} →</button>
-        </div>
-      </div>
-      {/* Slot Capitaine (Totem) — affichage seul, clic → écran Lien */}
-      {(() => {
-        const TU = window.FA_TOTEM_UI;
-        const t = g.totem;
-        return (
-          <div className="totem-slot" onClick={() => actions.setView("lien")}
-               style={{ cursor: "pointer", display: "flex", gap: 12, alignItems: "center",
-                        border: "1px solid var(--gold, #F7931A)", borderRadius: 12, padding: 10, marginBottom: 12 }}>
-            <img alt="Totem"
-                 src={t ? TU.totemArt(t) : "assets/HASHBYTE.webp"}
-                 onError={(e) => { e.currentTarget.onerror = null; e.currentTarget.src = t ? TU.totemArtFallback(t.type) : "assets/HASHBYTE.webp"; }}
-                 style={{ width: 56, height: 56, borderRadius: 8, filter: t && t.tier > 0 ? "none" : "grayscale(1) opacity(0.5)" }} />
-            <div>
-              <div style={{ fontWeight: 700 }}>
-                {I18N.t("LINK_CAPTAIN")} · {t ? t.type : "—"} · {t ? TU.tierName(t.tier) : TU.tierName(0)}
-              </div>
-              <div style={{ fontSize: 12, opacity: 0.8 }}>
-                {t ? TU.auraSummary(t.aura) : I18N.t("LINK_DORMANT_HINT")}
-              </div>
-            </div>
-            <div style={{ marginLeft: "auto", opacity: 0.6 }}>›</div>
-          </div>
-        );
-      })()}
-      <div className="grid-cards" data-guide="team-grid">
-        {sorted.map((b) => {
-          const busy = busyIds.has(b.id);
-          const isChamp = g.championBeastId === b.id;
-          return (
-            <div key={b.id} style={{ display: "flex", flexDirection: "column", ...(busy ? { opacity: 0.55, filter: "saturate(0.4)" } : {}) }}>
-              <CreatureCard beast={b} selectable={!busy} selected={g.selected.includes(b.id)} onClick={() => toggle(b)} showXp
-                badge={busy ? (
-                  <div style={{ position: "absolute", bottom: 8, left: 8, right: 8, textAlign: "center", background: "rgba(6,9,18,0.85)", border: "1px solid var(--elec)", color: "var(--elec)", fontSize: 11, padding: "3px 6px", borderRadius: 6 }} className="mono">
-                    ⏳ {I18N.t("TEAM_BUSY_EXP")}
-                  </div>
-                ) : isChamp ? (
-                  <div style={{ position: "absolute", top: 8, left: 8, fontSize: 16, color: "var(--gold, #F7931A)", textShadow: "0 0 8px rgba(247,147,26,0.8)" }}>★</div>
-                ) : null} />
-              <RelicSlot beast={b} />
-              <CoreSlot beast={b} />
-              <TalentSlot beast={b} />
-              <div className="relic-slot mono"
-                style={{ cursor: isChamp ? "default" : "pointer", color: isChamp ? "var(--gold, #F7931A)" : "var(--text-dim)" }}
-                onClick={() => designate(b)}>
-                {isChamp ? "★ " + I18N.t("CHAMP_IS") : "☆ " + I18N.t("CHAMP_DESIGNATE")}
-              </div>
-            </div>
-          );
-        })}
-      </div>
+  return <window.DesignTeam sorted={sorted} busyIds={busyIds} designate={designate}>
       {/* Historique des locations du champion — sur l'écran où on le désigne
           (il était introuvable dans Perso, caché sous l'onglet Titre). */}
-      <div className="panel oct" style={{ border: "1px solid var(--line)", padding: 20, marginTop: 20, maxWidth: 560 }}>
-        <div className="flex between center wrap" style={{ gap: 8 }}>
-          <span className="h2">⚔️ {I18N.t("CHAMP_USES_TITLE")}</span>
-          {g.championUses.totals && g.championUses.totals.uses > 0 && (
-            <span className="pill mono" style={{ color: "var(--gold)" }}>
-              {I18N.t("CHAMP_TOTAL_LINE", g.championUses.totals.uses, g.championUses.totals.commission)}
-            </span>
-          )}
-        </div>
+      <section className="team-champion-card" aria-labelledby="team-champion-title">
+        <header className="team-champion-header">
+          <span className="team-extra-icon team-champion-art" aria-hidden="true"><img src="assets/team-loadout/journal-champion.webp" width="44" height="44" alt="" decoding="async" /></span>
+          <div className="team-extra-copy">
+            <small>{I18N.t("CHAMP_IS")}</small><h2 id="team-champion-title">{I18N.t("TEAM_CHAMPION_JOURNAL")}</h2>
+          </div>
+        </header>
+        {g.championUses?.totals?.uses > 0 && <div className="team-champion-total"><FaText text={I18N.t("CHAMP_TOTAL_LINE", g.championUses.totals.uses, g.championUses.totals.commission)} /></div>}
         {(() => {
-          // Chiffres exhaustifs du serveur (days), noms depuis les 20 dernières lignes.
-          const agg = window.FA_CHAMPION_UI.mergeDays(g.championUses.days, g.championUses.uses);
-          if (!agg.length) return <div className="muted mono" style={{ fontSize: 11, marginTop: 8 }}>{I18N.t("CHAMP_USES_EMPTY")}</div>;
-          return agg.map((a) => (
-            <div key={a.day} style={{ marginTop: 10, borderBottom: "1px solid var(--line)", paddingBottom: 8 }}>
-              <div className="mono" style={{ fontSize: 11, color: "var(--text-dim)" }}>{a.day}</div>
-              <div style={{ fontSize: 13 }}><FaText text={I18N.t("CHAMP_USES_LINE", a.fights, a.commission, a.points)} /></div>
-              {a.names.length > 0 && (
-                <div className="muted mono" style={{ fontSize: 11, marginTop: 2 }}>{I18N.t("CHAMP_USES_BY", a.names.join(", "))}</div>
-              )}
-            </div>
-          ));
+          const agg = window.FA_CHAMPION_UI.mergeDays(g.championUses?.days, g.championUses?.uses);
+          if (!agg.length) return <p className="team-champion-empty">{I18N.t("CHAMP_USES_EMPTY")}</p>;
+          return <ul className="team-champion-days">{agg.map((a) => (
+            <li key={a.day}>
+              <time dateTime={a.day}>{a.day}</time>
+              <span><FaText text={I18N.t("CHAMP_USES_LINE", a.fights, a.commission, a.points)} /></span>
+              {a.names.length > 0 && <small>{I18N.t("CHAMP_USES_BY", a.names.join(", "))}</small>}
+            </li>
+          ))}</ul>;
         })()}
-      </div>
-    </div>
-  );
+      </section>
+  </window.DesignTeam>;
 }
 
-function RelicSlot({ beast }) {
-  const { g, actions, toast } = useFA();
-  const [open, setOpen] = useState(false);
-  const [busy, setBusy] = useState(false);
-  const [detail, setDetail] = useState(null);
-  const RV = window.RelicViewer;
-  // L'écran d'équipe montre des vignettes de reliques : on amorce les modèles ici
-  // plutôt qu'au boot, et seulement quand le navigateur est libre.
-  useEffect(() => {
-    const M = window.FA_RELIC_MODELS;
-    if (M && M.preloadWhenIdle) M.preloadWhenIdle();
-  }, []);
-  const equipped = beast.relic_id ? (g.equipment || []).find((e) => e.id === beast.relic_id) : null;
-  const eff = equipped ? D.relicEffect(equipped.type, equipped.rarity) : null;
-  // reliques équipables = non portées, ou déjà sur CETTE bête. Le tableau
-  // `equipment` mêle reliques et cores : on ne garde que les reliques.
-  const available = (g.equipment || []).filter(D.isRelicItem).filter((inst) => {
-    const holder = g.roster.find((b) => b.relic_id === inst.id);
-    return !holder || holder.id === beast.id;
-  });
-  async function doEquip(relicId) {
-    if (busy) return; setBusy(true);
-    const r = await actions.relicEquip(beast.id, relicId);
-    setBusy(false); setOpen(false);
-    if (!r || !r.ok) toast(I18N.localizeServerError(r && r.reason), "bad");
+function EquipmentSlot({ beast, family }) {
+  const { g, actions } = useFA();
+  const [open, setOpen] = useState(false), [busy, setBusy] = useState(false);
+  const [detail, setDetail] = useState(null), [error, setError] = useState("");
+  const dialog = React.useRef(null), trigger = React.useRef(null), titleId = React.useId();
+  const isCore = family === "core", prefix = isCore ? "CORE" : "RELIC";
+  const slot = family + "_id";
+  const SymbolIcon = isCore ? CoreIcon : RelicIcon;
+  const Viewer = isCore ? window.CoreViewer : window.RelicViewer;
+  const typeOf = (item) => isCore ? item.core_id : item.type;
+  const label = (item) => I18N.t(prefix + "_" + typeOf(item).toUpperCase());
+  const effect = (item) => isCore
+    ? window.FA_CORE_UI.coreDesc(item, I18N.t)
+    : D.relicStatDelta(D.relicEffect(item.type, item.rarity));
+  const available = (g.equipment || []).filter(isCore ? D.isCoreItem : D.isRelicItem).filter(item =>
+    !g.roster.some(other => other.id !== beast.id && other[slot] === item.id)).sort((a, b) => Number(b.id === beast[slot]) - Number(a.id === beast[slot]));
+  const equipped = available.find(item => item.id === beast[slot]);
+  const brand = I18N.t(isCore ? "TEAM_LOADOUT_CORE" : "TEAM_LOADOUT_RELIC");
+  const groupArt = isCore ? "assets/team-loadout/cores.webp?v=556" : "assets/team-loadout/reliques.webp?v=559";
+  const color = (item) => D.RARITY_COLORS[item.rarity || "Common"] || "#a7b5c0";
+
+  React.useEffect(() => {
+    if (!open || !dialog.current) return;
+    const el = dialog.current;
+    el.showModal();
+    el.querySelector(".loadout-close").focus();
+    return () => { if (el.open) el.close(); trigger.current?.focus({ preventScroll: true }); };
+  }, [open]);
+
+  const close = () => { if (!busy) { setOpen(false); setDetail(null); setError(""); } };
+  async function change(id) {
+    if (busy) return;
+    setBusy(true); setError("");
+    let res;
+    try { res = await (isCore ? actions.coreEquip : actions.relicEquip)(beast.id, id); }
+    catch (_) { res = null; }
+    finally { setBusy(false); }
+    if (!res?.ok) { setError(I18N.localizeServerError(res?.reason || "Erreur réseau")); return; }
+    setOpen(false); setDetail(null);
   }
-  return (
-    <>
-      <div className="relic-slot mono" onClick={() => setOpen(true)}
-        style={{ cursor: "pointer", fontSize: 11, marginTop: 6, padding: "4px 8px",
-                 border: "1px solid var(--line)", borderRadius: 8, display: "flex", gap: 6, alignItems: "center" }}>
-        {equipped
-          ? (<><RelicIcon type={equipped.type} rarity={equipped.rarity} size={18} /><span style={{ color: D.RARITY_COLORS[equipped.rarity] }}>{I18N.t("RELIC_" + equipped.type.toUpperCase())}</span>
-              <span style={{ color: "var(--text-dim)" }}>{D.relicStatDelta(eff)}</span></>)
-          : (<span style={{ color: "var(--text-faint)" }}>◇ {I18N.t("RELIC_NONE")}</span>)}
-      </div>
-      {open && (
-        <Modal onClose={() => setOpen(false)}>
-          <div className="h2" style={{ fontSize: 14, marginBottom: 10 }}>{I18N.t("RELIC_EQUIP")} — {D.displayName(beast)}</div>
-          <div style={{ display: "flex", flexDirection: "column", gap: 6, maxHeight: "50vh", overflow: "auto" }}>
-            {available.length === 0 && <div className="mono muted" style={{ fontSize: 12 }}>{I18N.t("RELIC_INVENTORY")}: —</div>}
-            {available.map((inst) => {
-              const on = beast.relic_id === inst.id;
-              const e = D.relicEffect(inst.type, inst.rarity);
-              return (
-                <div key={inst.id} style={{ display: "flex", gap: 6 }}>
-                  <button className={cx("btn sm eq-row", "r-" + String(inst.rarity || "Common").toLowerCase(), on && "on")} disabled={busy}
-                    onClick={() => doEquip(on ? null : inst.id)} style={{ justifyContent: "flex-start", gap: 8, textAlign: "left", flex: 1, minWidth: 0 }}>
-                    <RelicIcon type={inst.type} rarity={inst.rarity} size={18} /> {I18N.t("RELIC_" + inst.type.toUpperCase())} · {rarityLabel(inst.rarity)} · {D.relicStatDelta(e)} {on ? "✓" : ""}
-                  </button>
-                  <button className="btn sm" style={{ flex: "none" }} title={D.relicStatDelta(e)}
-                    onClick={() => setDetail(inst)}>ⓘ</button>
+
+  return <>
+    <button type="button" ref={trigger} className="relic-slot loadout-slot" data-family={family}
+      aria-haspopup="dialog" aria-expanded={open} onClick={() => setOpen(true)}>
+      <span className="loadout-slot-mark" aria-hidden="true">{equipped
+        ? <SymbolIcon type={typeOf(equipped)} rarity={equipped.rarity} size={30} />
+        : <img className="loadout-group-art" src={groupArt} width="48" height="48" alt="" />}</span>
+      <span className="loadout-slot-copy"><small>{brand}</small><strong>{equipped ? label(equipped) : I18N.t(prefix + "_NONE")}</strong></span>
+      <span className="loadout-arrow" aria-hidden="true">›</span>
+    </button>
+    {open && ReactDOM.createPortal(
+      <dialog ref={dialog} className="loadout-picker" data-family={family} aria-labelledby={titleId}
+        onCancel={e => { e.preventDefault(); close(); }}
+        onKeyDown={e => { if (e.key === "Escape") { e.preventDefault(); e.stopPropagation(); close(); } }}>
+        <header className="loadout-head">
+          <span className="loadout-sigil" aria-hidden="true">{<img className="loadout-group-art" src={groupArt} width="48" height="48" alt="" />}</span>
+          <div><span className="loadout-overline">{D.displayName(beast)}</span><h2 id={titleId}>{I18N.t(isCore ? "CORE_EQUIP" : "TEAM_LOADOUT_SELECT_RELIC")}</h2></div>
+          <button type="button" className="loadout-close" aria-label={I18N.t("CLOSE")} disabled={busy} onClick={close}>×</button>
+        </header>
+        <section className="loadout-body" aria-label={I18N.t("RELIC_INVENTORY")} aria-busy={busy}>
+          {!available.length && <p className="loadout-empty">{I18N.t(isCore ? "TEAM_LOADOUT_EMPTY_CORE" : "TEAM_LOADOUT_EMPTY_RELIC")}</p>}
+          {available.map(item => {
+            const on = equipped?.id === item.id, expanded = detail === item.id;
+            return <div className="loadout-item" key={item.id} data-equipped={on} style={{ "--item-accent": color(item) }}>
+              <div className="loadout-item-row">
+                <span className="loadout-item-art" aria-hidden="true"><SymbolIcon type={typeOf(item)} rarity={item.rarity} size={47} /></span>
+                <div className="loadout-item-copy"><strong>{label(item)}</strong><small>{rarityLabel(item.rarity || "Common")}</small><p>{effect(item)}</p></div>
+                <div className="loadout-item-actions">
+                  {on ? <span className="loadout-active">{I18N.t("TEAM_LOADOUT_EQUIPPED")}</span> :
+                    <button className="loadout-equip" type="button" disabled={busy} aria-label={I18N.t("RELIC_EQUIP") + " : " + label(item)} onClick={() => change(item.id)}>{I18N.t("RELIC_EQUIP")}</button>}
+                  <button className="loadout-inspect" type="button" title={I18N.t("TEAM_LOADOUT_PREVIEW")} aria-label={I18N.t("TEAM_LOADOUT_PREVIEW") + " : " + label(item)} aria-expanded={expanded} onClick={() => setDetail(expanded ? null : item.id)}>3D</button>
                 </div>
-              );
-            })}
-          </div>
-          <button className="btn sm block" style={{ marginTop: 10 }} disabled={busy || !beast.relic_id}
-            onClick={() => doEquip(null)}>{I18N.t("RELIC_UNEQUIP")}</button>
-        </Modal>
-      )}
-      {detail && (
-        <Modal onClose={() => setDetail(null)} accent={D.RARITY_COLORS[detail.rarity]}>
-          <div style={{ textAlign: "center", padding: 8 }}>
-            {RV ? <RV type={detail.type} rarity={detail.rarity} size={220} />
-                : <RelicIcon type={detail.type} rarity={detail.rarity} size={48} />}
-            <div style={{ fontWeight: 700, fontSize: 16, marginTop: 10 }}>{I18N.t("RELIC_" + detail.type.toUpperCase())}</div>
-            <div style={{ color: D.RARITY_COLORS[detail.rarity], fontWeight: 600, marginTop: 4 }}>{rarityLabel(detail.rarity)}</div>
-            <div className="mono muted" style={{ fontSize: 13, marginTop: 8 }}>{D.relicStatDelta(D.relicEffect(detail.type, detail.rarity))}</div>
-          </div>
-        </Modal>
-      )}
-    </>
-  );
+              </div>
+              {expanded && Viewer && <div className="loadout-preview"><Viewer type={typeOf(item)} rarity={item.rarity || "Common"} size={180} /></div>}
+            </div>;
+          })}
+        </section>
+        <footer className="loadout-foot">
+          {error && <p role="alert">{error}</p>}
+          {equipped && <button type="button" className="loadout-remove" disabled={busy} onClick={() => change(null)}>{I18N.t(prefix + "_UNEQUIP")}</button>}
+          <button type="button" className="loadout-return" disabled={busy} onClick={close}>{I18N.t("CLOSE")}</button>
+        </footer>
+      </dialog>, document.body)}
+  </>;
 }
 
-/* --- Slot core sous la carte : effet déclenché en combat, un par bête ---
-   Même présentation que RelicSlot. Un core d'inventaire porte `core_id` (le
-   type, ex. fury_core) ; la bête porte `core_id` = id de l'INSTANCE équipée. */
-function CoreSlot({ beast }) {
-  const { g, actions, toast } = useFA();
-  const [open, setOpen] = useState(false);
-  const [busy, setBusy] = useState(false);
-  const [detail, setDetail] = useState(null);
-  const CV = window.CoreViewer;
-  // Même amorçage paresseux que RelicSlot : les vignettes/viewers de cores
-  // chargent leurs modèles quand le navigateur est libre.
-  useEffect(() => {
-    const M = window.FA_CORE_MODELS;
-    if (M && M.preloadWhenIdle) M.preloadWhenIdle();
-  }, []);
-  const equipped = beast.core_id ? (g.equipment || []).find((e) => e.id === beast.core_id) : null;
-  // cores équipables = non portés, ou déjà sur CETTE bête
-  const available = (g.equipment || []).filter(D.isCoreItem).filter((inst) => {
-    const holder = g.roster.find((b) => b.core_id === inst.id);
-    return !holder || holder.id === beast.id;
-  });
-  async function doEquip(coreId) {
-    if (busy) return; setBusy(true);
-    const r = await actions.coreEquip(beast.id, coreId);
-    setBusy(false); setOpen(false);
-    if (!r || !r.ok) toast(I18N.localizeServerError(r && r.reason), "bad");
-  }
-  const coreLabel = (inst) => I18N.t("CORE_" + inst.core_id.toUpperCase());
-  // Le texte suit LA RARETÉ de l'instance (core-ui.js) : le chiffre du catalogue
-  // affiché tel quel faisait passer une Rare pour une Commune.
-  const coreDesc = (inst) => window.FA_CORE_UI.coreDesc(inst, I18N.t);
-  return (
-    <>
-      <div className="relic-slot mono" onClick={() => setOpen(true)}
-        style={{ cursor: "pointer", fontSize: 11, marginTop: 6, padding: "4px 8px",
-                 border: "1px solid var(--line)", borderRadius: 8, display: "flex", gap: 6, alignItems: "center" }}>
-        {equipped
-          ? (<><CoreIcon type={equipped.core_id} rarity={equipped.rarity || "Common"} size={16} /><span style={{ color: D.RARITY_COLORS[equipped.rarity] || "var(--text)" }}>{coreLabel(equipped)}</span></>)
-          : (<span style={{ color: "var(--text-faint)" }}>⬡ {I18N.t("CORE_NONE")}</span>)}
-      </div>
-      {open && (
-        <Modal onClose={() => setOpen(false)}>
-          <div className="h2" style={{ fontSize: 14, marginBottom: 10 }}>{I18N.t("CORE_EQUIP")} — {D.displayName(beast)}</div>
-          <div style={{ display: "flex", flexDirection: "column", gap: 6, maxHeight: "50vh", overflow: "auto" }}>
-            {available.length === 0 && <div className="mono muted" style={{ fontSize: 12 }}>{I18N.t("RELIC_INVENTORY")}: —</div>}
-            {available.map((inst) => {
-              const on = beast.core_id === inst.id;
-              return (
-                <div key={inst.id} style={{ display: "flex", gap: 6 }}>
-                  <button className={cx("btn sm eq-row", "r-" + String(inst.rarity || "Common").toLowerCase(), on && "on")} disabled={busy}
-                    onClick={() => doEquip(on ? null : inst.id)} style={{ justifyContent: "flex-start", gap: 8, textAlign: "left", flex: 1, minWidth: 0 }}>
-                    <CoreIcon type={inst.core_id} rarity={inst.rarity || "Common"} size={16} /> {coreLabel(inst)} · <span style={{ color: D.RARITY_COLORS[inst.rarity] || "var(--text)", fontWeight: 600 }}>{rarityLabel(inst.rarity || "Common")}</span> {on ? "✓" : ""}
-                  </button>
-                  <button className="btn sm" style={{ flex: "none" }} title={coreDesc(inst)}
-                    onClick={() => setDetail(inst)}>ⓘ</button>
-                </div>
-              );
-            })}
-          </div>
-          <button className="btn sm block" style={{ marginTop: 10 }} disabled={busy || !beast.core_id}
-            onClick={() => doEquip(null)}>{I18N.t("CORE_UNEQUIP")}</button>
-        </Modal>
-      )}
-      {detail && (
-        <Modal onClose={() => setDetail(null)} accent={D.RARITY_COLORS[detail.rarity]}>
-          <div style={{ textAlign: "center", padding: 8 }}>
-            {CV ? <CV type={detail.core_id} rarity={detail.rarity || "Common"} size={220} />
-                : <CoreIcon type={detail.core_id} rarity={detail.rarity || "Common"} size={48} />}
-            <div style={{ fontWeight: 700, fontSize: 16, marginTop: 10 }}>{coreLabel(detail)}</div>
-            <div style={{ color: D.RARITY_COLORS[detail.rarity] || "var(--text)", fontWeight: 600, marginTop: 4 }}>{rarityLabel(detail.rarity || "Common")}</div>
-            <div className="mono muted" style={{ fontSize: 13, marginTop: 8 }}>{coreDesc(detail)}</div>
-          </div>
-        </Modal>
-      )}
-    </>
-  );
-}
+function RelicSlot(props) { return <EquipmentSlot {...props} family="relic" />; }
+function CoreSlot(props) { return <EquipmentSlot {...props} family="core" />; }
 
 /* --- Bande talents sous la carte : 3 paliers L25/50/75, 1 choix parmi 2 --- */
 function TalentSlot({ beast }) {
-  const { actions, toast } = useFA();
+  const { g, actions, toast } = useFA();
   const [open, setOpen] = useState(false);
   const [busy, setBusy] = useState(false);
+  const [error, setError] = useState("");
+  const dialog = React.useRef(null), trigger = React.useRef(null), titleId = React.useId();
   const TAL = window.FA_TALENTS, TUI = window.FA_TALENTS_UI;
-  const slots = TUI.slotState(beast);
+  const progressive = TUI.progressive(g?.rarityXpV2);
+  const slots = TUI.slotState(beast, progressive);
   const nUnlocked = slots.filter((sl) => sl.unlocked).length;
   const nChosen = slots.filter((sl) => sl.unlocked && sl.chosen).length;
+  const activeCount = I18N.t("TAL_ACTIVE_COUNT", nChosen, slots.length);
+
+  React.useEffect(() => {
+    if (!open || !dialog.current) return;
+    const el = dialog.current;
+    el.showModal();
+    el.querySelector(".loadout-close").focus();
+    return () => { if (el.open) el.close(); trigger.current?.focus({ preventScroll: true }); };
+  }, [open]);
+
+  const close = () => { if (!busy) { setOpen(false); setError(""); } };
 
   const pick = async (tierKey, talentId) => {
     if (busy) return;
     setBusy(true);
-    const r = await actions.chooseTalent(beast.id, Number(tierKey), talentId);
-    setBusy(false);
-    if (!r.ok) { toast(I18N.localizeServerError(r.reason), "bad"); return; }
+    setError("");
+    let r;
+    try { r = await actions.chooseTalent(beast.id, Number(tierKey), talentId); }
+    catch (_) { r = null; }
+    finally { setBusy(false); }
+    if (!r?.ok) { setError(I18N.localizeServerError(r?.reason || "Erreur réseau")); return; }
     toast(I18N.t("TAL_TITLE") + " ✓", "good");
   };
 
   return (
     <>
-      <div className="relic-slot mono" onClick={() => setOpen(true)} title={I18N.t("TAL_TITLE")}
-        style={{ cursor: "pointer", fontSize: 11, marginTop: 6, padding: "4px 8px",
-                 border: "1px solid var(--line)", borderRadius: 8, display: "flex", gap: 6, alignItems: "center" }}>
-        {nUnlocked === 0
-          ? <span className="muted">✦ {I18N.t("TAL_NONE_UNLOCKED")}</span>
-          : <span>✦ {I18N.t("TAL_TITLE")} {nChosen}/{nUnlocked}</span>}
-      </div>
-      {open && (
-        <Modal onClose={() => setOpen(false)} accent={D.RARITY_COLORS[beast.rarity]} wide>
-          <h3>{I18N.t("TAL_TITLE")} — {D.displayName(beast)}</h3>
-          {slots.map(({ key, unlocked, chosen }) => {
+      <button type="button" ref={trigger} className="loadout-slot talent-entry" data-family="talent"
+        aria-haspopup="dialog" aria-expanded={open} onClick={() => setOpen(true)}>
+        <span className="loadout-slot-mark" aria-hidden="true"><img className="loadout-group-art talent-entry-art" src="assets/team-loadout/talents.webp" width="48" height="48" alt="" decoding="async" /></span>
+        <span className="loadout-slot-copy"><small>{I18N.t("TAL_TITLE")}</small><strong>{nUnlocked ? activeCount :
+          progressive ? I18N.t("TAL_TIER_REQUIREMENT", rarityLabel(TUI.minRarity["25"]), 25) : I18N.t("TAL_NONE_UNLOCKED")}</strong></span>
+        <span className="loadout-arrow" aria-hidden="true">›</span>
+      </button>
+      {open && ReactDOM.createPortal(
+        <dialog ref={dialog} className="loadout-picker talent-vault" aria-labelledby={titleId}
+          onCancel={e => { e.preventDefault(); close(); }}
+          onKeyDown={e => { if (e.key === "Escape") { e.preventDefault(); e.stopPropagation(); close(); } }}>
+          <header className="loadout-head">
+            <span className="loadout-sigil" aria-hidden="true"><img className="loadout-group-art talent-entry-art" src="assets/team-loadout/talents.webp" width="48" height="48" alt="" decoding="async" /></span>
+            <div><span className="loadout-overline">{D.displayName(beast)}</span><h2 id={titleId}>{I18N.t("TAL_TITLE")}</h2></div>
+            <button type="button" className="loadout-close" aria-label={I18N.t("CLOSE")} disabled={busy} onClick={close}>×</button>
+          </header>
+          <div className="talent-overview">
+            <span>{I18N.t("TAL_TIER_REQUIREMENT", rarityLabel(beast.rarity), beast.level)}</span>
+            <strong aria-live="polite">{activeCount}</strong>
+          </div>
+          <div className="loadout-body talent-stages" aria-busy={busy}>
+          {slots.map(({ key, unlocked, chosen }, index) => {
             const { cost, freeRespec } = TUI.chooseCost(beast, key);
+            const rarity = progressive ? TUI.minRarity[key] : null;
             return (
-              <div key={key} className="panel" style={{ marginBottom: 8, opacity: unlocked ? 1 : 0.55 }}>
-                <div className="flex between center">
-                  <b>{I18N.t("TAL_TIER", key)}</b>
-                  {!unlocked && <span className="muted">{I18N.t("TAL_TIER_LOCKED", key)}</span>}
-                  {unlocked && !chosen && <span className="muted">{I18N.t("TAL_PICK_FREE")}</span>}
-                  {unlocked && chosen && (freeRespec
-                    ? <span className="muted">{I18N.t("TAL_RESPEC_FREE")}</span>
-                    : <span className="muted"><FaText text={I18N.t("TAL_RESPEC_COST", cost)} s={12} /></span>)}
-                </div>
+              <section key={key} className="talent-stage" data-state={chosen ? "active" : unlocked ? "ready" : "locked"}
+                style={{ "--talent-tier": D.RARITY_COLORS[rarity] || "#c1d6db" }}>
+                <header className="talent-stage-head">
+                  <span className="talent-seal" aria-hidden="true"><TalentMark locked={!unlocked} /></span>
+                  <div>
+                    <h3>{I18N.t("TAL_STAGE", index + 1)}</h3>
+                    <div className="talent-conditions">
+                      {rarity && <><span className="talent-rarity">{rarityLabel(rarity)}</span><span>{I18N.t("TAL_AND")}</span></>}
+                      <span className="talent-level">{I18N.t("TAL_TIER", key)}</span>
+                    </div>
+                  </div>
+                  <span className="talent-state">{I18N.t(chosen ? "TAL_ACTIVE" : unlocked ? "TAL_READY" : "TAL_LOCKED")}</span>
+                </header>
                 {unlocked && (
-                  <div className="flex wrap" style={{ gap: 6, marginTop: 6 }}>
+                  <>
+                  <div className="talent-choices">
                     {TAL.talentsFor(beast.type, Number(key)).map((t) => {
                       const on = chosen === t.id;
                       return (
-                        <button key={t.id} disabled={busy || on}
-                                className={cx("btn sm", on && "on")}
-                                onClick={() => pick(key, t.id)}
-                                style={{ flex: 1, minWidth: 150, textAlign: "left" }}>
-                          <b>{I18N.t("TAL_" + t.id)}</b>{on ? " ✓" : ""}
-                          <div className="muted" style={{ fontSize: 11, marginTop: 2 }}>
-                            {TUI.talentDesc(t, beast.rarity, I18N.t)}
-                          </div>
+                        <button key={t.id} type="button" disabled={busy || on}
+                                className="talent-option" data-selected={on}
+                                onClick={() => pick(key, t.id)}>
+                          <strong>{I18N.t("TAL_" + t.id)}{on && <small>{I18N.t("TAL_ACTIVE")}</small>}</strong>
+                          <span>{TUI.talentDesc(t, beast.rarity, I18N.t)}</span>
                         </button>
                       );
                     })}
                   </div>
+                  <p className="talent-cost">{!chosen ? I18N.t("TAL_PICK_FREE") : freeRespec
+                    ? I18N.t("TAL_RESPEC_FREE")
+                    : <FaText text={I18N.t("TAL_RESPEC_COST", cost)} s={12} />}</p>
+                  </>
                 )}
-              </div>
+              </section>
             );
           })}
-        </Modal>
+          </div>
+          {error && <div className="loadout-foot"><p role="alert">{error}</p></div>}
+        </dialog>, document.body
       )}
     </>
   );
 }
 
+function TalentMark({ locked }) {
+  return <svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.4" strokeLinejoin="round" aria-hidden="true">
+    {locked
+      ? <><rect x="6" y="10" width="12" height="10" rx="2" /><path d="M9 10V7a3 3 0 0 1 6 0v3m-3 4v3" /></>
+      : <><path d="M12 2l8 5v10l-8 5-8-5V7l8-5z" /><path d="M12 6l2 4 4 2-4 2-2 4-2-4-4-2 4-2 2-4z" /></>}
+  </svg>;
+}
+
 /* ---------------- FORGE ---------------- */
 function Forge() {
-  const { g, actions, toast } = useFA();
-  const [tab, setTab] = useState("fusion");
-  // Reliques (✦) et Cores (⬡) sont DEUX onglets : empilées dans le même, les deux
-  // forges de fragments (rangs C/B/A/S, coûts 100/250/600/1000, barres cyan, même
-  // bouton « Forger ») étaient indiscernables — un clic sur la mauvaise ligne
-  // forgeait un core au lieu d'une relique (vécu 20/09 puis 25/09).
-  // Un onglet par FAMILLE d'opération. La fusion de RANG a le sien (« rangs ») : elle a
-  // les mêmes cartes, les mêmes coûts à trois zéros et un bouton « Fusionner » — empilée
-  // sous la fusion de rareté (2 → 1), le joueur déclenchait la mauvaise opération.
-  const tabs = [{ k: "fusion", c: "var(--forge)" }, { k: "rangs", c: "var(--success)" }, { k: "reroll", c: "var(--elec)" }, { k: "summon", c: "var(--fire)" }, { k: "reliques", c: "var(--gold)" }, { k: "cores", c: "var(--elec)" }];
-  return (
-    <div className="container">
-      <SectionHead eyebrow={I18N.t("FG_SUB")} title={I18N.t("FG_TITLE")} />
-      <div className="subtabs">
-        {tabs.map((t) => (
-          <button key={t.k} className={cx("subtab", tab === t.k && "on")} style={{ "--c": t.c }} onClick={() => setTab(t.k)}>
-            {I18N.t("FG_" + t.k.toUpperCase())}
-          </button>
-        ))}
+  const {citadelle,g}=useFA();
+  const [station,setStation]=useState("entity"),[operation,setOperation]=useState(citadelle?"rangs":"summon");
+  const local=!!window.FA_PREVIEW_FORGE;
+  const rarityXp = local || D.rarityXpActive(g?.rarityXpV2);
+  const forgeV2=local || window.FA_LOCAL_CONNECTED===true;
+  const relicUpgrade=local||window.FA_LOCAL_CONNECTED===true;
+  const operations=station==="entity"?["summon","fusion","rangs",forgeV2?"specialize":"reroll",...(local?["hybrid"]:[])]:["summon","fragments","fusion","disenchant"];
+  const current=operations.includes(operation)?operation:"summon";
+  const keys={summon:"PLAY_INVOKE",fusion:station!=="entity"&&relicUpgrade?"FG_RELIC_UPGRADE_TAB":station==="entity"&&rarityXp?"FG_FUSION":"PLAY_FUSION",hybrid:"PLAY_FUSION",rangs:"FG_RANGS",reroll:"PLAY_REROLL",specialize:"NI_SPEC_TITLE",fragments:station==="core"?"EXP_FORGE_CORE_TITLE":"EXP_FORGE_TITLE",disenchant:"PLAY_DISENCHANT"};
+  return <div className="design-forge-workspace">
+    {window.FA_LOCAL_PREVIEW&&!(local&&station==="entity"&&["fusion","rangs","specialize","hybrid"].includes(current))&&<window.DesignForgeDemo kind={station} operation={current==="summon"?"invoke":current==="rangs"||current==="fragments"?"fusion":current}/>}
+    <div className="play-forge-stations">{[["entity","PLAY_ENTITY_STATION"],["relic","PLAY_RELIC_STATION"],["core","PLAY_CORE_STATION"]].map(([v,key],i)=><button key={v} className={"play-station "+(station===v?"is-active":"")} aria-pressed={station===v} onClick={()=>{setStation(v);setOperation("summon");}}><span>0{i+1}</span><strong>{I18N.t(key)}</strong><window.DesignIcon/></button>)}</div>
+    <section className="design-forge-operation" data-station={station} data-operation={current}>
+      <div className="tabs">{operations.map(op=><button key={op} className={"tab "+(current===op?"is-active":"")} aria-pressed={current===op} onClick={()=>setOperation(op)}>{I18N.t(keys[op])}</button>)}</div>
+      <div className="design-forge-content">
+        {station==="entity"&&current==="fusion"&&(rarityXp?<ForgeRarity/>:<ForgeFusion/>)}
+        {local&&station==="entity"&&current==="hybrid"&&<ForgeHybridPreview/>}
+        {station==="entity"&&current==="rangs"&&(forgeV2?<ForgeRankPreview/>:<ForgeRangs/>)}
+        {forgeV2&&station==="entity"&&current==="specialize"&&<ForgeSpecializePreview/>}
+        {station==="entity"&&current==="reroll"&&<ForgeReroll/>}
+        {station==="entity"&&current==="summon"&&<ForgeSummon/>}
+        {station==="relic"&&(current==="fusion"?(relicUpgrade?<RelicUpgradeBench/>:<RelicFusionBench/>):current==="disenchant"?<ForgeEquipement/>:<ForgeReliques operation={current}/>)}
+        {station==="core"&&(current==="fusion"&&relicUpgrade?<RelicUpgradeBench key="core-upgrade" family="core"/>:<ForgeCores operation={current}/>)}
       </div>
-      {tab === "fusion" && <ForgeFusion />}
-      {tab === "rangs" && <ForgeRangs />}
-      {tab === "reroll" && <ForgeReroll />}
-      {tab === "summon" && <ForgeSummon />}
-      {tab === "reliques" && <ForgeReliques />}
-      {tab === "cores" && <ForgeCores />}
+    </section>
+  </div>;
+}
+
+function ForgeHybridPreview() {
+  const {g,actions,toast}=useFA();
+  const [ids,setIds]=useState([]), [busy,setBusy]=useState(false), [result,setResult]=useState(null);
+  const eligible=g.roster.filter(b=>Object.hasOwn(D.FUSION_ART_TYPES,b.type));
+  const first=eligible.find(b=>b.id===ids[0]), second=eligible.find(b=>b.id===ids[1]);
+  const allowed=b=>!first||b.id===first.id||b.type!==first.type;
+  function toggle(b) {
+    if(busy||!allowed(b))return;
+    setResult(null);
+    setIds(ids.includes(b.id)?ids.filter(id=>id!==b.id):ids.length<2?[...ids,b.id]:ids);
+  }
+  async function makeHybrid() {
+    if(busy||!first||!second||first.type===second.type)return;
+    setBusy(true);
+    const r=await actions.hybridize(first.id,second.id);
+    if(!r.ok){setBusy(false);toast(I18N.t("NI_HYBRID_ERROR"),"bad");return;}
+    const done=()=>{setBusy(false);setIds([]);setResult(r.beast);};
+    if(window.FA_FORGE_CINE)window.FA_FORGE_CINE.play({mode:"fuse",kind:"entity",success:true,result:r.beast,color:D.RANK_COLORS[r.beast.rank],onDone:done});
+    else done();
+  }
+  return <div>
+    <p className="mono muted">{I18N.t("NI_HYBRID_HINT")}</p>
+    <button className="btn btn-forge" type="button" onClick={makeHybrid} disabled={busy||!first||!second}>{I18N.t("NI_HYBRID_GO")}</button>
+    {result&&<div className="forge-entity-result" data-forged="true" data-hybrid-result>
+      <div className="eyebrow forge-result-stamp">{I18N.t("NI_HYBRID_DONE")}</div>
+      <CreatureCard beast={result} result />
+    </div>}
+    <div className="grid-cards">{eligible.map(b=>{
+      const role=ids.indexOf(b.id);
+      return <div key={b.id} style={{opacity:allowed(b)?1:.35}}>
+        <CreatureCard beast={b} selectable={allowed(b)} selected={role>=0} onClick={allowed(b)?()=>toggle(b):undefined}
+          badge={role>=0?<span className="pill forge-hybrid-mark">{I18N.t(role===0?"NI_HYBRID_PRIMARY":"NI_HYBRID_SECONDARY")}</span>:null}/>
+      </div>;
+    })}</div>
+  </div>;
+}
+
+function ForgeRarity() {
+  const {g,actions,toast}=useFA();
+  const [id,setId]=useState(null),[busy,setBusy]=useState(false),[result,setResult]=useState(null);
+  const rarityGrid=React.useRef(null);
+  const beast=g.roster.find(b=>b.id===id), quote=D.rarityXpQuote;
+  const q=quote(beast,g.rarityXpV2);
+  const atCap=beast?.rarity==="Legendary"&&beast.level>=D.ECON.MAX_LEVEL_CAP;
+  const balance=(g.liquid??0)+(g.locked??0);
+  const locale=({FR:"fr-FR",EN:"en",ZH:"zh-CN"})[I18N.getLang()]||"fr-FR";
+  const amount=n=>new Intl.NumberFormat(locale).format(n);
+  async function accelerate(){
+    if(!q||busy||balance<q.cost)return;
+    setBusy(true);
+    const inputCard=rarityGrid.current?.querySelector(".entity-skin.sel")?.cloneNode(true);
+    let r;
+    try { r=await actions.rarityXp(id,q.cost,q.stamp); }
+    catch (_) { r={ok:false,reason:"rarity_xp_error"}; }
+    if(!r.ok){setBusy(false);toast(I18N.localizeServerError(r.reason),"bad");return;}
+    const done=()=>{setResult(r.beast);setBusy(false);};
+    if(window.FA_FORGE_CINE)window.FA_FORGE_CINE.play({mode:"rarity",kind:"entity",success:true,inputCard,result:r.beast,color:D.RARITY_COLORS[r.beast.rarity],onDone:done});
+    else done();
+  }
+  return <div className="forge-rarity-workshop">
+    <div className="forge-summon-bay forge-rarity-bay">
+      <section className="forge-summon-console" aria-labelledby="forge-rarity-title">
+        <header><span className="forge-summon-kicker">{I18N.t("PLAY_ENTITY_STATION")} / {I18N.t("FG_FUSION")}</span>
+          <h2 id="forge-rarity-title">{I18N.t("FG_RARITY_TITLE")}</h2>
+          <p>{I18N.t("FG_RARITY_DESC",D.ECON.MAX_LEVEL_UPGRADE,D.ECON.MAX_LEVEL_CAP)}</p>
+        </header>
+        <div className="forge-rarity-path" aria-label={I18N.t("FG_FUSION")}>{D.RARITY_LIST.map(r=><span key={r} data-next={q?.rarityUpgrade&&q.next===r} data-current={beast?.rarity===r} aria-current={beast?.rarity===r?"step":undefined} style={{"--rarity-ink":D.RARITY_COLORS[r]}}>{rarityLabel(r)}</span>)}</div>
+        <div className="forge-summon-controls" data-rarity-quote={q?"true":undefined}>
+          {q?<><strong className="forge-rarity-entity">{D.displayName(beast)}</strong>
+            <dl className="forge-rarity-details">
+              <div><dt>{I18N.t("FG_RARITY_XP")}</dt><dd>+{amount(q.xp)} XP</dd></div>
+              <div><dt>{I18N.t("FG_RARITY_TARGET")}</dt><dd>{I18N.t("FG_RARITY_LEVEL",beast.level,q.threshold)}</dd></div>
+            </dl>
+            <p>{I18N.t(q.rarityUpgrade?"NI_RARITY_XP_RESET":"NI_RARITY_XP_CAP")}</p>
+          </>:atCap?<p className="forge-rarity-complete">{I18N.t("NI_RARITY_XP_CAP_DONE",beast.level)} · {I18N.t("FG_RARITY_PICK")}</p>:<p>{I18N.t("FG_RARITY_PICK")}</p>}
+          <p className="forge-summon-balance"><span>{I18N.t("FG_ENTITY_SUMMON_BALANCE")}</span><strong><TokenIcon /> {amount(balance)}</strong></p>
+          {(q||busy)&&<button type="button" className="btn forge-summon-trigger" disabled={!q||busy||balance<q.cost} onClick={accelerate}>
+            {busy?I18N.t("FG_RARITY_BUSY"):<><span>{I18N.t("FG_RARITY_BUY")}</span>{q&&<strong><TokenIcon /> {amount(q.cost)}</strong>}</>}
+          </button>}
+          {q&&balance<q.cost&&<p className="forge-summon-short" role="status">{I18N.t("FG_RARITY_SHORT",amount(q.cost-balance))}</p>}
+        </div>
+      </section>
+      <div className="forge-entity-result forge-summon-stage" data-forged={!!result} aria-busy={busy}>
+        {result?<div data-rarity-result>
+          <div className="eyebrow forge-result-stamp" role="status">{result.level===D.ECON.MAX_LEVEL_CAP?I18N.t("NI_RARITY_XP_CAP_DONE",result.level):I18N.t("NI_RARITY_XP_DONE",rarityLabel(result.rarity))}</div>
+          <CreatureCard beast={result} result />
+        </div>:<div className="forge-summon-plate"><img src="assets/nav-icons/forge.png" alt="" width="42" height="42" />
+          <strong>{I18N.t(busy?"FG_RARITY_BUSY":"FG_RARITY_CHAMBER")}</strong>
+          <span>{q?.rarityUpgrade?<>{rarityLabel(beast.rarity)} → {rarityLabel(q.next)}</>:I18N.t(q?"NI_RARITY_XP_CAP":"FG_RARITY_NO_SACRIFICE")}</span>
+        </div>}
+      </div>
     </div>
-  );
+    <h3 className="forge-rarity-roster-title">{I18N.t("FG_RARITY_PICK")}</h3>
+    <div className="grid-cards" ref={rarityGrid}>{g.roster.map(b=><div key={b.id} style={{opacity:quote(b)?1:.5}}>
+      <CreatureCard beast={b} selectable={!busy&&!!quote(b)} selected={id===b.id}
+        onClick={!busy&&quote(b)?()=>{setResult(null);setId(id===b.id?null:b.id);}:undefined}/>
+    </div>)}</div>
+  </div>;
 }
 
 function ForgeFusion() {
@@ -532,7 +537,7 @@ function ForgeFusion() {
     };
     if (window.FA_FORGE_CINE) {
       window.FA_FORGE_CINE.play({
-        mode: "fuse", success: r.success, tier: r.result?.rarity,
+        mode: "fuse", success: r.success, tier: r.result?.rarity, result: r.beast, kind: "entity",
         color: D.RARITY_COLORS[r.result?.rarity] || "#46e6ff",
         premium: r.result?.premium, onDone: showFuseResult,
       });
@@ -564,11 +569,11 @@ function ForgeFusion() {
                 que la moins chère ne peut pas arbitrer. */}
             <span className="pill" style={{ color: "var(--gold)", cursor: "pointer", opacity: g.ticketsGold >= 1 ? 1 : 0.4, border: pay === "or" ? "1px solid var(--gold)" : undefined }}
               onClick={() => g.ticketsGold >= 1 && setPay(pay === "or" ? "fa" : "or")}>
-              🎟 {I18N.t("FG_GOLD")} {pay === "or" ? "✓" : ""}
+              <TicketIcon kind="gold" s={30} /> {I18N.t("FG_GOLD")} {pay === "or" ? "✓" : ""}
             </span>
             <span className="pill" style={{ color: "var(--elec)", cursor: "pointer", opacity: (g.ticketsSilver || 0) >= silverCost ? 1 : 0.6, border: pay === "argent" ? "1px solid var(--elec)" : undefined }}
               onClick={() => setPay(pay === "argent" ? "fa" : "argent")}>
-              {I18N.t("FG_SILVER_PRICE", silverCost)} {pay === "argent" ? "✓" : ""}
+              <TicketIcon s={30} /> {I18N.t("FG_SILVER_PRICE", silverCost)} {pay === "argent" ? "✓" : ""}
             </span>
             <button className={cx("btn", pay === "or" ? "btn-gold" : "btn-forge")} disabled={btn.disabled} onClick={() => doFuse(pay)}>{fuseBusy ? "…" : pay === "or" ? I18N.t("FG_FUSE_BTN_GOLD") : pay === "argent" ? <FaText text={I18N.t("FG_FUSE_BTN_SILVER", silverCost)} /> : <FaText text={I18N.t("FG_FUSE_BTN", cost)} />}</button>
           </div>
@@ -651,6 +656,105 @@ function RankFuseWarningModal({ warn, state, busy, onBack, onConfirm }) {
   );
 }
 
+function ForgeRankPreview() {
+  const {g,actions,toast,citadelle}=useFA(), F=window.FA_FORGE_UI;
+  const [keptId,setKeptId]=useState(()=>citadelle?(g.roster.find(b=>b.type==="LEDGER"&&F.rankRecipe(b))||g.roster.find(b=>F.rankRecipe(b)))?.id:null),[donorIds,setDonorIds]=useState([]),[confirm,setConfirm]=useState(false),[busy,setBusy]=useState(false),[result,setResult]=useState(null),[pay,setPay]=useState(null);
+  const kept=g.roster.find(b=>b.id===keptId),recipe=F.rankRecipe(kept);
+  const donors=g.roster.filter(b=>donorIds.includes(b.id)&&F.rankCompatible(recipe,b,keptId));
+  const payment=F.rankPayment(g,recipe,pay);
+  const ready=!!recipe&&donors.length===recipe.donors&&!!payment?.affordable;
+  const currency=method=>I18N.t("NI_RANK_PAY_"+method.toUpperCase());
+  const select=b=>{setKeptId(b.id);setDonorIds([]);setResult(null);setPay(null);};
+  const toggle=b=>{setResult(null);setDonorIds(ids=>ids.includes(b.id)?ids.filter(id=>id!==b.id):ids.length<recipe.donors?[...ids,b.id]:ids);};
+  async function advance(){
+    if(!ready||busy)return;
+    setBusy(true);
+    let r;
+    try { r=await actions.rankFuse([keptId,...donors.map(b=>b.id)],keptId,pay,payment.cost); }
+    catch (_) { r={ok:false,reason:"rarity_xp_error"}; }
+    if(!r.ok){setBusy(false);toast(I18N.localizeServerError(r.reason),"bad");return;}
+    setConfirm(false);setDonorIds([]);setPay(null);
+    const done=()=>{setResult(r.beast);setBusy(false);if(r.equipmentDetached.length)toast(I18N.t("FG_RANK_EQUIP_BACK",r.equipmentDetached.length),"good");};
+    if(window.FA_FORGE_CINE)window.FA_FORGE_CINE.play({mode:"rank",kind:"entity",success:true,result:r.beast,color:D.RANK_COLORS[r.newRank],onDone:done});
+    else done();
+  }
+  const same = recipe ? g.roster.filter(b=>F.rankCompatible(recipe,b,keptId)).length : 0;
+  const routeTiles = Object.entries(D.PREVIEW_RANK_DONORS);
+  function rankSeal(rank) { return <span className="rank-workshop-seal" style={{"--rank-tone": D.RANK_COLORS[rank]}}>{rank}</span>; }
+  function slot(card, label, kind) {
+    return <div className="rank-workshop-slot" data-slot={kind} data-filled={!!card}>
+      <span className="rank-workshop-slot-label">{label}</span>
+      {card?<><img src={window.NewInterface?.entityCardArt(card)||D.artFor(card)} alt="" /><strong title={D.displayName(card)}>{D.displayName(card)}</strong><small>{rarityLabel(card.rarity)}</small></>:<strong>{I18N.t("FG_RANK_SLOT_EMPTY")}</strong>}
+    </div>;
+  }
+  return <div data-rank-preview className="rank-workshop">
+    <header className="rank-workshop-banner">
+      <div><span className="forge-summon-kicker">{I18N.t("PLAY_ENTITY_STATION")} / {I18N.t("FG_RANGS")}</span>
+        <h2>{I18N.t("FG_RANK_WORKSHOP")}</h2><p>{I18N.t("NI_RANK_RULE")}</p></div>
+      <div className="rank-workshop-route">{routeTiles.map(([rank,count])=><div key={rank} data-active={recipe?.rank===rank}>
+        <div>{rankSeal(rank)}<span aria-hidden="true">→</span>{rankSeal(F.rankNext(rank))}</div>
+        <small>{I18N.t(count===1?"FG_RANK_DONOR_ONE":"FG_RANK_DONOR_MANY",count)}</small>
+      </div>)}</div>
+    </header>
+    <div className="rank-workshop-deck">
+      <section className="rank-workshop-dock" aria-label={I18N.t("NI_CITADEL_FORGE")}>
+        <h3>{I18N.t("FG_RANK_WORKBENCH")}</h3>
+        <div className="rank-workshop-slots">
+          {slot(kept,I18N.t("FG_RANK_SLOT_KEEP"),"keep")}
+          {Array.from({length:recipe?.donors??1},(_,i)=><React.Fragment key={i}>{slot(donors[i],I18N.t("FG_RANK_SLOT_DONOR"),"donor")}</React.Fragment>)}
+        </div>
+        {recipe&&<p className="rank-workshop-count">{I18N.t("NI_RANK_PROGRESS",donors.length,recipe.donors)}</p>}
+      </section>
+      <section className="rank-workshop-console" data-rank-recipe={recipe?true:undefined}>
+        <h3>{I18N.t("FG_RANK_ON_PROMOTION")}</h3>
+        {recipe?<><div className="rank-workshop-command"><strong>{D.displayName(kept)}</strong><span>{rankSeal(recipe.rank)}<span aria-hidden="true">→</span>{rankSeal(recipe.next)}</span></div>
+          <p>{I18N.t("FG_RANK_SUCCESS")} <strong>100 %</strong></p>
+          {same<recipe.donors&&<p className="rank-workshop-short" role="status">{I18N.t("FG_RANK_DONORS_MISSING",recipe.donors-same)}</p>}
+          <fieldset>
+            <legend>{I18N.t("NI_RANK_PAY_PICK")}</legend>
+            <div className="rank-workshop-pay">{Object.keys(recipe.prices).map(method=>{
+              const offer=F.rankPayment(g,recipe,method);
+              return <label key={method} data-selected={method===pay} data-available={offer.affordable}>
+                <input type="radio" name="preview-rank-pay" data-rank-pay={method} checked={pay===method} disabled={busy||!offer.affordable} onChange={()=>setPay(method)} />
+                {method==="fa"?<TokenIcon s={21}/>:<TicketIcon kind={method} s={30}/>}
+                <span><strong>{fmt(offer.cost)} {currency(method)}</strong><small>{I18N.t("NI_RANK_PAY_BALANCE",fmt(offer.balance))}</small></span>
+              </label>;
+            })}</div>
+          </fieldset></>:<p>{I18N.t("NI_CITADEL_PICK")}</p>}
+        <button className="btn rank-workshop-submit" type="button" disabled={!ready||busy} onClick={()=>setConfirm(true)}>{I18N.t("FG_RANK_BTN")}</button>
+      </section>
+    </div>
+    {result&&<div className="forge-entity-result" data-forged="true" data-rank-result>
+      <div className="eyebrow forge-result-stamp">{I18N.t("FG_RANK_OK",result.rank,D.displayName(result))}</div>
+      <CreatureCard beast={result} result showXp />
+    </div>}
+    <header className="rank-workshop-stock-head"><h3>{I18N.t("NI_CITADEL_COLLECTION")}</h3>{window.FA_LOCAL_PREVIEW&&<button type="button" className="btn ghost" data-rank-stock disabled={busy} onClick={()=>actions.rankTestStock(kept?.rarity||D.RARITY_LIST[0])}>{I18N.t("NI_RANK_STOCK")}</button>}</header>
+    <div className="grid-cards rank-workshop-stock">{g.roster.map(b=>{
+      const isKept=b.id===keptId,isDonor=donorIds.includes(b.id),eligible=F.rankCompatible(recipe,b,keptId);
+      return <div key={b.id} data-rank-card={b.id} data-rank-tier={b.rank} data-rank-role={isKept?"kept":isDonor?"donor":undefined}>
+        <CreatureCard beast={b} selected={isKept||isDonor} />
+        <div className="rank-workshop-card-actions">
+          {isKept?<span className="pill">{I18N.t("FG_KEPT")}</span>:F.rankRecipe(b)&&<button type="button" className="btn ghost" data-rank-keep disabled={busy} onClick={()=>select(b)}>{I18N.t("FG_RANK_KEEP")}</button>}
+          {eligible&&<button type="button" className="btn ghost" data-rank-donor aria-pressed={isDonor} disabled={busy||(!isDonor&&donors.length>=recipe.donors)} onClick={()=>toggle(b)}>{I18N.t(isDonor?"NI_RANK_REMOVE":"NI_RANK_ADD")}</button>}
+          {b.rank==="S"&&<span className="pill">{I18N.t("NI_RANK_CAP")}</span>}
+        </div>
+      </div>;
+    })}</div>
+    {confirm&&ready&&<Modal onClose={()=>{if(!busy)setConfirm(false);}} accent="var(--alert)" wide>
+      <h2>{I18N.t("FG_RANK_ALERT_TITLE")}</h2>
+      <p>{I18N.t("FG_RANK_KEPT_LINE",D.displayName(kept),kept.rank,recipe.next,kept.level,kept.xp||0,rarityLabel(kept.rarity))}</p>
+      <p>{I18N.t("NI_RANK_CONSUME",donors.length)}</p>
+      <ul>{donors.map(b=><li key={b.id}>{D.displayName(b)} · {I18N.t("FG_RANK")} {b.rank}</li>)}</ul>
+      <p data-rank-confirm-cost>{I18N.t("NI_RANK_PAY_TOTAL",fmt(payment.cost)+" "+currency(pay))}</p>
+      <p className="mono muted">{I18N.t("NI_RANK_EQUIP")}</p>
+      <div className="flex gap8 wrap">
+        <button type="button" className="btn" disabled={busy} onClick={()=>setConfirm(false)}>{I18N.t("FG_RANK_ALERT_BACK")}</button>
+        <button type="button" className="btn btn-forge" data-rank-confirm disabled={busy} onClick={advance}>{I18N.t("FG_RANK_ALERT_CONFIRM")}</button>
+      </div>
+    </Modal>}
+  </div>;
+}
+
 function ForgeRangs() {
   const { g, actions, toast } = useFA();
   // La sélection garde les ENTITÉS (pas les ids) : la modale doit pouvoir nommer leur niveau,
@@ -713,7 +817,7 @@ function ForgeRangs() {
     };
     if (window.FA_FORGE_CINE) {
       window.FA_FORGE_CINE.play({
-        mode: "rank", success: true, tier: r.newRank || "C",
+        mode: "rank", success: true, tier: r.newRank || "C", result: r.beast, kind: "entity",
         color: D.RANK_COLORS[r.newRank] || "#FACC15", onDone: showResult,
       });
     } else showResult();
@@ -836,6 +940,121 @@ function RerollPreviewModal({ preview, busy, onValidate, onAgain, onKeep }) {
   );
 }
 
+function ForgeSpecializePreview() {
+  const {g,actions,toast}=useFA(),F=D;
+  const [id,setId]=useState(null),[from,setFrom]=useState("def"),[to,setTo]=useState("spd"),[points,setPoints]=useState(1);
+  const [review,setReview]=useState(null),[busy,setBusy]=useState(false),editor=React.useRef(null);
+  const card=g.roster.find(b=>b.id===id),bounds=F.specializeQuote(card,from,to,1);
+  const amount=Math.max(1,Math.min(points,bounds?.available||1));
+  const balance=(g.liquid??0)+(window.FA_LOCAL_CONNECTED?(g.locked??0):0);
+  const quote=F.specializeQuote(card,from,to,amount),canPay=!!quote?.next&&balance>=quote.cost;
+  const t=(...args)=>I18N.t(...args),stat=k=>t("MUT_STAT_"+k.toUpperCase());
+  const marks={hp:"♥",atk:"↗",def:"⬡",spd:"»",mag:"✧"};
+  const art=b=>window.NewInterface?.entityCardArt(b)||D.artFor(b);
+  const compare=(before,after,effective=false)=><div className="spec-deltas" data-spec-deltas={effective?"effective":"base"}>
+    {F.specializeStats.map(k=>{
+      const value=beast=>effective?F.eff(beast,k):beast["base_"+k];
+      const a=value(before),b=value(after),d=b-a;
+      return <div key={k} data-spec-stat={k} data-change={d>0?"gain":d<0?"loss":"same"}>
+        <small><span aria-hidden="true">{marks[k]}</span> {stat(k)}</small>
+        <span className="spec-stat-values">{d!==0&&<><span>{fmt(a)}</span><span aria-hidden="true">→</span></>}<strong>{fmt(b)}</strong></span>
+        {d!==0&&<b className="spec-delta">{d>0?"+":"−"}{fmt(Math.abs(d))}</b>}
+      </div>;
+    })}
+  </div>;
+  const comparison=(before,after)=><div className="spec-comparisons">
+    <section className="spec-comparison" data-stat-view="effective">
+      <h4>{t("NI_SPEC_EFFECTIVE",fmt(before.level))}</h4>
+      {compare(before,after,true)}
+    </section>
+    <section className="spec-comparison" data-stat-view="base">
+      <h4>{t("NI_SPEC_COMPARE")}</h4>
+      {compare(before,after)}
+    </section>
+  </div>;
+  function pick(b){
+    setId(b.id);setPoints(1);
+    if(!F.specializeQuote(b,from,to,1)?.next){
+      const viable=F.specializeStats.flatMap(dst=>F.specializeStats.map(src=>[src,dst])).find(([src,dst])=>F.specializeQuote(b,src,dst,1)?.next);
+      if(viable){setFrom(viable[0]);setTo(viable[1]);}
+    }
+    editor.current?.focus({preventScroll:true});
+    editor.current?.scrollIntoView({block:"nearest"});
+  }
+  async function apply(){
+    if(busy||!review)return;
+    setBusy(true);
+    try{
+      const r=await actions.specialize(review.card.id,review.from,review.to,review.amount,review.quote.token);
+      setReview(null);
+      toast(r.ok?t("NI_SPEC_DONE"):I18N.localizeServerError(r.reason),r.ok?"good":"bad");
+      if(r.ok)setPoints(1);
+    }finally{setBusy(false);}
+  }
+  return <div data-spec-preview className="spec-workshop">
+    <header className="spec-banner">
+      <div className="spec-emblem" aria-hidden="true"><img src="assets/nav-icons/citadel/forge.webp?v=503" alt="" width="72" height="72"/></div>
+      <div><span className="forge-summon-kicker">{t("PLAY_ENTITY_STATION")} / {t("NI_SPEC_TITLE")}</span>
+      <h2>{t("NI_SPEC_WORKSHOP")}</h2>
+      <p>{t("NI_SPEC_HINT",D.PREVIEW_SPECIALIZE_LIMIT)}</p></div>
+    </header>
+    <div className="spec-deck">
+      <section className="spec-roster" aria-label={t("NI_CITADEL_COLLECTION")}>
+        <header><h3>{t("NI_CITADEL_COLLECTION")}</h3><span className="spec-count">{fmt(g.roster.length)}</span></header>
+        <div className="spec-roster-list">{g.roster.map(b=><button key={b.id} type="button" data-spec-card={b.id} data-spec-pick aria-pressed={id===b.id} disabled={busy} onClick={()=>pick(b)}>
+          <img src={art(b)} alt="" width="52" height="62" loading="lazy"/>
+          <span className="spec-entity-label"><strong>{D.displayName(b)}</strong><small>{rarityLabel(b.rarity)} · {t("NI_SPEC_LEVEL",fmt(b.level))}</small></span>
+          <span className="rank-workshop-seal" style={{"--rank-tone":D.RANK_COLORS[b.rank]}}>{b.rank}</span>
+          <span className="spec-roster-check" aria-hidden="true">{id===b.id?"✓":"›"}</span>
+        </button>)}</div>
+        {!g.roster.length&&<p>{t("NI_SPEC_EMPTY")}</p>}
+      </section>
+      <section ref={editor} tabIndex={-1} className="spec-console" aria-label={t("NI_SPEC_TITLE")} data-filled={!!card}>
+      {!card?<div className="spec-idle">
+        <span aria-hidden="true">− ⇢ +</span><h3>{t("NI_SPEC_SELECT")}</h3><p>{t("NI_SPEC_PICK")}</p>
+      </div>:<>
+        <header className="spec-active"><img src={art(card)} alt="" width="60" height="72"/>
+          <div><span className="forge-summon-kicker">{t("NI_SPEC_TITLE")}</span><h3>{D.displayName(card)}</h3><small>{rarityLabel(card.rarity)} · {t("NI_SPEC_LEVEL",fmt(card.level))}</small></div>
+        </header>
+        <div className="spec-transfer">
+          <label data-side="from"><span><i aria-hidden="true">−</i> {t("NI_SPEC_FROM")}</span><select data-spec-from value={from} onChange={e=>{setFrom(e.target.value);if(e.target.value===to)setTo(from);setPoints(1);}}>
+            {F.specializeStats.map(k=><option key={k} value={k}>{stat(k)}</option>)}
+          </select></label>
+          <span className="spec-flow" aria-hidden="true">⟶</span>
+          <label data-side="to"><span><i aria-hidden="true">+</i> {t("NI_SPEC_TO")}</span><select data-spec-to value={to} onChange={e=>{setTo(e.target.value);if(e.target.value===from)setFrom(to);setPoints(1);}}>
+            {F.specializeStats.map(k=><option key={k} value={k}>{stat(k)}</option>)}
+          </select></label>
+        </div>
+        <div className="spec-amount">
+          {bounds?.available>0?<><label htmlFor="preview-spec-amount">{t("NI_SPEC_AMOUNT")}</label>
+            <output htmlFor="preview-spec-amount">{fmt(amount)} / {fmt(bounds.available)}</output>
+            <input id="preview-spec-amount" data-spec-points type="range" min="1" max={bounds.available} value={amount} onChange={e=>setPoints(Number(e.target.value))}/></>:<span role="status">{t("NI_SPEC_LIMIT")}</span>}
+        </div>
+        {comparison(card,quote?.next||card)}
+        {quote?.next&&<div className="spec-payment">
+          <div><span data-spec-cost><TokenIcon s={21}/> {t("NI_RANK_PAY_TOTAL",fmt(quote.cost)+" FA")}</span>
+          {!canPay&&<small role="status">{t("INSUFFICIENT",fmt(balance),fmt(quote.cost))}</small>}</div>
+          <button type="button" className="btn rank-workshop-submit" data-spec-review disabled={!canPay||busy} onClick={()=>setReview({card,from,to,amount,quote})}>{t("NI_SPEC_REVIEW")}</button>
+        </div>}
+      </>}
+      </section>
+    </div>
+    {review&&<Modal onClose={()=>{if(!busy)setReview(null);}} accent="var(--gold)">
+      <div className="spec-workshop spec-confirm">
+      <h2>{t("NI_SPEC_TITLE")} · {D.displayName(review.card)}</h2>
+      {comparison(review.card,review.quote.next)}
+      <div className="spec-payment">
+        <span data-spec-confirm-cost><TokenIcon s={21}/> {t("NI_RANK_PAY_TOTAL",fmt(review.quote.cost)+" FA")}</span>
+        <div className="flex wrap gap8">
+          <button type="button" className="btn ghost" data-spec-cancel disabled={busy} onClick={()=>setReview(null)}>{t("NI_SPEC_CANCEL")}</button>
+          <button type="button" className="btn rank-workshop-submit" data-spec-confirm disabled={busy} onClick={apply}>{t("NI_SPEC_APPLY")}</button>
+        </div>
+      </div>
+      </div>
+    </Modal>}
+  </div>;
+}
+
 function ForgeReroll() {
   const { g, actions, toast } = useFA();
   const [sel, setSel] = useState(null);
@@ -853,7 +1072,7 @@ function ForgeReroll() {
     const r = await actions.reroll(sel, locks);
     setRerollBusy(false);
     if (!r.ok) { toast(I18N.localizeServerError(r.reason), "bad"); return; }
-    setPreview(r.preview);
+    window.FA_FORGE_PRESENTATION.play({mode:"reroll", result:beast, kind:"entity", onDone:()=>setPreview(r.preview)});
   }
   async function onValidate() {
     setRerollBusy(true);
@@ -867,7 +1086,7 @@ function ForgeReroll() {
     const r = await actions.reroll(sel, locks);
     setRerollBusy(false);
     if (!r.ok) { toast(I18N.localizeServerError(r.reason), "bad"); return; }
-    setPreview(r.preview);
+    window.FA_FORGE_PRESENTATION.play({mode:"reroll", result:beast, kind:"entity", onDone:()=>setPreview(r.preview)});
   }
   async function onKeep() {
     setRerollBusy(true);
@@ -921,61 +1140,66 @@ function ForgeSummon() {
   const [last, setLast] = useState(null);
   const [rolling, setRolling] = useState(false);
   const cost = D.ECON.MINT_COST;
-  const balOk = (g.liquid + g.locked) >= cost;
+  const balance = (g.liquid ?? 0) + (g.locked ?? 0);
+  const balOk = balance >= cost;
+  const locale = ({ FR:"fr-FR", EN:"en", ZH:"zh-CN" })[I18N.getLang()] || "fr-FR";
+  const amount = n => new Intl.NumberFormat(locale).format(n);
+  const percent = p => new Intl.NumberFormat(locale, {style:"percent",maximumFractionDigits:2}).format(p);
   async function doSummon() {
     if (!balOk || rolling) return;
     setRolling(true); setLast(null);
-    const r = await actions.summon();
-    setRolling(false);
-    if (!r.ok) { toast(I18N.localizeServerError(r.reason), "bad"); return; }
+    let r;
+    try { r = await actions.summon(); }
+    catch { setRolling(false); toast(I18N.t("FG_ENTITY_SUMMON_ERROR"), "bad"); return; }
+    if (!r.ok) { setRolling(false); toast(I18N.localizeServerError(r.reason), "bad"); return; }
     const reveal = () => {
       setLast(r.beast);
+      setRolling(false);
       toast(I18N.t(r.beast.summon_roll_max ? "FG_SUMMON_OK_MAX" : "FG_SUMMON_OK", D.displayName(r.beast), I18N.t("FG_RANK") + " " + (r.beast.rank || "C")), "good");
     };
     if (window.FA_FORGE_CINE) {
       window.FA_FORGE_CINE.play({
-        mode: "summon", success: true, tier: r.beast.rank || "C",
+        mode: "summon", success: true, tier: r.beast.rank || "C", result: r.beast, kind: "entity",
         color: D.RANK_COLORS[r.beast.rank || "C"] || "#46e6ff",
         onDone: reveal,
       });
     } else reveal();
   }
-  const odds = [["C", 55], ["B", 28], ["A", 13], ["S", 4]];
   return (
-    <div style={{ display: "grid", gridTemplateColumns: "1fr 320px", gap: 26, alignItems: "start" }} className="summon-grid">
-      <div>
-        <div className="mono muted" style={{ fontSize: 13, marginBottom: 16 }}>{I18N.t("FG_SUMMON_HINT")}</div>
-        <div className="panel oct" style={{ border: "1px solid var(--line)", padding: 22 }}>
-          <div style={{ display: "flex", flexDirection: "column", gap: 10 }}>
-            {odds.map(([r, p]) => (
-              <div key={r} className="flex between center">
-                <span className="flex center gap8"><span style={{ width: 10, height: 10, background: D.RANK_COLORS[r], display: "inline-block", clipPath: "polygon(50% 0,100% 50%,50% 100%,0 50%)" }} /><span style={{ color: D.RANK_COLORS[r], fontWeight: 600 }}>{I18N.t("FG_RANK")} {r}</span></span>
-                <span className="mono" style={{ color: "var(--text-dim)" }}>{p}%</span>
-              </div>
-            ))}
-          </div>
-          <div className="divider" />
-          <button className="btn btn-fire block lg" disabled={!balOk || rolling} onClick={doSummon}>{rolling ? "…" : <FaText text={I18N.t("FG_SUMMON_BTN", cost)} />}</button>
+    <div className="forge-summon-bay">
+      <section className="forge-summon-console" aria-labelledby="forge-summon-title">
+        <header>
+          <span className="forge-summon-kicker">{I18N.t("PLAY_ENTITY_STATION")} / {I18N.t("PLAY_INVOKE")}</span>
+          <h2 id="forge-summon-title">{I18N.t("FG_ENTITY_SUMMON_TITLE")}</h2>
+          <p>{I18N.t("FG_ENTITY_SUMMON_DESC", rarityLabel("Common"))}</p>
+        </header>
+        <div className="forge-summon-ranks">
+          <h3>{I18N.t("FG_ENTITY_SUMMON_ODDS")}</h3>
+          <ul>{D.RANK_ODDS.map(([r, p]) => <li key={r} style={{"--rank-ink":D.RANK_COLORS[r]}}>
+            <span className="forge-summon-rank-seal" aria-hidden="true">{r}</span>
+            <span>{I18N.t("FG_RANK")} {r}</span>
+            <strong>{percent(p)}</strong>
+            <i aria-hidden="true" style={{"--rank-fill":`${p * 100}%`}} />
+          </li>)}</ul>
         </div>
-      </div>
-      <div className="panel oct" style={{ border: "1px solid var(--line)", padding: 18, minHeight: 300, display: "grid", placeItems: "center" }}>
+        <div className="forge-summon-controls">
+          <p className="forge-summon-balance"><span>{I18N.t("FG_ENTITY_SUMMON_BALANCE")}</span><strong><TokenIcon /> {amount(balance)}</strong></p>
+          <button type="button" className="btn forge-summon-trigger" disabled={!balOk || rolling} onClick={doSummon}>
+            {rolling ? I18N.t("FG_ENTITY_SUMMON_BUSY") : <><span>{I18N.t("FG_SUMMON")}</span><strong><TokenIcon /> {amount(cost)}</strong></>}
+          </button>
+          {!balOk && !rolling && <p className="forge-summon-short" role="status">{I18N.t("FG_ENTITY_SUMMON_SHORT", amount(cost - balance))}</p>}
+        </div>
+      </section>
+      <div className="forge-entity-result forge-summon-stage" data-forged={!!last} aria-busy={rolling}>
         {rolling ? (
-          <div className="mono" style={{ color: "var(--fire)", fontSize: 13, letterSpacing: 2 }}>FORGING…</div>
+          <div className="forge-summon-plate" role="status"><img src="assets/nav-icons/forge.png" alt="" width="40" height="40" /><strong>{I18N.t("FG_ENTITY_SUMMON_BUSY")}</strong></div>
         ) : last ? (
           <div style={{ width: "100%" }}>
-            <div className="eyebrow" style={{ textAlign: "center", marginBottom: 10, color: D.RANK_COLORS[last.rank || "C"] }}>{I18N.t("MINT_TITLE")}</div>
-            <CreatureCard beast={last} />
-            {/* La qualité du tirage est l'information neuve de l'invocation : elle s'affiche
-                pour TOUTE carte (pas seulement le plafond), en % du maximum de son rang —
-                c'est ce que le joueur doit pouvoir lire d'un coup d'œil. */}
-            {typeof last.summon_roll_pct === "number" && (
-              <div className="mono" style={{ textAlign: "center", marginTop: 10, fontSize: 12, color: last.summon_roll_max ? "var(--gold)" : "var(--text-dim)" }}>
-                {last.summon_roll_max ? I18N.t("FG_SUMMON_ROLL_MAX") : I18N.t("FG_SUMMON_ROLL", last.summon_roll_pct)}
-              </div>
-            )}
+            <div className="eyebrow forge-result-stamp"><img src="assets/LOGO_cut.webp" alt="" />{I18N.t("MINT_TITLE")}</div>
+            <CreatureCard beast={last} result />
           </div>
         ) : (
-          <div className="mono" style={{ color: "var(--text-faint)", fontSize: 12, textAlign: "center" }}>⬡<br />{I18N.t("FG_SUMMON")}</div>
+          <div className="forge-summon-plate"><img src="assets/nav-icons/forge.png" alt="" width="42" height="42" /><strong>{I18N.t("FG_ENTITY_SUMMON_CHAMBER")}</strong><span>{I18N.t("FG_ENTITY_SUMMON_EMPTY")}</span></div>
         )}
       </div>
     </div>
@@ -987,53 +1211,64 @@ function ForgeSummon() {
 function ForgeFragments({ onForged }) {
   const { g, actions, toast } = useFA();
   const XU = window.FA_EXPEDITIONS_UI;
-  const [crafting, setCrafting] = useState(false);
-  const frags = g.expFragments || { C: 0, B: 0, A: 0, S: 0 };
-  async function doCraft(rk) {
-    if (crafting) return;
-    setCrafting(true);
-    let r = await actions.expeditionsCraftRelic(rk);
-    if (!r.ok && r.reason === "retry") r = await actions.expeditionsCraftRelic(rk);
-    setCrafting(false);
-    // reason "auth" : app.jsx a déjà affiché AUTH_EXPIRED — pas de second toast.
-    if (!r.ok) { if (r.reason !== "auth") toast(XU.errText(r.reason), "bad"); return; }
-    // Le reveal (toast + panneau) appartient au parent, DANS le onDone de la
-    // cinématique — même séquencement que doSummon.
-    if (onForged) onForged(r.relic);
+  const [crafting, setCrafting] = useState(null);
+  const frags = g.expFragments || {};
+  const amount = new Intl.NumberFormat(({FR:"fr-FR", EN:"en", ZH:"zh-CN"})[I18N.getLang()] || "fr-FR");
+  const rarities = Object.keys(window.FA_FORGE_UI.RANK_OF_RARITY);
+  async function doCraft(rank) {
+    if (crafting || (frags[rank] || 0) < XU.FRAGMENT_COSTS[rank]) return;
+    setCrafting(rank);
+    let revealing = false;
+    try {
+      let r = await actions.expeditionsCraftRelic(rank);
+      if (!r.ok && r.reason === "retry") r = await actions.expeditionsCraftRelic(rank);
+      if (!r.ok || !r.relic) {
+        if (r.reason !== "auth") toast(XU.errText(r.reason || "generic"), "bad");
+        return;
+      }
+      if (onForged) {
+        onForged(r.relic, () => setCrafting(null));
+        revealing = true;
+      }
+    } catch (_) {
+      toast(XU.errText("generic"), "bad");
+    } finally {
+      if (!revealing) setCrafting(null);
+    }
   }
-  return (
-    <div className="panel oct" style={{ border: "1px solid var(--line)", padding: 22, marginTop: 26 }}>
-      <div className="eyebrow" style={{ marginBottom: 4 }}>✦ {I18N.t("EXP_FORGE_TITLE")}</div>
-      <div className="mono muted" style={{ fontSize: 12, marginBottom: 14 }}>{I18N.t("EXP_FORGE_SUB")}</div>
-      <div style={{ display: "flex", flexDirection: "column", gap: 12 }}>
-        {["C", "B", "A", "S"].map((rk) => {
-          const have = frags[rk] || 0;
-          const need = XU.FRAGMENT_COSTS[rk];
-          const col = D.RANK_COLORS[rk];
-          const ready = have >= need;
-          return (
-            <div key={rk} style={{ display: "flex", flexDirection: "column", gap: 6 }}>
-              <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
-                {/* ✦ = relique : le core a son propre onglet (Forge → Cores). Même marqueur qu'au claim d'expédition. */}
-                <span className="exq-hex" style={{ width: 26, height: 26, fontSize: 13, color: col, borderColor: col, background: "rgba(255,255,255,.04)", padding: 0, overflow: "hidden" }}>
-                  <img src="assets/relic-shard.webp" alt="" style={{ display: "block", width: "100%", height: "100%", objectFit: "cover" }} />
-                </span>
-                <b style={{ flex: 1, minWidth: 0, fontSize: 13 }}>{I18N.t("EXP_FRAG_LINE", rk, have)}</b>
-                <b className="mono" style={{ flex: "none", color: ready ? col : "var(--text-dim)" }}>{have} / {need}</b>
-              </div>
-              <div style={{ display: "grid", gridTemplateColumns: "minmax(0,1fr) auto", gap: 10, alignItems: "center" }}>
-                <Bar frac={Math.min(1, have / need)} kind="xp" />
-                <button className="btn sm" disabled={!ready || crafting} onClick={() => doCraft(rk)}
-                  style={ready ? { borderColor: col, color: col, fontWeight: 700 } : {}}>
-                  {I18N.t("FG_FRAG_BTN_RELIC")}
-                </button>
-              </div>
-            </div>
-          );
-        })}
+  return <section className="relic-fragment-workshop" aria-labelledby="relic-fragment-title">
+    <header className="relic-fragment-banner">
+      <span className="relic-fragment-badge" aria-hidden="true"><img src="assets/relic-shard.webp" alt="" width="52" height="52" /></span>
+      <div>
+        <div className="forge-summon-kicker">{I18N.t("PLAY_RELIC_STATION")}</div>
+        <h2 id="relic-fragment-title">{I18N.t("EXP_FORGE_TITLE")}</h2>
+        <p>{I18N.t("FG_RELIC_FRAG_INTRO")}</p>
       </div>
+    </header>
+    <div className="relic-fragment-racks">
+      {rarities.map((rarity, index) => {
+        const rank = window.FA_FORGE_UI.RANK_OF_RARITY[rarity];
+        const have = frags[rank] || 0, need = XU.FRAGMENT_COSTS[rank];
+        const ready = have >= need;
+        const name = rarityLabel(rarity);
+        return <article key={rank} className="relic-fragment-rack" data-rank={rank} data-ready={ready}
+          style={{"--fragment-tone":D.RARITY_COLORS[rarity]}}>
+          <div className="relic-fragment-identity">
+            <b className="relic-fragment-rank">{rank}</b>
+            <span className="relic-fragment-diamonds" aria-hidden="true">{"◆".repeat(index + 1)}</span>
+          </div>
+          <h3>{name}</h3>
+          <div className="relic-fragment-amount"><strong>{amount.format(have)}</strong><span>/ {amount.format(need)}</span></div>
+          <div className="relic-fragment-meter" role="progressbar" aria-label={name} aria-valuemin={0}
+            aria-valuemax={need} aria-valuenow={Math.min(have,need)}><i style={{width:Math.min(100, have/need*100)+"%"}}/></div>
+          {ready || crafting === rank ? <button type="button" className="btn relic-fragment-action" disabled={!!crafting}
+            onClick={() => doCraft(rank)}>
+            {I18N.t(crafting === rank ? "FG_RELIC_FRAG_WORKING" : "FG_FRAG_BTN_RELIC")}
+          </button> : <p className="relic-fragment-short">{I18N.t("FG_RELIC_FRAG_MISSING", amount.format(need-have))}</p>}
+        </article>;
+      })}
     </div>
-  );
+  </section>;
 }
 
 // Fragments de core d'expédition → core (rang du fragment = rareté du core).
@@ -1041,57 +1276,64 @@ function ForgeFragments({ onForged }) {
 // Miroir de ForgeFragments : le reveal appartient au parent (case de résultat),
 // aucune modale — l'invocation de relique et celle de core se ressemblent.
 function ForgeCoreFragments({ onForged }) {
-  const { g, actions, toast } = useFA();
-  const XU = window.FA_EXPEDITIONS_UI;
-  const [crafting, setCrafting] = useState(false);
-  const frags = g.expCoreFragments || { C: 0, B: 0, A: 0, S: 0 };
-  async function doCraft(rk) {
+  const { g, actions, toast } = useFA(), XU = window.FA_EXPEDITIONS_UI;
+  const [crafting, setCrafting] = useState(null);
+  const frags = g.expCoreFragments || {};
+  const art = name => "assets/core-fragments/" + name + ".webp?v=565";
+  async function doCraft(rank) {
     if (crafting) return;
-    setCrafting(true);
-    let r = await actions.expeditionsCraftCore(rk);
-    if (!r.ok && r.reason === "retry") r = await actions.expeditionsCraftCore(rk);
-    setCrafting(false);
-    // reason "auth" : app.jsx a déjà affiché AUTH_EXPIRED — pas de second toast.
+    setCrafting(rank);
+    let r;
+    try {
+      r = await actions.expeditionsCraftCore(rank);
+      if (!r.ok && r.reason === "retry") r = await actions.expeditionsCraftCore(rank);
+    } catch (_) {
+      r = { ok: false, reason: "network" };
+    } finally {
+      setCrafting(null);
+    }
     if (!r.ok) { if (r.reason !== "auth") toast(XU.errText(r.reason), "bad"); return; }
-    if (r.core && r.core.core_id) {
+    if (r.core?.core_id) {
       toast(I18N.t("EXP_FORGE_CORE_OK", I18N.t("CORE_" + r.core.core_id.toUpperCase()), rarityLabel(r.core.rarity || "Common")), "good");
-      if (onForged) onForged(r.core);
+      onForged?.(r.core);
     }
   }
   return (
-    <div className="panel oct" style={{ border: "1px solid var(--line)", padding: 22, marginTop: 26 }}>
-      <div className="eyebrow" style={{ marginBottom: 4 }}>⬡ {I18N.t("EXP_FORGE_CORE_TITLE")}</div>
-      <div className="mono muted" style={{ fontSize: 12, marginBottom: 14 }}>{I18N.t("EXP_FORGE_CORE_SUB")}</div>
-      <div style={{ display: "flex", flexDirection: "column", gap: 12 }}>
-        {["C", "B", "A", "S"].map((rk) => {
-          const have = frags[rk] || 0;
-          const need = XU.CORE_FRAGMENT_COSTS[rk];
-          const col = D.RANK_COLORS[rk];
-          const ready = have >= need;
-          return (
-            <div key={rk} style={{ display: "flex", flexDirection: "column", gap: 6 }}>
-              <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
-                {/* Hexagone = core : la relique a son propre onglet (Forge → Reliques). Depuis
-                    le 24/10 le fragment de CORE porte son illustration, comme la relique : le
-                    butin d'expédition montre ce qu'on vient de trouver, plus un glyphe. */}
-                <span className="exq-hex" style={{ width: 26, height: 26, fontSize: 13, color: col, borderColor: col, background: "rgba(255,255,255,.04)", padding: 0, overflow: "hidden" }}>
-                  <img src="assets/core-shard.webp?v=402" alt="" style={{ display: "block", width: "100%", height: "100%", objectFit: "cover" }} />
-                </span>
-                <b style={{ flex: 1, minWidth: 0, fontSize: 13 }}>{I18N.t("EXP_FRAG_CORE_LINE", rk, have)}</b>
-                <b className="mono" style={{ flex: "none", color: ready ? col : "var(--text-dim)" }}>{have} / {need}</b>
-              </div>
-              <div style={{ display: "grid", gridTemplateColumns: "minmax(0,1fr) auto", gap: 10, alignItems: "center" }}>
-                <Bar frac={Math.min(1, have / need)} kind="xp" />
-                <button className="btn sm" disabled={!ready || crafting} onClick={() => doCraft(rk)}
-                  style={ready ? { borderColor: col, color: col, fontWeight: 700 } : {}}>
-                  {I18N.t("FG_FRAG_BTN_CORE")}
-                </button>
-              </div>
+    <section className="core-fragment-lab" aria-label={I18N.t("EXP_FORGE_CORE_TITLE")} aria-busy={!!crafting}>
+      <header className="core-fragment-lab-head">
+        <div>
+          <span className="section-label">{I18N.t("PLAY_CORE_STATION")}</span>
+          <h2>{I18N.t("EXP_FORGE_CORE_TITLE")}</h2>
+          <p>{I18N.t("CORE_FRAGMENT_RULE")}</p>
+        </div>
+        <ul className="core-fragment-specimens" aria-label={I18N.t("CORE_FRAGMENT_SAMPLES")}>
+          {D.CORE_KEYS.map(id => <li key={id} title={I18N.t("CORE_" + id.toUpperCase())}>
+            <img src={art(id)} width="38" height="38" alt={I18N.t("CORE_" + id.toUpperCase())} />
+          </li>)}
+        </ul>
+      </header>
+      <div className="core-fragment-ranks">
+        {D.RANK_LIST.map((rank, i) => {
+          const have = frags[rank] || 0, need = XU.CORE_FRAGMENT_COSTS[rank];
+          const rarity = D.RARITY_LIST[i], ready = have >= need;
+          return <article key={rank} className="core-fragment-rank" data-ready={ready} style={{"--fragment-accent":D.RARITY_COLORS[rarity]}}>
+            <div className="core-fragment-tier">
+              <span className="core-fragment-art"><img src={art("pile")} width="58" height="49" alt="" /></span>
+              <div><h3>{I18N.t("FG_RANK")} {rank}</h3><span>{rarityLabel(rarity)}</span></div>
+              <b className="core-fragment-count">{fmt(have)} <span>/ {fmt(need)}</span></b>
             </div>
-          );
+            <div className="core-fragment-meter" role="progressbar" aria-label={I18N.t("FG_RANK") + " " + rank}
+              aria-valuenow={Math.min(have,need)} aria-valuemin={0} aria-valuemax={need} aria-valuetext={fmt(have) + " / " + fmt(need)}>
+              <i style={{width:Math.min(100,have / need * 100)+"%"}} />
+            </div>
+            <button type="button" className="btn" disabled={!ready || !!crafting} onClick={() => doCraft(rank)}
+              aria-label={I18N.t("FG_FRAG_BTN_CORE") + " · " + I18N.t("FG_RANK") + " " + rank}>
+              {I18N.t(crafting === rank ? "CORE_FRAGMENT_CRAFTING" : ready ? "FG_FRAG_BTN_CORE" : "CORE_FRAGMENT_MISSING", fmt(need-have))}
+            </button>
+          </article>;
         })}
       </div>
-    </div>
+    </section>
   );
 }
 
@@ -1099,122 +1341,246 @@ function ForgeCoreFragments({ onForged }) {
    Fusion 3 reliques de même rareté → rareté supérieure, ou recyclage
    (détruit la relique contre des fragments, sans frais). Sélection et états
    des boutons délégués aux helpers purs de forge-ui.js (miroir serveur). */
-function ForgeEquipement() {
-  const { g, actions, toast } = useFA();
-  const FUI = window.FA_FORGE_UI;
-  const [sel, setSel] = useState([]);
-  const [busy, setBusy] = useState(false);
-  const [confirmDis, setConfirmDis] = useState(false);
-  const balance = g.liquid + g.locked;
-  // `equipment` mêle reliques et cores : la forge d'équipement ne montre QUE les reliques.
-  // L'invocation d'un core a migré dans l'onglet Forge → Cores (ForgeCoreSummon) :
-  // elle n'avait rien à faire au bas de la fusion de reliques.
-  const relics = (g.equipment || []).filter(D.isRelicItem);
-  const fuse = FUI.relicFuseState({ sel, balance, busy });
-  const dis = FUI.disenchantState({ sel, balance, busy });
-  const selRarity = sel.length ? sel[0].rarity : null;
-
-  function clic(item) {
-    if (busy) return;
-    const next = FUI.equipSelToggle(sel, item);
-    // null sur une relique = plafond atteint (les cores ne sont pas rendus ici).
-    if (next === null) { toast(I18N.t("FG_EQ_SEL_MAX"), "bad"); return; }
-    setSel(next);
-    setConfirmDis(false);
+function RelicUpgradeBench({family="relic"}) {
+  const core=family==="core";
+  const GearIcon=core?CoreIcon:RelicIcon;
+  const gearType=item=>core?item.core_id:item.type;
+  const {g, actions, toast, equipSummonPhase} = useFA();
+  const [id,setId] = useState(null), [busy,setBusy] = useState(false), [result,setResult] = useState(null);
+  const relics = (g.equipment || []).filter(core?D.isCoreItem:D.isRelicItem);
+  const relic = relics.find(item=>item.id===id);
+  const price = relic && D.RELIC_UPGRADE_COSTS[relic.rarity];
+  const next = price ? D.RARITY_UPGRADE[relic.rarity] : null;
+  const balance = (g.liquid || 0) + (g.locked || 0);
+  const locked = busy || !!equipSummonPhase;
+  const title = item => I18N.t((core?"CORE_":"RELIC_")+gearType(item).toUpperCase());
+  const summary = rarity => core ? window.FA_CORE_UI.coreDesc({...relic,rarity},I18N.t) : D.relicStatDelta(D.relicEffect(relic.type,rarity));
+  async function upgrade() {
+    if (!price || price>balance || locked) return;
+    setBusy(true);setResult(null);
+    let presenting=false;
+    try {
+      const answer=await (core?actions.coreUpgrade:actions.relicUpgrade)(relic.id,relic.rarity,price);
+      if (!answer.ok || !answer[family]) { if(!answer.cancelled)toast(I18N.localizeServerError(answer.reason||"Erreur serveur"),"bad");return; }
+      const reveal=()=>{setResult(answer[family]);setBusy(false);};
+      if (window.FA_FORGE_PRESENTATION) {
+        window.FA_FORGE_PRESENTATION.play({mode:"equipment-upgrade",success:true,kind:family,inputItem:relic,result:answer[family],onDone:reveal});presenting=true;
+      } else reveal();
+    } catch (_) { toast(I18N.localizeServerError("Erreur réseau"),"bad"); }
+    finally { if(!presenting)setBusy(false); }
   }
+  return <section className="relic-fragment-workshop relic-upgrade-bench" data-upgrade-family={family} aria-labelledby="relic-upgrade-title">
+    <header className="relic-fragment-banner">
+      <span className="relic-fragment-badge" aria-hidden="true"><img src="assets/nav-icons/citadel/forge.webp?v=503" alt="" width="46" height="46"/></span>
+      <div><div className="forge-summon-kicker">{I18N.t(core?"PLAY_CORE_STATION":"PLAY_RELIC_STATION")}</div>
+        <h2 id="relic-upgrade-title">{I18N.t(core?"FG_CORE_UPGRADE_TITLE":"FG_RELIC_UPGRADE_TITLE")}</h2><p>{I18N.t(core?"FG_CORE_UPGRADE_RULE":"FG_RELIC_UPGRADE_RULE")}</p></div>
+    </header>
+    <div className="relic-fusion-body">
+      {result&&<div className="relic-fragment-result" data-relic-upgraded={family} role="status" style={{"--fragment-tone":D.RARITY_COLORS[result.rarity]}}>
+        <GearIcon type={gearType(result)} rarity={result.rarity} size={38} />
+        <div><div className="forge-summon-kicker">{I18N.t(core?"FG_CORE_UPGRADE_DONE":"FG_RELIC_UPGRADE_DONE")}</div><strong>{title(result)}</strong> <span>{rarityLabel(result.rarity)}</span></div>
+      </div>}
+      {relic&&<div className="relic-upgrade-preview">
+        <div className="relic-upgrade-comparison">
+          {[relic.rarity,...(next?[next]:[])].map((r,i)=><div className="relic-upgrade-stat" key={r} style={{"--socket-tone":D.RARITY_COLORS[r]}}>
+            <GearIcon type={gearType(relic)} rarity={r} size={38} />
+            <div><small>{I18N.t(i?"FG_RELIC_UPGRADE_NEXT":"FG_RELIC_UPGRADE_NOW")}</small>
+              <strong>{title(relic)} · {rarityLabel(r)}</strong><div className="mono">{summary(r)}</div></div>
+          </div>)}
+        </div>
+        {core&&next&&summary(relic.rarity)===summary(next)&&<p className="relic-upgrade-max">{I18N.t("FG_CORE_UPGRADE_FIXED")}</p>}
+        {next?<div className="relic-fusion-submit">
+          {balance<price&&<span>{I18N.t("INSUFFICIENT",fmt(balance),fmt(price))}</span>}
+          <button className="btn btn-gold" type="button" data-relic-upgrade={family} disabled={locked||balance<price} onClick={upgrade}>
+            {busy?I18N.t("FG_RELIC_FRAG_WORKING"):<FaText text={I18N.t("FG_RELIC_UPGRADE_BUY",fmt(price))}/>}
+          </button>
+        </div>:<div className="relic-upgrade-max">{I18N.t("FG_RELIC_FUSE_MAX")}</div>}
+      </div>}
+      <EquipmentSummonSync phase={equipSummonPhase} retry={actions.retryEquipmentSummonSync}/>
+      <h3 className="forge-summon-kicker">{I18N.t(core?"FG_CORE_INVENTORY":"RELIC_INVENTORY")} ({relics.length})</h3>
+      {!relics.length?<p className="relic-fusion-empty">{I18N.t(core?"FG_CORE_UPGRADE_EMPTY":"FG_RELIC_FUSE_EMPTY")}</p>:
+        <div className="relic-fusion-inventory">{relics.map(item=>{
+          const carrier=g.roster.find(b=>b[core?"core_id":"relic_id"]===item.id);
+          return <button className="relic-fusion-material" type="button" key={item.id} data-rarity={item.rarity} aria-pressed={id===item.id}
+            disabled={locked} style={{"--socket-tone":D.RARITY_COLORS[item.rarity]}} onClick={()=>{setId(item.id);setResult(null);}}>
+            <GearIcon type={gearType(item)} rarity={item.rarity} size={32} />
+            <span><b>{title(item)}</b><span>{rarityLabel(item.rarity)}</span>{carrier&&<small>{D.displayName(carrier)}</small>}</span>
+          </button>;
+        })}</div>}
+    </div>
+  </section>;
+}
 
-  async function doFuse() {
+function RelicFusionBench() {
+  const {g, actions, toast, equipSummonPhase} = useFA();
+  const [ids,setIds] = useState([]), [busy,setBusy] = useState(false), [result,setResult] = useState(null);
+  const relics = (g.equipment || []).filter(D.isRelicItem);
+  const eligible = relics.filter(item => D.RARITY_UPGRADE[item.rarity] && D.RELIC_FUSE_COSTS[item.rarity]);
+  const sel = ids.map(id=>eligible.find(item=>item.id===id)).filter(Boolean);
+  const balance = (g.liquid || 0) + (g.locked || 0);
+  const fuse = window.FA_FORGE_UI.relicFuseState({sel,balance,busy:busy||!!equipSummonPhase});
+  const holder = item => item && g.roster.find(b=>b.relic_id===item.id);
+  const name = item => I18N.t("RELIC_"+item.type.toUpperCase());
+  const capacity = sel.length;
+  const choose = item => {
+    const next = window.FA_FORGE_UI.equipSelToggle(sel,item);
+    if(next) setIds(next.map(entry=>entry.id));
+  };
+  const rarity = sel[0]?.rarity;
+  async function submit() {
     if (fuse.disabled) return;
     setBusy(true);
-    const r = await actions.relicFuse(sel.map((x) => x.id));
-    setBusy(false);
-    if (!r.ok) { toast(I18N.localizeServerError(r.reason), "bad"); return; }
-    setSel([]); setConfirmDis(false);
-    const reveal = () => toast(I18N.t("FG_SUMMON_OK", I18N.t("RELIC_" + r.relic.type.toUpperCase()), rarityLabel(r.relic.rarity)), "good");
-    // Même Moment Forge que la fusion d'entités et l'invocation (retour fondateur 06/11/2026 :
-    // « la même petite animation quand on achète une relique ou qu'on la forge »). Le résultat
-    // est rendu dans onDone → garanti dans tous les cas, jamais sous l'animation.
-    if (window.FA_FORGE_CINE) {
-      window.FA_FORGE_CINE.play({
-        mode: "fuse", success: true, tier: r.relic.rarity,
-        color: D.RARITY_COLORS[r.relic.rarity] || "#46e6ff", onDone: reveal,
-      });
-    } else reveal();
+    let presenting = false;
+    try {
+      const r = await actions.relicFuse(sel.map(item=>item.id));
+      if (!r.ok || !r.relic) {
+        if (!r.cancelled) toast(I18N.localizeServerError(r.reason||"Erreur serveur"),"bad");
+        return;
+      }
+      setIds([]); setResult(null);
+      const reveal = () => { setResult(r.relic); setBusy(false); };
+      if (window.FA_FORGE_PRESENTATION) {
+        window.FA_FORGE_PRESENTATION.play({mode:"fuse",success:true,kind:"relic",result:r.relic,onDone:reveal});
+        presenting = true;
+      } else reveal();
+    } catch (_) { toast(I18N.localizeServerError("Erreur réseau"),"bad"); }
+    finally { if(!presenting)setBusy(false); }
   }
-
-  async function doDisenchant() {
-    if (dis.disabled) return;
-    setBusy(true);
-    const r = await actions.equipDisenchant(sel[0].id);
-    setBusy(false);
-    setConfirmDis(false);
-    if (!r.ok) { toast(I18N.localizeServerError(r.reason), "bad"); return; }
-    setSel([]);
-    // Le recyclage rend des FRAGMENTS, plus de FA (décision fondateur 15/11/2026) : on
-    // annonce ce qui a réellement été crédité, jamais un montant qui n'existe plus.
-    toast(I18N.t("FG_EQ_DIS_OK", fmt(r.fragments || 0)), "good");
-  }
-
-  return (
-    <div className="panel oct" style={{ border: "1px solid var(--line)", padding: 22, marginTop: 26 }}>
-      <div className="eyebrow" style={{ marginBottom: 4 }}>{I18N.t("FG_EQ_TITLE")}</div>
-      <div className="mono muted" style={{ fontSize: 12, marginBottom: 14 }}>{I18N.t("FG_EQ_SUB")}</div>
-      {relics.length === 0 ? (
-        <div className="mono muted" style={{ fontSize: 13 }}>{I18N.t("RELIC_NONE")}</div>
-      ) : (
-        <div className="grid-cards">
-          {relics.map((inst) => {
-            const selected = sel.some((x) => x.id === inst.id);
-            const holder = g.roster.find((b) => b.relic_id === inst.id);
-            return (
-              <div key={inst.id} className="panel oct" onClick={() => clic(inst)}
-                style={{ border: `1px solid ${selected ? "var(--gold)" : D.RARITY_COLORS[inst.rarity]}`, padding: 12, display: "flex", flexDirection: "column", gap: 6, cursor: "pointer", boxShadow: selected ? "0 0 14px rgba(247,147,26,.35)" : "none", opacity: selRarity && inst.rarity !== selRarity ? 0.55 : 1 }}>
-                <div className="flex center gap8">
-                  <RelicIcon type={inst.type} rarity={inst.rarity} size={24} />
-                  <span style={{ fontWeight: 700, fontSize: 13 }}>{I18N.t("RELIC_" + inst.type.toUpperCase())}</span>
-                </div>
-                <span style={{ color: D.RARITY_COLORS[inst.rarity], fontWeight: 600, fontSize: 12 }}>{rarityLabel(inst.rarity)}</span>
-                {holder && <span className="pill" style={{ color: "var(--gold)", fontSize: 11 }}>⚔ {D.displayName(holder)}</span>}
-              </div>
-            );
+  return <section className="relic-fragment-workshop relic-fusion-bench" aria-labelledby="relic-fuse-title">
+    <header className="relic-fragment-banner">
+      <span className="relic-fragment-badge" aria-hidden="true"><img src="assets/nav-icons/citadel/forge.webp?v=503" alt="" width="46" height="46"/></span>
+      <div><div className="forge-summon-kicker">{I18N.t("PLAY_RELIC_STATION")}</div>
+        <h2 id="relic-fuse-title">{I18N.t("FG_RELIC_FUSE_TITLE")}</h2><p>{I18N.t("FG_RELIC_FUSE_RULE")}</p></div>
+    </header>
+    <div className="relic-fusion-body">
+      <div className="relic-fusion-schematic">
+        <div className="relic-fusion-inputs" aria-label={I18N.t("FG_RELIC_FUSE_INPUTS")}>
+          {[0,1,2].map(i=>{
+            const item=sel[i];
+            return item ? <button type="button" key={i} className="relic-fusion-socket" disabled={busy||!!equipSummonPhase}
+              onClick={()=>choose(item)} aria-label={I18N.t("FG_RELIC_FUSE_REMOVE",name(item))}
+              style={{"--socket-tone":D.RARITY_COLORS[item.rarity]}}><RelicIcon type={item.type} rarity={item.rarity} size={30}/></button>
+              : <span key={i} className="relic-fusion-socket" aria-hidden="true">{i+1}</span>;
           })}
         </div>
-      )}
-      <div className="divider" />
-      {fuse.maxRarity && <div className="mono" style={{ fontSize: 12, color: "var(--alert)", marginBottom: 8 }}>{I18N.t("FG_EQ_MAX_RARITY")}</div>}
-      {fuse.cost != null && !fuse.maxRarity && (
-        <div className="mono muted" style={{ fontSize: 12, marginBottom: 8 }}>{I18N.t("FG_EQ_FUSE_HINT", rarityLabel(selRarity), rarityLabel(fuse.nextRarity))}</div>
-      )}
-      {/* Le rendement en fragments est annoncé pour l'objet sélectionné. */}
-      {dis.fragments != null && (
-        <div className="mono muted" style={{ fontSize: 12, marginBottom: 8 }}>{I18N.t("FG_EQ_DIS_BREAKDOWN", fmt(dis.fragments || 0))}</div>
-      )}
-      {fuse.showInsufficient && (
-        <div className="mono" style={{ fontSize: 12, color: "var(--alert)", marginBottom: 8 }}>{I18N.t("INSUFFICIENT", fmt(balance), fmt(fuse.cost))}</div>
-      )}
-      <div style={{ display: "grid", gridTemplateColumns: "minmax(0,1fr) minmax(0,1fr)", gap: 10 }} className="summon-grid">
-        <button className="btn btn-gold" disabled={fuse.disabled} onClick={doFuse}>
-          {busy ? "…" : <FaText text={I18N.t("FG_EQ_FUSE_BTN", fmt(fuse.cost || 0))} />}
-        </button>
-        {!confirmDis ? (
-          <button className="btn" disabled={dis.disabled} onClick={() => setConfirmDis(true)}>
-            {busy ? "…" : <FaText text={I18N.t("FG_EQ_DIS_BTN", fmt(dis.fragments || 0))} />}
-          </button>
-        ) : (
-          // Le désenchantement DÉTRUIT la relique : confirmation obligatoire.
-          <div style={{ display: "flex", flexDirection: "column", gap: 6 }}>
-            <span className="mono" style={{ fontSize: 12, color: "var(--alert)" }}>{I18N.t("FG_EQ_DIS_CONFIRM")}</span>
-            <div style={{ display: "grid", gridTemplateColumns: "minmax(0,1fr) minmax(0,1fr)", gap: 8 }}>
-              <button className="btn" onClick={() => setConfirmDis(false)}>{I18N.t("CANCEL")}</button>
-              <button className="btn" disabled={dis.disabled} style={{ background: "var(--alert)", borderColor: "#ff8ba4", color: "#14030a", fontWeight: 700 }} onClick={doDisenchant}>
-                {busy ? "…" : <FaText text={I18N.t("FG_EQ_DIS_BTN", fmt(dis.fragments || 0))} />}
-              </button>
-            </div>
-          </div>
-        )}
+        <span className="relic-fusion-arrow" aria-hidden="true">→</span>
+        <div className="relic-fusion-output" style={{"--socket-tone":D.RARITY_COLORS[fuse.nextRarity]}}>
+          <span>{I18N.t("FG_RELIC_FUSE_OUTPUT")}</span>
+          <strong>{fuse.nextRarity ? rarityLabel(fuse.nextRarity) : I18N.t("FG_RELIC_FUSE_HIGHER")}</strong>
+        </div>
       </div>
+      <div className="relic-fusion-status" aria-live="polite">
+        <b>{I18N.t("FG_RELIC_FUSE_SELECTED",capacity)}</b>
+        {sel.some(holder)&&<small>{I18N.t("FG_RELIC_FUSE_EQUIPPED")}</small>}
+      </div>
+      {capacity>0&&<div className="relic-fusion-submit">
+        {!fuse.showInsufficient&&capacity<3&&<span>{I18N.t("FG_RELIC_FUSE_MORE",3-capacity)}</span>}
+        {fuse.showInsufficient&&<span>{I18N.t("INSUFFICIENT",balance,fuse.cost)}</span>}
+        <button type="button" className="btn btn-gold" disabled={fuse.disabled} onClick={submit}>
+          {busy ? I18N.t("FG_RELIC_FRAG_WORKING") : <FaText text={I18N.t("FG_EQ_FUSE_BTN",fmt(fuse.cost))}/>}
+        </button>
+      </div>}
+      <EquipmentSummonSync phase={equipSummonPhase} retry={actions.retryEquipmentSummonSync}/>
+      <h3 className="forge-summon-kicker">{I18N.t("RELIC_INVENTORY")} <span>({relics.length})</span></h3>
+      {!relics.length ? <p className="relic-fusion-empty">{I18N.t("FG_RELIC_FUSE_EMPTY")}</p> :
+        <div className="relic-fusion-inventory">
+          {relics.map(item=>{
+            const selected=ids.includes(item.id), canFuse=eligible.includes(item), assigned=holder(item);
+            const compatible=canFuse && (!rarity || item.rarity===rarity);
+            return <button type="button" key={item.id} className="relic-fusion-material" aria-pressed={selected}
+              data-rarity={item.rarity} disabled={busy||!!equipSummonPhase||!compatible||(capacity===3&&!selected)}
+              style={{"--socket-tone":D.RARITY_COLORS[item.rarity]}} onClick={()=>choose(item)}>
+              <RelicIcon type={item.type} rarity={item.rarity} size={32}/>
+              <span><b>{name(item)}</b><span>{rarityLabel(item.rarity)}</span>
+                {assigned&&<small>{D.displayName(assigned)}</small>}
+                {!canFuse&&<small>{I18N.t("FG_RELIC_FUSE_MAX")}</small>}</span>
+            </button>;
+          })}
+        </div>}
+      {result&&<div className="relic-fragment-result" role="status" style={{"--fragment-tone":D.RARITY_COLORS[result.rarity]}}>
+        <RelicIcon type={result.type} rarity={result.rarity} size={42}/>
+        <div><div className="forge-summon-kicker">{I18N.t("RELIC_FORGED")}</div><strong>{name(result)}</strong> <span>{rarityLabel(result.rarity)}</span>
+          <div className="mono">{D.relicStatDelta(D.relicEffect(result.type,result.rarity))}</div></div>
+      </div>}
     </div>
-  );
+  </section>;
+}
+
+function ForgeEquipement() {
+  const {g, actions, toast, equipSummonPhase} = useFA();
+  const [selectedId,setSelectedId] = useState(null), [armed,setArmed] = useState(false);
+  const [busy,setBusy] = useState(false), [result,setResult] = useState(null);
+  const relics = (g.equipment || []).filter(D.isRelicItem);
+  const item = relics.find(x=>x.id===selectedId);
+  const locked = busy || !!equipSummonPhase;
+  const quote = window.FA_FORGE_UI.disenchantState({sel:item?[item]:[],busy:locked});
+  const holder = relic => g.roster.find(b=>b.relic_id===relic.id);
+  const name = relic => I18N.t("RELIC_"+relic.type.toUpperCase());
+  const gain = (qty, rank) => I18N.t("FG_RECYCLE_RELIC_GAIN",fmt(qty),rank);
+  async function recycle() {
+    if (!armed || quote.disabled) return;
+    setBusy(true);
+    let presenting=false;
+    try {
+      const r = await actions.equipDisenchant(item.id);
+      if (!r.ok) {
+        if (!r.cancelled) toast(I18N.localizeServerError(r.reason||"Erreur serveur"),"bad");
+        return;
+      }
+      setSelectedId(null);setArmed(false);setResult(null);
+      const reveal = () => {
+        setResult({qty:r.fragments,rank:r.rank||quote.rank,rarity:item.rarity});
+        setBusy(false);
+      };
+      if (window.FA_FORGE_PRESENTATION) {
+        window.FA_FORGE_PRESENTATION.play({mode:"disenchant",kind:"relic",onDone:reveal});
+        presenting=true;
+      } else reveal();
+    } catch (_) { toast(I18N.localizeServerError("Erreur réseau"),"bad"); }
+    finally { if(!presenting)setBusy(false); }
+  }
+  return <section className="relic-fragment-workshop relic-recycle-bench" aria-labelledby="relic-recycle-title">
+    <header className="relic-fragment-banner">
+      <span className="relic-fragment-badge" aria-hidden="true"><img src="assets/relic-shard.webp" alt="" width="48" height="48"/></span>
+      <div><div className="forge-summon-kicker">{I18N.t("PLAY_RELIC_STATION")}</div>
+        <h2 id="relic-recycle-title">{I18N.t("PLAY_DISENCHANT")}</h2><p>{I18N.t("FG_RECYCLE_RELIC_RULE")}</p></div>
+    </header>
+    <div className="relic-fusion-body">
+      {item&&quote.rank&&<div className="relic-recycle-console" style={{"--socket-tone":D.RARITY_COLORS[item.rarity]}}>
+        <div className="relic-recycle-recipe">
+          <RelicIcon type={item.type} rarity={item.rarity} size={36}/>
+          <span><b>{name(item)}</b><small>{rarityLabel(item.rarity)}</small></span>
+          <span className="relic-fusion-arrow" aria-hidden="true">→</span>
+          <strong>{gain(quote.fragments,quote.rank)}</strong>
+        </div>
+        {holder(item)&&<p className="relic-recycle-warning">{I18N.t("FG_RECYCLE_RELIC_EQUIPPED",D.displayName(holder(item)))}</p>}
+        {armed&&<p className="relic-recycle-warning" role="status">{I18N.t("FG_RECYCLE_RELIC_CONFIRM",name(item))}</p>}
+        <div className="relic-recycle-controls">
+          {armed&&<button type="button" className="btn" disabled={locked} onClick={()=>setArmed(false)}>{I18N.t("CANCEL")}</button>}
+          <button type="button" className="btn relic-recycle-action" disabled={quote.disabled}
+            onClick={armed?recycle:()=>setArmed(true)}>
+            {busy?I18N.t("FG_RELIC_FRAG_WORKING"):I18N.t(armed?"FG_RECYCLE_RELIC_APPLY":"FG_RECYCLE_RELIC_REVIEW")}
+          </button>
+        </div>
+      </div>}
+      <EquipmentSummonSync phase={equipSummonPhase} retry={actions.retryEquipmentSummonSync}/>
+      {result&&<div className="relic-fragment-result" role="status" data-relic-recycled style={{"--fragment-tone":D.RARITY_COLORS[result.rarity]}}>
+        <img src="assets/relic-shard.webp" alt="" width="40" height="40"/>
+        <div><div className="forge-summon-kicker">{I18N.t("FG_RECYCLE_RELIC_DONE")}</div><strong>{gain(result.qty,result.rank)}</strong></div>
+      </div>}
+      <h3 className="forge-summon-kicker">{I18N.t("RELIC_INVENTORY")} ({relics.length})</h3>
+      {!relics.length ? <p className="relic-fusion-empty">{I18N.t("FG_RELIC_FUSE_EMPTY")}</p> :
+        <div className="relic-fusion-inventory">{relics.map(relic=>
+          <button type="button" key={relic.id} className="relic-fusion-material" aria-pressed={item?.id===relic.id}
+            style={{"--socket-tone":D.RARITY_COLORS[relic.rarity]}} disabled={locked}
+            onClick={()=>{setSelectedId(item?.id===relic.id?null:relic.id);setArmed(false);setResult(null);}}>
+            <RelicIcon type={relic.type} rarity={relic.rarity} size={32}/>
+            <span><b>{name(relic)}</b><span>{rarityLabel(relic.rarity)}</span>
+              {holder(relic)&&<small>{D.displayName(holder(relic))}</small>}</span>
+          </button>
+        )}</div>}
+    </div>
+  </section>;
 }
 
 /* ---------------- ONGLET CORES ----------------
@@ -1255,61 +1621,87 @@ function CoreResultBox({ core }) {
 // enterrée sous la fusion de reliques. Miroir de CORE_SUMMON_ODDS côté serveur.
 // Même disposition que l'invocation de relique : odds à gauche, résultat dans la
 // petite case de droite — jamais de modale plein écran.
+function EquipmentSummonSync({ phase, retry }) {
+  if (phase !== "sync" && phase !== "retry") return null;
+  return <div className="mono muted" style={{ marginTop: 8, fontSize: 12 }}>
+    <div role="status">{I18N.t(phase === "sync" ? "FG_EQUIP_SYNC_BUSY" : "FG_EQUIP_SYNC_WAIT")}</div>
+    {phase === "retry" && <button type="button" className="btn sm" onClick={retry} style={{ marginTop: 8, whiteSpace: "normal" }}>
+      {I18N.t("FG_EQUIP_SYNC_RETRY")}
+    </button>}
+  </div>;
+}
+
 function ForgeCoreSummon({ last, onSummoned }) {
-  const { g, actions, toast } = useFA();
+  const { g, actions, toast, equipSummonPhase } = useFA();
   const [coreBusy, setCoreBusy] = useState(false);
   const balance = g.liquid + g.locked;
   const coreCost = D.ECON.CORE_SUMMON_COST;
   const coreBalOk = balance >= coreCost;
-  const coreOdds = [["Common", 70], ["Rare", 20], ["Epic", 8], ["Legendary", 2]];
 
   async function doCoreSummon() {
-    if (!coreBalOk || coreBusy) return;
+    if (!coreBalOk || coreBusy || equipSummonPhase) return;
     setCoreBusy(true);
-    const r = await actions.coreSummon();
-    setCoreBusy(false);
-    if (!r.ok) { toast(I18N.localizeServerError(r.reason), "bad"); return; }
+    let r;
+    try { r=await actions.coreSummon(); } catch (_) { r={ok:false,reason:"Erreur réseau"}; }
+    if (!r.ok || !r.core) {
+      setCoreBusy(false);
+      if (!r.cancelled) toast(I18N.localizeServerError(r.reason||"Erreur serveur"), "bad");
+      return;
+    }
     const name = r.core && r.core.core_id ? I18N.t("CORE_" + r.core.core_id.toUpperCase()) : I18N.t("CORE_SUMMON_TITLE");
     const reveal = () => {
+      setCoreBusy(false);
       toast(I18N.t("CORE_SUMMON_OK", name), "good");
-      // Reveal dans la case de résultat du parent (même séquencement que la relique).
       if (r.core && r.core.core_id && onSummoned) onSummoned(r.core);
     };
-    // Invocation de core : MÊME Moment Forge que la relique (retour fondateur 06/11/2026 —
-    // « elle n'y est pas pour les cores, la petite animation quand on achète »). Le toast et
-    // la case de résultat restent dans onDone : jamais un silence après un débit.
-    if (window.FA_FORGE_CINE) {
-      window.FA_FORGE_CINE.play({
-        mode: "summon", success: true, tier: r.core.rarity,
-        color: D.RARITY_COLORS[r.core.rarity] || "#46e6ff", onDone: reveal,
-      });
-    } else reveal();
+    if (window.FA_FORGE_PRESENTATION) window.FA_FORGE_PRESENTATION.play({mode:"summon",kind:"core",result:r.core,onDone:reveal});
+    else reveal();
   }
 
-  return (
-    <div style={{ display: "grid", gridTemplateColumns: "1fr 320px", gap: 26, alignItems: "start" }} className="summon-grid">
-      <div className="panel oct" style={{ border: "1px solid var(--line)", padding: 22 }}>
-        <div className="eyebrow" style={{ marginBottom: 4 }}>⬡ {I18N.t("CORE_SUMMON_TITLE")}</div>
-        <div className="mono muted" style={{ fontSize: 12, marginBottom: 14 }}>{I18N.t("CORE_SUMMON_HINT")}</div>
-        <div className="panel oct" style={{ border: "1px solid var(--line)", padding: 18, maxWidth: 420 }}>
-          <div style={{ display: "flex", flexDirection: "column", gap: 10 }}>
-            {coreOdds.map(([r, p]) => (
-              <div key={r} className="flex between center">
-                <span className="flex center gap8"><span style={{ width: 10, height: 10, background: D.RARITY_COLORS[r], display: "inline-block", clipPath: "polygon(50% 0,100% 50%,50% 100%,0 50%)" }} /><span style={{ color: D.RARITY_COLORS[r], fontWeight: 600 }}>{rarityLabel(r)}</span></span>
-                <span className="mono" style={{ color: "var(--text-dim)" }}>{p}%</span>
-              </div>
-            ))}
-          </div>
-          <div className="divider" />
-          <button className="btn btn-gold block lg" disabled={!coreBalOk || coreBusy} onClick={doCoreSummon}>
-            {coreBusy ? "…" : <FaText text={I18N.t("CORE_SUMMON_BTN", coreCost)} />}
-          </button>
-          {!coreBalOk && <div className="mono" style={{ fontSize: 12, color: "var(--alert)", marginTop: 8 }}>{I18N.t("INSUFFICIENT", balance, coreCost)}</div>}
+  const amount=new Intl.NumberFormat(({FR:"fr-FR",EN:"en",ZH:"zh-CN"})[I18N.getLang()]||"fr-FR");
+  const pct=new Intl.NumberFormat(amount.resolvedOptions().locale,{style:"percent"});
+  const inventory=(g.equipment||[]).filter(D.isCoreItem);
+  const coreName=inst=>I18N.t("CORE_"+inst.core_id.toUpperCase());
+  const coreEffect=inst=>window.FA_CORE_UI.coreDesc(inst,I18N.t);
+  const CV=window.CoreViewer;
+  return <>
+    <div className="forge-summon-bay forge-relic-bay forge-core-bay">
+      <section className="forge-summon-console" aria-labelledby="core-summon-title">
+        <header><span className="forge-summon-kicker">{I18N.t("PLAY_CORE_STATION")} / {I18N.t("PLAY_INVOKE")}</span>
+          <h2 id="core-summon-title">{I18N.t("CORE_SUMMON_TITLE")}</h2></header>
+        <p className="forge-core-note">{I18N.t("CORE_SUMMON_HINT")}</p>
+        <div className="forge-summon-ranks"><h3>{I18N.t("RELIC_SUMMON_ODDS")}</h3>
+          <ul>{D.MINT_ODDS.map(([rarity,p])=><li key={rarity} data-core-odds={rarity} style={{"--rank-ink":D.RARITY_COLORS[rarity],"--rank-fill":(p*100)+"%"}}>
+            <span className="forge-relic-gem" aria-hidden="true"/><span>{rarityLabel(rarity)}</span><strong>{pct.format(p)}</strong>
+            <i aria-hidden="true"/>
+          </li>)}</ul>
         </div>
+        <div className="forge-summon-controls">
+          <p className="forge-summon-balance"><span>{I18N.t("FG_ENTITY_SUMMON_BALANCE")}</span><strong><TokenIcon /> {amount.format(balance)} FA</strong></p>
+          <button type="button" className="btn forge-summon-trigger" data-core-summon disabled={!coreBalOk||coreBusy||!!equipSummonPhase} onClick={doCoreSummon}>
+            <span>{I18N.t(coreBusy?"FG_ENTITY_SUMMON_BUSY":"FG_SUMMON")}</span>{!coreBusy&&<strong><TokenIcon /> {amount.format(coreCost)} FA</strong>}
+          </button>
+          <EquipmentSummonSync phase={equipSummonPhase} retry={actions.retryEquipmentSummonSync}/>
+          {!equipSummonPhase&&!coreBalOk&&<p className="forge-summon-short" role="status">{I18N.t("FG_RARITY_SHORT",amount.format(coreCost-balance))}</p>}
+        </div>
+      </section>
+      <div className="forge-entity-result forge-summon-stage" data-forged={!!last} aria-busy={coreBusy}>
+        {last?<div className="forge-relic-reveal" data-core-result style={{"--relic-tone":D.RARITY_COLORS[last.rarity]}}>
+          <div className="forge-summon-kicker" role="status">{I18N.t("FG_CORE_DONE")}</div>
+          <div className="forge-relic-preview">{CV?<CV type={last.core_id} rarity={last.rarity} size={160}/>:<CoreIcon type={last.core_id} rarity={last.rarity} size={64}/>}</div>
+          <h3>{coreName(last)}</h3><p>{rarityLabel(last.rarity)}</p><div className="forge-relic-effect">{coreEffect(last)}</div>
+        </div>:<div className="forge-summon-plate"><img src="assets/nav-icons/citadel/forge.webp?v=503" alt="" width="52" height="52"/>
+          <strong>{I18N.t(coreBusy?"FG_ENTITY_SUMMON_BUSY":"FG_CORE_CHAMBER")}</strong></div>}
       </div>
-      <CoreResultBox core={last} />
     </div>
-  );
+    <section className="forge-relic-inventory forge-core-inventory" aria-label={I18N.t("FG_CORE_INVENTORY")}>
+      <div className="forge-summon-kicker">{I18N.t("FG_CORE_INVENTORY")} ({inventory.length})</div>
+      {inventory.length?<div className="relic-fusion-inventory">{inventory.map(item=><article className="relic-fusion-material" key={item.id} style={{"--socket-tone":D.RARITY_COLORS[item.rarity]}}>
+        <CoreIcon type={item.core_id} rarity={item.rarity} size={32}/><span><b>{coreName(item)}</b><span>{rarityLabel(item.rarity)}</span><small>{coreEffect(item)}</small></span>
+      </article>)}</div>:<p className="relic-fusion-empty">{I18N.t("FG_CORE_NONE")}</p>}
+    </section>
+  </>;
+
 }
 
 /* Forge d'équipement des CORES — miroir de ForgeEquipement (reliques) : fusion de
@@ -1321,8 +1713,8 @@ function ForgeCoreSummon({ last, onSummoned }) {
    C'est indispensable : `equipment` mêle reliques et cores, donc sans cette grille
    le core forgé reste invisible (il ne s'affiche que sur l'entité qui le porte).
    Sélection/états des boutons délégués aux helpers purs (testables Node). */
-function ForgeCoreEquipement({ onForged }) {
-  const { g, actions, toast } = useFA();
+function ForgeCoreEquipement({onForged,operation}) {
+  const { g, actions, toast, equipSummonPhase } = useFA();
   const FUI = window.FA_FORGE_UI;
   const [sel, setSel] = useState([]);
   const [busy, setBusy] = useState(false);
@@ -1331,7 +1723,7 @@ function ForgeCoreEquipement({ onForged }) {
   // `equipment` mêle reliques et cores : cette forge ne montre QUE les cores.
   const cores = (g.equipment || []).filter(D.isCoreItem);
   const fuse = FUI.coreFuseState({ sel, balance, busy });
-  const dis = FUI.disenchantState({ sel, balance, busy });
+  const dis = FUI.disenchantState({ sel, balance, busy:busy||!!equipSummonPhase });
   const selRarity = sel.length ? sel[0].rarity : null;
   const coreName = (c) => I18N.t("CORE_" + String(c.core_id || "").toUpperCase());
   const coreDesc = (c) => window.FA_CORE_UI.coreDesc(c, I18N.t);
@@ -1352,18 +1744,7 @@ function ForgeCoreEquipement({ onForged }) {
     setBusy(false);
     if (!r.ok) { toast(I18N.localizeServerError(r.reason), "bad"); return; }
     setSel([]); setConfirmDis(false);
-    const reveal = () => {
-      toast(I18N.t("FG_CORE_EQ_FUSE_OK", coreName(r.core), rarityLabel(r.core.rarity)), "good");
-      // Le core fusionné remplace le précédent dans la petite case de résultat.
-      if (onForged) onForged(r.core);
-    };
-    // Même cinématique que la fusion de reliques et de cores invoqués (06/11/2026).
-    if (window.FA_FORGE_CINE) {
-      window.FA_FORGE_CINE.play({
-        mode: "fuse", success: true, tier: r.core.rarity,
-        color: D.RARITY_COLORS[r.core.rarity] || "#46e6ff", onDone: reveal,
-      });
-    } else reveal();
+    window.FA_FORGE_PRESENTATION.play({mode:"fuse",success:true,kind:"core",result:r.core,onDone:()=>{toast(I18N.t("FG_CORE_EQ_FUSE_OK", coreName(r.core), rarityLabel(r.core.rarity)), "good"); if (onForged) onForged(r.core);}});
   }
 
   async function doDisenchant() {
@@ -1374,14 +1755,14 @@ function ForgeCoreEquipement({ onForged }) {
     setConfirmDis(false);
     if (!r.ok) { toast(I18N.localizeServerError(r.reason), "bad"); return; }
     setSel([]);
-    // Cores : même contrat depuis le 15/11 — des fragments, plus de FA.
-    toast(I18N.t("FG_CORE_EQ_DIS_OK", fmt(r.fragments || 0)), "good");
+    window.FA_FORGE_PRESENTATION.play({mode:"disenchant",kind:"core",onDone:()=>{toast(I18N.t("FG_CORE_EQ_DIS_OK", fmt(r.fragments || 0)), "good");}});
   }
 
   return (
     <div className="panel oct" style={{ border: "1px solid var(--line)", padding: 22, marginTop: 26 }}>
       <div className="eyebrow" style={{ marginBottom: 4 }}>⬡ {I18N.t("FG_CORE_EQ_TITLE")}</div>
       <div className="mono muted" style={{ fontSize: 12, marginBottom: 14 }}>{I18N.t("FG_CORE_EQ_SUB")}</div>
+      {operation==="disenchant"&&<EquipmentSummonSync phase={equipSummonPhase} retry={actions.retryEquipmentSummonSync}/>}
       {cores.length === 0 ? (
         <div className="mono muted" style={{ fontSize: 13 }}>{I18N.t("FG_CORE_NONE")}</div>
       ) : (
@@ -1408,22 +1789,22 @@ function ForgeCoreEquipement({ onForged }) {
         </div>
       )}
       <div className="divider" />
-      {fuse.maxRarity && <div className="mono" style={{ fontSize: 12, color: "var(--alert)", marginBottom: 8 }}>{I18N.t("FG_CORE_EQ_MAX_RARITY")}</div>}
-      {fuse.cost != null && !fuse.maxRarity && (
+      {operation==="fusion" && fuse.maxRarity && <div className="mono" style={{ fontSize: 12, color: "var(--alert)", marginBottom: 8 }}>{I18N.t("FG_CORE_EQ_MAX_RARITY")}</div>}
+      {operation==="fusion" && fuse.cost != null && !fuse.maxRarity && (
         <div className="mono muted" style={{ fontSize: 12, marginBottom: 8 }}>{I18N.t("FG_CORE_EQ_FUSE_HINT", rarityLabel(selRarity), rarityLabel(fuse.nextRarity))}</div>
       )}
       {/* Le rendement en fragments est annoncé pour l'objet sélectionné. */}
-      {dis.fragments != null && (
+      {operation==="disenchant" && dis.fragments != null && (
         <div className="mono muted" style={{ fontSize: 12, marginBottom: 8 }}>{I18N.t("FG_EQ_DIS_BREAKDOWN", fmt(dis.fragments || 0))}</div>
       )}
-      {fuse.showInsufficient && (
+      {operation==="fusion" && fuse.showInsufficient && (
         <div className="mono" style={{ fontSize: 12, color: "var(--alert)", marginBottom: 8 }}>{I18N.t("INSUFFICIENT", fmt(balance), fmt(fuse.cost))}</div>
       )}
       <div style={{ display: "grid", gridTemplateColumns: "minmax(0,1fr) minmax(0,1fr)", gap: 10 }} className="summon-grid">
-        <button className="btn btn-gold" disabled={fuse.disabled} onClick={doFuse}>
+        {operation==="fusion"&&<button className="btn btn-gold" disabled={fuse.disabled} onClick={doFuse}>
           {busy ? "…" : <FaText text={I18N.t("FG_CORE_EQ_FUSE_BTN", fmt(fuse.cost || 0))} />}
-        </button>
-        {!confirmDis ? (
+        </button>}
+        {operation==="disenchant"&&(!confirmDis ? (
           <button className="btn" disabled={dis.disabled} onClick={() => setConfirmDis(true)}>
             {busy ? "…" : <FaText text={I18N.t("FG_CORE_EQ_DIS_BTN", fmt(dis.fragments || 0))} />}
           </button>
@@ -1438,7 +1819,7 @@ function ForgeCoreEquipement({ onForged }) {
               </button>
             </div>
           </div>
-        )}
+        ))}
       </div>
     </div>
   );
@@ -1447,95 +1828,195 @@ function ForgeCoreEquipement({ onForged }) {
 // Écran de l'onglet Cores, calqué sur l'onglet Reliques : invocation, forge par
 // fragments (⬡), puis forge d'équipement (fusion/désenchantement + inventaire).
 // Les TROIS chemins qui produisent un core écrivent dans la MÊME case de résultat.
-function ForgeCores() {
+function CoreRecycleBay() {
+  const {g,actions,toast,equipSummonPhase}=useFA();
+  const [id,setId]=useState(null),[confirm,setConfirm]=useState(false),[busy,setBusy]=useState(false);
+  const receipt=React.useRef(null);
+  React.useEffect(()=>{
+    if(id && window.matchMedia("(max-width: 670px)").matches) receipt.current?.scrollIntoView({block:"nearest"});
+  },[id]);
+  const cores=(g.equipment || []).filter(D.isCoreItem);
+  const selected=cores.find(core=>core.id===id);
+  const dis=window.FA_FORGE_UI.disenchantState({sel:selected?[selected]:[],busy:busy||!!equipSummonPhase});
+  const coreName=core=>I18N.t("CORE_"+core.core_id.toUpperCase());
+  const holder=core=>g.roster.find(beast=>beast.core_id===core.id);
+  const accent=core=>D.RARITY_COLORS[core?.rarity] || "#9ca3af";
+  const reward=(fragments,rank)=>I18N.t("CORE_RECYCLE_YIELD",fmt(fragments),rank);
+  async function recycle() {
+    if(!confirm || dis.disabled) return;
+    setBusy(true);
+    try {
+      const result=await actions.equipDisenchant(selected.id);
+      setConfirm(false);
+      if(!result.ok) {
+        if(!result.cancelled) toast(I18N.localizeServerError(result.reason),"bad");
+        return;
+      }
+      setId(null);
+      const done=()=>toast(I18N.t("FG_CORE_EQ_DIS_OK",fmt(result.fragments || 0)),"good");
+      if(window.FA_FORGE_PRESENTATION) window.FA_FORGE_PRESENTATION.play({mode:"disenchant",kind:"core",onDone:done});
+      else done();
+    } catch (_) {
+      toast(I18N.localizeServerError("generic"),"bad");
+    } finally {setBusy(false);}
+  }
+  return <section className="core-fragment-lab core-recycle-bay" aria-label={I18N.t("PLAY_DISENCHANT")}>
+    <header className="core-fragment-lab-head"><div>
+      <span className="section-label">{I18N.t("PLAY_CORE_STATION")}</span>
+      <h2>{I18N.t("PLAY_DISENCHANT")}</h2><p>{I18N.t("CORE_RECYCLE_RULE")}</p>
+    </div></header>
+    <EquipmentSummonSync phase={equipSummonPhase} retry={actions.retryEquipmentSummonSync}/>
+    <div className="core-recycle-layout">
+      <div className="core-recycle-inventory">
+        <h3>{I18N.t("FG_CORE_INVENTORY")} <small>{fmt(cores.length)}</small></h3>
+        {!cores.length && <p>{I18N.t("FG_CORE_NONE")}</p>}
+        <div className="core-recycle-items">
+          {cores.map(core=>{
+            const owned=holder(core), active=core.id===id;
+            return <button type="button" className="core-recycle-item" key={core.id} disabled={busy}
+              aria-pressed={active} style={{"--fragment-accent":accent(core)}} onClick={()=>{setId(active?null:core.id);setConfirm(false);}}>
+              <span className="core-recycle-portrait"><CoreIcon type={core.core_id} rarity={core.rarity} size={48}/></span>
+              <span className="core-recycle-copy">
+                <strong>{coreName(core)}</strong><small>{rarityLabel(core.rarity)}</small>
+                <span>{window.FA_CORE_UI.coreDesc(core,I18N.t)}</span>
+                {owned && <em>{I18N.t("CORE_RECYCLE_EQUIPPED",D.displayName(owned))}</em>}
+              </span>
+            </button>;
+          })}
+        </div>
+      </div>
+      <aside ref={receipt} className="core-recycle-receipt" aria-label={I18N.t("CORE_RECYCLE_RETURN")} aria-busy={busy}
+        style={{"--fragment-accent":accent(selected)}}>
+        <span className="section-label">{I18N.t("CORE_RECYCLE_RETURN")}</span>
+        {selected && dis.fragments != null ? <>
+          <div className="core-recycle-yield" aria-live="polite">
+            <img src="assets/core-fragments/pile.webp?v=565" width="64" height="50" alt=""/>
+            <div><strong>{reward(dis.fragments,dis.rank)}</strong><small>{coreName(selected)} · {rarityLabel(selected.rarity)}</small></div>
+          </div>
+          {holder(selected)&&<p className="core-recycle-warning">{I18N.t("CORE_RECYCLE_EQUIPPED",D.displayName(holder(selected)))}</p>}
+          {confirm ? <>
+            <p className="core-recycle-warning" role="status">{I18N.t("FG_CORE_EQ_DIS_CONFIRM")}</p>
+            <div className="core-recycle-actions">
+              <button type="button" className="btn" disabled={busy} onClick={()=>setConfirm(false)}>{I18N.t("CANCEL")}</button>
+              <button type="button" className="btn core-recycle-danger" disabled={dis.disabled} onClick={recycle}>{I18N.t("CORE_RECYCLE_CONFIRM")}</button>
+            </div>
+          </> : <button type="button" className="btn core-recycle-primary" disabled={dis.disabled} onClick={()=>setConfirm(true)}>{I18N.t("CORE_RECYCLE_ACTION")}</button>}
+        </> : <p>{I18N.t("CORE_RECYCLE_SELECT")}</p>}
+      </aside>
+    </div>
+  </section>;
+}
+
+function ForgeCores({operation="summon"}) {
   const [last, setLast] = useState(null);
   return (
     <div>
-      <ForgeCoreSummon last={last} onSummoned={setLast} />
-      <ForgeCoreFragments onForged={setLast} />
-      <ForgeCoreEquipement onForged={setLast} />
+      {operation==="summon"&&<ForgeCoreSummon last={last} onSummoned={setLast} />}
+      {operation==="fragments"&&<ForgeCoreFragments onForged={setLast} />}{["fragments","fusion"].includes(operation)&&last&&<CoreResultBox core={last}/>}
+      {operation==="fusion"&&<ForgeCoreEquipement operation={operation} key={operation} onForged={setLast} />}
+      {operation==="disenchant"&&<CoreRecycleBay/>}
     </div>
   );
 }
 
-function ForgeReliques() {
-  const { g, actions, toast } = useFA();
+function ForgeReliques({operation="summon"}) {
+  const { g, actions, toast, equipSummonPhase } = useFA();
   const [last, setLast] = useState(null);
   const [rolling, setRolling] = useState(false);
   const [detail, setDetail] = useState(null);
+  const [crafted, setCrafted] = useState(null);
   const RV = window.RelicViewer;
   const cost = D.ECON.RELIC_SUMMON_COST;
-  const balOk = (g.liquid + g.locked) >= cost;
+  const balance=(g.liquid??0)+(g.locked??0);
+  const balOk=balance>=cost;
+  const locale=({FR:"fr-FR",EN:"en",ZH:"zh-CN"})[I18N.getLang()]||"fr-FR";
+  const amount=new Intl.NumberFormat(locale);
+  const pct=new Intl.NumberFormat(locale,{style:"percent"});
   async function doSummon() {
-    if (!balOk || rolling) return;
-    setRolling(true); setLast(null);
-    const r = await actions.relicSummon();
-    setRolling(false);
-    if (!r.ok) { toast(I18N.localizeServerError(r.reason), "bad"); return; }
+    if (!balOk || rolling || equipSummonPhase) return;
+    setRolling(true);
+    let r;
+    try { r=await actions.relicSummon(); }
+    catch (_) { r={ok:false,reason:"Erreur réseau"}; }
+    if (!r.ok||!r.relic) {
+      setRolling(false);
+      if (!r.cancelled) toast(I18N.localizeServerError(r.reason||"Erreur serveur"),"bad");
+      return;
+    }
+    setLast(null);
     const revealRelic = () => {
-      setLast(r.relic);
+      setLast(r.relic);setRolling(false);
       toast(I18N.t("FG_SUMMON_OK", I18N.t("RELIC_" + r.relic.type.toUpperCase()), rarityLabel(r.relic.rarity)), "good");
     };
     if (window.FA_FORGE_CINE) {
       window.FA_FORGE_CINE.play({
-        mode: "summon", success: true, tier: r.relic.rarity,
+        mode: "summon", success: true, tier: r.relic.rarity, result: r.relic, kind: "relic",
         color: D.RARITY_COLORS[r.relic.rarity] || "#46e6ff",
         onDone: revealRelic,
       });
     } else revealRelic();
   }
-  const odds = [["Common", 70], ["Rare", 20], ["Epic", 8], ["Legendary", 2]];
   return (
     <div>
-      <div style={{ display: "grid", gridTemplateColumns: "1fr 320px", gap: 26, alignItems: "start" }} className="summon-grid">
-        <div>
-          <div className="panel oct" style={{ border: "1px solid var(--line)", padding: 22 }}>
-            <div style={{ display: "flex", flexDirection: "column", gap: 10 }}>
-              {odds.map(([r, p]) => (
-                <div key={r} className="flex between center">
-                  <span className="flex center gap8"><span style={{ width: 10, height: 10, background: D.RARITY_COLORS[r], display: "inline-block", clipPath: "polygon(50% 0,100% 50%,50% 100%,0 50%)" }} /><span style={{ color: D.RARITY_COLORS[r], fontWeight: 600 }}>{rarityLabel(r)}</span></span>
-                  <span className="mono" style={{ color: "var(--text-dim)" }}>{p}%</span>
-                </div>
-              ))}
-            </div>
-            <div className="divider" />
-            <button className="btn btn-gold block lg" disabled={!balOk || rolling} onClick={doSummon}>{rolling ? "…" : <FaText text={I18N.t("FG_SUMMON_BTN", cost)} />}</button>
+      {operation==="summon"&&<div className="forge-summon-bay forge-relic-bay">
+        <section className="forge-summon-console" aria-labelledby="forge-relic-title">
+          <header><span className="forge-summon-kicker">{I18N.t("PLAY_RELIC_STATION")} / {I18N.t("PLAY_INVOKE")}</span>
+            <h2 id="forge-relic-title">{I18N.t("RELIC_SUMMON")}</h2></header>
+          <div className="forge-summon-ranks">
+            <h3>{I18N.t("RELIC_SUMMON_ODDS")}</h3>
+            <ul>{D.MINT_ODDS.map(([rarity,chance])=><li key={rarity} data-relic-odds={rarity}
+              style={{"--rank-ink":D.RARITY_COLORS[rarity],"--rank-fill":(chance*100)+"%"}}>
+              <span className="forge-relic-gem" aria-hidden="true"/>
+              <span>{rarityLabel(rarity)}</span><strong>{pct.format(chance)}</strong><i aria-hidden="true"/>
+            </li>)}</ul>
           </div>
+          <div className="forge-summon-controls">
+            <p className="forge-summon-balance"><span>{I18N.t("FG_ENTITY_SUMMON_BALANCE")}</span>
+              <strong><TokenIcon /> {amount.format(balance)} FA</strong></p>
+            <button type="button" className="btn forge-summon-trigger" data-relic-summon disabled={!balOk || rolling || !!equipSummonPhase} onClick={doSummon}>
+              <span>{I18N.t(rolling?"FG_ENTITY_SUMMON_BUSY":"FG_SUMMON")}</span>
+              {!rolling&&<strong><TokenIcon /> {amount.format(cost)} FA</strong>}
+            </button>
+            <EquipmentSummonSync phase={equipSummonPhase} retry={actions.retryEquipmentSummonSync}/>
+            {!equipSummonPhase&&!balOk&&<p className="forge-summon-short" role="status">{I18N.t("FG_RARITY_SHORT",amount.format(cost-balance))}</p>}
+          </div>
+        </section>
+        <div className="forge-entity-result forge-summon-stage" data-forged={!!last} aria-busy={rolling}>
+          {last?<div className="forge-relic-reveal" data-relic-result style={{"--relic-tone":D.RARITY_COLORS[last.rarity]}}>
+            <div className="forge-summon-kicker" role="status">{I18N.t("RELIC_FORGED")}</div>
+            <div className="forge-relic-preview">{RV ? <RV type={last.type} rarity={last.rarity} size={160} /> : <RelicIcon type={last.type} rarity={last.rarity} size={68} />}</div>
+            <h3>{I18N.t("RELIC_" + last.type.toUpperCase())}</h3>
+            <p>{rarityLabel(last.rarity)}</p>
+            <div className="forge-relic-effect">{D.relicStatDelta(D.relicEffect(last.type,last.rarity))}</div>
+          </div>:<div className="forge-summon-plate">
+            <img src="assets/nav-icons/citadel/forge.webp?v=503" alt="" width="52" height="52"/>
+            <strong>{I18N.t(rolling?"FG_ENTITY_SUMMON_BUSY":"RELIC_SUMMON_CHAMBER")}</strong>
+          </div>}
         </div>
-        <div className="panel oct" style={{ border: "1px solid var(--line)", padding: 18, minHeight: 300, display: "grid", placeItems: "center" }}>
-          {rolling ? (
-            <div className="mono" style={{ color: "var(--gold)", fontSize: 13, letterSpacing: 2 }}>FORGING…</div>
-          ) : last ? (
-            <div style={{ width: "100%", textAlign: "center" }}>
-              <div className="eyebrow" style={{ marginBottom: 10, color: D.RARITY_COLORS[last.rarity] }}>{I18N.t("RELIC_FORGED")}</div>
-              <div style={{ margin: "0 auto 12px", display: "flex", justifyContent: "center" }}>
-                {RV ? <RV type={last.type} rarity={last.rarity} size={200} /> : <RelicIcon type={last.type} rarity={last.rarity} size={48} />}
-              </div>
-              <div style={{ fontWeight: 700, fontSize: 16 }}>{I18N.t("RELIC_" + last.type.toUpperCase())}</div>
-              <div style={{ color: D.RARITY_COLORS[last.rarity], fontWeight: 600, marginTop: 4 }}>{rarityLabel(last.rarity)}</div>
-              <div className="mono muted" style={{ fontSize: 13, marginTop: 8 }}>{D.relicStatDelta(D.relicEffect(last.type, last.rarity))}</div>
-            </div>
-          ) : (
-            <div className="mono" style={{ color: "var(--text-faint)", fontSize: 12, textAlign: "center" }}>⬡<br />{I18N.t("RELIC_SUMMON")}</div>
-          )}
-        </div>
-      </div>
-      <ForgeFragments onForged={(relic) => {
+      </div>}
+      {operation==="fragments"&&<ForgeFragments onForged={(relic, done) => {
         // Reveal APRÈS la cinématique (même séquencement que doSummon) : le
         // panneau et le toast n'apparaissent pas sous l'animation.
         const reveal = () => {
-          setLast(relic);
+          setCrafted(relic);
+          done();
           toast(I18N.t("FG_SUMMON_OK", I18N.t("RELIC_" + relic.type.toUpperCase()), rarityLabel(relic.rarity)), "good");
         };
         if (window.FA_FORGE_CINE) {
           window.FA_FORGE_CINE.play({
-            mode: "summon", success: true, tier: relic.rarity,
+            mode: "summon", success: true, tier: relic.rarity, result: relic, kind: "relic",
             color: D.RARITY_COLORS[relic.rarity] || "#46e6ff",
             onDone: reveal,
           });
         } else reveal();
-      }} />
-      <div style={{ marginTop: 26 }}>
+      }} />}
+      {operation==="fragments"&&crafted&&<div className="relic-fragment-result" role="status" style={{"--fragment-tone":D.RARITY_COLORS[crafted.rarity]}}>
+        <RelicIcon type={crafted.type} rarity={crafted.rarity} size={42} />
+        <div><div className="forge-summon-kicker">{I18N.t("RELIC_FORGED")}</div>
+          <strong>{I18N.t("RELIC_"+crafted.type.toUpperCase())}</strong> <span>{rarityLabel(crafted.rarity)}</span>
+          <div className="mono">{D.relicStatDelta(D.relicEffect(crafted.type,crafted.rarity))}</div></div>
+      </div>}
+      <div className="forge-relic-inventory" style={{ marginTop: 26 }}>
         <div className="eyebrow" style={{ marginBottom: 10 }}>✦ {I18N.t("RELIC_INVENTORY")}</div>
         {/* `equipment` mêle reliques et cores : cette grille ne montre que les reliques. */}
         {(g.equipment || []).filter(D.isRelicItem).length === 0 ? (
@@ -1560,7 +2041,6 @@ function ForgeReliques() {
           </div>
         )}
       </div>
-      <ForgeEquipement />
       {detail && (
         <Modal onClose={() => setDetail(null)} accent={D.RARITY_COLORS[detail.rarity]}>
           <div style={{ textAlign: "center", padding: 8 }}>
@@ -1595,11 +2075,11 @@ function BoostArmSwitch({ armed, color, disabled, onToggle }) {
 function Boutique() {
   const [tab, setTab] = useState("fa");
   return (
-    <div className="container">
-      <SectionHead eyebrow={I18N.t("BO_SUB")} title={I18N.t("BO_TITLE")} />
-      <div className="subtabs">
-        <button className={cx("subtab", tab === "fa" && "on")} style={{ "--c": "var(--gold)" }} onClick={() => setTab("fa")}>{I18N.t("SH_TAB_FA")}</button>
-        <button className={cx("subtab", tab === "fb" && "on")} style={{ "--c": "var(--elec)" }} onClick={() => setTab("fb")}>{I18N.t("SH_TAB_FB")}</button>
+    <div className="container boost-shop">
+
+      <div className="subtabs boost-currencies">
+        <button type="button" aria-pressed={tab === "fa"} className={cx("subtab boost-currency", tab === "fa" && "on")} style={{ "--c": "var(--gold)" }} onClick={() => setTab("fa")}><img src="assets/fa-badge.webp" alt=""/>{I18N.t("SH_TAB_FA")}</button>
+        <button type="button" aria-pressed={tab === "fb"} className={cx("subtab boost-currency", tab === "fb" && "on")} style={{ "--c": "var(--elec)" }} onClick={() => setTab("fb")}><img src="assets/fb-badge.webp" alt=""/>{I18N.t("SH_TAB_FB")}</button>
       </div>
       {tab === "fa" ? <BoostsPane /> : <FbShopPanel />}
     </div>
@@ -1624,7 +2104,7 @@ function BoostsPane() {
     const r = await actions.buyBoost(key);
     setBuyingKey(null);
     if (!r.ok) { toast(I18N.localizeServerError(r.reason), "bad"); return; }
-    toast(I18N.t("BO_BOUGHT"), "good");
+    window.FA_FORGE_PRESENTATION.play({mode:"purchase",kind:"boost",onDone:()=>toast(I18N.t("BO_BOUGHT"), "good")});
   }
   async function arm(key) {
     if (togglingKey) return;
@@ -1635,43 +2115,30 @@ function BoostsPane() {
     toast(I18N.t(r.armed ? "BO_ARMED_ON" : "BO_ARMED_OFF"), r.armed ? "good" : "info");
   }
   return (
-    <div>
-      <div className="muted" style={{ fontSize: 13, marginBottom: 14 }}>{I18N.t("BO_ARM_HINT")}</div>
-      <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit,minmax(260px,1fr))", gap: 16 }}>
-        {items.map((it) => {
-          const def = D.BOOSTS[it.key];
-          const remaining = g.boosts[it.key] || 0;
-          const armed = g.boostsArmed[it.key] === true;
-          const lit = armed && remaining > 0;
-          // Sans charge, rien à activer (le serveur le refuse aussi : no_charges).
-          // Le Catalyseur exige en plus un compte vérifié on-chain.
-          const armDisabled = togglingKey !== null || (remaining <= 0 && !armed) || (it.key === "catalyst" && !g.onchainVerified && !armed);
-          return (
-            <div key={it.key} className="panel oct" style={{ border: `1px solid ${lit ? it.color : "var(--line)"}`, padding: 20, display: "flex", flexDirection: "column", gap: 12, boxShadow: lit ? `0 0 24px color-mix(in srgb, ${it.color} 22%, transparent)` : "none" }}>
-              <div className="flex between center">
-                <span className="h2" style={{ color: it.color, fontSize: 17 }}>{it.name}</span>
-                <span className="pill" style={{ color: remaining > 0 ? it.color : "var(--text-dim)", borderColor: remaining > 0 ? it.color : "var(--line)" }}>{I18N.t("BO_CHARGES", remaining)}</span>
-              </div>
-              <div className="muted" style={{ fontSize: 13, lineHeight: 1.5, minHeight: 56 }}>{it.desc}</div>
-              <label className="flex between center" style={{ padding: "8px 0", borderTop: "1px solid var(--line-soft)" }}>
-                <span className="mono" style={{ fontSize: 12, color: armed ? it.color : "var(--text-dim)" }}>{I18N.t(armed ? "BO_STATE_ARMED" : "BO_STATE_OFF")}</span>
-                <BoostArmSwitch armed={armed} color={it.color} disabled={armDisabled} onToggle={() => arm(it.key)} />
-              </label>
-              {it.key === "catalyst" && !g.onchainVerified && <div className="mono" style={{ fontSize: 11, color: "var(--alert)" }}>{I18N.t("BO_NEED_VERIFIED")}</div>}
-              <div className="mono" style={{ fontSize: 11, color: "var(--text-dim)" }}>{`${def.charges} charges / pack`}</div>
-              <button className="btn block" style={{ "--c": it.color, marginTop: "auto" }} disabled={!!buyingKey} onClick={() => buy(it.key)}>{buyingKey === it.key ? "…" : <FaText text={I18N.t("BO_BUY", def.cost)} />}</button>
-            </div>
-          );
-        })}
-      </div>
-    </div>
+    <window.DesignBoosts {...{items,buy,arm,buyingKey,togglingKey}}/>
   );
 }
 
 /* ---------------- WALLET ---------------- */
+const walletSigils = {
+
+  deposit: "M12 3v11m-4-4 4 4 4-4M4 14v5l2 2h12l2-2v-5m-13 3h10",
+  withdraw: "M12 15V4m-4 4 4-4 4 4M4 14v5l2 2h12l2-2v-5m-13 3h10",
+  history: "M5 4h12l2 2v14H5zM8 8h7m-7 4h7m-7 4h4m-9-9h2m-2 6h2",
+  link: "M9 16l7-7m-7 3-2 2v3l2 2h3l2-2m-4-9 2-2h3l3 3v3l-2 2",
+  limits: "M4 6h16M4 12h16M4 18h16M8 4v4m8 2v4m-5 2v4",
+  economy: "M3 19h18M5 16v-3h3v3m2 0v-6h3v6m2 0V6h3v10",
+};
+function WalletSigil({ type }) {
+  return <svg className="wallet-sigil" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="square" strokeLinejoin="round" aria-hidden="true"><path d={walletSigils[type]}/></svg>;
+}
+
 function Wallet() {
+ const [ledgerTab,setLedgerTab]=useState("movements");
+
   const { g, actions, toast } = useFA();
   const [modal, setModal] = useState(null);
+  const vault = true;
   // Où partiront réellement les jetons. Un compte créé sans wallet retire vers le
   // portefeuille qu'il a lié, jamais vers son adresse de compte (le serveur en détient
   // la seed). Cette adresse n'était affichée nulle part : le joueur devait faire
@@ -1732,71 +2199,12 @@ function Wallet() {
             : I18N.t("POT_WINDOW_OPEN", new Date(potR.pot.debut).toLocaleDateString()))
         : null;
   return (
-    <div className="container">
-      <SectionHead eyebrow="FRACTALARENA" title={I18N.t("WL_TITLE")} />
-      <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 16 }} className="wallet-grid">
-        <div className="panel oct" style={{ border: "1px solid var(--line)", padding: 22 }}>
-          <div className="eyebrow" style={{ color: "var(--gold)" }}>{I18N.t("WL_LIQUID")}</div>
-          <div className="mono" style={{ fontSize: 36, fontWeight: 700, color: "var(--gold)", margin: "6px 0", display: "flex", alignItems: "center", gap: 10 }}>
-            <img src="assets/TOKEN.png" alt="FRACTALARENA" width="30" height="30" style={{ borderRadius: 6, border: "1px solid var(--line)", flexShrink: 0 }} />
-            {fmt(g.liquid)}
-          </div>
-          <div className="muted mono" style={{ fontSize: 12 }}>{I18N.t("WL_LIQUID_DESC")}</div>
-        </div>
-        <div className="panel oct" style={{ border: "1px solid var(--line)", padding: 22 }}>
-          <div className="eyebrow" style={{ color: "var(--fire)" }}>{I18N.t("WL_LOCKED")}</div>
-          <div className="mono" style={{ fontSize: 36, fontWeight: 700, color: "var(--fire)", margin: "6px 0", display: "flex", alignItems: "center", gap: 10 }}>
-            <img src="assets/TOKEN.png" alt="FRACTALARENA" width="30" height="30" style={{ borderRadius: 6, border: "1px solid var(--line)", flexShrink: 0 }} />
-            {fmt(g.locked)}
-          </div>
-          <div className="muted mono" style={{ fontSize: 12 }}>{I18N.t("WL_LOCKED_DESC")}</div>
-        </div>
-      </div>
-      {/* Liquidité FB : encart à part, badge réel du jeu (assets/fb-badge.webp, le même que le chip
-          du header — passé par FA_ASSET_URL pour le cache-busting) et solde servi par le serveur.
-          Avant : un glyphe « ◎ » tenait lieu de logo et la liquidité FB était un troisième bouton
-          au même niveau que Dépôt/Retrait — trois choses dans une rangée, aucune ne se lisait. */}
-      {fbInfo && (
-        <div className="panel oct" style={{ border: "1px solid var(--line)", padding: "12px 14px", marginTop: 18, display: "flex", alignItems: "center", gap: 12, flexWrap: "wrap" }}>
-          {/* Taille portée par .fb-card-badge (76px) et non par les attributs : .chip-badge
-              fige 24px en CSS, ce qui écrasait le width/height de l'img et rendait le badge
-              plus petit que les jetons FA des cartes du dessus. */}
-          <img src={window.FA_ASSET_URL("assets/fb-badge.webp")} alt="FB" width={76} height={76}
-               className="fb-card-badge" style={{ flexShrink: 0 }} />
-          <div style={{ flex: 1, minWidth: 130 }}>
-            <div className="eyebrow" style={{ color: "var(--elec)" }}>{I18N.t("FB_CASE")}</div>
-            <div className="mono" style={{ fontSize: 22, fontWeight: 700, color: "var(--elec)", marginTop: 2 }}>
-              {fbTexte(fbInfo.fb_sats)}
-            </div>
-          </div>
-          <button className="btn btn-elec" style={{ whiteSpace: "nowrap" }} onClick={() => setModal("fb")}>
-            + {I18N.t("FB_CASE_OPEN")}
-          </button>
-        </div>
-      )}
-      {/* Le dépôt FA/FB et le retrait FA gardent leur rangée, séparée du solde FB. */}
-      <div className="flex gap16" style={{ marginTop: 18 }}>
-        <button className="btn btn-elec lg" style={{ flex: 1 }} onClick={() => setModal("deposit")}>↓ {I18N.t("WL_DEPOSIT")}</button>
-        <button className="btn btn-gold lg" style={{ flex: 1 }} onClick={() => setModal("withdraw")}>↑ {I18N.t("WL_WITHDRAW")}</button>
-      </div>
-      <button className="btn block" style={{ marginTop: 10 }} onClick={() => setModal("history")}>
-        🧾 {I18N.t("WL_HISTORY")}
-      </button>
-
-      <div className="panel oct" style={{ border: "1px solid var(--line)", padding: "12px 14px", marginTop: 16 }}>
-        <div className="flex between center" style={{ gap: 10, flexWrap: "wrap" }}>
-          <span className="mono muted" style={{ fontSize: 12 }}>↑ {I18N.t("WL_WD_DEST")}</span>
-          {peutRetirer
-            ? <CopyAddr addr={dest} />
-            : <span className="mono" style={{ fontSize: 12, color: "var(--fire)" }}>{I18N.t("WL_WD_DEST_NONE")}</span>}
-        </div>
-      </div>
-
-      {/* Cagnotte : la règle exacte et où le joueur en est. Le compteur vient du serveur
-          (jours de tâche validés, wallet vérifié on-chain). Le panneau disparaît s'il ne
-          répond pas : jamais un compteur inventé, jamais une promesse de gain que le jeu
-          ne tiendra pas. */}
-      {potR && (
+    <div className={"account-wallet"+(vault?" wallet-vault":"")}><div className="account-toolrow">{vault && <h2 className="wallet-vault-heading"><span className="wallet-emblem" aria-hidden="true"><img src="assets/nav-icons/citadel/wallet.webp?v=503" alt="" width="40" height="40" draggable={false}/></span><strong>{I18N.t("DA_VAULT")}</strong></h2>}<span className="account-status"><i/>{I18N.t(window.FA_LOCAL_PREVIEW?'DA_ACCOUNT_UNLOADED':'DA_FINANCE_EYEBROW')}</span><div className="flex gap16" style={{ marginTop: 18 }}>
+        <button className="btn btn-elec lg" style={{ flex: 1 }} onClick={() => setModal("deposit")}>{vault?<WalletSigil type="deposit"/>:"↓"} {I18N.t("WL_DEPOSIT")}</button>
+        <button className="btn btn-gold lg" style={{ flex: 1 }} onClick={() => setModal("withdraw")}>{vault?<WalletSigil type="withdraw"/>:"↑"} {I18N.t("WL_WITHDRAW")}</button>
+      </div></div><div className="account-balances">{[['liquid','WL_LIQUID','DA_LIQUID_DESC',g.liquid],['locked','WL_LOCKED','DA_LOCKED_DESC',g.locked],['bitcoin','FB_CASE','DA_FB_DESC',fbInfo?.fb_sats != null?fbTexte(fbInfo.fb_sats).split(" ")[0]:null]].map(([tone,label,desc,value])=><article className={'card account-balance account-balance-'+tone} key={tone}><div className="section-label"><img className="account-balance-coin" src={window.FA_ASSET_URL('assets/'+(tone==='bitcoin'?'fb-badge':tone==='locked'?'fa-padlock':'fa-badge')+'.webp')} alt=""/>{I18N.t(label)}</div><div className="account-amount" data-unavailable={window.FA_LOCAL_PREVIEW || value == null ? "" : undefined}><strong>{window.FA_LOCAL_PREVIEW || value == null ? '—' : tone==='bitcoin'?value:fmt(value)}</strong>{' '}<span>{tone==='bitcoin'?'FB':'FA'}</span></div><p>{I18N.t(desc)}</p>{tone==='bitcoin'&&<button className="button button-quiet" onClick={()=>setModal('fb')}>{I18N.t('FB_CASE_OPEN')} ↗</button>}</article>)}</div><div className="account-ledger-layout"><section className="card account-ledger"><div className="tabs">{[['movements','DA_MOVEMENTS'],['economy','DA_ECONOMY']].map(([key,label])=><button key={key} className={'tab '+(ledgerTab===key?'active':'')} aria-pressed={ledgerTab===key} onClick={()=>setLedgerTab(key)}>{vault && <WalletSigil type={key==="movements"?"history":"economy"}/>} {I18N.t(label)}</button>)}</div>{ledgerTab==='movements'?<><HistoryModal key={g.wallet || "no-wallet"} inline vault={vault}/><button className="btn block" style={{ marginTop: 10 }} onClick={() => setModal("history")}>
+        {vault ? <WalletSigil type="history"/> : "🧾"} {I18N.t(vault?"DA_VIEW_HISTORY":"WL_HISTORY")}
+      </button></>:<><h2>{I18N.t('DA_ECONOMY')}</h2><p>{I18N.t('DA_ECONOMY_BODY')}</p>{potR && (
         <div className="panel oct" style={{ border: "1px solid var(--line)", padding: "14px 16px", marginTop: 16 }}>
           <div className="eyebrow" style={{ color: "var(--elec)" }}>{I18N.t("BB_POOL_KIND_POT")}</div>
           <div style={{ marginTop: 6 }}><PotLigne etat={pot} s={14} /></div>
@@ -1833,13 +2241,14 @@ function Wallet() {
             </div>
           )}
         </div>
-      )}
-
-      {modal === "fb" && <FbCaseModal onClose={() => setModal(null)} />}
-      {modal === "deposit" && <DepositModal onClose={() => setModal(null)} />}
-      {modal === "withdraw" && <WithdrawModal onClose={() => setModal(null)} />}
-      {modal === "history" && <HistoryModal onClose={() => setModal(null)} />}
-    </div>
+      )}<button className="button button-quiet" onClick={()=>window.dispatchEvent(new Event('fa:toggle-pools'))}>{I18N.t('BB_TICK_TITLE')} ↗</button></>}</section><aside className="account-aside"><section className="card wallet-destination"><h2>{vault && <WalletSigil type="link"/>}{I18N.t('DA_WITHDRAW_DEST')}</h2><div className="panel oct" style={{ border: "1px solid var(--line)", padding: "12px 14px", marginTop: 16 }}>
+        <div className="flex between center" style={{ gap: 10, flexWrap: "wrap" }}>
+          <span className="mono muted" style={{ fontSize: 12 }}>↑ {I18N.t("WL_WD_DEST")}</span>
+          {peutRetirer
+            ? <CopyAddr addr={dest} />
+            : <span className="mono" style={{ fontSize: 12, color: "var(--fire)" }}>{I18N.t("WL_WD_DEST_NONE")}</span>}
+        </div>
+      </div></section><section className="card account-rules">{vault && <h2><WalletSigil type="limits"/>{I18N.t("DA_TRANSFER_LIMITS")}</h2>}{[['DA_MIN_DEPOSIT',D.ECON.DEPOSIT_MIN],['DA_MIN_WITHDRAW',D.ECON.WITHDRAW_MIN],['DA_MAX_WITHDRAW',D.ECON.WITHDRAW_MAX]].map(([key,value])=><div className="stat" key={key}><span>{I18N.t(key)}</span><strong>{fmt(value)} FA</strong></div>)}</section></aside></div>{modal === "fb" && <FbCaseModal onClose={() => setModal(null)} />}{modal === "deposit" && <DepositModal onClose={() => setModal(null)} />}{modal === "withdraw" && <WithdrawModal onClose={() => setModal(null)} />}{modal === "history" && <HistoryModal vault={vault} onClose={() => setModal(null)} />}</div>
   );
 }
 
@@ -1855,19 +2264,23 @@ const WL_H_STATUS = { pending: "WL_H_PENDING", pending_send: "WL_H_PENDING", com
 // (dépôts/retraits) restent en unités entières, inchangés.
 const fbFB = (sats) => (Number(sats || 0) / 1e8).toFixed(4) + " FB";
 
-function HistoryModal({ onClose }) {
-  const { actions } = useFA();
+function HistoryModal({ onClose, inline=false, vault=false }) {
+ const Frame=inline?({children})=><div className="design-history">{children}</div>:Modal;
+
+  const { actions, g } = useFA();
   const [st, setSt] = useState({ loading: true, entries: null, pot: null });
+  const [retry, setRetry] = useState(0);
   useEffect(() => {
     let vivant = true;
+    setSt({ loading: true, entries: null, pot: null });
     actions.fetchWalletHistory().then((r) => {
       if (vivant) setSt({ loading: false, entries: r.ok ? r.entries : null, pot: (r && r.pot) || null });
-    });
+    }).catch(() => { if (vivant) setSt({ loading: false, entries: null, pot: null }); });
     return () => { vivant = false; };
-  }, []);
+  }, [retry]);
   return (
-    <Modal onClose={onClose} accent="var(--elec)">
-      <SectionHead eyebrow="🧾 LEDGER" title={I18N.t("WL_HISTORY")} />
+    <Frame onClose={onClose} accent="var(--elec)">
+      {(!vault || !inline) && <SectionHead eyebrow="🧾 LEDGER" title={I18N.t("WL_HISTORY")} />}
       {/* Ses gains de cagnotte, en tête : c'est la ligne que le joueur cherchait ailleurs.
           Le détail des montants reçus est dans la liste dessous, ligne par ligne. */}
       {st.pot && (st.pot.paid_count > 0 || st.pot.pending_count > 0) && (
@@ -1883,21 +2296,22 @@ function HistoryModal({ onClose }) {
           )}
         </div>
       )}
-      {st.loading && <div className="muted" style={{ textAlign: "center", padding: 18 }}>…</div>}
+      {st.loading && <div className="wallet-history-state" role="status"><WalletSigil type="history"/><span>{I18N.t("WL_H_LOADING")}</span></div>}
       {!st.loading && !st.entries && (
-        <div className="muted" style={{ fontSize: 12, textAlign: "center", padding: 18 }}>{I18N.t("WL_H_ERROR")}</div>
+        vault ? <><div className="wallet-history-state" role="status"><WalletSigil type="history"/><span>{I18N.t(!g.authToken ? "DA_HISTORY_CONNECT" : "WL_H_ERROR")}</span></div>{g.authToken && <button type="button" className="btn wallet-history-retry" onClick={() => setRetry(n => n + 1)}>{I18N.t("WL_H_RETRY")}</button>}</>
+          : <div className="muted" style={{ fontSize: 12, textAlign: "center", padding: 18 }}>{I18N.t("WL_H_ERROR")}</div>
       )}
       {!st.loading && st.entries && st.entries.length === 0 && (
-        <div className="muted" style={{ fontSize: 12, textAlign: "center", padding: 18 }}>{I18N.t("WL_H_EMPTY")}</div>
+        <div className="wallet-history-state" role="status"><WalletSigil type="history"/><span>{I18N.t("WL_H_EMPTY")}</span></div>
       )}
       {!st.loading && st.entries && st.entries.length > 0 && (
-        <div style={{ maxHeight: "55vh", overflowY: "auto" }}>
+        <div className="account-history-rows" style={{ maxHeight: "55vh", overflowY: "auto" }}>
           {st.entries.map((e, i) => {
             const retrait = e.type === "withdraw";
             const gain = e.type === "pot";   // part de cagnotte versée : entrant, comme un dépôt
             const echoue = e.status === "failed";
             return (
-              <div key={i} style={{ borderBottom: "1px solid var(--line)", padding: "9px 2px" }}>
+              <div key={i} className="account-history-row" style={{ borderBottom: "1px solid var(--line)", padding: "9px 2px" }}>
                 <div className="flex between center" style={{ gap: 8 }}>
                   <span className="mono" style={{ fontSize: 13, fontWeight: 700, color: retrait ? "var(--gold)" : gain ? "var(--success)" : "var(--elec)", textDecoration: echoue ? "line-through" : "none" }}>
                     {retrait ? "↑ −" : "↓ +"}{gain ? fbFB(e.amount) : fmt(e.amount)}{!gain && <> <TokenIcon s={11} /></>}
@@ -1924,7 +2338,7 @@ function HistoryModal({ onClose }) {
           })}
         </div>
       )}
-    </Modal>
+    </Frame>
   );
 }
 
@@ -1950,27 +2364,37 @@ function FbShopPanel() {
   const { g, actions, toast } = useFA();
   const [info, setInfo] = useState(null);   // { fb_sats, items }
   const [achat, setAchat] = useState(null);
+  const [loadState, setLoadState] = useState("loading");
+  const [request, retry] = useState(0);
+  const localCatalog = window.FA_LOCAL_CONNECTED === true || window.FA_LOCAL_PREVIEW === true;
 
   // Le solde et le prix viennent du SERVEUR (GET /fb) : l'écran n'invente aucun chiffre.
   // Le DÉPÔT n'a qu'une porte : l'écran Wallet, qui porte l'adresse, le minimum et la détection.
   // Cet onglet sert à DÉPENSER le FB déjà déposé, donc il ne réaffiche aucun formulaire.
   useEffect(() => {
-    let vivant = true;
+    const ctrl = new AbortController();
+    setInfo(null);
+    setLoadState("loading");
     (async () => {
       try {
-        const r = await fetch(`${API_URL}/fb?wallet=${encodeURIComponent(g.wallet)}`, {
-          headers: { Authorization: `Bearer ${g.authToken}` },
-        });
+        const r = localCatalog
+          ? await fetch("fb-catalog-local.json", { signal: ctrl.signal })
+          : await fetch(`${API_URL}/fb?wallet=${encodeURIComponent(g.wallet)}`, {
+            headers: { Authorization: `Bearer ${g.authToken}` }, signal: ctrl.signal,
+          });
+        if (!r.ok) throw new Error("shop_unavailable");
         const d = await r.json();
-        if (vivant && r.ok) setInfo(d);
-      } catch (e) { /* écran utilisable quand même : on retente au prochain envoi */ }
+        if (!Array.isArray(d?.items)) throw new Error("invalid_catalog");
+        if (!ctrl.signal.aborted) { setInfo(d); setLoadState("ready"); }
+      } catch (_) { if (!ctrl.signal.aborted) setLoadState("error"); }
     })();
-    return () => { vivant = false; };
-  }, [g.wallet, g.authToken]);
+    return () => ctrl.abort();
+  }, [g.wallet, g.authToken, localCatalog, request]);
 
   const fb = (sats) => (Number(sats || 0) / 1e8).toFixed(4) + " FB";
 
   async function acheter(item) {
+    if (localCatalog || !info || achat !== null) return;
     setAchat(item);
     try {
       const resp = await fetch(`${API_URL}/fb/buy`, {
@@ -1992,9 +2416,10 @@ function FbShopPanel() {
   }
 
   return (
-    <div>
+    <div className="fb-shop-panel">
       <div className="eyebrow" style={{ color: "var(--gold)" }}>{I18N.t("FB_CASE")}</div>
-      <div className="h2" style={{ margin: "4px 0 10px" }}>{I18N.t("FB_CASE_TITLE", fb(info && info.fb_sats))}</div>
+      {localCatalog ? <p className="fb-shop-notice">{I18N.t("FB_SHOP_LOCAL_VIEW")}</p> : <>
+      {info && <div className="h2" style={{ margin: "4px 0 10px" }}>{I18N.t("FB_CASE_TITLE", fb(info.fb_sats))}</div>}
       <div className="panel oct" style={{ border: "1px solid var(--line)", padding: "12px 14px", marginBottom: 14 }}>
         <div className="muted mono" style={{ fontSize: 12, lineHeight: 1.5 }}>{I18N.t("SH_FB_INFO")}</div>
         <button className="btn btn-elec block lg" style={{ marginTop: 12 }} onClick={() => actions.setView("wallet")}>
@@ -2002,7 +2427,12 @@ function FbShopPanel() {
         </button>
       </div>
 
-      <div className="eyebrow" style={{ color: "var(--gold)", margin: "20px 0 8px" }}>{I18N.t("FB_SHOP")}</div>
+      </>}
+      <h2 className="eyebrow" style={{ color: "var(--gold)", margin: "20px 0 8px" }}>{I18N.t("FB_SHOP")}</h2>
+      {loadState === "loading" && <p role="status">{I18N.t("Q_LOADING")}</p>}
+      {loadState === "error" && <div className="fb-shop-notice"><p role="status">{I18N.t("FB_SHOP_UNAVAILABLE")}</p><button type="button" className="button button-quiet" onClick={() => retry(v => v + 1)}>{I18N.t("ACADEMY_RETRY")}</button></div>}
+      {loadState === "ready" && !info.items.length && <p role="status">{I18N.t("FB_SHOP_EMPTY")}</p>}
+      <div className="fb-shop-items">
       {(info && info.items ? info.items : []).map((it) => {
         // Chaque objet a SON texte. Le 31/10/2026 la boutique affichait « XP ×2 permanent »
         // sur les DEUX lignes (libellé codé en dur, catalogue à un seul objet à l'époque) :
@@ -2014,25 +2444,26 @@ function FbShopPanel() {
         }[it.id] || { name: it.label || it.id, desc: I18N.t("FB_ITEM_GENERIC_DESC") };
         const fin = it.expires_at ? new Date(it.expires_at) : null;
         return (
-        <div key={it.id} className="panel oct flex between center" style={{ border: "1px solid var(--line)", padding: "12px 14px", gap: 12 }}>
+        <article key={it.id} className="fb-shop-item">
           <div>
-            <div style={{ fontSize: 13 }}>{T.name}</div>
+            <h3>{T.name}</h3>
             <div className="muted" style={{ fontSize: 11, lineHeight: 1.4 }}>{T.desc}</div>
-            {it.owned && fin && (
+            {!localCatalog && it.owned && fin && (
               <div className="mono" style={{ fontSize: 10, color: "var(--success)", marginTop: 4 }}>
                 {I18N.t("FB_UNTIL", fin.toLocaleDateString("fr-FR"))}
               </div>
             )}
           </div>
-          {it.owned
+          {localCatalog ? <strong className="fb-shop-tag"><img src="assets/fb-badge.webp" alt=""/>{fb(it.price_sats).replace(/\.0000 FB$/, " FB")}</strong> : it.owned
             ? <span className="mono muted" style={{ fontSize: 11, whiteSpace: "nowrap" }}>{I18N.t("FB_OWNED")}</span>
             : <button className="btn btn-elec sm" style={{ whiteSpace: "nowrap" }} disabled={achat !== null || (info && info.fb_sats < it.price_sats)}
                 onClick={() => acheter(it)}>
                 {I18N.t("FB_BUY", fb(it.price_sats))}
               </button>}
-        </div>
+        </article>
         );
       })}
+      </div>
     </div>
   );
 }
@@ -2049,11 +2480,12 @@ function DepositModal({ onClose, initialAsset = null }) {
   // part ailleurs. Elle était codée en dur ici jusqu'au 12/11/2026 : le jour où le wallet de
   // réception change, le client enverrait les joueurs vers une adresse morte et tous les
   // dépôts tomberaient en `wrong_recipient`. Sans réponse du serveur : rien plutôt que faux.
-  const [fbPool, setFbPool] = useState(null);
+  const [fbPool, setFbPool] = useState(undefined);
   // Rechargée à l'ouverture de la porte FB (et au montage si elle est déjà choisie) :
   // aucune adresse n'est écrite en dur, et l'échec réseau laisse `null` → envoi bloqué.
   async function chargerAdresseFB() {
-    if (!g.wallet || !g.authToken) return;
+    if (!g.wallet || !g.authToken) { setFbPool(null); return; }
+    setFbPool(undefined);
     try {
       const r = await fetch(`${API_URL}/fb?wallet=${encodeURIComponent(g.wallet)}`, { headers: { Authorization: `Bearer ${g.authToken}` } });
       const d = r.ok ? await r.json() : null;
@@ -2062,6 +2494,8 @@ function DepositModal({ onClose, initialAsset = null }) {
   }
   useEffect(() => { if (isFB) chargerAdresseFB(); }, [isFB]);
   const pool = isFB ? fbPool : FA_DEPOSIT_ADDRESS;
+  const tx = txid.trim().toLowerCase();
+  const validTxid = /^[0-9a-f]{64}$/.test(tx);
   function chooseAsset(next) {
     if (busy || asset === next) return;
     setAsset(next);
@@ -2069,9 +2503,8 @@ function DepositModal({ onClose, initialAsset = null }) {
     if (next === "fb") chargerAdresseFB();
   }
   async function go() {
-    if (busy || !asset) return;
-    const tx = txid.trim().toLowerCase();
-    if (!/^[0-9a-f]{64}$/.test(tx)) { toast(I18N.t("WL_DEP_TXID_INVALID"), "bad"); return; }
+    if (busy || !asset || !pool) return;
+    if (!validTxid) { toast(I18N.t("WL_DEP_TXID_INVALID"), "bad"); return; }
     setBusy(true);
     try {
       const endpoint = isFB ? "/verify-deposit/fb" : "/verify-deposit";
@@ -2127,34 +2560,39 @@ function DepositModal({ onClose, initialAsset = null }) {
     }
   }
   return (
-    <Modal onClose={onClose} accent="var(--elec)">
-      <div className="eyebrow" style={{ color: "var(--elec)" }}>{I18N.t("WL_DEPOSIT")}</div>
-      <div className="h2" style={{ margin: "4px 0 10px" }}>{I18N.t("WL_DEP_CHOOSE")}</div>
-      <div role="group" aria-label={I18N.t("WL_DEP_CHOOSE")} style={{ display: "flex", flexDirection: "column", gap: 8, marginBottom: 16 }}>
-        <button type="button" className={`btn block ${asset === "fa" ? "btn-elec" : ""}`} aria-pressed={asset === "fa"} disabled={busy} onClick={() => chooseAsset("fa")}>{I18N.t("WL_DEP_FA")}</button>
-        <button type="button" className={`btn block ${isFB ? "btn-elec" : ""}`} aria-pressed={isFB} disabled={busy} onClick={() => chooseAsset("fb")}>{I18N.t("WL_DEP_FB")}</button>
+
+    <Modal onClose={onClose} accent="var(--elec)" className="wallet-transfer wallet-transfer-deposit" titleId="wallet-deposit-title" closeLabel={I18N.t("CLOSE")}>
+      <header className="wallet-transfer-heading">
+        <span className="wallet-transfer-kicker">{I18N.t("WL_DEPOSIT")}</span>
+        <h2 id="wallet-deposit-title">{I18N.t("WL_DEP_CHOOSE")}</h2>
+      </header>
+      <div className="wallet-transfer-choices" role="group" aria-label={I18N.t("WL_DEP_CHOOSE")}>
+        <button type="button" className="wallet-transfer-choice" data-asset="fa" aria-pressed={asset === "fa"} disabled={busy} onClick={() => chooseAsset("fa")}><img src={window.FA_ASSET_URL("assets/fa-badge.webp")} alt="" />{I18N.t("WL_DEP_FA")}</button>
+        <button type="button" className="wallet-transfer-choice" data-asset="fb" aria-pressed={isFB} disabled={busy} onClick={() => chooseAsset("fb")}><img src={window.FA_ASSET_URL("assets/fb-badge.webp")} alt="" />{I18N.t("WL_DEP_FB")}</button>
       </div>
-      {asset && <>
-        <div className="h2" style={{ margin: "4px 0 10px" }}>{isFB ? I18N.t("WL_DEP_FB") : I18N.t("WL_DEP_FA")}</div>
-        <div className="muted mono" style={{ fontSize: 12, lineHeight: 1.5, marginBottom: 12 }}>{isFB ? I18N.t("FB_DEP_INFO") : I18N.t("WL_DEP_INFO")}</div>
-        <div className="mono" style={{ fontSize: 12, lineHeight: 1.5, marginBottom: 16, color: "var(--elec)", background: "rgba(0,0,0,0.25)", border: "1px solid var(--elec)", borderRadius: 6, padding: "10px 12px" }}>{isFB ? I18N.t("FB_DEP_CONFIRMS") : I18N.t("WL_DEP_CONFIRMS")}</div>
-        <div className="panel oct" style={{ border: "1px solid var(--line)", padding: "12px 14px", marginBottom: 16 }}>
-          <div className="flex between center" style={{ gap: 10, flexWrap: "wrap" }}>
-            <span className="mono muted" style={{ fontSize: 12 }}>{isFB ? I18N.t("FB_DEP_ADDRESS") : I18N.t("WL_REWARD_POOL")}</span>
+      {asset && <section className="wallet-transfer-body" data-asset={asset}>
+        <p className="wallet-transfer-copy">{isFB ? I18N.t("FB_DEP_INFO") : I18N.t("WL_DEP_INFO")}</p>
+        <p className="wallet-transfer-note">{isFB ? I18N.t("FB_DEP_CONFIRMS") : I18N.t("WL_DEP_CONFIRMS")}</p>
+        <div className="wallet-transfer-receipt">
+          <div className="wallet-transfer-receipt-head">
+            <strong>{isFB ? I18N.t("FB_DEP_ADDRESS") : I18N.t("WL_REWARD_POOL")}</strong>
             {pool ? <CopyAddr addr={pool} /> : null}
           </div>
-          <div className="mono" style={{ fontSize: 12, overflowWrap: "anywhere", marginTop: 8 }}>{pool || "…"}</div>
+          {pool ? <code>{pool}</code> : <p role="status">{I18N.t(fbPool === undefined ? "WL_FB_ADDRESS_LOADING" : "WL_FB_ADDRESS_UNAVAILABLE")}</p>}
         </div>
-        <input className="field" style={{ fontSize: 12 }} disabled={busy} aria-label={I18N.t("WL_DEP_TXID")} value={txid} onChange={(e) => setTxid(e.target.value.replace(/[^0-9a-fA-F]/g, "").slice(0, 64))} placeholder={I18N.t("WL_DEP_TXID_PH")} />
-        <button className="btn btn-elec block lg" style={{ marginTop: 18 }} disabled={busy || !pool} onClick={go}>{busy ? I18N.t("WL_DEP_DETECT") : I18N.t("WL_DEP_SEND")}</button>
-      </>}
+        <div className="wallet-transfer-input">
+          <label htmlFor="wallet-deposit-txid">{I18N.t("WL_DEP_TXID")}</label>
+          <input id="wallet-deposit-txid" className="field" disabled={busy || !pool} aria-label={I18N.t("WL_DEP_TXID")} value={txid} onChange={(e) => setTxid(e.target.value)} placeholder={I18N.t("WL_DEP_TXID_PH")} spellCheck={false} autoComplete="off" />
+        </div>
+        <button className="btn wallet-transfer-submit" disabled={busy || !pool || !validTxid} onClick={go}>{busy ? I18N.t("WL_DEP_DETECT") : I18N.t("WL_DEP_SEND")}</button>
+      </section>}
     </Modal>
   );
 }
 
 function WithdrawModal({ onClose }) {
   const { g, actions, toast } = useFA();
-  const [amt, setAmt] = useState("500");
+  const [amt, setAmt] = useState(String(D.ECON.WITHDRAW_MIN));
   const [busy, setBusy] = useState(false);
   const [cdMsg, setCdMsg] = useState("");  // message cooldown persistant (1 retrait / 24h)
   async function go() {
@@ -2217,33 +2655,75 @@ function WithdrawModal({ onClose }) {
   // connecté et où le retrait se signe (cf. UnisatAppBridge, account.jsx).
   const pont = window.FA_ACCOUNT.cheminLiaison(
     window.FA_ACCOUNT.hasProvider(), window.FA_ACCOUNT.estNavigateurMobile()) === "unisat-app";
+
+  const dest = window.FA_ACCOUNT.withdrawDestination(g);
+  const linked = !!window.FA_ACCOUNT.withdrawSigner(g) && !!dest;
+  const liquid = Number(g.liquid);
+  const amount = Number(amt);
+  const min = D.ECON.WITHDRAW_MIN, max = D.ECON.WITHDRAW_MAX;
+  const insufficient = Number.isFinite(liquid) && liquid < min;
+  const available = linked && g.liquid != null && Number.isFinite(liquid) && !insufficient;
   return (
-    <Modal onClose={onClose} accent="var(--gold)">
-      <div className="eyebrow" style={{ color: "var(--gold)" }}>{I18N.t("WL_WITHDRAW")}</div>
-      <div className="h2" style={{ margin: "4px 0 10px" }}>{I18N.t("WL_LIQUID")} : <span className="mono" style={{ color: "var(--gold)" }}><TokenIcon s={14} /> {fmt(g.liquid)}</span></div>
-      {pont ? (
+    <Modal onClose={onClose} accent="var(--gold)" className="wallet-transfer wallet-transfer-withdraw" titleId="wallet-withdraw-title" closeLabel={I18N.t("CLOSE")}>
+      <header className="wallet-transfer-heading">
+        <span className="wallet-transfer-kicker">{I18N.t("DA_VAULT")}</span>
+        <h2 id="wallet-withdraw-title">{I18N.t("WL_WITHDRAW")}</h2>
+      </header>
+      <div className="wallet-transfer-liquid">
+        <span>{I18N.t("WL_LIQUID")}</span>
+        <strong><TokenIcon s={21} /> {g.liquid != null && Number.isFinite(liquid) ? fmt(liquid) : "—"} <small>FA</small></strong>
+      </div>
+      {pont && available ? (
         <UnisatAppBridge mode="withdraw" />
       ) : (
-        <>
-          <div className="muted mono" style={{ fontSize: 12, lineHeight: 1.5, marginBottom: 16 }}>{I18N.t("WL_WD_INFO")}</div>
-          {cdMsg && <div className="mono" style={{ fontSize: 12, lineHeight: 1.4, marginBottom: 12, padding: "8px 10px", borderRadius: 8, background: "rgba(255,90,90,0.12)", color: "var(--alert)" }}>⏳ {cdMsg}</div>}
-          <input className="field" value={amt} onChange={(e) => setAmt(e.target.value.replace(/[^0-9]/g, ""))} placeholder="500" />
-          <button className="btn btn-gold block lg" style={{ marginTop: 18 }} disabled={busy} onClick={go}>{busy ? I18N.t("WL_WD_PROC") : I18N.t("WL_WD_SEND")}</button>
-        </>
+        <div className="wallet-transfer-body">
+          <p className="wallet-transfer-copy">{I18N.t("WL_WD_INFO")}</p>
+          <div className="wallet-transfer-receipt">
+            <div className="wallet-transfer-receipt-head">
+              <strong>{I18N.t("WL_WD_DEST")}</strong>
+              {linked && <CopyAddr addr={dest} />}
+            </div>
+            {linked ? <code>{dest}</code> : <p>{I18N.t("WL_WD_DEST_NONE")}</p>}
+          </div>
+          {linked && insufficient && <p className="wallet-transfer-note" role="status">{I18N.t("WL_WD_MIN_LIQUID", fmt(min))}</p>}
+          {cdMsg && <p className="wallet-transfer-note wallet-transfer-error" role="status">{cdMsg}</p>}
+          <div className="wallet-transfer-input">
+            <label htmlFor="wallet-withdraw-amount">{I18N.t("WL_WD_AMOUNT_FA")}</label>
+            <input id="wallet-withdraw-amount" className="field" inputMode="numeric" value={amt} disabled={!available || busy} onChange={(e) => setAmt(e.target.value.replace(/[^0-9]/g, ""))} placeholder={String(min)} />
+          </div>
+          <button className="btn wallet-transfer-submit" disabled={busy || !available || !Number.isFinite(amount) || amount < min || amount > max || amount > liquid} onClick={go}>{busy ? I18N.t("WL_WD_PROC") : I18N.t("WL_WD_SEND")}</button>
+        </div>
       )}
     </Modal>
   );
 }
 
 /* ---------------- PERSO / VANITY ---------------- */
+function ProfileInsigniaHead({ kind, heading, children }) {
+  const paths = {
+    title: "M12 2 21 7v10l-9 5-9-5V7Z M8 8h8m-4 0v8m-3 0h6",
+    loyalty: "m12 2 8 4v8l-8 8-8-8V6Z M12 6l1.4 3.6L17 11l-3.6 1.4L12 16l-1.4-3.6L7 11l3.6-1.4Z",
+    liquidity: "M12 2 4 7v10l8 5 8-5V7Z M12 6c2 3 4 5 4 7a4 4 0 0 1-8 0c0-2 2-4 4-7Z",
+    link: "m9 11 4-4a4 4 0 0 1 6 6l-2 2m-2-2-4 4a4 4 0 0 1-6-6l2-2m2 6 6-6",
+  };
+  return <header className="profile-insignia-head">
+    <span className="profile-insignia-sigil" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.45" strokeLinecap="round" strokeLinejoin="round"><path d={paths[kind]} /></svg></span>
+    <h2>{heading}</h2>
+    {children}
+  </header>;
+}
+
 function Perso() {
   const { g, actions, toast } = useFA();
   const [tab, setTab] = useState("rename");
   const [sel, setSel] = useState(null);
+  const selectedEntity = g.roster.find((b) => b.id === sel);
   const [name, setName] = useState("");
+  const [renameStatus, setRenameStatus] = useState(null);
   const [title, setTitle] = useState(g.playerTitle || "");
   const [busy, setBusy] = useState(false);
   const [lpBusy, setLpBusy] = useState(false);
+  const loyaltyDays = Math.max(0, Math.min(360, Number(g.holderDays) || 0));
   // Payer un titre alors qu'un nom ordinal .fb est affiché : confirmation avant le débit
   // (un seul nom s'affiche — le nom ordinal est retiré par le serveur).
   const [confirmTitre, setConfirmTitre] = useState(false);
@@ -2265,12 +2745,13 @@ function Perso() {
   useEffect(() => { doLpRefresh(true); }, []);
 
   async function doRename() {
-    if (!sel || !name.trim() || busy) return;
+    if (!selectedEntity || !name.trim() || busy) return;
     setBusy(true);
+    setRenameStatus(null);
     const r = await actions.rename(sel, name.trim().slice(0, 24));
     setBusy(false);
-    if (!r.ok) { toast(I18N.localizeServerError(r.reason), "bad"); return; }
-    toast(I18N.t("PE_RENAMED"), "good"); setName("");
+    if (!r.ok) { setRenameStatus({ error: true, text: I18N.localizeServerError(r.reason) }); return; }
+    setRenameStatus({ error: false, text: I18N.t("PE_RENAMED") }); setName("");
   }
   async function doTitle(sansAvertissement) {
     if (!title.trim() || busy) return;
@@ -2286,76 +2767,88 @@ function Perso() {
     toast(I18N.t("PE_TITLE_SET"), "good");
   }
   return (
-    <div className="container">
-      <SectionHead eyebrow="VANITY SINK" title={I18N.t("PE_TITLE")} />
-      <div className="subtabs">
-        <button className={cx("subtab", tab === "rename" && "on")} style={{ "--c": "var(--elec)" }} onClick={() => setTab("rename")}>{I18N.t("PE_RENAME")}</button>
-        <button className={cx("subtab", tab === "title" && "on")} style={{ "--c": "var(--fire)" }} onClick={() => setTab("title")}>{I18N.t("PE_TITLE_TAB")}</button>
+    <div className="account-profile-layout profile-workspace"><window.DesignIdentity/><section className="card account-personalize">
+      <div className="subtabs profile-switch">
+        <button type="button" className={cx("subtab", tab === "rename" && "on")} aria-pressed={tab === "rename"} onClick={() => setTab("rename")}>{I18N.t("PE_RENAME")}</button>
+        <button type="button" className={cx("subtab", tab === "title" && "on")} aria-pressed={tab === "title"} onClick={() => setTab("title")}>{I18N.t("PE_TITLE_TAB")}</button>
       </div>
       {tab === "rename" ? (
-        <div>
-          <div className="flex gap12 center wrap" style={{ marginBottom: 16 }}>
-            <input className="field" style={{ flex: 1, minWidth: 200 }} maxLength={24} value={name} onChange={(e) => setName(e.target.value)} placeholder={I18N.t("PE_NEW_NAME")} />
-            <button className="btn btn-elec" disabled={!sel || !name.trim() || busy} onClick={doRename}>{busy ? "…" : <FaText text={I18N.t("PE_RENAME_BTN", D.ECON.VANITY_RENAME)} />}</button>
+        <div className="profile-rename">
+          <div className="profile-picker-head"><h2>{I18N.t("PE_PICK")}</h2><span>{g.roster.length}</span></div>
+          <div className="profile-roster" role="group" aria-label={I18N.t("PE_PICK")}>
+            {g.roster.map((b) => {
+              const chosen = sel === b.id;
+              const art = window.NewInterface?.entityCardArt(b) || D.artFor(b);
+              return <button key={b.id} type="button" className="profile-entity" aria-pressed={chosen} disabled={busy}
+                  onClick={() => { setSel(chosen ? null : b.id); setRenameStatus(null); }} style={{ "--profile-entity-accent": D.RARITY_COLORS[b.rarity] }}>
+                <span className="profile-entity-art"><img src={art} alt="" loading="lazy" decoding="async" draggable="false"
+                  onError={(e) => { const fallback = D.ART[b.image_key]; if (fallback && !e.currentTarget.dataset.fb) { e.currentTarget.dataset.fb = "1"; e.currentTarget.src = fallback; } }} /></span>
+                <span className="profile-entity-info"><strong>{D.displayName(b)}</strong><small>{I18N.t(b.rarity)}{b.rank && <> · {I18N.t("FG_RANK")} {b.rank}</>}</small></span>
+                <span className="profile-entity-mark" aria-hidden="true">{chosen ? "✓" : "+"}</span>
+              </button>;
+            })}
           </div>
-          {!sel && <div className="mono muted" style={{ fontSize: 12, marginBottom: 12 }}>{I18N.t("PE_PICK")}</div>}
-          <div className="grid-cards">
-            {g.roster.map((b) => (
-              <CreatureCard key={b.id} beast={b} selectable selected={sel === b.id} onClick={() => setSel(sel === b.id ? null : b.id)} />
-            ))}
-          </div>
+          <form className="profile-name-form" onSubmit={(e) => { e.preventDefault(); doRename(); }}>
+            <div className="profile-name-selection" aria-live="polite">{selectedEntity && <p className="profile-name-chosen">{D.displayName(selectedEntity)}</p>}</div>
+            <label htmlFor="profile-new-entity-name">{I18N.t("PE_NEW_NAME")}</label>
+            <div><input id="profile-new-entity-name" className="field" maxLength={24} value={name} aria-invalid={renameStatus?.error || undefined} aria-describedby={renameStatus ? "profile-rename-status" : undefined} onChange={(e) => {setName(e.target.value);setRenameStatus(null);}} disabled={busy} />
+              <button type="submit" className="btn btn-elec" disabled={!selectedEntity || !name.trim() || busy}>{busy ? "…" : <FaText text={I18N.t("PE_RENAME_BTN", D.ECON.VANITY_RENAME)} />}</button></div>
+            {renameStatus && <p id="profile-rename-status" className="profile-rename-status" role={renameStatus.error ? "alert" : "status"} data-error={renameStatus.error}>{renameStatus.text}</p>}
+          </form>
         </div>
       ) : (
-        <div style={{ maxWidth: 520 }}>
-          <div className="panel oct" style={{ border: "1px solid var(--line)", padding: 22 }}>
-            <div className="mono muted" style={{ fontSize: 12, marginBottom: 10 }}>{I18N.t("PE_NEW_TITLE")}</div>
-            <input className="field" maxLength={32} value={title} onChange={(e) => setTitle(e.target.value)} placeholder="Whale · Diamond Hands · …" />
-            <button className="btn btn-fire block" style={{ marginTop: 16 }} disabled={!title.trim() || busy} onClick={() => doTitle()}>{busy ? "…" : <FaText text={I18N.t("PE_TITLE_BTN", D.ECON.VANITY_TITLE)} />}</button>
-          </div>
-          <div className="panel oct" style={{ border: "1px solid var(--line)", padding: 20, marginTop: 16 }}>
-            <div className="flex between center">
-              <span className="h2" style={{ fontSize: 15, color: g.holderDays >= 360 ? "var(--fire)" : "var(--text)" }}>✦ {I18N.t("PE_BADGE")}</span>
-              <span className="pill">{Math.min(360, g.holderDays)}/360</span>
+        <div className="profile-title-grid">
+          <form className="profile-insignia profile-title-form" onSubmit={(e) => { e.preventDefault(); doTitle(); }}>
+            <ProfileInsigniaHead kind="title" heading={I18N.t("PE_TITLE_TAB")} />
+            <div className="profile-title-fields">
+              <div className="profile-title-input">
+                <div className="profile-title-label">
+                  <label htmlFor="profile-new-title">{I18N.t("PE_NEW_TITLE")}</label>
+                  <span aria-hidden="true">{title.length}/32</span>
+                </div>
+                <input id="profile-new-title" className="field" maxLength={32} value={title} onChange={(e) => setTitle(e.target.value)} disabled={busy} />
+              </div>
+              <button type="submit" className="btn profile-title-confirm" disabled={!title.trim() || busy}>{busy ? "…" : <><TokenIcon s={16} /> {I18N.t("PE_TITLE_BTN", fmt(D.ECON.VANITY_TITLE))}</>}</button>
             </div>
-            <div className="muted" style={{ fontSize: 11, marginTop: 8, lineHeight: 1.4, fontStyle: "italic" }}>{I18N.t("PE_BADGE_HINT")}</div>
-            <div className="muted mono" style={{ fontSize: 12, marginTop: 8 }}>{I18N.t("PE_BADGE_DESC", g.holderDays)}</div>
-            <Bar frac={g.holderDays / 360} kind="xp" className="" />
-          </div>
-          {/* Liquidity Guardian : badge (logo 2D dès 50k, 3D dès 500k) + titre
-              selon la liquidité FA VERROUILLÉE sur InSwap. Palier server-owned
-              et fail-closed — le bouton re-vérifie sans reload. */}
-          <div className="panel oct" style={{ border: "1px solid var(--line)", padding: 20, marginTop: 16 }}>
-            <div className="flex between center">
-              <span className="h2" style={{ fontSize: 15 }}>💧 {I18N.t("LP_PANEL_TITLE")}</span>
-              {g.lpTier ? (
-                <span className="pill" style={{ display: "inline-flex", alignItems: "center", gap: 6, color: "var(--elec)" }}>
-                  <LpBadge tier={g.lpTier} fa={g.lpFa} size={18} />
-                  {I18N.t(g.lpTier === "G2" ? "LP_TIER_G2" : "LP_TIER_G1")}
-                </span>
-              ) : (
-                <span className="pill">—</span>
-              )}
+          </form>
+          <section className="profile-insignia profile-loyalty">
+            <ProfileInsigniaHead kind="loyalty" heading={I18N.t("PE_BADGE")}>
+              <span className="profile-insignia-value">{loyaltyDays}<small>/360</small></span>
+            </ProfileInsigniaHead>
+            <p className="profile-insignia-detail">{I18N.t("PE_BADGE_THRESHOLD")}</p>
+            <div className="profile-loyalty-meter" role="progressbar" aria-label={I18N.t("PE_BADGE")} aria-valuemin={0} aria-valuemax={360} aria-valuenow={loyaltyDays}>
+              <Bar frac={loyaltyDays / 360} kind="xp" />
             </div>
-            <div className="muted" style={{ fontSize: 11, marginTop: 8, lineHeight: 1.4 }}>{I18N.t("LP_PANEL_HINT")}</div>
-            {g.lpFa != null && (
-              <div className="muted mono" style={{ fontSize: 12, marginTop: 8 }}><TokenIcon s={13} /> {fmt(g.lpFa)}</div>
+            <p className="profile-insignia-copy">{I18N.t("PE_BADGE_HINT")}</p>
+          </section>
+          <section className="profile-insignia profile-liquidity" aria-busy={lpBusy}>
+            <ProfileInsigniaHead kind="liquidity" heading={I18N.t("LP_PANEL_TITLE")} />
+            {g.lpTier && (
+              <div className="profile-lp-tier">
+                <LpBadge tier={g.lpTier} fa={g.lpFa} size={22} />
+                {I18N.t(g.lpTier === "G2" ? "LP_TIER_G2" : "LP_TIER_G1")}
+              </div>
             )}
-            {!g.lpTier && <div className="muted mono" style={{ fontSize: 11, marginTop: 8 }}>{I18N.t("LP_STATUS_NONE")}</div>}
-            {/* La règle du balayage, dite ici : personne n'a à deviner quand le logo tombe. */}
-            <div className="muted mono" style={{ fontSize: 10, marginTop: 8, lineHeight: 1.5 }}>{I18N.t("LP_SWEEP_HINT")}</div>
-            <button className="btn btn-elec block" style={{ marginTop: 12 }} disabled={lpBusy} onClick={() => doLpRefresh(false)}>{lpBusy ? "…" : "↻ " + I18N.t("LP_REFRESH_BTN")}</button>
-          </div>
-          {/* Champion de soutien : points de lien — affichage seul en v1 (aucun
-              achat par points ; ils se gagnent quand le champion sert). */}
-          <div className="panel oct" style={{ border: "1px solid var(--line)", padding: 20, marginTop: 16 }}>
-            <div className="flex between center">
-              <span className="h2">🔗 {I18N.t("CHAMP_POINTS")}</span>
-              <span className="pill" style={{ color: "var(--elec)" }}>{g.championPoints}</span>
+            {g.lpFa != null && <p className="profile-lp-amount"><TokenIcon s={16} /> {fmt(g.lpFa)} <small>FA</small></p>}
+            {!g.lpTier && <p className="profile-insignia-detail">{I18N.t("LP_STATUS_NONE")}</p>}
+            <details className="profile-lp-guide">
+              <summary>{I18N.t("PE_LP_REQUIREMENTS")}</summary>
+              <p className="profile-insignia-copy">{I18N.t("LP_PANEL_HINT")}</p>
+            </details>
+            <div className="profile-lp-actions">
+              <button type="button" className="btn profile-lp-refresh" disabled={lpBusy} onClick={() => doLpRefresh(false)}>
+                <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="1.8"><path d="M20 7v5h-5M4 17v-5h5m11 0a8 8 0 0 0-14-5M4 12a8 8 0 0 0 14 5"/></svg>
+                {I18N.t("LP_REFRESH_BTN")}
+              </button>
+              <p className="profile-insignia-copy">{I18N.t("LP_SWEEP_HINT")}</p>
             </div>
-            <div className="muted mono" style={{ fontSize: 11, marginTop: 6 }}>{I18N.t("CHAMP_POINTS_DESC")}</div>
-          </div>
-          {/* Les titres du quiz se gagnent, ils ne s'achètent pas : ils vivent
-              sous le titre payant, pas à sa place. */}
+          </section>
+          <section className="profile-insignia profile-link-points">
+            <ProfileInsigniaHead kind="link" heading={I18N.t("CHAMP_POINTS")}>
+              <span className="profile-insignia-value">{fmt(g.championPoints || 0)}</span>
+            </ProfileInsigniaHead>
+            <p className="profile-insignia-copy">{I18N.t("CHAMP_POINTS_DESC")}</p>
+          </section>
           <QuizPrestige />
         </div>
       )}
@@ -2375,7 +2868,7 @@ function Perso() {
           </div>
         </Modal>
       )}
-    </div>
+    </section></div>
   );
 }
 
@@ -2435,8 +2928,8 @@ function DeviceLinkPanel() {
     : null;
 
   return (
-    <div className="panel oct" style={{ border: "1px solid var(--line)", padding: 20, marginBottom: 16 }}>
-      <div className="eyebrow" style={{ color: "var(--elec)", marginBottom: 8 }}>📱 {I18N.t("OP_DEVLINK_TITLE")}</div>
+    <div className="options-module options-device">
+      <h2 className="options-module-title">{I18N.t("OP_DEVLINK_TITLE")}</h2>
       <div className="mono" style={{ fontSize: 11, color: "var(--text-dim)", marginBottom: 12 }}>{I18N.t("OP_DEVLINK_HINT")}</div>
       {!link && (
         <button className="btn btn-elec block" disabled={busy} onClick={generer}>{I18N.t("OP_DEVLINK_BTN")}</button>
@@ -2521,11 +3014,11 @@ function Options() {
   const filtered = q ? found.filter((ins) => ins.name.toLowerCase().includes(q)) : found;
 
   return (
-    <div className="container" style={{ maxWidth: 560 }}>
-      <SectionHead title={I18N.t("OP_TITLE")} />
+    <div className="container options-console">
 
-      <div className="panel oct" style={{ border: "1px solid var(--line)", padding: 20, marginBottom: 16 }}>
-        <div className="eyebrow" style={{ color: "var(--fire)", marginBottom: 12 }}>{I18N.t("OP_PROFILE")}</div>
+
+      <div className="options-module options-identity">
+        <h2 className="options-module-title">{I18N.t("OP_PROFILE")}</h2>
 
         <div className="flex between center" style={{ marginBottom: 6 }}>
           <span className="mono" style={{ fontSize: 12, color: "var(--text-dim)" }}>{I18N.t("OP_ORDINAL")}</span>
@@ -2629,7 +3122,8 @@ function Options() {
 
       {/* Parrainage (spec 2026-09-07) : écran dédié, hors barre de nav — comme « Lien ». */}
       {g.wallet && (
-        <div className="panel oct" style={{ border: "1px solid var(--line)", padding: 20, marginBottom: 16 }}>
+        <div className="options-module options-invite">
+          <h2 className="options-module-title">{I18N.t("OP_REFERRAL_BTN")}</h2>
           <div className="flex between center" style={{ gap: 14 }}>
             <span className="mono" style={{ fontSize: 13, color: "var(--text-dim)" }}>{I18N.t("REF_HINT")}</span>
             <button className="btn btn-elec sm" style={{ flex: "none" }} onClick={() => actions.setView("parrainage")}>◈ {I18N.t("OP_REFERRAL_BTN")}</button>
@@ -2637,19 +3131,23 @@ function Options() {
         </div>
       )}
 
-      <div className="panel oct" style={{ border: "1px solid var(--line)", padding: 22, display: "flex", flexDirection: "column", gap: 20 }}>
+      <div className="options-module options-preferences">
+        <h2 className="options-module-title">{I18N.t("OP_PREFERENCES")}</h2>
         <Row label={I18N.t("OP_LANG")}>
           <div className="lang-switch">
             {langs.map(([code, lbl]) => (
-              <button key={code} className={g.lang === code ? "on" : ""} onClick={() => actions.setLang(code)}>{lbl}</button>
+              <button key={code} className={g.lang === code ? "on" : ""} aria-pressed={g.lang === code} onClick={() => actions.setLang(code)}>{lbl}</button>
             ))}
           </div>
         </Row>
         <Row label={I18N.t("OP_SOUND")}>
-          <Toggle on={g.options.sound} onClick={() => actions.setOption("sound", !g.options.sound)} />
+          <Toggle label={I18N.t("OP_SOUND")} on={g.options.sound} onClick={() => actions.setOption("sound", !g.options.sound)} />
+        </Row>
+        <Row label={I18N.t("NI_FIXED")}>
+          <Toggle label={I18N.t("NI_FIXED")} on={!!g.options.reducedMotion} onClick={() => actions.setOption("reducedMotion", !g.options.reducedMotion)} />
         </Row>
       </div>
-      <div className="flex gap12" style={{ marginTop: 18 }}>
+      <div className="options-exit">
         <button className="btn ghost" style={{ flex: 1 }} onClick={onDisconnectClick}>{I18N.t("OP_DISCONNECT")}</button>
       </div>
 
@@ -2697,18 +3195,16 @@ function Options() {
 }
 function Row({ label, children }) {
   return (
-    <div className="flex between center" style={{ gap: 16 }}>
+    <div className="options-pref-row">
       <span className="mono" style={{ fontSize: 13, color: "var(--text-dim)" }}>{label}</span>
       {children}
     </div>
   );
 }
-function Toggle({ on, onClick }) {
-  return (
-    <span onClick={onClick} style={{ cursor: "pointer", width: 46, height: 24, background: on ? "var(--elec)" : "#1a2238", position: "relative", borderRadius: 12, transition: "background .2s" }}>
-      <span style={{ position: "absolute", top: 3, left: on ? 25 : 3, width: 18, height: 18, borderRadius: "50%", background: "#fff", transition: "left .2s" }} />
-    </span>
-  );
+function Toggle({ label, on, onClick }) {
+  return <button type="button" className="options-toggle" role="switch" aria-label={label} aria-checked={!!on} onClick={onClick}><span aria-hidden="true" /></button>;
 }
 
 Object.assign(window, { Team, Forge, Boutique, Boosts: Boutique, Wallet, Perso, Options });
+
+Object.assign(window,{DesignRelicSlot:RelicSlot,DesignCoreSlot:CoreSlot,DesignTalentSlot:TalentSlot});

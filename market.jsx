@@ -61,7 +61,7 @@ function MarketListingCard({ l, onBuy, own }) {
 }
 
 function MarketBrowse({ kind }) {
-  const { g, actions, toast } = useFA();
+  const { g, actions, toast, atelierPreview } = useFA();
   const [fType, setFType] = useState("");
   const [fRarity, setFRarity] = useState("");
   const [confirm, setConfirm] = useState(null); // listing en attente de confirmation
@@ -71,6 +71,13 @@ function MarketBrowse({ kind }) {
   // l'autre volet ne fuit pas ici. filterListings matche type OU core_id.
   const listings = MKT.filterListings((g.market && g.market.listings) || [], { type: fType || null, rarity: fRarity || null })
     .filter((l) => isKind(kind, l.item));
+
+  const filtered = !!(fType || fRarity);
+  const status = atelierPreview ? "unavailable" : g.market?.item_type === kind ? g.market.status : "loading";
+  function openCatalogue() {
+    const heading = document.getElementById("market-catalogue");
+    heading?.focus();
+  }
 
   async function doBuy() {
     if (!confirm || busy) return;
@@ -85,19 +92,27 @@ function MarketBrowse({ kind }) {
 
   return (
     <div>
-      <div className="flex gap8 wrap" style={{ marginBottom: 12 }}>
-        <select className="field" style={{ flex: 1, minWidth: 160 }} value={fType} onChange={(e) => setFType(e.target.value)}>
+      <div className="market-filters">
+        <label><span>{I18N.t("DA_CATEGORY")}</span><select className="field" aria-label={I18N.t("DA_CATEGORY")} value={fType} onChange={(e) => setFType(e.target.value)}>
           <option value="">{I18N.t("MKT_ALL_TYPES")}</option>
           {core
             ? Object.keys(D.CORES).map((k) => <option key={k} value={k}>{I18N.t("CORE_" + k.toUpperCase())}</option>)
             : Object.keys(D.RELICS).map((k) => <option key={k} value={k}>{I18N.t("RELIC_" + k.toUpperCase())}</option>)}
-        </select>
-        <select className="field" style={{ flex: 1, minWidth: 160 }} value={fRarity} onChange={(e) => setFRarity(e.target.value)}>
+        </select></label>
+        <label><span>{I18N.t("DA_RARITY")}</span><select className="field" aria-label={I18N.t("DA_RARITY")} value={fRarity} onChange={(e) => setFRarity(e.target.value)}>
           <option value="">{I18N.t("MKT_ALL_RARITIES")}</option>
           {["Common", "Rare", "Epic", "Legendary"].map((r) => <option key={r} value={r}>{rarityLabel(r)}</option>)}
-        </select>
+        </select></label>
       </div>
-      {listings.length === 0 && <div className="muted" style={{ textAlign: "center", padding: 24 }}>{I18N.t(core ? "MKT_EMPTY_CORE" : "MKT_EMPTY")}</div>}
+      {listings.length === 0 && <div className="market-offers-empty">
+        <svg aria-hidden="true" width="30" height="30" viewBox="0 0 32 32" fill="none">
+          <path d="M16 3 29 10v12L16 29 3 22V10L16 3Zm0 14L3 10m13 7 13-7M16 17v12M9.5 6.5l13 7" stroke="currentColor" strokeWidth="1.3"/>
+        </svg>
+        <span role="status">{I18N.t(status==="loading" ? "MKT_OFFERS_LOADING" : status==="unavailable" ? "MKT_OFFERS_UNAVAILABLE" :
+          filtered ? "MKT_FILTER_EMPTY" : core ? "MKT_EMPTY_CORE" : "MKT_EMPTY")}</span>
+        {status==="ready" && filtered ? <button type="button" onClick={()=>{setFType("");setFRarity("");}}>{I18N.t("MKT_FILTER_RESET")}</button> :
+          status!=="loading" && <button type="button" onClick={openCatalogue}>{I18N.t("MKT_CATALOGUE_LINK")} <span aria-hidden="true">↓</span></button>}
+      </div>}
       {listings.map((l) => <MarketListingCard key={l.id} l={l} own={l.seller === g.wallet} onBuy={setConfirm} />)}
       {confirm && (
         <Modal onClose={() => setConfirm(null)}>
@@ -223,28 +238,38 @@ function Market() {
   const { g, actions } = useFA();
   const [tab, setTab] = useState("browse");
   const [kind, setKind] = useState("relic");   // relic | core — pilote listings ET rendu
+  const pilot = window.FA_EQUIPMENT_PILOT === true;
+  const collection = pilot && new URLSearchParams(location.search).get("collection") === "1";
   // Le browse recharge quand l'onglet de nature change : /market/listings porte
   // item_type=core côté cores (marketRefresh mémorise le volet pour les resync).
-  useEffect(() => { actions.marketRefresh(kind); }, [g.authToken, kind]);
-  // Ici, et pas au boot : c'est le premier écran où une grille de reliques
-  // s'affiche. À l'inactivité, pour ne pas disputer le thread au rendu.
-  useEffect(() => {
-    const M = kind === "core" ? window.FA_CORE_MODELS : window.FA_RELIC_MODELS;
-    if (M && M.preloadWhenIdle) M.preloadWhenIdle();
-  }, [kind]);
+  useEffect(() => { if(!pilot) actions.marketRefresh(kind); }, [g.authToken, kind]);
+  if(pilot) return <div className="account-market market-pilot">
+    <section className="card account-offers">
+      <h2 className="market-offers-title">{I18N.t("MKT_PILOT_TITLE")}</h2>
+      <p>{I18N.t(collection?"MKT_COLLECTION_HINT":"MKT_PILOT_HINT")}</p>
+      <div className="subtabs market-pilot-switch" role="group" aria-label={I18N.t("MKT_PILOT_TITLE")}>
+        <button type="button" className={cx("subtab",kind==="relic"&&"on")} aria-pressed={kind==="relic"} onClick={()=>setKind("relic")}>{I18N.t(collection?"MKT_TAB_RELICS":"MKT_PILOT_CHIP")}</button>
+        <button type="button" className={cx("subtab",kind==="core"&&"on")} aria-pressed={kind==="core"} onClick={()=>setKind("core")}>{I18N.t(collection?"MKT_TAB_CORES":"MKT_PILOT_SENTINEL")}</button>
+      </div>
+      <a className="market-pilot-back" href="/?test=1">{I18N.t("MKT_PILOT_EXIT")}</a>
+    </section>
+    <window.DesignModels kind={kind} pilot collection={collection}/>
+  </div>;
   return (
-    <div className="container" style={{ maxWidth: 640 }}>
-      <SectionHead title={I18N.t("MKT_TITLE")} sub={I18N.t("MKT_TAG")} />
+    <div className="account-market"><section className="card account-offers">
+      <h2 className="market-offers-title">{I18N.t("DA_OFFERS")}</h2>
+      <div className="market-controls">
       <div className="subtabs">
-        <button className={cx("subtab", kind === "relic" && "on")} onClick={() => setKind("relic")}>{I18N.t("MKT_TAB_RELICS")}</button>
-        <button className={cx("subtab", kind === "core" && "on")} onClick={() => setKind("core")}>{I18N.t("MKT_TAB_CORES")}</button>
+        <button className={cx("subtab", kind === "relic" && "on")} aria-pressed={kind === "relic"} onClick={() => setKind("relic")}>{I18N.t("MKT_TAB_RELICS")}</button>
+        <button className={cx("subtab", kind === "core" && "on")} aria-pressed={kind === "core"} onClick={() => setKind("core")}>{I18N.t("MKT_TAB_CORES")}</button>
       </div>
       <div className="subtabs">
-        <button className={cx("subtab", tab === "browse" && "on")} onClick={() => setTab("browse")}>{I18N.t("MKT_TAB_BROWSE")}</button>
-        <button className={cx("subtab", tab === "mine" && "on")} onClick={() => setTab("mine")}>{I18N.t("MKT_TAB_MINE")}</button>
+        <button className={cx("subtab", tab === "browse" && "on")} aria-pressed={tab === "browse"} onClick={() => setTab("browse")}>{I18N.t("MKT_TAB_BROWSE")}</button>
+        <button className={cx("subtab", tab === "mine" && "on")} aria-pressed={tab === "mine"} onClick={() => setTab("mine")}>{I18N.t("MKT_TAB_MINE")}</button>
       </div>
-      {tab === "browse" ? <MarketBrowse kind={kind} /> : <MarketMine kind={kind} />}
-    </div>
+      </div>
+      {tab === "browse" ? <MarketBrowse key={kind} kind={kind} /> : <MarketMine kind={kind} />}
+    </section><window.DesignModels kind={kind}/></div>
   );
 }
 

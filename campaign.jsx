@@ -1,12 +1,12 @@
 /* ============================================================
-   FRACTAL ARENA — PvE Campaign (Mode Histoire)
+   FRACTAL ARENA — Campagne PvE
    6 mondes × 10 étages. Le combat est résolu CÔTÉ SERVEUR (le moteur client
    FA_ENGINE/engine.js est obsolète et retiré) ; l'UI rejoue les events renvoyés.
    La progression est reflétée dans g.campaignProgress / g.campaignTitles.
    ============================================================ */
 const { useState, useEffect, useRef, useMemo } = React;
 const D = window.FA_DATA, I18N = window.FA_I18N;
-const { useFA, cx, fmt, presetLabel, rarityLabel, Bar, Modal, SectionHead, PostureSelect, TokenIcon, LpBadge } = window;
+const { useFA, cx, fmt, presetLabel, rarityLabel, Bar, Modal, SectionHead, PostureSelect, TokenIcon, TicketInventory, LpBadge } = window;
 
 // ---- helpers progression ----
 function worldStarsArr(g, i) {
@@ -57,19 +57,12 @@ function WeeklyBadge({ state, preview }) {
   const label = ready ? I18N.t("CAMP_WEEKLY_READY") : I18N.t("CAMP_WEEKLY_COOLDOWN", campWeeklyDur(state.remainingMs));
   const reward = preview.hint ? I18N.t("CAMP_WEEKLY_REWARD") : I18N.t("CAMP_WEEKLY_CRUMB", preview.fa);
   const title = preview.hint ? reward + " · " + I18N.t("CAMP_WEEKLY_HINT") : reward;
+
   return (
-    <div style={{ marginTop: 6 }} title={title}>
-      <span className="mono" style={{
-        display: "inline-block", fontSize: 9, fontWeight: 700, letterSpacing: 0.5,
-        padding: "2px 7px", borderRadius: 999,
-        color: ready ? "var(--elec)" : "var(--text-dim)",
-        border: "1px solid " + (ready ? "var(--elec)" : "var(--line)"),
-        background: ready ? "rgba(0,240,255,0.10)" : "transparent",
-      }}>
-        {I18N.t("CAMP_WEEKLY_BADGE")} — {label}
-      </span>
-      <div className="mono" style={{ fontSize: 9, color: "var(--text-faint)", marginTop: 3 }}>{reward}</div>
-    </div>
+    <span className="camp-week-card" title={title} data-available={ready}>
+      <span><b>{I18N.t("CAMP_WEEKLY_BADGE")}</b><span>{label}</span></span>
+      <small>{reward}</small>
+    </span>
   );
 }
 
@@ -101,7 +94,7 @@ function ConstraintChip({ c, size }) {
 
 function campMeta(b) {
   return b ? {
-    name: D.displayName(b), rarity: b.rarity, image_key: b.image_key, rank: b.rank, preset: b.preset,
+    name: D.displayName(b), rarity: b.rarity, image_key: b.image_key, rank: b.rank, preset: b.preset, fusion_art: b.fusion_art,
     type: b.type, level: b.level, maxHp: D.eff(b, "hp"), atk: D.eff(b, "atk"), def: D.eff(b, "def"),
     spd: D.eff(b, "spd"), mag: D.eff(b, "mag"), boss: !!b.is_boss,
   } : null;
@@ -112,7 +105,7 @@ function campMeta(b) {
 // si le champ manque (liste servie par un serveur antérieur).
 function champIdleMeta(champ) {
   const b = champ.beast, s = b.stats || {};
-  return { name: b.name, rarity: b.rarity, image_key: b.image_key, rank: b.rank, preset: b.preset,
+  return { name: D.displayName(b), rarity: b.rarity, image_key: b.image_key, rank: b.rank, preset: b.preset, fusion_art: b.fusion_art,
     type: b.type, level: b.level, maxHp: s.hp ?? null, atk: s.atk ?? null, def: s.def ?? null,
     spd: s.spd ?? null, mag: s.mag ?? null, boss: false };
 }
@@ -133,7 +126,7 @@ function CampCombatCard({ meta, live, side, cref, borrowTag, oppTypes }) {
   const frac = live ? live.hp / live.maxHp : 1;
   const dead = live && !live.alive;
   return (
-    <div className={cx("card", dead && "dead", meta.boss && "camp-boss-card")} ref={cref}
+    <div className={cx("card", "battle-entity-skin", dead && "dead", meta.boss && "camp-boss-card")} ref={cref}
       style={{ "--rc": meta.boss ? "var(--gold)" : borrowTag ? "var(--elec)" : rc,
         boxShadow: meta.boss ? "0 0 22px rgba(247,147,26,0.5)" : borrowTag ? "0 0 14px rgba(0,240,255,0.35)" : undefined }}>
       <div className="art">
@@ -195,6 +188,35 @@ function CampCombatCard({ meta, live, side, cref, borrowTag, oppTypes }) {
 }
 
 /* ---------------- ÉCRAN COMBAT PvE ---------------- */
+function BlockEncounterBrief({ floorIndex, formation, mirror, bossName }) {
+  const notes = ["OPEN", "OPEN", "MINER_REAR", "MINER_FRONT", "LEDGER"];
+  const note = mirror ? "MIRROR" : floorIndex === D.BOSS_FLOOR ? "BOSS" : (notes[floorIndex] || "MIX");
+  return (
+    <section className="camp-brief" aria-labelledby="camp-brief-title">
+      <div className="camp-brief-copy">
+        <h2 id="camp-brief-title">{I18N.t("CAMP_ENCOUNTER_TITLE")}</h2>
+        <p>{I18N.t("CAMP_ENCOUNTER_" + note)}</p>
+      </div>
+      <ol className="camp-brief-formation">
+        {formation.map((type, slot) => {
+          const boss = floorIndex === D.BOSS_FLOOR && slot === 1;
+          const art = D.TEMPLATES[D.TYPE_LABEL[type] + "-1"].img;
+          return (
+            <li key={slot} data-type={type} data-boss={boss}>
+              <img src={D.ART[art]} alt="" />
+              <div>
+                <span>{I18N.t("CAMP_ENCOUNTER_SLOT", slot + 1)}</span>
+                <strong>{boss ? bossName : D.TYPE_LABEL[type]}</strong>
+                <small>{I18N.t("CAMP_ENCOUNTER_WEAK", D.TYPE_LABEL[D.TYPE_ADVANTAGE[type].weak])}</small>
+              </div>
+            </li>
+          );
+        })}
+      </ol>
+    </section>
+  );
+}
+
 function CampaignCombat({ worldIndex, floorIndex, onBack, onCleared }) {
   const { g, actions, toast } = useFA();
   // Champion de soutien : avec un champion loué, 2 entités propres suffisent —
@@ -202,7 +224,17 @@ function CampaignCombat({ worldIndex, floorIndex, onBack, onCleared }) {
   const CU = window.FA_CHAMPION_UI;
   const champ = g.championBorrow;
   const ownNeeded = CU.requiredOwnCount(!!champ);
-  const selectedBeasts = g.selected.map((id) => g.roster.find((b) => b.id === id)).filter(Boolean).slice(0, ownNeeded);
+  const blockFormation = D.blockEncounter(worldIndex, floorIndex);
+  const [fightOrder, setFightOrder] = useState(null);
+  const ownIds = g.selected.slice(0, ownNeeded);
+  const selectedIds = blockFormation && fightOrder && fightOrder.length === ownIds.length
+    && fightOrder.every((id) => ownIds.includes(id)) ? fightOrder : ownIds;
+  const selectedBeasts = selectedIds.map((id) => g.roster.find((b) => b.id === id)).filter(Boolean);
+  function swapPositions(index) {
+    const next = selectedIds.slice();
+    [next[index], next[index + 1]] = [next[index + 1], next[index]];
+    setFightOrder(next);
+  }
   const ready = selectedBeasts.length === ownNeeded;
   const isBoss = floorIndex === D.BOSS_FLOOR;
   const bossName = I18N.t("CAMP_W" + (worldIndex + 1) + "_BOSS");
@@ -215,10 +247,12 @@ function CampaignCombat({ worldIndex, floorIndex, onBack, onCleared }) {
   const [logLines, setLogLines] = useState([]);
   const [round, setRound] = useState(0);
   const [result, setResult] = useState(null);
-  const [posture, setPosture] = useState("equilibre");
+  const [posture, setPosture] = useState(g.options?.posture || "equilibre");
 
   const runIdRef = useRef(0);
   const stepRef = useRef(null);
+  const replay = useRef(null); if (!replay.current) replay.current = window.FA_REPLAY.createReplayClock();
+  useEffect(() => () => replay.current.dispose(), []);
   const battleRef = useRef(null);
   const logRef = useRef(null);
   const p1Refs = useRef([]);
@@ -245,7 +279,7 @@ function CampaignCombat({ worldIndex, floorIndex, onBack, onCleared }) {
       setP1Meta(metas);
       setP1Live(lives);
     }
-  }, [g.selected.join(","), playing, champ && champ.owner_wallet]);
+  }, [selectedIds.join(","), playing, champ && champ.owner_wallet]);
 
   // Même règle que la Fosse : pas de bulle de quiz pendant la résolution d'un
   // combat (quiz.jsx lit le drapeau `fa-busy` sur <body>).
@@ -255,7 +289,7 @@ function CampaignCombat({ worldIndex, floorIndex, onBack, onCleared }) {
     return () => { if (set) set("campagne", false); };
   }, [playing]);
 
-  useEffect(() => () => { runIdRef.current++; if (stepRef.current) clearTimeout(stepRef.current); }, []);
+  useEffect(() => () => { runIdRef.current++; if (stepRef.current) replay.current.cancel(); }, []);
   useEffect(() => { if (logRef.current) logRef.current.scrollTop = logRef.current.scrollHeight; }, [logLines]);
   // rafraîchit le compte à rebours « prochaine entrée gratuite » sans recharger
   const [, setTick] = useState(0);
@@ -269,7 +303,7 @@ function CampaignCombat({ worldIndex, floorIndex, onBack, onCleared }) {
     setPlaying(true); // verrou anti double-clic pendant l'appel serveur
 
     // Combat SERVEUR-AUTORITATIF : entrée, combat et récompenses gérés côté serveur.
-    const resp = await actions.campaignFight(worldIndex, floorIndex, g.selected.slice(0, ownNeeded), posture, champ);
+    const resp = await actions.campaignFight(worldIndex, floorIndex, selectedIds, posture, champ);
     if (!resp.ok) {
       setPlaying(false);
       // Champion disparu OU plafond de location atteint entre l'affichage et le
@@ -298,7 +332,7 @@ function CampaignCombat({ worldIndex, floorIndex, onBack, onCleared }) {
     if (champ) {
       const u = events.length ? events[0].state.p1[CU.CHAMPION_SLOT] : null;
       metas.push(u ? {
-        name: champ.beast.name, rarity: champ.beast.rarity, image_key: champ.beast.image_key,
+        name: D.displayName(champ.beast), rarity: champ.beast.rarity, image_key: champ.beast.image_key, fusion_art: champ.beast.fusion_art,
         rank: champ.beast.rank, preset: champ.beast.preset, type: champ.beast.type, level: champ.beast.level,
         maxHp: u.maxHp, atk: u.atk, def: u.def, spd: u.spd, mag: u.mag, boss: false,
       } : null);
@@ -312,8 +346,8 @@ function CampaignCombat({ worldIndex, floorIndex, onBack, onCleared }) {
     const spd = g.options.speed || 1;
     const baseDelay = 165; // animations toujours actives : cadence plancher du déroulé de combat
     battleRef.current = { battle: { events, winner: resp.won ? "p1" : "p2" }, i: 0, spd, baseDelay, serverResult: resp };
-    if (stepRef.current) clearTimeout(stepRef.current);
-    stepRef.current = setTimeout(stepBattle, 220 / spd);
+    if (stepRef.current) replay.current.cancel();
+    stepRef.current = replay.current.schedule(stepBattle, 220 / spd);
   }
 
   function stepBattle() {
@@ -335,13 +369,14 @@ function CampaignCombat({ worldIndex, floorIndex, onBack, onCleared }) {
         const tEl = (ev.tside === "p1" ? p1Refs : p2Refs).current[ev.tidx];
         const tLive = (ev.tside === "p1" ? ev.state.p1 : ev.state.p2)[ev.tidx];
         if (J) {
-          J.lunge(aEl, ev.side);
+          if (!window.FA_COMBAT_VISUALS?.attack(boardRef.current, ev, aEl, tEl, spd, replay.current)) J.lunge(aEl, ev.side);
           J.hit(tEl, { dmg: ev.dmg, maxHp: tLive ? tLive.maxHp : 0, kind: ev.t === "sp" ? "sp" : "atk", crit: ev.crit, boardEl: boardRef.current });
         }
         setP1Live(ev.state.p1); setP2Live(ev.state.p2);
         const key = ev.crit ? "L_CRIT" : ev.t === "sp" ? "L_SP" : "L_ATK";
         log(I18N.t(key, ev.name, ev.tname, ev.dmg), ev.crit ? "lc-gold" : ev.t === "sp" ? "lc-purple" : "lc-red");
         if (ev.down) { if (J) J.ko(tEl); log(I18N.t("L_DOWN", ev.tname), "lc-yellow"); }
+        delay = Math.max(delay, 550 / spd);
         if (J) delay += J.hitStopMs(ev.crit) / spd;
         break;
       }
@@ -366,7 +401,7 @@ function CampaignCombat({ worldIndex, floorIndex, onBack, onCleared }) {
         delay = 40 / spd;
         break;
     }
-    stepRef.current = setTimeout(stepBattle, delay);
+    stepRef.current = replay.current.schedule(stepBattle, delay);
   }
 
   function settle() {
@@ -405,6 +440,7 @@ function CampaignCombat({ worldIndex, floorIndex, onBack, onCleared }) {
   const worldName = I18N.t("CAMP_W" + (worldIndex + 1) + "_NAME");
   const stars = worldStarsArr(g, worldIndex);
   const curStars = stars[floorIndex] || 0;
+  const mirror = !!(blockFormation && isBoss && curStars > 0);
   // Contrainte de l'étage — visible AVANT de lancer startFight (le serveur l'applique).
   const constraint = D.floorConstraint(worldIndex, floorIndex);
   const freeReady = Date.now() - (g.campaignFreeTs || 0) >= 86400000;
@@ -422,68 +458,20 @@ function CampaignCombat({ worldIndex, floorIndex, onBack, onCleared }) {
           {constraint && <div style={{ marginTop: 8 }}><ConstraintChip c={constraint} size={12} /></div>}
         </div>
         <div className="flex gap8 wrap">
-          <span className="pill" style={{ color: "var(--elec)" }}>{I18N.t("CAMP_TICKETS", g.ticketsSilver, g.ticketsGold)}</span>
+          <span className="pill" style={{ color: "var(--elec)" }}><TicketInventory silver={g.ticketsSilver} gold={g.ticketsGold} /></span>
         </div>
       </div>
 
-      {/* Plateau */}
-      <div ref={boardRef} className="panel oct" style={{ position: "relative", overflow: "hidden", border: "1px solid var(--line)", padding: "26px 22px 22px" }}>
-        <div style={{ position: "absolute", inset: 0, backgroundImage: "var(--filigrane)", backgroundSize: "cover", backgroundPosition: "center", opacity: 0.16, mixBlendMode: "luminosity" }} />
-        <div style={{ position: "absolute", inset: 0, background: "linear-gradient(180deg, rgba(6,9,18,0.55), rgba(6,9,18,0.82))" }} />
-        <div style={{ position: "relative" }}>
-          <div className="flex center arena-board-row" style={{ gap: 18, alignItems: "stretch" }}>
-            <div style={{ flex: 1 }}>
-              <div className="flex between center" style={{ marginBottom: 10 }}>
-                <span className="h2" style={{ color: "var(--elec)", fontSize: 15 }}><LpBadge tier={g.lpTier} fa={g.lpFa} size={18} />{g.lpTier ? " " : ""}{g.playerName || g.ordinalName || I18N.t("AR_YOU")}</span>
-                {round > 0 && <span className="pill mono" style={{ fontSize: 10 }}>{I18N.t("AR_ROUND", round)}</span>}
-              </div>
-              {/* minmax(0,1fr) : avec 1fr nu, le min-content d'un contenu nowrap
-                  élargit sa colonne et écrase les deux autres sur mobile. */}
-              <div className="team-row" style={{ gridTemplateColumns: "repeat(3,minmax(0,1fr))" }}>
-                {[0, 1, 2].map((i) => (
-                  <CampCombatCard key={i} side="p1" meta={p1Meta[i]} live={p1Live && p1Live[i]}
-                    oppTypes={p2Meta.map((m) => m && m.type)}
-                    borrowTag={champ && i === CU.CHAMPION_SLOT ? I18N.t("CHAMP_BORROWED_TAG", champ.name) : null}
-                    cref={(el) => (p1Refs.current[i] = el)} />
-                ))}
-              </div>
-            </div>
-            <div className="flex center arena-vs" style={{ flexDirection: "column", justifyContent: "center", flex: "none", width: 70 }}>
-              <div className="hex" style={{ width: 64, height: 70, background: "linear-gradient(160deg, var(--fire), #7a1f0a)", display: "grid", placeItems: "center", boxShadow: "0 0 30px rgba(247,147,26,0.4)" }}>
-                <div className="hex" style={{ width: 56, height: 62, background: "var(--bg-0)", display: "grid", placeItems: "center" }}>
-                  <span style={{ fontWeight: 700, fontSize: 18, letterSpacing: 1, color: "var(--fire)" }}>VS</span>
-                </div>
-              </div>
-            </div>
-            <div style={{ flex: 1 }}>
-              <div className="flex between center" style={{ marginBottom: 10 }}>
-                <span className="h2" style={{ color: "var(--alert)", fontSize: 15 }}>{I18N.t("CAMP_VS")}</span>
-              </div>
-              <div className="team-row" style={{ gridTemplateColumns: "repeat(3,minmax(0,1fr))" }}>
-                {[0, 1, 2].map((i) => (
-                  <CampCombatCard key={i} side="p2" meta={p2Meta[i]} live={p2Live && p2Live[i]}
-                    oppTypes={p1Meta.map((m) => m && m.type)} cref={(el) => (p2Refs.current[i] = el)} />
-                ))}
-              </div>
-            </div>
-          </div>
-        </div>
-      </div>
+      {blockFormation && !playing && !result && <BlockEncounterBrief floorIndex={floorIndex}
+        formation={mirror ? Array(3).fill(D.WORLDS[worldIndex].type) : blockFormation} mirror={mirror} bossName={bossName} />}
 
-      {/* Log + actions */}
-      <div style={{ display: "grid", gridTemplateColumns: "1.1fr 0.9fr", gap: 16, marginTop: 16 }} className="arena-lower">
-        <div className="panel oct" style={{ border: "1px solid var(--line)", display: "flex", flexDirection: "column", minHeight: 240 }}>
-          <div className="flex between center arena-log-head" style={{ padding: "12px 16px", borderBottom: "1px solid var(--line)" }}>
-            <span className="h2" style={{ fontSize: 14, color: "var(--fire)" }}>{I18N.t("AR_LOG")}</span>
-            <span className="mono" style={{ fontSize: 11, color: "var(--text-dim)" }}>campaign://pve</span>
-          </div>
-          <div className="log" ref={logRef} style={{ flex: 1, maxHeight: 300 }}>
-            {logLines.length === 0 && <div className="lc-dim">&gt; {I18N.t("CAMP_FIGHT")}…</div>}
-            {logLines.map((l, i) => <div key={i} className={cx("log-line", l.cls)}>{l.text}</div>)}
-          </div>
-        </div>
-
-        <div className="panel oct" style={{ border: "1px solid var(--line)", padding: 18, display: "flex", flexDirection: "column", gap: 14, justifyContent: "center" }}>
+      <div className="play-battle-layout camp-battle-layout">
+        <section className="play-battle-main">
+      <window.CombatStage mode="campaign" metaStats p1={p1Meta} p2={p2Meta} live1={p1Live} live2={p2Live} refs1={p1Refs} refs2={p2Refs} boardRef={boardRef}
+        cards1={[0,1,2].map(i=><CampCombatCard key={i} side="p1" meta={p1Meta[i]} live={p1Live && p1Live[i]} oppTypes={p2Meta.map(m=>m&&m.type)} borrowTag={champ && i === CU.CHAMPION_SLOT ? I18N.t("CHAMP_BORROWED_TAG", champ.name) : null}/>)}
+        cards2={[0,1,2].map(i=><CampCombatCard key={i} side="p2" meta={p2Meta[i]} live={p2Live && p2Live[i]} oppTypes={p1Meta.map(m=>m&&m.type)}/>)} />
+        </section>
+        <aside className="play-command-column camp-combat-controls" aria-label={I18N.t("PIT_CONSOLE")}>
           {!ready ? (
             <>
               <div className="mono" style={{ fontSize: 12, color: "var(--alert)", textAlign: "center" }}>{I18N.t(champ ? "CHAMP_NEED2" : "CAMP_NEED3")}</div>
@@ -496,6 +484,17 @@ function CampaignCombat({ worldIndex, floorIndex, onBack, onCleared }) {
                   ? I18N.t("CAMP_FREE_TODAY")
                   : I18N.t("CAMP_FREE_NEXT", campFreeCompact((g.campaignFreeTs || 0) + 86400000 - Date.now()))}
               </div>
+              {blockFormation && <fieldset className="camp-own-order" disabled={playing}>
+                <legend>{I18N.t("CAMP_ENCOUNTER_OWN")}</legend>
+                <ol aria-live="polite">
+                  {selectedBeasts.map((b, i) => <li key={b.id}><span>{i + 1}</span>{D.displayName(b)}</li>)}
+                  {champ && <li><span>{CU.CHAMPION_SLOT + 1}</span>{D.displayName(champ.beast)}</li>}
+                </ol>
+                <div>
+                  {[0, 1].slice(0, ownNeeded - 1).map(i => <button key={i} type="button" className="btn ghost sm"
+                    onClick={() => swapPositions(i)}>{I18N.t("CAMP_ENCOUNTER_SWAP", i + 1, i + 2)}</button>)}
+                </div>
+              </fieldset>}
               <PostureSelect value={posture} onChange={setPosture} disabled={playing} />
               <button className="btn btn-fire block lg" data-guide="camp-fight" disabled={playing} onClick={startFight}>
                 {isBoss ? "⚔️ " + bossName : I18N.t("CAMP_FIGHT")}
@@ -507,11 +506,23 @@ function CampaignCombat({ worldIndex, floorIndex, onBack, onCleared }) {
               myWallet={g.wallet} myId={g.publicId}
               onPick={(e) => actions.championPickBorrow(e)} onClear={() => actions.championClearBorrow()} />
           )}
+        </aside>
+      </div>
+      <div className="camp-combat-log">
+        <div className="panel oct" style={{ border: "1px solid var(--line)", display: "flex", flexDirection: "column", minHeight: 240 }}>
+          <div className="flex between center arena-log-head" style={{ padding: "12px 16px", borderBottom: "1px solid var(--line)" }}>
+            <span className="h2" style={{ fontSize: 14, color: "var(--fire)" }}>{I18N.t("AR_LOG")}</span>
+            <span className="mono" style={{ fontSize: 11, color: "var(--text-dim)" }}>campaign://pve</span>
+          </div>
+          <div className="log" ref={logRef} style={{ flex: 1, maxHeight: 300 }}>
+            {logLines.length === 0 && <div className="lc-dim">&gt; {I18N.t("CAMP_FIGHT")}…</div>}
+            {logLines.map((l, i) => <div key={i} className={cx("log-line", l.cls)}>{l.text}</div>)}
+          </div>
         </div>
       </div>
 
       {result && (
-        <CampResultModal data={result} bossName={bossName} isBoss={isBoss}
+        <CampResultModal data={result} worldName={worldName} worldType={D.WORLDS[worldIndex].type} floorIndex={floorIndex} isBoss={isBoss}
           onClose={() => setResult(null)}
           onNext={result.win && floorIndex < D.FLOORS_PER_WORLD - 1 ? () => { setResult(null); onCleared(floorIndex + 1); } : null}
           onRetry={() => { setResult(null); }} />
@@ -520,50 +531,53 @@ function CampaignCombat({ worldIndex, floorIndex, onBack, onCleared }) {
   );
 }
 
-function CampResultModal({ data, isBoss, onClose, onNext, onRetry }) {
-  const win = data.win;
+function CampResultModal({ data, worldName, worldType, floorIndex, isBoss, onClose, onNext, onRetry }) {
+  const { win } = data;
+  const starMax = D.STARS_PER_WORLD / D.FLOORS_PER_WORLD;
+  const stars = Math.max(0, Math.min(starMax, data.stars || 0));
+  const hasRewards = data.lockedGain > 0 || data.silver > 0 || data.gold > 0 || data.commission > 0;
   return (
-    <Modal onClose={onClose} accent={win ? "var(--success)" : "var(--alert)"} openSound={null}>
-      <div style={{ textAlign: "center", marginBottom: 16 }}>
-        <div className="h1" style={{ fontSize: 30, color: win ? "var(--success)" : "var(--alert)", margin: "4px 0" }}>
-          {win ? I18N.t("CAMP_VICTORY") : I18N.t("CAMP_DEFEAT")}
+    <Modal onClose={onClose} className={cx("camp-debrief", win ? "camp-debrief-win" : "camp-debrief-loss")}
+      titleId="camp-debrief-title" closeLabel={I18N.t("CLOSE")} openSound={null}>
+      <header className="camp-debrief-hero">
+        {!win && worldType && <img className="camp-debrief-world-art" src={worldType === "MIX" ? "assets/core-shard.webp" : window.NewInterface.entityArt({type: worldType})} alt="" />}
+        {!win && <div className="camp-debrief-signal" aria-hidden="true"><i/><i/><i/></div>}
+        <div className="camp-debrief-context"><span>{worldName}</span>
+          <span>{I18N.t("CAMP_FLOOR_N", floorIndex + 1)}</span>
+          {isBoss && <span>{I18N.t("CAMP_ROUTE_BOSS")}</span>}
         </div>
-        {win && <div style={{ margin: "8px 0" }}><Stars n={data.stars} size={30} /></div>}
-      </div>
-      {win ? (
-        <div style={{ display: "flex", flexDirection: "column", gap: 9 }}>
-          <CampResRow label={I18N.t("CAMP_STARS_EARNED", data.stars)} value={"★".repeat(data.stars)} color="var(--gold)" />
-          {data.lockedGain > 0 && <CampResRow fa label="FRACTALARENA 🔒" value={"+" + fmt(data.lockedGain)} color="var(--success)" />}
-          {data.commission > 0 && <CampResRow fa label={I18N.t("CHAMP_COMMISSION_ROW", data.champName)} value={fmt(data.commission)} color="var(--elec)" />}
-          {data.silver > 0 && <CampResRow label={I18N.t("CAMP_REWARD_SILVER", data.silver)} value="🎟" color="var(--elec)" />}
-          {data.gold > 0 && <CampResRow label={I18N.t("CAMP_REWARD_GOLD", data.gold)} value="🎟" color="var(--gold)" />}
-          {data.titleUnlocked && (
-            <div className="oct-sm" style={{ marginTop: 6, padding: "12px 14px", background: "rgba(255,230,0,0.08)", border: "1px solid rgba(255,230,0,0.4)", textAlign: "center" }}>
-              <span className="mono" style={{ color: "var(--gold)", fontSize: 13 }}>{I18N.t("CAMP_WORLD_CLEAR", I18N.t(data.titleUnlocked))}</span>
-            </div>
-          )}
-          {data.legend && (
-            <div className="oct-sm" style={{ marginTop: 6, padding: "12px 14px", background: "rgba(247,147,26,0.12)", border: "1px solid rgba(247,147,26,0.5)", textAlign: "center" }}>
-              <span className="mono" style={{ color: "var(--fire)", fontSize: 13 }}>{I18N.t("CAMP_ALL_CLEAR", I18N.t("CAMP_LEGEND_TITLE"))}</span>
-            </div>
-          )}
+        <h1 className="h1" id="camp-debrief-title">{I18N.t(win ? "CAMP_VICTORY" : "CAMP_DEFEAT")}</h1>
+        {win && <div className="camp-debrief-stars" role="img" aria-label={I18N.t("CAMP_STARS_EARNED", stars)}>
+          <span aria-hidden="true"><Stars n={stars} max={starMax} size={25} /></span>
+        </div>}
+      </header>
+      <div className="camp-debrief-body">
+        {win && hasRewards && <dl className="camp-debrief-rewards">
+          {data.lockedGain > 0 && <CampResRow fa tone="mint" label={I18N.t("PIT_RESULT_LOCKED")} value={"+" + fmt(data.lockedGain)} />}
+          {data.silver > 0 && <CampResRow tone="silver" label={I18N.t("AR_SILVER")} value={"+" + fmt(data.silver)} ticket />}
+          {data.gold > 0 && <CampResRow tone="gold" label={I18N.t("AR_GOLD")} value={"+" + fmt(data.gold)} ticket />}
+          {data.commission > 0 && <CampResRow fa tone="silver" label={I18N.t("CHAMP_COMMISSION_ROW", data.champName)} value={fmt(data.commission)} />}
+        </dl>}
+        {win && !hasRewards && <p className="camp-debrief-note">{I18N.t("CAMP_RESULT_NO_REWARD")}</p>}
+        {!win && <p className="camp-debrief-note camp-debrief-recon"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" strokeWidth="1.5" aria-hidden="true"><path d="M12 2.5 21 7.5v9l-9 5-9-5v-9zM7 11h10m-10 4h6m1-7h3"/></svg><span>{I18N.t("CAMP_RESULT_PREP_HINT")}</span></p>}
+        {win && data.titleUnlocked && <p className="camp-debrief-award">{I18N.t("CAMP_WORLD_CLEAR", I18N.t(data.titleUnlocked))}</p>}
+        {win && data.legend && <p className="camp-debrief-award">{I18N.t("CAMP_ALL_CLEAR", I18N.t("CAMP_LEGEND_TITLE"))}</p>}
+        <div className="camp-debrief-actions">
+          <button type="button" autoFocus className="btn lg camp-debrief-primary"
+            onClick={win ? (onNext || onClose) : onRetry}>
+            {!win && <svg viewBox="0 0 20 20" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="1.6" aria-hidden="true"><path d="m9 4-6 6 6 6M3 10h14"/></svg>}
+            {I18N.t(win ? (onNext ? "CAMP_NEXT_FLOOR" : "CAMP_CONTINUE") : "CAMP_RESULT_BACK")}
+          </button>
         </div>
-      ) : (
-        <div className="mono" style={{ textAlign: "center", color: "var(--text-dim)", fontSize: 13, padding: "8px 0 4px" }}>{I18N.t("CAMP_DEFEAT_HINT")}</div>
-      )}
-      <div className="flex gap8" style={{ marginTop: 20 }}>
-        {win && onNext
-          ? <button className="btn btn-success block lg" style={{ flex: 1 }} onClick={onNext}>{I18N.t("CAMP_NEXT_FLOOR")}</button>
-          : <button className={cx("btn block lg", win ? "btn-elec" : "btn-fire")} style={{ flex: 1 }} onClick={win ? onClose : onRetry}>{win ? I18N.t("CAMP_CONTINUE") : I18N.t("CAMP_RETRY")}</button>}
       </div>
     </Modal>
   );
 }
-function CampResRow({ label, value, color, fa }) {
+function CampResRow({ label, value, tone, fa, ticket }) {
   return (
-    <div className="flex between center" style={{ padding: "9px 14px", background: "rgba(255,255,255,0.02)", border: "1px solid var(--line-soft)" }}>
-      <span className="mono" style={{ fontSize: 13, color: "var(--text-dim)" }}>{label}</span>
-      <span className="mono" style={{ fontSize: 16, fontWeight: 700, color }}>{fa && <TokenIcon s={14} />} {value}</span>
+    <div className="camp-debrief-stat" data-tone={tone}>
+      <dt>{label}</dt>
+      <dd>{fa && <TokenIcon s={16} />}{ticket && <TicketIcon kind={tone} s={30} />}{value}{fa && " FA"}</dd>
     </div>
   );
 }
@@ -583,58 +597,50 @@ function FloorSelect({ worldIndex, onBack, onPickFloor }) {
   stars.forEach((s, f) => { progressFlat[worldIndex + "-" + f] = s || 0; });
   const campaignWeekly = g.campaignWeekly || {};
 
+  const nextFloor = stars.findIndex((n) => !(n > 0));
+  const cleared = stars.filter(n => n > 0).length;
+  const worldArt = world.type === "MIX" ? "assets/core-shard.webp" : window.NewInterface.entityArt({type:world.type});
   return (
-    <div className="container">
-      <div className="flex between center wrap" style={{ marginBottom: 18, gap: 12 }}>
-        <div>
-          <button className="btn ghost sm" onClick={onBack}>{I18N.t("CAMP_BACK_WORLDS")}</button>
-          <div className="h1" style={{ marginBottom: 0, marginTop: 8 }}>{worldName}</div>
-          <div className="muted mono" style={{ fontSize: 13, marginTop: 4 }}>{I18N.t("CAMP_STARS", total, D.STARS_PER_WORLD)}</div>
+    <section className="camp-route" data-world={world.type} aria-labelledby="camp-route-title">
+      <header className="camp-route-hero">
+        <div className="camp-route-heading">
+          <button type="button" className="camp-route-back" onClick={onBack}>{I18N.t("CAMP_BACK_WORLDS")}</button>
+          <span className="camp-route-kicker">{I18N.t("CAMP_ROUTE_WORLD", worldIndex + 1)}</span>
+          <h2 id="camp-route-title">{worldName}</h2>
+          <div className="camp-route-status"><span>{I18N.t("CAMP_STARS",total,D.STARS_PER_WORLD)}</span><span>{I18N.t("CAMP_ROUTE_COUNT",cleared,D.FLOORS_PER_WORLD)}</span></div>
+          <span className="camp-route-meter" aria-hidden="true"><i style={{width:100*total/D.STARS_PER_WORLD+"%"}}/></span>
         </div>
-        <span className="pill" style={{ color: "var(--gold)" }}>{I18N.t("CAMP_STARS", total, D.STARS_PER_WORLD)}</span>
-      </div>
-
-      <div className="camp-floor-grid" style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(150px, 1fr))", gap: 12 }}>
+        <img className="camp-route-art" src={worldArt} alt="" />
+      </header>
+      {world.type==="MIX"&&<p className="camp-route-mix">{I18N.t("CAMP_ROUTE_MIX")}</p>}
+      <div className="camp-floor-grid" role="group" aria-label={worldName}>
         {Array.from({ length: D.FLOORS_PER_WORLD }).map((_, i) => {
-          const unlocked = floorUnlocked(stars, i);
-          const isBoss = i === D.BOSS_FLOOR;
-          const fs = stars[i] || 0;
+          const unlocked = floorUnlocked(stars, i), isBoss = i === D.BOSS_FLOOR, fs = stars[i] || 0;
+          const next = unlocked && i === nextFloor;
+          const label = I18N.t("CAMP_FLOOR_N",i+1);
           const constraint = unlocked ? D.floorConstraint(worldIndex, i) : null;
           const weekly = D.floorWeeklyState(progressFlat, campaignWeekly, worldIndex, i, now);
+          const status = !unlocked ? I18N.t("CAMP_ROUTE_AFTER",i) : I18N.t(next?"CAMP_ROUTE_NEXT":fs>0?"CAMP_ROUTE_CLEAR":"CAMP_MAP_OPEN");
           return (
-            <button key={i} disabled={!unlocked}
-              onClick={() => unlocked && onPickFloor(i)}
-              className="panel oct"
-              style={{
-                border: "1px solid " + (isBoss ? "rgba(247,147,26,0.5)" : "var(--line)"),
-                padding: "16px 12px", textAlign: "center", cursor: unlocked ? "pointer" : "not-allowed",
-                opacity: unlocked ? 1 : 0.45, position: "relative",
-                background: isBoss ? "rgba(247,147,26,0.06)" : undefined,
-              }}>
-              {isBoss && <div style={{ fontSize: 10, fontWeight: 700, color: "var(--gold)", letterSpacing: 1, marginBottom: 4 }}>{I18N.t("CAMP_BOSS")}</div>}
-              <div className="h2" style={{ fontSize: 22, color: isBoss ? "var(--gold)" : "var(--text)" }}>{i + 1}</div>
-              <div className="mono" style={{ fontSize: 10, color: "var(--text-dim)", margin: "2px 0 8px" }}>{I18N.t("CAMP_FLOOR_N", i + 1)}</div>
-              {unlocked
-                ? <Stars n={fs} size={16} />
-                : <div className="mono" style={{ fontSize: 16 }}>🔒</div>}
-              {constraint && <div style={{ marginTop: 6 }}><ConstraintChip c={constraint} /></div>}
+            <button type="button" key={i} disabled={!unlocked} data-boss={isBoss} data-next={next}
+              data-cleared={fs>0} onClick={() => unlocked && onPickFloor(i)} className="camp-floor-card">
+              <span className="camp-floor-head">
+                <strong>{label}</strong>{isBoss && <b>{I18N.t("CAMP_ROUTE_BOSS")}</b>}
+              </span>
+              <span className="camp-floor-state">{status}</span>
+              {unlocked && <span className="camp-floor-stars" aria-label={I18N.t("CAMP_STARS",fs,D.STARS_PER_WORLD/D.FLOORS_PER_WORLD)}>
+                <span aria-hidden="true"><Stars n={fs} size={15}/></span>
+              </span>}
+              {constraint && <span className="camp-floor-mod"><ConstraintChip c={constraint} size={10}/></span>}
               {weekly.cleared && <WeeklyBadge state={weekly} preview={D.weeklyRewardPreview(worldIndex, i)} />}
-              {isBoss && unlocked && (
-                <div style={{ position: "absolute", inset: 0, pointerEvents: "none", boxShadow: "inset 0 0 18px rgba(247,147,26,0.18)" }} />
-              )}
             </button>
           );
         })}
       </div>
-
-      <div className="muted mono" style={{ fontSize: 12, marginTop: 16, textAlign: "center", color: "var(--text-faint)" }}>
-        {world.type === "MIX" ? "★ Legendary · " : ""}{I18N.t("CAMP_FLOOR_LOCKED")}
-      </div>
-      <div className="mono" style={{ fontSize: 11, marginTop: 8, textAlign: "center", color: "var(--elec)" }}>
-        💡 {I18N.t("CAMP_TICKET_HINT")}
-      </div>
-    </div>
+      <details className="camp-route-help"><summary>{I18N.t("CAMP_ROUTE_TICKETS")}</summary><p>{I18N.t("CAMP_ROUTE_TICKET_HINT", D.ECON.MILESTONE_EVERY, D.ECON.TICKET_SILVER_PER_MS)}</p></details>
+    </section>
   );
+
 }
 
 /* ---------------- SÉLECTEUR DE MONDE ---------------- */
@@ -643,54 +649,31 @@ function WorldSelect({ onPickWorld }) {
   const allStars = totalStarsAll(g);
 
   return (
-    <div className="container">
-      <SectionHead eyebrow="📜 PVE" title={I18N.t("CAMP_TITLE")} sub={I18N.t("CAMP_SUB")} />
-
-      <div className="flex between center wrap" style={{ marginBottom: 16, gap: 10 }}>
-        <span className="pill" style={{ color: "var(--gold)" }}>{I18N.t("CAMP_TOTAL_STARS", allStars)}</span>
-        <span className="pill" style={{ color: "var(--elec)" }}>{I18N.t("CAMP_TICKETS", g.ticketsSilver, g.ticketsGold)}</span>
-      </div>
-
-      <div className="camp-world-grid" style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(260px, 1fr))", gap: 14 }}>
-        {D.WORLDS.map((w) => {
-          const unlocked = allStars >= w.starsReq;
-          const total = worldStarTotal(g, w.id);
-          const done = total === D.STARS_PER_WORLD;
-          const name = I18N.t("CAMP_W" + (w.id + 1) + "_NAME");
-          return (
-            <button key={w.id} disabled={!unlocked} onClick={() => unlocked && onPickWorld(w.id)}
-              className="panel oct"
-              style={{
-                border: "1px solid " + (done ? "rgba(247,147,26,0.6)" : "var(--line)"),
-                padding: 0, textAlign: "left", cursor: unlocked ? "pointer" : "not-allowed",
-                opacity: unlocked ? 1 : 0.5, overflow: "hidden", position: "relative",
-              }}>
-              <div style={{ display: "flex", gap: 12, alignItems: "center", padding: 14 }}>
-                <div style={{ width: 64, height: 64, flex: "none", display: "grid", placeItems: "center", background: "rgba(0,0,0,0.3)", borderRadius: 8, border: "1px solid " + w.color }}>
-                  <img src={D.ART[w.img]} alt={name} draggable="false" style={{ width: 52, height: 52, objectFit: "contain", filter: unlocked ? "none" : "grayscale(1)" }} />
-                </div>
-                <div style={{ flex: 1, minWidth: 0 }}>
-                  <div className="mono" style={{ fontSize: 10, color: "var(--text-dim)" }}>{I18N.t("CAMP_FLOOR_N", w.id + 1)}</div>
-                  <div className="h2" style={{ fontSize: 17, color: unlocked ? "var(--text)" : "var(--text-dim)" }}>{name}</div>
-                  <div className="mono" style={{ fontSize: 10, color: "var(--text-faint)", marginTop: 2, fontStyle: "italic" }}>{I18N.t("CAMP_W" + (w.id + 1) + "_DESC")}</div>
-                  {unlocked ? (
-                    <div style={{ marginTop: 4 }}>
-                      <Stars n={Math.round(total / 10)} size={13} />
-                      <span className="mono" style={{ fontSize: 11, color: "var(--text-dim)", marginLeft: 8 }}>{I18N.t("CAMP_STARS", total, D.STARS_PER_WORLD)}</span>
-                    </div>
-                  ) : (
-                    <div className="mono" style={{ fontSize: 12, color: "var(--alert)", marginTop: 4 }}>{I18N.t("CAMP_LOCKED", w.starsReq)}</div>
-                  )}
-                </div>
-              </div>
-              {done && <div style={{ position: "absolute", top: 8, right: 10, fontSize: 11, fontWeight: 700, color: "var(--gold)" }}>100% ✓</div>}
-            </button>
-          );
+    <section className="world-section chronicle-map" aria-labelledby="chronicle-title">
+      <header className="chronicle-header">
+        <div><span className="chronicle-kicker">{I18N.t('DS_WORLDS')}</span><h2 id="chronicle-title">{I18N.t('DS_CHAPTERS')}</h2></div>
+        <div className="chronicle-total"><span aria-hidden="true">★</span><strong>{fmt(allStars)}</strong><small>{I18N.t('CAMP_MAP_TOTAL')}</small></div>
+      </header>
+      <div className="world-track">
+        {D.WORLDS.map((w,i)=>{
+          const total=worldStarTotal(g,w.id), unlocked=allStars>=w.starsReq;
+          const name=I18N.t('CAMP_W'+(w.id+1)+'_NAME');
+          const complete=total>=D.STARS_PER_WORLD;
+          const mark=unlocked?(complete?'CAMP_MAP_COMPLETE':'CAMP_MAP_OPEN'):'CAMP_MAP_LOCKED';
+          const starLine=unlocked?I18N.t('CAMP_STARS',total,D.STARS_PER_WORLD):I18N.t('CAMP_MAP_REQUIREMENT',w.starsReq);
+          return <button type="button" className="world-item chronicle-world" key={w.id} data-world={w.type} disabled={!unlocked}
+            aria-label={name+' · '+I18N.t(mark)+' · '+starLine} onClick={()=>onPickWorld(w.id)}>
+            <span className="chronicle-world-top"><b>{String(i+1).padStart(2,'0')}</b><small>{I18N.t(mark)}</small></span>
+            <span className="chronicle-art"><img src={w.type==='MIX'?'assets/core-shard.webp':window.NewInterface.entityArt({type:w.type})} alt="" /></span>
+            <span className="chronicle-caption"><strong>{name}</strong>
+              <span className="world-state">{starLine}</span>
+              <span className="chronicle-meter" aria-hidden="true"><i style={{width:Math.min(100,100*(unlocked?total/D.STARS_PER_WORLD:allStars/w.starsReq))+'%'}}/></span>
+            </span>
+          </button>;
         })}
       </div>
-
-      <CampaignTitles />
-    </div>
+      <CampaignTitles/>
+    </section>
   );
 }
 
@@ -698,10 +681,10 @@ function CampaignTitles() {
   const { g } = useFA();
   const titles = g.campaignTitles || [];
   return (
-    <div className="panel oct" style={{ border: "1px solid var(--line)", padding: 16, marginTop: 20 }}>
-      <div className="h2" style={{ fontSize: 14, color: "var(--fire)", marginBottom: 10 }}>🏅 {I18N.t("CAMP_TITLES")}</div>
+    <div className="chronicle-titles">
+      <h3>{I18N.t("CAMP_TITLES")}</h3>
       {titles.length === 0 ? (
-        <div className="muted mono" style={{ fontSize: 12 }}>{I18N.t("CAMP_NO_TITLES")}</div>
+        <div className="chronicle-titles-empty" style={{ fontSize: 12 }}>{I18N.t("CAMP_NO_TITLES")}</div>
       ) : (
         <div className="flex gap8 wrap">
           {titles.map((tk) => (
@@ -730,15 +713,14 @@ function Campaign() {
       />
     );
   }
-  if (nav.screen === "floors") {
-    return (
-      <FloorSelect worldIndex={nav.world}
+  return <>
+    {window.FA_LOCAL_PREVIEW && <window.PreviewTools/>}
+    {nav.screen === "floors"
+      ? <FloorSelect worldIndex={nav.world}
         onBack={() => setNav({ screen: "worlds", world: 0, floor: 0 })}
-        onPickFloor={(f) => setNav({ screen: "combat", world: nav.world, floor: f })}
-      />
-    );
-  }
-  return <WorldSelect onPickWorld={(w) => setNav({ screen: "floors", world: w, floor: 0 })} />;
+        onPickFloor={(f) => setNav({ screen: "combat", world: nav.world, floor: f })}/>
+      : <WorldSelect onPickWorld={(w) => setNav({ screen: "floors", world: w, floor: 0 })}/>}
+  </>;
 }
 
 Object.assign(window, { Campaign });

@@ -34,11 +34,11 @@ function render({ data = payload(), lang = "FR", hours = 12, verified = true,
     useEffect() {}, useRef: (current) => ({ current }),
     createElement: (type, props, ...children) => ({ type, props: props || {}, children }),
   };
-  const win = { ...context.window, SectionHead: "SectionHead", Bar: "Bar",
+  const win = { ...context.window, NewInterface:{entityArt:b=>D.artFor(b)}, SectionHead: "SectionHead", Bar: "Bar",
     useFA: () => ({ g: { wallet: "wallet", authToken: "token", roster, selected: [],
       expDust: XU.readDustState(data), onchainVerified: verified }, actions: {}, toast() {} }),
   };
-  vm.runInNewContext(compiled, { window: win, React });
+  vm.runInNewContext(compiled, { window: win, TicketIcon: "TicketIcon", React });
   const tree = win.Expeditions(), nodes = [];
   function walk(node) {
     if (Array.isArray(node)) return node.forEach(walk);

@@ -1,0 +1,52 @@
+/* Rarity is the alloy and facet count; the illustrated rank crest stays unchanged. */
+.entity-skin[data-card-rarity] {
+  --rarity-glint:#d0dad9;--rarity-ink:#7f9a98;--rarity-shadow:#293f44;
+}
+.entity-skin[data-card-rarity=Rare] {
+  --rarity-glint:#b1eaff;--rarity-ink:#489fe9;--rarity-shadow:#163758;
+}
+.entity-skin[data-card-rarity=Epic] {
+  --rarity-glint:#eed4ff;--rarity-ink:#b377e9;--rarity-shadow:#432455;
+}
+.entity-skin[data-card-rarity=Legendary] {
+  --rarity-glint:#fff0a9;--rarity-ink:#eca250;--rarity-shadow:#593319;
+}
+.design-client .entity-skin[data-card-rarity]:not(.design-card-compact):not(.sel) {
+  border-color:color-mix(in srgb,var(--rarity-ink) 70%,#283238);
+}
+.entity-skin[data-card-rarity] .forge-calibration {
+  background:linear-gradient(105deg,var(--rarity-ink),#536361 38%,var(--rarity-shadow) 86%,var(--rarity-ink));
+}
+.card-rarity-rail {
+  display:flex;align-items:center;gap:4px;margin:3px 2px 0;min-width:0;
+}
+.card-rarity-rail::before,.card-rarity-rail::after {
+  content:"";height:2px;flex:1 1 0;
+  background:linear-gradient(90deg,var(--rarity-shadow),var(--rarity-ink));
+}
+.card-rarity-rail::after {
+  background:linear-gradient(90deg,var(--rarity-ink),var(--rarity-shadow));
+}
+.card-rarity-badge {
+  display:flex;align-items:center;justify-content:center;gap:3px;min-height:15px;padding:1px 7px;
+  background:linear-gradient(135deg,#121a22,var(--rarity-shadow) 52%,#111b21);
+  border:1px solid var(--rarity-ink);
+}
+.card-rarity-badge i {
+  display:block;width:8px;height:9px;
+  background:conic-gradient(from 45deg at 50% 50%,var(--rarity-ink) 0 25%,var(--rarity-shadow) 0 50%,var(--rarity-ink) 0 75%,var(--rarity-glint) 0);
+  clip-path:polygon(50% 0,100% 50%,50% 100%,0 50%);
+  forced-color-adjust:none;
+}
+.entity-skin[data-card-rarity=Epic] .card-rarity-badge {box-shadow:0 0 6px #b377e94a}
+.entity-skin[data-card-rarity=Legendary] .card-rarity-badge {
+  border-color:var(--rarity-glint);
+  box-shadow:0 0 8px #f4af5c69,inset 0 0 5px #f4af5c58;
+}
+.entity-skin[data-card-rarity=Legendary] .card-rarity-rail::before,
+.entity-skin[data-card-rarity=Legendary] .card-rarity-rail::after {
+  height:4px;border-block:1px solid var(--rarity-ink);background:none;
+}
+@media(forced-colors:active) {
+  .card-rarity-badge i {background:CanvasText}
+}

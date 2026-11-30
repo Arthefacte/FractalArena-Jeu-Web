@@ -113,7 +113,8 @@ function MarketBrowse({
   const {
     g,
     actions,
-    toast
+    toast,
+    atelierPreview
   } = useFA();
   const [fType, setFType] = useState("");
   const [fRarity, setFRarity] = useState("");
@@ -126,6 +127,12 @@ function MarketBrowse({
     type: fType || null,
     rarity: fRarity || null
   }).filter(l => isKind(kind, l.item));
+  const filtered = !!(fType || fRarity);
+  const status = atelierPreview ? "unavailable" : g.market?.item_type === kind ? g.market.status : "loading";
+  function openCatalogue() {
+    const heading = document.getElementById("market-catalogue");
+    heading?.focus();
+  }
   async function doBuy() {
     if (!confirm || busy) return;
     setBusy(true);
@@ -135,16 +142,10 @@ function MarketBrowse({
     if (j && j.status === "ok") toast(I18N.t(core ? "MKT_BOUGHT_OK_CORE" : "MKT_BOUGHT_OK"), "good");else if (j && j.status === "insufficient_balance") toast(I18N.t("INSUFFICIENT", (g.liquid || 0) + (g.locked || 0), confirm.price), "bad");else toast(mktErrMsg(j), "bad");
   }
   return /*#__PURE__*/React.createElement("div", null, /*#__PURE__*/React.createElement("div", {
-    className: "flex gap8 wrap",
-    style: {
-      marginBottom: 12
-    }
-  }, /*#__PURE__*/React.createElement("select", {
+    className: "market-filters"
+  }, /*#__PURE__*/React.createElement("label", null, /*#__PURE__*/React.createElement("span", null, I18N.t("DA_CATEGORY")), /*#__PURE__*/React.createElement("select", {
     className: "field",
-    style: {
-      flex: 1,
-      minWidth: 160
-    },
+    "aria-label": I18N.t("DA_CATEGORY"),
     value: fType,
     onChange: e => setFType(e.target.value)
   }, /*#__PURE__*/React.createElement("option", {
@@ -155,12 +156,9 @@ function MarketBrowse({
   }, I18N.t("CORE_" + k.toUpperCase()))) : Object.keys(D.RELICS).map(k => /*#__PURE__*/React.createElement("option", {
     key: k,
     value: k
-  }, I18N.t("RELIC_" + k.toUpperCase())))), /*#__PURE__*/React.createElement("select", {
+  }, I18N.t("RELIC_" + k.toUpperCase()))))), /*#__PURE__*/React.createElement("label", null, /*#__PURE__*/React.createElement("span", null, I18N.t("DA_RARITY")), /*#__PURE__*/React.createElement("select", {
     className: "field",
-    style: {
-      flex: 1,
-      minWidth: 160
-    },
+    "aria-label": I18N.t("DA_RARITY"),
     value: fRarity,
     onChange: e => setFRarity(e.target.value)
   }, /*#__PURE__*/React.createElement("option", {
@@ -168,13 +166,32 @@ function MarketBrowse({
   }, I18N.t("MKT_ALL_RARITIES")), ["Common", "Rare", "Epic", "Legendary"].map(r => /*#__PURE__*/React.createElement("option", {
     key: r,
     value: r
-  }, rarityLabel(r))))), listings.length === 0 && /*#__PURE__*/React.createElement("div", {
-    className: "muted",
-    style: {
-      textAlign: "center",
-      padding: 24
+  }, rarityLabel(r)))))), listings.length === 0 && /*#__PURE__*/React.createElement("div", {
+    className: "market-offers-empty"
+  }, /*#__PURE__*/React.createElement("svg", {
+    "aria-hidden": "true",
+    width: "30",
+    height: "30",
+    viewBox: "0 0 32 32",
+    fill: "none"
+  }, /*#__PURE__*/React.createElement("path", {
+    d: "M16 3 29 10v12L16 29 3 22V10L16 3Zm0 14L3 10m13 7 13-7M16 17v12M9.5 6.5l13 7",
+    stroke: "currentColor",
+    strokeWidth: "1.3"
+  })), /*#__PURE__*/React.createElement("span", {
+    role: "status"
+  }, I18N.t(status === "loading" ? "MKT_OFFERS_LOADING" : status === "unavailable" ? "MKT_OFFERS_UNAVAILABLE" : filtered ? "MKT_FILTER_EMPTY" : core ? "MKT_EMPTY_CORE" : "MKT_EMPTY")), status === "ready" && filtered ? /*#__PURE__*/React.createElement("button", {
+    type: "button",
+    onClick: () => {
+      setFType("");
+      setFRarity("");
     }
-  }, I18N.t(core ? "MKT_EMPTY_CORE" : "MKT_EMPTY")), listings.map(l => /*#__PURE__*/React.createElement(MarketListingCard, {
+  }, I18N.t("MKT_FILTER_RESET")) : status !== "loading" && /*#__PURE__*/React.createElement("button", {
+    type: "button",
+    onClick: openCatalogue
+  }, I18N.t("MKT_CATALOGUE_LINK"), " ", /*#__PURE__*/React.createElement("span", {
+    "aria-hidden": "true"
+  }, "\u2193"))), listings.map(l => /*#__PURE__*/React.createElement(MarketListingCard, {
     key: l.id,
     l: l,
     own: l.seller === g.wallet,
@@ -410,44 +427,75 @@ function Market() {
   } = useFA();
   const [tab, setTab] = useState("browse");
   const [kind, setKind] = useState("relic"); // relic | core — pilote listings ET rendu
+  const pilot = window.FA_EQUIPMENT_PILOT === true;
+  const collection = pilot && new URLSearchParams(location.search).get("collection") === "1";
   // Le browse recharge quand l'onglet de nature change : /market/listings porte
   // item_type=core côté cores (marketRefresh mémorise le volet pour les resync).
   useEffect(() => {
-    actions.marketRefresh(kind);
+    if (!pilot) actions.marketRefresh(kind);
   }, [g.authToken, kind]);
-  // Ici, et pas au boot : c'est le premier écran où une grille de reliques
-  // s'affiche. À l'inactivité, pour ne pas disputer le thread au rendu.
-  useEffect(() => {
-    const M = kind === "core" ? window.FA_CORE_MODELS : window.FA_RELIC_MODELS;
-    if (M && M.preloadWhenIdle) M.preloadWhenIdle();
-  }, [kind]);
+  if (pilot) return /*#__PURE__*/React.createElement("div", {
+    className: "account-market market-pilot"
+  }, /*#__PURE__*/React.createElement("section", {
+    className: "card account-offers"
+  }, /*#__PURE__*/React.createElement("h2", {
+    className: "market-offers-title"
+  }, I18N.t("MKT_PILOT_TITLE")), /*#__PURE__*/React.createElement("p", null, I18N.t(collection ? "MKT_COLLECTION_HINT" : "MKT_PILOT_HINT")), /*#__PURE__*/React.createElement("div", {
+    className: "subtabs market-pilot-switch",
+    role: "group",
+    "aria-label": I18N.t("MKT_PILOT_TITLE")
+  }, /*#__PURE__*/React.createElement("button", {
+    type: "button",
+    className: cx("subtab", kind === "relic" && "on"),
+    "aria-pressed": kind === "relic",
+    onClick: () => setKind("relic")
+  }, I18N.t(collection ? "MKT_TAB_RELICS" : "MKT_PILOT_CHIP")), /*#__PURE__*/React.createElement("button", {
+    type: "button",
+    className: cx("subtab", kind === "core" && "on"),
+    "aria-pressed": kind === "core",
+    onClick: () => setKind("core")
+  }, I18N.t(collection ? "MKT_TAB_CORES" : "MKT_PILOT_SENTINEL"))), /*#__PURE__*/React.createElement("a", {
+    className: "market-pilot-back",
+    href: "/?test=1"
+  }, I18N.t("MKT_PILOT_EXIT"))), /*#__PURE__*/React.createElement(window.DesignModels, {
+    kind: kind,
+    pilot: true,
+    collection: collection
+  }));
   return /*#__PURE__*/React.createElement("div", {
-    className: "container",
-    style: {
-      maxWidth: 640
-    }
-  }, /*#__PURE__*/React.createElement(SectionHead, {
-    title: I18N.t("MKT_TITLE"),
-    sub: I18N.t("MKT_TAG")
-  }), /*#__PURE__*/React.createElement("div", {
+    className: "account-market"
+  }, /*#__PURE__*/React.createElement("section", {
+    className: "card account-offers"
+  }, /*#__PURE__*/React.createElement("h2", {
+    className: "market-offers-title"
+  }, I18N.t("DA_OFFERS")), /*#__PURE__*/React.createElement("div", {
+    className: "market-controls"
+  }, /*#__PURE__*/React.createElement("div", {
     className: "subtabs"
   }, /*#__PURE__*/React.createElement("button", {
     className: cx("subtab", kind === "relic" && "on"),
+    "aria-pressed": kind === "relic",
     onClick: () => setKind("relic")
   }, I18N.t("MKT_TAB_RELICS")), /*#__PURE__*/React.createElement("button", {
     className: cx("subtab", kind === "core" && "on"),
+    "aria-pressed": kind === "core",
     onClick: () => setKind("core")
   }, I18N.t("MKT_TAB_CORES"))), /*#__PURE__*/React.createElement("div", {
     className: "subtabs"
   }, /*#__PURE__*/React.createElement("button", {
     className: cx("subtab", tab === "browse" && "on"),
+    "aria-pressed": tab === "browse",
     onClick: () => setTab("browse")
   }, I18N.t("MKT_TAB_BROWSE")), /*#__PURE__*/React.createElement("button", {
     className: cx("subtab", tab === "mine" && "on"),
+    "aria-pressed": tab === "mine",
     onClick: () => setTab("mine")
-  }, I18N.t("MKT_TAB_MINE"))), tab === "browse" ? /*#__PURE__*/React.createElement(MarketBrowse, {
+  }, I18N.t("MKT_TAB_MINE")))), tab === "browse" ? /*#__PURE__*/React.createElement(MarketBrowse, {
+    key: kind,
     kind: kind
   }) : /*#__PURE__*/React.createElement(MarketMine, {
+    kind: kind
+  })), /*#__PURE__*/React.createElement(window.DesignModels, {
     kind: kind
   }));
 }

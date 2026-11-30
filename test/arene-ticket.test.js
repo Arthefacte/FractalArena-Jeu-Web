@@ -84,7 +84,7 @@ async function mount({ ticketsSilver = 3, response = { ok: true, entry: "ticket"
     AreneBattle: "AreneBattle", FaText: "FaText", PostureSelect: "PostureSelect",
     rarityLabel: (rarity) => rarity,
   });
-  vm.runInNewContext(compiled, { ...context, React, setInterval: () => 1, clearInterval: () => {} });
+  vm.runInNewContext(compiled, { ...context, TicketIcon: "TicketIcon", React, setInterval: () => 1, clearInterval: () => {} });
   async function settle() {
     for (let turn = 0; turn < 12; turn++) {
       dirty = false;
@@ -152,13 +152,13 @@ test("classement attaquable : bouton voyant, icône et verrou de défense conser
 
 test("ticket Argent : le sélecteur suit le stock global sans rechargement", async () => {
   const h = await mount();
-  assert.equal(textOf(h.ticket()), "🎟 ×3");
+  assert.match(textOf(h.ticket()), /×3$/);
   assert.equal(h.ticket().props.disabled, false);
   assert.match(h.ticket().props["aria-label"], /Ticket Argent.*×3/);
   await h.choose("ticket");
   h.g.ticketsSilver = 0;
   await h.settle();
-  assert.equal(textOf(h.ticket()), "🎟 ×0");
+  assert.match(textOf(h.ticket()), /×0$/);
   assert.equal(h.ticket().props.disabled, true);
   assert.ok(!h.ticket().props.className.split(" ").includes("on"));
   assert.equal(h.requests.length, 0);

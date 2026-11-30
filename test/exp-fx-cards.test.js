@@ -21,7 +21,7 @@ const fnBody = (name) => {
 
 test("la carte animée porte le vrai visuel des entités (artFor)", () => {
   const card = fnBody("fxCard");
-  assert.match(card, /D\.artFor\(b\)/, "les cartes de l'animation doivent porter le visuel réel (D.artFor)");
+  assert.match(card, /window\.NewInterface\.entityArt\(b\)/, "les cartes de l'animation doivent porter le détourage original de chaque type (NewInterface.entityArt)");
   assert.match(card, /D\.ART\[b\.image_key\]/, "le repli d'image (onError → D.ART) doit exister, comme sur les autres cartes");
 });
 

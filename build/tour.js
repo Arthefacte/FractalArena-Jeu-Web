@@ -53,6 +53,7 @@ function TourBeastTile({
     style: {
       border: "1px solid " + (selIdx >= 0 ? "var(--elec)" : "var(--line)"),
       padding: 8,
+      minWidth: 0,
       textAlign: "center",
       cursor: dead ? "not-allowed" : "pointer",
       opacity: dead ? 0.45 : 1,
@@ -75,7 +76,8 @@ function TourBeastTile({
     style: {
       position: "relative",
       width: 56,
-      height: 56,
+      maxWidth: "100%",
+      aspectRatio: "1",
       margin: "0 auto",
       borderRadius: 8,
       overflow: "hidden",
@@ -112,9 +114,8 @@ function TourBeastTile({
     style: {
       fontSize: 10,
       marginTop: 4,
-      whiteSpace: "nowrap",
-      overflow: "hidden",
-      textOverflow: "ellipsis",
+      whiteSpace: "normal",
+      overflowWrap: "anywhere",
       color: "var(--text-dim)"
     }
   }, D.displayName(beast), " \xB7 LV", beast.level), /*#__PURE__*/React.createElement("div", {
@@ -277,11 +278,18 @@ function TourTierBand({
     style: {
       color: "var(--elec)"
     }
-  }, "\uD83C\uDF9F\xD7", t.silver), t.gold > 0 && /*#__PURE__*/React.createElement("span", {
+  }, /*#__PURE__*/React.createElement(TicketIcon, {
+    s: 23,
+    label: I18N.t("PLAY_TICKETS_SILVER")
+  }), " \xD7", t.silver), t.gold > 0 && /*#__PURE__*/React.createElement("span", {
     style: {
       color: "var(--gold)"
     }
-  }, "\uD83C\uDF9F\xD7", t.gold), t.claimed && /*#__PURE__*/React.createElement("span", {
+  }, /*#__PURE__*/React.createElement(TicketIcon, {
+    kind: "gold",
+    s: 23,
+    label: I18N.t("PLAY_TICKETS_GOLD")
+  }), " \xD7", t.gold), t.claimed && /*#__PURE__*/React.createElement("span", {
     style: {
       color: "var(--success)",
       marginLeft: 3
@@ -406,56 +414,58 @@ function TourStartModal({
   onConfirm,
   onClose
 }) {
-  const free = !score.free_run_used;
   // Le montant vient du serveur (`next_cost`) : depuis que le prix monte avec les runs
   // déjà payés dans la semaine, une constante figée afficherait 2 000 là où on débite 500.
   const cost = TU.nextCost(state, score);
+  const free = cost === 0;
   const canPay = balance >= cost;
   return /*#__PURE__*/React.createElement(Modal, {
-    onClose: onClose,
-    accent: "var(--elec)"
+    onClose: busy ? null : onClose,
+    className: "tower-entry",
+    titleId: "tower-entry-title",
+    closeLabel: I18N.t("CLOSE")
+  }, /*#__PURE__*/React.createElement("header", {
+    className: "tower-entry-hero"
+  }, /*#__PURE__*/React.createElement("p", null, I18N.t("TOUR_TITLE")), /*#__PURE__*/React.createElement("h2", {
+    id: "tower-entry-title"
+  }, I18N.t("TWR_ENTRY_TITLE"))), /*#__PURE__*/React.createElement("div", {
+    className: "tower-entry-body"
   }, /*#__PURE__*/React.createElement("div", {
-    className: "h1",
-    style: {
-      fontSize: 22,
-      textAlign: "center",
-      margin: "4px 0 12px"
-    }
-  }, I18N.t("TOUR_START_TITLE")), /*#__PURE__*/React.createElement("div", {
-    className: "mono",
-    style: {
-      fontSize: 13,
-      textAlign: "center",
-      color: free ? "var(--success)" : "var(--text-dim)",
-      marginBottom: 16
-    }
-  }, free ? I18N.t("TOUR_START_FREE_LINE") : /*#__PURE__*/React.createElement(FaText, {
-    text: I18N.t("TOUR_START_COST_LINE", fmt(cost))
-  })), !free && !canPay && /*#__PURE__*/React.createElement("div", {
-    className: "mono",
-    style: {
-      fontSize: 12,
-      textAlign: "center",
-      color: "var(--alert)",
-      marginBottom: 12
-    }
+    className: "tower-entry-cost",
+    "data-free": free
+  }, /*#__PURE__*/React.createElement("span", null, I18N.t("TWR_ENTRY_FEE")), /*#__PURE__*/React.createElement("strong", null, free ? I18N.t(state.tutorial_retry ? "GUIDE_FREE_RETRY" : "TWR_ENTRY_FREE_WEEK") : /*#__PURE__*/React.createElement(React.Fragment, null, /*#__PURE__*/React.createElement(TokenIcon, {
+    s: 20
+  }), fmt(cost), " FA"))), /*#__PURE__*/React.createElement("p", {
+    className: "tower-entry-rule"
+  }, I18N.t(free ? "TWR_FREE_RULE" : "TWR_ENTRY_PAID_RULE")), !free && /*#__PURE__*/React.createElement("p", {
+    className: "tower-entry-reserve"
+  }, I18N.t("TWR_ENTRY_RESERVE")), !free && !canPay && /*#__PURE__*/React.createElement("p", {
+    className: "tower-entry-alert",
+    role: "status"
   }, I18N.t("TOUR_ERR_BALANCE")), /*#__PURE__*/React.createElement("div", {
-    className: "flex gap8"
+    className: "tower-entry-actions"
   }, /*#__PURE__*/React.createElement("button", {
-    className: "btn ghost block",
-    style: {
-      flex: 1
-    },
+    type: "button",
+    className: "btn ghost",
+    autoFocus: true,
     onClick: onClose,
     disabled: busy
   }, I18N.t("TOUR_CANCEL")), /*#__PURE__*/React.createElement("button", {
-    className: "btn btn-elec block",
-    style: {
-      flex: 1
-    },
+    type: "button",
+    className: "btn tower-entry-confirm",
     onClick: onConfirm,
     disabled: busy || !free && !canPay
-  }, I18N.t("TOUR_START_CONFIRM"))));
+  }, I18N.t("TWR_ENTRY_CONFIRM"), /*#__PURE__*/React.createElement("svg", {
+    "aria-hidden": "true",
+    viewBox: "0 0 20 20",
+    width: "17",
+    height: "17",
+    fill: "none",
+    stroke: "currentColor",
+    strokeWidth: "1.7"
+  }, /*#__PURE__*/React.createElement("path", {
+    d: "M3 10h13m-5-5 5 5-5 5"
+  }))))));
 }
 
 /* Modale de résultat post-rejeu : victoire/défaite, paliers payés, run over. */
@@ -532,14 +542,19 @@ function TourResultModal({
       color: "var(--elec)",
       textAlign: "center"
     }
-  }, "+", rewards.silver, " \uD83C\uDF9F Silver"), rewards.gold > 0 && /*#__PURE__*/React.createElement("div", {
+  }, /*#__PURE__*/React.createElement(TicketIcon, {
+    s: 32
+  }), " +", rewards.silver, " ", I18N.t("AR_SILVER")), rewards.gold > 0 && /*#__PURE__*/React.createElement("div", {
     className: "mono",
     style: {
       fontSize: 12,
       color: "var(--gold)",
       textAlign: "center"
     }
-  }, "+", rewards.gold, " \uD83C\uDF9F Gold")), (result.commission || 0) > 0 && /*#__PURE__*/React.createElement("div", {
+  }, /*#__PURE__*/React.createElement(TicketIcon, {
+    kind: "gold",
+    s: 32
+  }), " +", rewards.gold, " ", I18N.t("AR_GOLD"))), (result.commission || 0) > 0 && /*#__PURE__*/React.createElement("div", {
     className: "mono",
     style: {
       fontSize: 12,
@@ -607,8 +622,9 @@ function Tour() {
     mutators: []
   });
   const [busy, setBusy] = useState(false);
-  const [posture, setPosture] = useState("equilibre");
+  const [posture, setPosture] = useState(g.options?.posture || "equilibre");
   const [showStart, setShowStart] = useState(false);
+  const [recovering, setRecovering] = useState(false);
   const [showAbandon, setShowAbandon] = useState(false);
   // Historique des récompenses de Tour (25/10/2026) : le popup de fin de semaine disparaît à la
   // fermeture et le joueur ne pouvait plus revoir ses gains — l'Arène a ce bloc, la Tour non.
@@ -634,11 +650,13 @@ function Tour() {
       weekEndsAt: r.weekEndsAt,
       run: r.run,
       score: r.score,
+      next_cost: r.next_cost,
+      tutorial_retry: r.tutorial_retry,
       mutators: r.mutators || []
     });else if (r.reason !== "auth") setSt(s => ({
       ...s,
       loading: false,
-      error: true
+      error: r.reason === "session_expired" ? "session_expired" : "load"
     }));else setSt(s => ({
       ...s,
       loading: false
@@ -671,19 +689,7 @@ function Tour() {
     mountedRef.current = false;
   }, []);
   if (!g.wallet || !g.authToken) {
-    return /*#__PURE__*/React.createElement("div", {
-      className: "container"
-    }, /*#__PURE__*/React.createElement(SectionHead, {
-      eyebrow: "\uD83D\uDDFC ENDGAME",
-      title: I18N.t("TOUR_TITLE"),
-      sub: I18N.t("TOUR_SUB")
-    }), /*#__PURE__*/React.createElement("div", {
-      className: "muted mono",
-      style: {
-        textAlign: "center",
-        padding: 24
-      }
-    }, I18N.t("TOUR_LOGIN")));
+    return /*#__PURE__*/React.createElement(window.DesignTower, null);
   }
   if (st.loading) return /*#__PURE__*/React.createElement("div", {
     className: "container"
@@ -694,16 +700,34 @@ function Tour() {
       padding: 40
     }
   }, I18N.t("TOUR_LOADING")));
-  if (st.error || !st.score) return /*#__PURE__*/React.createElement("div", {
-    className: "container"
-  }, /*#__PURE__*/React.createElement("div", {
-    className: "muted mono",
-    style: {
-      textAlign: "center",
-      padding: 40,
-      color: "var(--alert)"
-    }
-  }, I18N.t("TOUR_ERROR")));
+  if (st.error || !st.score) {
+    const expired = st.error === "session_expired";
+    const retry = () => {
+      setSt(s => ({
+        ...s,
+        loading: true
+      }));
+      refresh();
+    };
+    return /*#__PURE__*/React.createElement("div", {
+      className: "container"
+    }, /*#__PURE__*/React.createElement("section", {
+      className: "tower-retry",
+      "aria-labelledby": "tower-retry-title"
+    }, /*#__PURE__*/React.createElement("h2", {
+      id: "tower-retry-title"
+    }, I18N.t(expired ? "TWR_SESSION_TITLE" : "TOUR_ERROR")), /*#__PURE__*/React.createElement("p", null, I18N.t(expired ? "TWR_SESSION_BODY" : "TWR_LOAD_RETRY_HINT")), /*#__PURE__*/React.createElement("div", null, expired && /*#__PURE__*/React.createElement("button", {
+      type: "button",
+      className: "btn btn-elec",
+      onClick: () => setRecovering(true)
+    }, I18N.t("ACC_RECOVER_LINK")), /*#__PURE__*/React.createElement("button", {
+      type: "button",
+      className: "btn ghost",
+      onClick: retry
+    }, I18N.t("TWR_LOAD_RETRY")))), recovering && /*#__PURE__*/React.createElement(window.RecoverScreen, {
+      onClose: () => setRecovering(false)
+    }));
+  }
   const run = st.run;
   const rosterState = run ? run.roster_state : {};
   const view = TU.rosterRunView(g.roster, rosterState);
@@ -723,6 +747,14 @@ function Tour() {
     const r = await actions.towerStart();
     setBusy(false);
     setShowStart(false);
+    if (r.reason === "session_expired") {
+      setSt(s => ({
+        ...s,
+        loading: false,
+        error: "session_expired"
+      }));
+      return;
+    }
     if (!r.ok) {
       toast(tourErr(r.reason), "bad");
       refresh();
@@ -733,6 +765,7 @@ function Tour() {
       return {
         ...s,
         run: r.run,
+        tutorial_retry: false,
         score: {
           ...s.score,
           free_run_used: true,
@@ -792,6 +825,7 @@ function Tour() {
         claimed_tiers: Array.from(new Set([...(s.score.claimed_tiers || []), ...r.rewards.tiers]))
       }
     }));
+    if (r.runOver) refresh();
   }
   function sleep(ms) {
     return new Promise(r => setTimeout(r, ms));
@@ -920,83 +954,21 @@ function Tour() {
     refresh();
   }
   return /*#__PURE__*/React.createElement("div", {
-    className: "container wide"
-  }, /*#__PURE__*/React.createElement(SectionHead, {
-    eyebrow: "\uD83D\uDDFC ENDGAME",
-    title: I18N.t("TOUR_TITLE"),
-    sub: I18N.t("TOUR_SUB")
-  }), /*#__PURE__*/React.createElement("div", {
-    className: "flex between center wrap",
-    style: {
-      marginBottom: 14,
-      gap: 10
-    }
-  }, /*#__PURE__*/React.createElement("span", {
-    className: "pill",
-    style: {
-      color: "var(--gold)"
-    }
-  }, I18N.t("TOUR_BEST", st.score.best_floor)), /*#__PURE__*/React.createElement("span", {
-    className: "pill mono",
-    style: {
-      color: "var(--text-dim)"
-    }
-  }, st.weekKey, " \xB7 ", I18N.t("TOUR_WEEK_ENDS", I18N.dur(st.weekEndsAt - Date.now()))), !st.score.free_run_used && /*#__PURE__*/React.createElement("span", {
-    className: "pill",
-    style: {
-      color: "var(--success)"
-    }
-  }, I18N.t("TOUR_FREE_BADGE")), st.score.runs_paid > 0 ? /*#__PURE__*/React.createElement("span", {
-    className: "pill",
-    style: {
-      color: "var(--success)"
-    }
-  }, "\u2714 ", I18N.t("TOUR_RANKED")) : /*#__PURE__*/React.createElement("span", {
-    className: "pill",
-    style: {
-      color: "var(--gold)"
-    }
-  }, "\u26A0 ", I18N.t("TOUR_UNRANKED"))), st.score.runs_paid > 0 ? null : /*#__PURE__*/React.createElement("div", {
-    className: "mono",
-    style: {
-      fontSize: 11,
-      color: "var(--text-dim)",
-      marginBottom: 12,
-      lineHeight: 1.6
-    }
-  }, I18N.t("TOUR_UNRANKED_HINT", fmt(TU.nextCost(st, st.score)))), /*#__PURE__*/React.createElement("div", {
-    style: {
-      display: "grid",
-      gridTemplateColumns: "minmax(0, 1fr)",
-      gap: 14,
-      marginBottom: 14
-    }
-  }, /*#__PURE__*/React.createElement(TourMutatorBand, {
-    mutators: st.mutators
-  }), /*#__PURE__*/React.createElement(TourTierBand, {
-    score: st.score,
-    verified: g.onchainVerified
-  })), !run ? /*#__PURE__*/React.createElement("div", {
-    className: "panel oct",
-    style: {
-      border: "1px solid var(--line)",
-      padding: 24,
-      textAlign: "center",
-      marginBottom: 14
-    }
+    className: "design-tower-content"
   }, /*#__PURE__*/React.createElement("div", {
-    className: "mono",
-    style: {
-      fontSize: 13,
-      color: "var(--text-dim)",
-      marginBottom: 14
-    }
-  }, I18N.t("TOUR_NO_RUN")), /*#__PURE__*/React.createElement("button", {
+    className: "tower-week",
+    "data-ranked": st.score.runs_paid > 0
+  }, /*#__PURE__*/React.createElement("div", null, /*#__PURE__*/React.createElement("b", null, I18N.t("TWR_WEEK")), /*#__PURE__*/React.createElement("span", null, I18N.t("TOUR_WEEK_ENDS", I18N.dur(st.weekEndsAt - Date.now())))), /*#__PURE__*/React.createElement("div", null, /*#__PURE__*/React.createElement("b", null, I18N.t(st.score.runs_paid > 0 ? "TOUR_RANKED" : "TWR_NOT_RANKED")), /*#__PURE__*/React.createElement("span", null, I18N.t(st.tutorial_retry ? "GUIDE_FREE_RETRY" : st.score.free_run_used ? "TWR_RANK_RULE" : "TOUR_FREE_BADGE")))), /*#__PURE__*/React.createElement(window.DesignTower, {
+    score: st.score,
+    run: run
+  }, !run ? /*#__PURE__*/React.createElement("div", {
+    className: "tower-departure"
+  }, /*#__PURE__*/React.createElement("div", null, /*#__PURE__*/React.createElement("strong", null, I18N.t("TWR_READY")), /*#__PURE__*/React.createElement("p", null, I18N.t(!st.score.free_run_used ? "TWR_FREE_RULE" : "TOUR_NO_RUN"))), /*#__PURE__*/React.createElement("button", {
     className: "btn btn-fire lg",
     "data-guide": "tour-start",
     onClick: () => setShowStart(true),
     disabled: busy
-  }, !st.score.free_run_used ? I18N.t("TOUR_START_FREE") : /*#__PURE__*/React.createElement(FaText, {
+  }, st.tutorial_retry ? I18N.t("GUIDE_FREE_RETRY") : TU.nextCost(st, st.score) === 0 ? I18N.t("TOUR_START_FREE") : /*#__PURE__*/React.createElement(FaText, {
     text: I18N.t("TOUR_START_PAID", fmt(TU.nextCost(st, st.score)))
   }))) : /*#__PURE__*/React.createElement("div", {
     className: "panel oct",
@@ -1033,12 +1005,7 @@ function Tour() {
     onClick: () => setShowAbandon(true),
     disabled: busy || autoRunning
   }, I18N.t("TOUR_ABANDON"))), /*#__PURE__*/React.createElement("div", {
-    style: {
-      display: "grid",
-      gridTemplateColumns: "repeat(auto-fill, minmax(96px, 1fr))",
-      gap: 8,
-      marginBottom: 14
-    }
+    className: "tour-run-roster"
   }, view.map(({
     beast,
     hpFrac,
@@ -1137,7 +1104,9 @@ function Tour() {
       fontSize: 12,
       color: "var(--alert)"
     }
-  }, I18N.t(champ ? "CHAMP_NEED2" : "TOUR_NEED3"))))), /*#__PURE__*/React.createElement(TourLeaderboard, null), /*#__PURE__*/React.createElement("button", {
+  }, I18N.t(champ ? "CHAMP_NEED2" : "TOUR_NEED3")))))), /*#__PURE__*/React.createElement(TourMutatorBand, {
+    mutators: st.mutators
+  }), /*#__PURE__*/React.createElement(TourLeaderboard, null), /*#__PURE__*/React.createElement("button", {
     className: "btn block",
     style: {
       marginTop: 14
@@ -1261,6 +1230,7 @@ function Tour() {
     onClick: onAbandon,
     disabled: busy
   }, I18N.t("TOUR_ABANDON_CONFIRM")))), battle && /*#__PURE__*/React.createElement(AreneBattle, {
+    mode: "tour",
     events: battle.events,
     p1Team: battle.p1Team,
     p2Team: battle.p2Team,
@@ -1312,11 +1282,16 @@ function Tour() {
     style: {
       color: "var(--elec)"
     }
-  }, "+", autoRecap.silver, " \uD83C\uDF9F "), autoRecap.gold > 0 && /*#__PURE__*/React.createElement("span", {
+  }, /*#__PURE__*/React.createElement(TicketIcon, {
+    s: 23
+  }), " +", autoRecap.silver, " ", I18N.t("AR_SILVER"), " "), autoRecap.gold > 0 && /*#__PURE__*/React.createElement("span", {
     style: {
       color: "var(--gold)"
     }
-  }, "+", autoRecap.gold, " \uD83C\uDF9F"), autoRecap.commission > 0 && /*#__PURE__*/React.createElement("span", {
+  }, /*#__PURE__*/React.createElement(TicketIcon, {
+    kind: "gold",
+    s: 23
+  }), " +", autoRecap.gold, " ", I18N.t("AR_GOLD")), autoRecap.commission > 0 && /*#__PURE__*/React.createElement("span", {
     className: "mono",
     style: {
       color: "var(--elec)",

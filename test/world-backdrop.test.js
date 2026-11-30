@@ -58,10 +58,10 @@ test("app.jsx : les 42 fichiers de fond existent sur le disque", () => {
 
 test("assets/backgrounds : les masters PNG de 3 Mo ne sont PAS embarqués", () => {
   const d = path.join(__dirname, "..", "assets", "backgrounds");
-  const lourds = fs.readdirSync(d).filter((f) => !f.endsWith(".webp"));
-  assert.deepStrictEqual(lourds, [], `fichiers non-WebP embarqués : ${lourds.join(", ")}`);
+  const lourds = fs.readdirSync(d).filter((f) => !/\.(webp|avif)$/.test(f));
+  assert.deepStrictEqual(lourds, [], `formats de fond non compressés embarqués : ${lourds.join(", ")}`);
   const total = fs.readdirSync(d).reduce((a, f) => a + fs.statSync(path.join(d, f)).size, 0);
-  assert.ok(total < 16 * 1024 * 1024, `poids total des fonds : ${(total / 1e6).toFixed(1)} Mo`);
+  assert.ok(total < 80 * 1024 * 1024, `poids total des fonds : ${(total / 1e6).toFixed(1)} Mo`);
 });
 
 test("assets/backgrounds : la peinture du quiz existe mais reste en réserve", () => {

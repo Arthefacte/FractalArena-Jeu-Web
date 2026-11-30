@@ -1,0 +1,49 @@
+.rank-workshop {display:grid;gap:14px;min-width:0;color:#e0eded;container-type:inline-size;text-align:start;}
+.rank-workshop-banner,.rank-workshop-dock,.rank-workshop-console {border:1px solid #55707b;border-top-color:#c39771;border-radius:3px 13px 3px 13px;padding:clamp(11px,2vw,21px);min-width:0;background:#15252c;}
+.rank-workshop-banner {display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:center;gap:15px;background:linear-gradient(115deg,#15232a 40%,#17252be6),url("assets/backgrounds/forge-desktop.webp") 50% 51%/cover;}
+.rank-workshop-banner h2 {margin:4px 0;color:#fff0dd;font:700 clamp(25px,4.6cqw,43px)/1 var(--font-display,Rajdhani,sans-serif);}
+.rank-workshop h3 {margin:0;color:#ffebd5;font:700 19px/1.12 var(--font-display,Rajdhani,sans-serif);}
+.rank-workshop p {margin:0;font-size:13px;line-height:1.38;color:#bfd4d7;}
+.rank-workshop-route {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;}
+.rank-workshop-route>div {min-width:0;padding:6px 4px;text-align:center;border:1px solid #536d75;border-radius:3px 8px;background:#0e1d25;}
+.rank-workshop-route>div[data-active=true] {border-color:#e0aa7b;background:#342921;}
+.rank-workshop-route>div>div,.rank-workshop-command>span {display:flex;align-items:center;justify-content:center;gap:4px;color:#e6bd96;}
+.rank-workshop-route small {display:block;margin-top:5px;font-size:10px;line-height:1.2;color:#d3e4e5;}
+.rank-workshop-seal {display:inline-grid;place-items:center;min-width:20px;height:22px;padding:0 3px;color:#11202a;background:var(--rank-tone,#c4cbd1);clip-path:polygon(20% 0,80% 0,100% 50%,80% 100%,20% 100%,0 50%);font:900 13px/1 var(--font-display,Rajdhani,sans-serif);}
+.rank-workshop-deck {display:grid;grid-template-columns:minmax(0,1fr) minmax(0,.9fr);gap:12px;}
+.rank-workshop-dock {display:grid;align-content:start;gap:10px;background:linear-gradient(155deg,#172730,#0e1c24 50%,#33241e);}
+.rank-workshop-slots {display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:7px;}
+.rank-workshop-slot {--slot:#a7dfed;display:grid;align-content:start;gap:4px;min-width:0;min-height:90px;padding:8px;border:1px dashed #658795;border-radius:3px 7px;background:#0b1820;color:#c9e3e6;}
+.rank-workshop-slot[data-slot=donor] {--slot:#ffc39b;}
+.rank-workshop-slot[data-filled=true] {border:1px solid var(--slot);}
+.rank-workshop-slot-label {font-weight:700;font-size:11px;color:var(--slot);}
+.rank-workshop-slot img {width:100%;height:clamp(42px,8cqw,75px);object-fit:contain;object-position:center;}
+.rank-workshop-slot strong,.rank-workshop-slot small {overflow-wrap:anywhere;font-size:11px;line-height:1.24;}
+.rank-workshop-slot small {color:#a9c8d0;}
+.rank-workshop-dock .rank-workshop-count {color:#d5eaf0;font-size:12px;}
+.rank-workshop-console {display:grid;align-content:start;gap:8px;background:linear-gradient(145deg,#20323b,#10212a);}
+.rank-workshop-console fieldset {margin:0;padding:0;border:0;min-width:0;}
+.rank-workshop-console legend {margin-bottom:5px;padding:0;font-size:12px;color:#e4d5c3;}
+.rank-workshop-command {display:flex;align-items:center;justify-content:space-between;gap:7px;color:#f7e5d3;}
+.rank-workshop-command>strong {overflow-wrap:anywhere;min-width:0;}
+.rank-workshop-pay {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,120px),1fr));gap:5px;}
+.rank-workshop-pay label {min-width:0;display:flex;flex-wrap:wrap;gap:5px;align-items:center;padding:6px;border:1px solid #607684;border-radius:3px 7px;background:#0f1d25;}
+.rank-workshop-pay label[data-selected=true] {border-color:#e3ad7d;background:#34291f;}
+.rank-workshop-pay label span {min-width:0;overflow-wrap:anywhere;}
+.rank-workshop-pay label strong,.rank-workshop-pay label small {display:block;font-size:11px;line-height:1.2;}
+.rank-workshop-pay label small {color:#b4cdd1;margin-top:2px;}
+.rank-workshop-pay label[data-available=false] {border-style:dashed;color:#b1c1c7;}
+.rank-workshop-pay input {accent-color:#ffcf99;margin:0;}
+.rank-workshop-console .rank-workshop-short {color:#ffc6a4;font-size:12px;}
+.design-forge-content .rank-workshop .rank-workshop-submit {width:100%;min-height:40px;margin-top:3px;border:1px solid #f3c38f;border-radius:3px 8px;background:linear-gradient(135deg,#f5c593,#c78555);color:#201a16;opacity:1;}
+.design-forge-content .rank-workshop .rank-workshop-submit:disabled {opacity:1;background:#273036;color:#c7d1d6;border-color:#687881;}
+.rank-workshop-stock-head {display:flex;align-items:center;justify-content:space-between;gap:8px;}
+.design-forge-content .rank-workshop .rank-workshop-stock {margin:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,178px),1fr));gap:12px;min-width:0;}
+.rank-workshop-stock>[data-rank-card] {min-width:0;}
+.rank-workshop-card-actions {display:flex;flex-wrap:wrap;align-items:center;gap:5px;margin-top:6px;}
+.rank-workshop-card-actions .btn {min-width:0;min-height:34px;white-space:normal;padding:6px 8px;}
+.rank-workshop-card-actions [aria-pressed=true] {border-color:#ffbe91;color:#ffd1ae;}
+@container (max-width:580px) {
+  .rank-workshop-banner,.rank-workshop-deck {grid-template-columns:minmax(0,1fr);}
+  .design-forge-content .rank-workshop .rank-workshop-stock {grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;}
+}
