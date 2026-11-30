@@ -10,12 +10,12 @@
 /* Noto Sans SC supplement: new labels remain readable without a system CJK font. */
 @font-face {
   font-family: 'FA CJK UI'; font-style: normal; font-weight: 400; font-display: swap;
-  src: url('assets/fonts/fa-cjk-supplement-400.woff2?v=578') format('woff2');
+  src: url('assets/fonts/fa-cjk-supplement-400.woff2?v=579') format('woff2');
   unicode-range: U+9A71, U+4E32, U+8BCA, U+8D1F, U+5370, U+518C, U+664B, U+65E7, U+7CBE, U+7F3A, U+5769, U+57DA, U+796D, U+517C, U+56FA, U+69DB, U+7EB9, U+82AF, U+6DA1, U+9707, U+7784, U+5806, U+5899, U+8361, U+5C04, U+6025, U+8BDE, U+62D6, U+9662, U+8BFE, U+5382, U+8BA2, U+2248, U+7F8E;
 }
 @font-face {
   font-family: 'FA CJK UI'; font-style: normal; font-weight: 700; font-display: swap;
-  src: url('assets/fonts/fa-cjk-supplement-700.woff2?v=578') format('woff2');
+  src: url('assets/fonts/fa-cjk-supplement-700.woff2?v=579') format('woff2');
   unicode-range: U+9A71, U+4E32, U+8BCA, U+8D1F, U+5370, U+518C, U+664B, U+65E7, U+7CBE, U+7F3A, U+5769, U+57DA, U+796D, U+517C, U+56FA, U+69DB, U+7EB9, U+82AF, U+6DA1, U+9707, U+7784, U+5806, U+5899, U+8361, U+5C04, U+6025, U+8BDE, U+62D6, U+9662, U+8BFE, U+5382, U+8BA2, U+2248, U+7F8E;
 }
 /* Pas de règle globale sur les descendants du body : formulaires, navigation,
