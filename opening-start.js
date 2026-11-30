@@ -61,15 +61,25 @@
     window.dispatchEvent(new PageTransitionEvent('pagehide', {persisted: false}));
     document.getElementById('boot')?.remove();
   };
+  const allerAuJeu = () => {
+    const cible = '/?ouvert=1&lang=' + lang;
+    try { location.assign(cible); } catch (e) {}
+    /* Relance : sur le domaine public, une navigation lancee en meme temps que
+       le demontage de React peut etre perdue — le joueur restait sur une page
+       blanche. Ce second passage ne part que si la premiere n'a pas abouti. */
+    setTimeout(() => { if (!document.hidden) location.href = cible; }, 1500);
+  };
   const complete = () => {
     if (disposed) return;
     clearTimeout(secours);
-    dispose();
-    if (parent === window) {
-      location.replace('/?ouvert=1&lang=' + lang);
-    } else {
-      notify('fa:opening-complete', {stage: 'complete'});
+    const sortie = parent === window;
+    if (sortie) allerAuJeu();
+    try {
+      dispose();
+    } catch (e) {
+      notify('fa:opening-error', {reason: 'dispose', message: String(e)});
     }
+    if (!sortie) notify('fa:opening-complete', {stage: 'complete'});
   };
   function onMessage(event) {
     if (event.origin !== location.origin || event.source !== parent) return;
