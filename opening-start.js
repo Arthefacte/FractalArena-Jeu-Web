@@ -63,8 +63,13 @@
   };
   const complete = () => {
     if (disposed) return;
+    clearTimeout(secours);
     dispose();
-    notify('fa:opening-complete', {stage: 'complete'});
+    if (parent === window) {
+      location.replace('/?ouvert=1&lang=' + lang);
+    } else {
+      notify('fa:opening-complete', {stage: 'complete'});
+    }
   };
   function onMessage(event) {
     if (event.origin !== location.origin || event.source !== parent) return;
@@ -136,6 +141,9 @@
   window.addEventListener('pagehide', onPageHide);
   window.addEventListener('error', onError, true);
   window.addEventListener('unhandledrejection', onRejection);
+  // Garde-fou : si l'ouverture n'a pas abouti après 60 s, forcer la sortie.
+  const secours = setTimeout(complete, 60000);
+
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', initialize, {once: true});
   else initialize();
 })();
