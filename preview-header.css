@@ -202,3 +202,58 @@ html[data-fa-local] :is(.context-nav,.mobile-nav) button.active .sigil-light {st
 
 /* The isolated Arena never asks for a real wallet. */
 html[data-fa-connected] .entry-wallet {display:none;}
+
+/* The language shortcut takes a real slot in the masthead instead of spilling. */
+.design-client .masthead .header-tools .masthead-language {
+  display:inline-flex;align-items:center;justify-content:center;flex:none;gap:6px;min-height:44px;
+  padding:0 9px;border:1px solid #718487;border-radius:7px;
+  background:linear-gradient(145deg,#304145,#172428 74%);color:#eaf3f1;
+  box-shadow:inset 0 1px #ffffff17,0 4px 12px #05090b70;
+}
+.design-client .masthead .header-tools .menu-button {width:44px;height:44px;min-width:44px;min-height:44px;flex:none}
+.masthead-language .language-globe {width:16px;height:16px;color:#90d9dd;flex:none}
+.masthead-language .language-current {color:inherit;font:700 11px/1 PlexMono,monospace}
+.masthead-language .language-chevron {width:11px;height:11px;color:#b1c8cc;flex:none}
+.design-client .masthead .header-tools .masthead-language:is(:hover,[aria-expanded=true]) {border-color:#9cdbdf;color:#fff}
+.design-client .modal.masthead-language-dialog {
+  width:min(390px,100%);max-width:100%;
+  padding:23px clamp(15px,5vw,25px);
+  border:1px solid #5b7780;border-top-color:#dcab80;border-radius:9px;
+  background:linear-gradient(145deg,#22363d,#131e25 72%);
+}
+.masthead-language-dialog h2 {margin:0 40px 18px 0;color:#eaf3f1;font:700 23px/1.2 Rajdhani,system-ui,sans-serif}
+.masthead-language-list button {
+  min-height:47px;min-width:0;display:grid;grid-template-columns:34px minmax(0,1fr) 18px;
+  gap:10px;padding:7px 10px;text-align:start;
+  border:1px solid #597079;border-radius:5px;background:#102029;color:#e1eeef;
+}
+.masthead-language-list button:is(:hover,:focus-visible) {border-color:#90d9dd}
+.masthead-language-list button:focus-visible {outline:2px solid #90d9dd;outline-offset:2px}
+.masthead-language-list button.active {background:#294047;border-color:#96d4d7;color:#f0fbfa}
+.masthead-language-list .language-code {border:1px solid #5e777d;border-radius:3px;padding:4px 2px;text-align:center;color:#a6e2e4;font:700 10px/1 PlexMono,monospace}
+.masthead-language-list .language-name {min-width:0;overflow-wrap:anywhere;font:600 14px/1.25 Plex,system-ui,sans-serif}
+.masthead-language-list .language-check {width:18px;height:18px;color:#a6e2e4}
+@media (max-width:700px) {
+  .design-client .overlay:has(> .masthead-language-dialog) {padding-bottom:max(16px,env(safe-area-inset-bottom))}
+  .design-client .app-shell > .masthead {
+    display:grid;grid-template-columns:minmax(0,1fr) max-content;gap:6px;align-items:center;
+    padding-inline:max(9px,env(safe-area-inset-left)) max(9px,env(safe-area-inset-right));
+  }
+  .design-client .masthead .brand {min-width:0;gap:5px;max-width:100%;justify-content:flex-start}
+  .design-client .masthead .brand .design-brand-model {width:clamp(30px,9vw,42px);height:clamp(30px,9vw,42px);flex:none}
+  .design-client .masthead .brand > span:last-child {min-width:0;font-size:clamp(12px,4vw,17px);line-height:1.04}
+  .design-client .masthead .brand > span:last-child > b {font-size:clamp(10px,2.7vw,12px);line-height:1.2}
+  .design-client .masthead .header-tools {gap:clamp(4px,1.3vw,8px);min-width:0;justify-self:end}
+  .design-client .masthead .header-tools :is(.header-utility-button,.menu-button) {width:44px;height:44px;min-width:44px;min-height:44px;flex:none}
+  .design-client .masthead .header-tools .masthead-language {min-width:47px;gap:4px;padding-inline:5px}
+  .masthead-language .language-globe {width:13px;height:13px}
+  .masthead-language .language-chevron {display:none}
+}
+@media (max-width:302px) {
+  .design-client .app-shell > .masthead {grid-template-columns:minmax(0,1fr);height:auto;padding-block:6px}
+}
+
+/* On tablets and narrow desktop windows, the nav may scroll before the tools can clip. */
+.design-client .masthead > .primary-nav {min-width:0;overflow-x:auto;scrollbar-width:none}
+.design-client .masthead > .primary-nav > button {flex:none}
+.design-client .masthead > .header-tools {flex:none}
