@@ -350,6 +350,7 @@ function DesignTeam({sorted,busyIds,designate,children}){
      if(slot<g.selected.length) actions.pvpReorderDefense(from,slot);
    } else if(slot===g.selected.length) actions.toggleSelect(beast.id);
    else actions.replaceSelected(slot,beast.id);
+   if (from!==slot) window.FA_SFX?.play("equip");
  }
  return <>{window.FA_LOCAL_PREVIEW&&<FusionPreviewControls/>}
  <section className="play-team-stage team25 design-team-stage" ref={stage} data-paused={paused||g.options.reducedMotion?'true':'false'} data-flat={flat?'true':'false'} data-amount="0.72" data-guide="team-stage">

@@ -370,7 +370,7 @@ function CampaignCombat({ worldIndex, floorIndex, onBack, onCleared }) {
         const tLive = (ev.tside === "p1" ? ev.state.p1 : ev.state.p2)[ev.tidx];
         if (J) {
           if (!window.FA_COMBAT_VISUALS?.attack(boardRef.current, ev, aEl, tEl, spd, replay.current)) J.lunge(aEl, ev.side);
-          J.hit(tEl, { dmg: ev.dmg, maxHp: tLive ? tLive.maxHp : 0, kind: ev.t === "sp" ? "sp" : "atk", crit: ev.crit, boardEl: boardRef.current });
+          J.hit(tEl, { dmg: ev.dmg, maxHp: tLive ? tLive.maxHp : 0, kind: ev.t === "sp" ? "sp" : "atk", crit: ev.crit || ev.t === "crit", entity: aEl?.closest("[data-entity]")?.dataset.entity || ev.name, boardEl: boardRef.current });
         }
         setP1Live(ev.state.p1); setP2Live(ev.state.p2);
         const key = ev.crit ? "L_CRIT" : ev.t === "sp" ? "L_SP" : "L_ATK";
@@ -382,6 +382,10 @@ function CampaignCombat({ worldIndex, floorIndex, onBack, onCleared }) {
         // reste disponible pour qui veut plus court.
         delay = Math.max(delay, 300 / spd);
         if (J) delay += J.hitStopMs(ev.crit) / spd;
+        break;
+      }
+      case "corebuff": {
+        if(ev.core === "guardian_core") window.FA_SFX?.play("shield");
         break;
       }
       case "miss":

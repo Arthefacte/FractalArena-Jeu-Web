@@ -598,7 +598,8 @@ function CampaignCombat({
               dmg: ev.dmg,
               maxHp: tLive ? tLive.maxHp : 0,
               kind: ev.t === "sp" ? "sp" : "atk",
-              crit: ev.crit,
+              crit: ev.crit || ev.t === "crit",
+              entity: aEl?.closest("[data-entity]")?.dataset.entity || ev.name,
               boardEl: boardRef.current
             });
           }
@@ -616,6 +617,11 @@ function CampaignCombat({
           // reste disponible pour qui veut plus court.
           delay = Math.max(delay, 300 / spd);
           if (J) delay += J.hitStopMs(ev.crit) / spd;
+          break;
+        }
+      case "corebuff":
+        {
+          if (ev.core === "guardian_core") window.FA_SFX?.play("shield");
           break;
         }
       case "miss":

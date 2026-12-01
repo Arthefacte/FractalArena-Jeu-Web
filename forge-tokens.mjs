@@ -3,7 +3,7 @@ import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
 import {RoomEnvironment} from 'three/addons/environments/RoomEnvironment.js';
 
 // The existing FA/FB token, rendered as real meshes. All seven poses share resources.
-export async function mountForgeTokens(host,url,signal){
+export async function mountForgeTokens(host,url,signal, cues = {}){
  if(signal.aborted)throw new DOMException('Aborted','AbortError');
  let renderer,environment,observer,root,disposed=false,width=1,height=1,mouth=0,entryX=0,entryTop=0,entryScale=1;
  const instances=[],scene=new THREE.Scene(),camera=new THREE.PerspectiveCamera(35,1,.1,3000);
@@ -38,11 +38,12 @@ export async function mountForgeTokens(host,url,signal){
   observer=new ResizeObserver(resize);observer.observe(host);resize();
   const xs=[-76,43,-26,80,-50,16,58],tilts=[-.35,.4,-.22,.26,.45,-.42,.3];
   const dropSeconds=1.2, dropGap=.15, allReceivedAt=dropSeconds+(instances.length-1)*dropGap;
-  let previousPhase='',received=false;
+  let previousPhase='',received=false,landed=0;
   const draw=(seconds=0,phase='loading')=>{
    if(disposed)return;
    const nextReceived=(phase==='prepare'||phase==='act')&&seconds>=allReceivedAt;
-   if(nextReceived!==received){received=nextReceived;host.toggleAttribute('data-received',received);}
+   if(phase==='prepare'){while(landed<instances.length&&seconds>=dropSeconds+landed*dropGap)cues.onToken?.(landed++);}
+   if(nextReceived!==received){received=nextReceived;host.toggleAttribute('data-received',received);if(received)cues.onReceived?.();}
    if(phase!=='prepare'){if(previousPhase!==phase){instances.forEach(p=>p.visible=false);renderer.clear();}previousPhase=phase;return;}
    if(previousPhase!==phase)measureEntry();previousPhase=phase;const pixelHeight=52*entryScale,startY=-pixelHeight,endY=mouth+pixelHeight+8;
    const alignAt=Math.sqrt(Math.max(.05,(entryTop-pixelHeight-startY)/(endY-startY)));
