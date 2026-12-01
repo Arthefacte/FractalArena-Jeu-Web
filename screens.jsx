@@ -2953,7 +2953,7 @@ function DeviceLinkPanel() {
           {/* Fond blanc obligatoire : un QR sur le fond sombre du jeu ne se
               scanne pas. SVG produit par notre lib vendorisée depuis notre
               propre URL — aucun contenu tiers. */}
-          {svg && <div style={{ background: "#fff", padding: 10, width: 208, margin: "0 auto", borderRadius: 6 }} dangerouslySetInnerHTML={{ __html: svg }} />}
+          {svg && <div className="options-device-qr" dangerouslySetInnerHTML={{ __html: svg }} />}
           <div className="mono" style={{ fontSize: 15, fontWeight: 700, letterSpacing: 1, margin: "10px 0 2px", userSelect: "all" }}>{link.code}</div>
           <div className="mono" style={{ fontSize: 10.5, color: "var(--text-dim)", marginBottom: 10 }}>{I18N.t("OP_DEVLINK_TTL", restant)}</div>
           <div style={{ display: "flex", gap: 8, justifyContent: "center", flexWrap: "wrap" }}>
