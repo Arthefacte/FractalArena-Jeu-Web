@@ -15,7 +15,7 @@ test("support and chat shortcuts opt into their header utility styling", () => {
 test("communication glyphs are decorative, backed by the shipped WebP sprite", () => {
   assert.match(jsx, /header-utility-glyph--help" aria-hidden="true"/);
   assert.match(jsx, /header-utility-glyph--chat" aria-hidden="true"/);
-  assert.match(css, /background-image:url\('assets\/header-communication-icons\.webp'\)/);
+  assert.match(css, /background-image:url\('assets\/header-communication-icons\.webp\?v=583'\)/);
   assert.ok(fs.existsSync(path.join(root, "assets/header-communication-icons.webp")));
   assert.ok(fs.statSync(path.join(root, "assets/header-communication-icons.webp")).size <= 400 * 1024);
 });
