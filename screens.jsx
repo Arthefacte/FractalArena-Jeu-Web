@@ -2633,6 +2633,12 @@ function WithdrawModal({ onClose }) {
       } else if (data.status === "cooldown" || data.code === "cooldown") {
         actions.deposit(n);
         setCdMsg(I18N.t("WL_WD_COOLDOWN", data.hours_left));
+      } else if (data.status === "plafond_liquidite") {
+        // Plafond lié à la liquidité du pool (règle du 01/12/2026) : le serveur renvoie le
+        // plafond réel du joueur et la liquidité qui ouvre le plafond normal. On les affiche
+        // dans la bannière de la modale — un refus doit dire quoi faire, pas « erreur serveur ».
+        actions.deposit(n);
+        setCdMsg(I18N.t("WL_WD_LP", data.maximum, data.lp_required));
       } else {
         actions.deposit(n);
         // Message SPÉCIFIQUE selon le code renvoyé par le serveur (audit 21/09/2026) :
