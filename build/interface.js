@@ -566,7 +566,9 @@ function NewOpening({
     reducedMotion: g.options.reducedMotion,
     onDone: onEnter
   }), []);
-  return /*#__PURE__*/React.createElement("div", null);
+  return /*#__PURE__*/React.createElement("div", {
+    "data-fa-opening-pending": "true"
+  });
 }
 window.NewInterface = {
   GROUPS,

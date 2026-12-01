@@ -17,9 +17,7 @@
   function actualiserPrep() {
     var nombre = ETAPES.filter(function (etape) { return faites[etape]; }).length;
     if (!prep) return;
-    prep.textContent = nombre === ETAPES.length
-      ? 'MINING GENESIS'
-      : window.FA_I18N.t('BOOT_PREPARATION') + ' ' + Math.round(100 * nombre / ETAPES.length) + ' %';
+    prep.textContent = window.FA_I18N.t('BOOT_PREPARATION') + ' ' + Math.round(100 * nombre / ETAPES.length) + ' %';
   }
   window.FA_PREP = {
     ETAPES: ETAPES,
