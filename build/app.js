@@ -351,6 +351,7 @@ function serverToState(save, addr, s) {
     },
     roster,
     rarityXpV2: save.rarity_xp_v2 === true,
+    forgeRulesV2: save.forge_rules_v2 === true,
     equipment: Array.isArray(save.equipment) ? save.equipment : [],
     selected: s.selected.filter(id => rosterIds.has(id)),
     // retire les ids absents du nouveau roster
@@ -2826,7 +2827,7 @@ function App() {
     // `keptId` = la carte qui survit, l'un des trois ids soumis (défaut : la première).
     async rankFuse(beastIds, keptId, payment, expectedCost) {
       const s = gRef.current;
-      if (window.FA_LOCAL_CONNECTED) {
+      if (s.forgeRulesV2 || window.FA_LOCAL_CONNECTED) {
         try {
           const res = await fetch(`${API_URL}/forge/rank-fuse`, {
             method: "POST",
@@ -3264,21 +3265,23 @@ function App() {
         }
       });
     },
-    relicUpgrade(id, rarity, cost) {
+    relicUpgrade(id, rarity, cost, donorId) {
       return buyEquipmentSummon("relic", cost, {
         route: "relic-upgrade",
         body: {
           relic_id: id,
+          donor_id: donorId,
           expected_rarity: rarity,
           expected_cost: cost
         }
       });
     },
-    coreUpgrade(id, rarity, cost) {
+    coreUpgrade(id, rarity, cost, donorId) {
       return buyEquipmentSummon("core", cost, {
         route: "core-upgrade",
         body: {
           core_id: id,
+          donor_id: donorId,
           expected_rarity: rarity,
           expected_cost: cost
         }

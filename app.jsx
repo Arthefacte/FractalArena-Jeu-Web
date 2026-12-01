@@ -261,6 +261,7 @@ function serverToState(save, addr, s) {
     session: { wins: save.session_wins ?? 0, losses: save.session_losses ?? 0, net: save.session_arte_net ?? 0 },
     roster,
     rarityXpV2: save.rarity_xp_v2 === true,
+    forgeRulesV2: save.forge_rules_v2 === true,
     equipment: Array.isArray(save.equipment) ? save.equipment : [],
     selected: s.selected.filter((id) => rosterIds.has(id)), // retire les ids absents du nouveau roster
     // Le nom affiché vient du serveur (`display_name`, names.js) : lui seul sait si
@@ -1861,7 +1862,7 @@ function App() {
     // `keptId` = la carte qui survit, l'un des trois ids soumis (défaut : la première).
     async rankFuse(beastIds, keptId, payment, expectedCost) {
       const s = gRef.current;
-      if (window.FA_LOCAL_CONNECTED) {
+      if (s.forgeRulesV2 || window.FA_LOCAL_CONNECTED) {
         try {
           const res = await fetch(`${API_URL}/forge/rank-fuse`, {
             method:"POST",headers:{"Content-Type":"application/json","Authorization":`Bearer ${s.authToken}`},
@@ -2030,12 +2031,12 @@ function App() {
       return buyEquipmentSummon("relic", cost, {route:"relic-fuse",body:{relic_ids:relicIds || []}});
     },
 
-    relicUpgrade(id, rarity, cost) {
-      return buyEquipmentSummon("relic", cost, {route:"relic-upgrade",body:{relic_id:id,expected_rarity:rarity,expected_cost:cost}});
+    relicUpgrade(id, rarity, cost, donorId) {
+      return buyEquipmentSummon("relic", cost, {route:"relic-upgrade",body:{relic_id:id,donor_id:donorId,expected_rarity:rarity,expected_cost:cost}});
     },
 
-    coreUpgrade(id, rarity, cost) {
-      return buyEquipmentSummon("core", cost, {route:"core-upgrade",body:{core_id:id,expected_rarity:rarity,expected_cost:cost}});
+    coreUpgrade(id, rarity, cost, donorId) {
+      return buyEquipmentSummon("core", cost, {route:"core-upgrade",body:{core_id:id,donor_id:donorId,expected_rarity:rarity,expected_cost:cost}});
     },
 
     // Fusion d'équipement des CORES : 3 cores de même rareté → 1 core de rareté

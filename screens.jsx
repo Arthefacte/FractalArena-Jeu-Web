@@ -368,8 +368,8 @@ function Forge() {
   const [station,setStation]=useState("entity"),[operation,setOperation]=useState(citadelle?"rangs":"summon");
   const local=!!window.FA_PREVIEW_FORGE;
   const rarityXp = local || D.rarityXpActive(g?.rarityXpV2);
-  const forgeV2=local || window.FA_LOCAL_CONNECTED===true;
-  const relicUpgrade=local||window.FA_LOCAL_CONNECTED===true;
+  const forgeV2=local || g?.forgeRulesV2 === true || window.FA_LOCAL_CONNECTED===true;
+  const relicUpgrade=forgeV2;
   const operations=station==="entity"?["summon","fusion","rangs",forgeV2?"specialize":"reroll",...(local?["hybrid"]:[])]:["summon","fragments","fusion","disenchant"];
   const current=operations.includes(operation)?operation:"summon";
   const keys={summon:"PLAY_INVOKE",fusion:station!=="entity"&&relicUpgrade?"FG_RELIC_UPGRADE_TAB":station==="entity"&&rarityXp?"FG_FUSION":"PLAY_FUSION",hybrid:"PLAY_FUSION",rangs:"FG_RANGS",reroll:"PLAY_REROLL",specialize:"NI_SPEC_TITLE",fragments:station==="core"?"EXP_FORGE_CORE_TITLE":"EXP_FORGE_TITLE",disenchant:"PLAY_DISENCHANT"};
@@ -1346,23 +1346,25 @@ function RelicUpgradeBench({family="relic"}) {
   const GearIcon=core?CoreIcon:RelicIcon;
   const gearType=item=>core?item.core_id:item.type;
   const {g, actions, toast, equipSummonPhase} = useFA();
-  const [id,setId] = useState(null), [busy,setBusy] = useState(false), [result,setResult] = useState(null);
+  const [id,setId] = useState(null), [donorId,setDonorId] = useState(null), [busy,setBusy] = useState(false), [result,setResult] = useState(null);
   const relics = (g.equipment || []).filter(core?D.isCoreItem:D.isRelicItem);
   const relic = relics.find(item=>item.id===id);
   const price = relic && D.RELIC_UPGRADE_COSTS[relic.rarity];
   const next = price ? D.RARITY_UPGRADE[relic.rarity] : null;
+  const donors = relic ? relics.filter(item=>item.id!==id && item.rarity===relic.rarity) : [];
+  const donor = donors.find(item=>item.id===donorId);
   const balance = (g.liquid || 0) + (g.locked || 0);
   const locked = busy || !!equipSummonPhase;
   const title = item => I18N.t((core?"CORE_":"RELIC_")+gearType(item).toUpperCase());
   const summary = rarity => core ? window.FA_CORE_UI.coreDesc({...relic,rarity},I18N.t) : D.relicStatDelta(D.relicEffect(relic.type,rarity));
   async function upgrade() {
-    if (!price || price>balance || locked) return;
+    if (!price || !donor || price>balance || locked) return;
     setBusy(true);setResult(null);
     let presenting=false;
     try {
-      const answer=await (core?actions.coreUpgrade:actions.relicUpgrade)(relic.id,relic.rarity,price);
+      const answer=await (core?actions.coreUpgrade:actions.relicUpgrade)(relic.id,relic.rarity,price,donor.id);
       if (!answer.ok || !answer[family]) { if(!answer.cancelled)toast(I18N.localizeServerError(answer.reason||"Erreur serveur"),"bad");return; }
-      const reveal=()=>{setResult(answer[family]);setBusy(false);};
+      const reveal=()=>{setResult(answer[family]);setDonorId(null);setBusy(false);};
       if (window.FA_FORGE_PRESENTATION) {
         window.FA_FORGE_PRESENTATION.play({mode:"equipment-upgrade",success:true,kind:family,inputItem:relic,result:answer[family],onDone:reveal});presenting=true;
       } else reveal();
@@ -1389,12 +1391,18 @@ function RelicUpgradeBench({family="relic"}) {
           </div>)}
         </div>
         {core&&next&&summary(relic.rarity)===summary(next)&&<p className="relic-upgrade-max">{I18N.t("FG_CORE_UPGRADE_FIXED")}</p>}
-        {next?<div className="relic-fusion-submit">
+        {next?<><label className="relic-upgrade-stat">
+          <span>{I18N.t("FG_UPGRADE_DONOR")}</span>
+          <select aria-label={I18N.t("FG_UPGRADE_DONOR")} value={donor?.id||""} disabled={locked||!donors.length} onChange={e=>setDonorId(e.target.value||null)}>
+            <option value="">{I18N.t(donors.length?"FG_UPGRADE_DONOR_CHOOSE":"FG_UPGRADE_DONOR_EMPTY")}</option>
+            {donors.map(item=><option key={item.id} value={item.id}>{title(item)} · {item.id.slice(-6)}</option>)}
+          </select>
+        </label><div className="relic-fusion-submit">
           {balance<price&&<span>{I18N.t("INSUFFICIENT",fmt(balance),fmt(price))}</span>}
-          <button className="btn btn-gold" type="button" data-relic-upgrade={family} disabled={locked||balance<price} onClick={upgrade}>
+          <button className="btn btn-gold" type="button" data-relic-upgrade={family} disabled={locked||!donor||balance<price} onClick={upgrade}>
             {busy?I18N.t("FG_RELIC_FRAG_WORKING"):<FaText text={I18N.t("FG_RELIC_UPGRADE_BUY",fmt(price))}/>}
           </button>
-        </div>:<div className="relic-upgrade-max">{I18N.t("FG_RELIC_FUSE_MAX")}</div>}
+        </div></>:<div className="relic-upgrade-max">{I18N.t("FG_RELIC_FUSE_MAX")}</div>}
       </div>}
       <EquipmentSummonSync phase={equipSummonPhase} retry={actions.retryEquipmentSummonSync}/>
       <h3 className="forge-summon-kicker">{I18N.t(core?"FG_CORE_INVENTORY":"RELIC_INVENTORY")} ({relics.length})</h3>
@@ -1402,7 +1410,7 @@ function RelicUpgradeBench({family="relic"}) {
         <div className="relic-fusion-inventory">{relics.map(item=>{
           const carrier=g.roster.find(b=>b[core?"core_id":"relic_id"]===item.id);
           return <button className="relic-fusion-material" type="button" key={item.id} data-rarity={item.rarity} aria-pressed={id===item.id}
-            disabled={locked} style={{"--socket-tone":D.RARITY_COLORS[item.rarity]}} onClick={()=>{setId(item.id);setResult(null);}}>
+            disabled={locked} style={{"--socket-tone":D.RARITY_COLORS[item.rarity]}} onClick={()=>{setId(item.id);setDonorId(null);setResult(null);}}>
             <GearIcon type={gearType(item)} rarity={item.rarity} size={32} />
             <span><b>{title(item)}</b><span>{rarityLabel(item.rarity)}</span>{carrier&&<small>{D.displayName(carrier)}</small>}</span>
           </button>;

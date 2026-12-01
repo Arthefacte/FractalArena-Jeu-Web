@@ -146,9 +146,13 @@
         const core=op==='coreUpgrade';
         const item=g.equipment.find(x=>x.id===a),cost=item&&D.RELIC_UPGRADE_COSTS[item.rarity];
         if(!(core?D.isCoreItem(item):D.isRelicItem(item))||!cost||item.rarity!==args[1]||cost!==args[2])return err('relic_upgrade_quote');
+        const donor=g.equipment.find(x=>x.id===args[3] && x.id!==a);
+        if(!(core?D.isCoreItem(donor):D.isRelicItem(donor))||donor.rarity!==item.rarity)return err('relic_upgrade_donor');
         if(!debit(g,cost))return err('solde_insuffisant');
         const relic={...item,rarity:D.RARITY_UPGRADE[item.rarity]};
-        g.equipment=g.equipment.map(x=>x.id===a?relic:x);
+        g.equipment=g.equipment.filter(x=>x.id!==donor.id).map(x=>x.id===a?relic:x);
+        const key=core?'core_id':'relic_id';
+        if(Array.isArray(g.roster))g.roster=g.roster.map(x=>{if(x[key]!==donor.id)return x;const revised={...x};delete revised[key];return revised;});
         return ok({[core?'core':'relic']:relic,cost});
       }
       case 'equipDisenchant': {
