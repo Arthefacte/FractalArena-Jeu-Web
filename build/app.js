@@ -679,6 +679,8 @@ function App() {
   // Baissé dès que le serveur a accepté une création (ligne existante ensuite).
   const newPlayerRef = useRef(false);
   const deviceClaimPending = useRef(false);
+  const knownDeviceRevision = useRef(ACC.deviceSessionRevision());
+  const latestDeviceRevision = () => knownDeviceRevision.current === ACC.deviceSessionRevision();
   // État d'interface du COMPTE, exposé aux modules qui n'ont pas les actions sous
   // la main (tutorial.jsx et login.jsx lisent ce drapeau pour ne pas rouvrir un
   // tutoriel déjà vu sur un autre appareil). Le serveur reste la référence :
@@ -693,7 +695,7 @@ function App() {
   // on re-signe (popup UniSat). Sans UniSat, pas de token → l'UI invite à se (re)connecter.
   const didAutoConnectRef = useRef(false);
   useEffect(() => {
-    if (didAutoConnectRef.current) return;
+    if (didAutoConnectRef.current || !latestDeviceRevision()) return;
     didAutoConnectRef.current = true;
     const w = gRef.current.wallet;
     if (w) {
@@ -712,6 +714,7 @@ function App() {
           if (r && r.ok) return;
         }
         if (!token && !generated) token = await actions.authenticate(w);
+        if (!latestDeviceRevision()) return;
         if (!token && generated) {
           clearToken();
           setG(s => ({
@@ -726,8 +729,32 @@ function App() {
     }
   }, []);
 
+  // A phone can keep Chrome and the installed game alive at the same time.
+  // Reload only for a completed QR handoff (not for balance changes or token refreshes).
+  useEffect(() => {
+    let reloading = false;
+    const sync = () => {
+      if (reloading || deviceClaimPending.current || document.hidden || latestDeviceRevision()) return;
+      if (!ACC.estAppareilLie() || !ACC.readToken()) return;
+      reloading = true;
+      window.location.reload();
+    };
+    const storage = e => {
+      if (e.key === ACC.DEVICE_SESSION_KEY) sync();
+    };
+    window.addEventListener("storage", storage);
+    window.addEventListener("focus", sync);
+    document.addEventListener("visibilitychange", sync);
+    return () => {
+      window.removeEventListener("storage", storage);
+      window.removeEventListener("focus", sync);
+      document.removeEventListener("visibilitychange", sync);
+    };
+  }, []);
+
   // persist
   useEffect(() => {
+    if (!latestDeviceRevision()) return;
     // authToken EXCLU du blob localStorage (sinon volable trivialement par une XSS) ; il est
     // stocké à part via ACC, dans le storage adapté au type de compte (accountKind).
     // serverFight EXCLU aussi : c'est l'état transitoire d'un replay en cours. Persisté,
@@ -740,8 +767,10 @@ function App() {
         serverFight: null
       }));
     } catch (e) {}
-    writeToken(g.authToken, g.accountKind);
   }, [g]);
+  useEffect(() => {
+    if (g.authToken && latestDeviceRevision()) writeToken(g.authToken, g.accountKind);
+  }, [g.authToken, g.accountKind]);
 
   // Fetch non-vu des prix PvP dès que le token est établi
   useEffect(() => {
@@ -790,9 +819,9 @@ function App() {
     if (saveTimerRef.current) clearTimeout(saveTimerRef.current);
     saveTimerRef.current = setTimeout(async () => {
       const s = gRef.current;
-      if (!s.wallet || !s.authToken || deviceClaimPending.current) return;
+      if (!s.wallet || !s.authToken || deviceClaimPending.current || !latestDeviceRevision()) return;
       let sentToken = s.authToken;
-      const sameSaveSession = () => !deviceClaimPending.current && gRef.current.wallet === s.wallet && gRef.current.authToken === sentToken;
+      const sameSaveSession = () => !deviceClaimPending.current && latestDeviceRevision() && gRef.current.wallet === s.wallet && gRef.current.authToken === sentToken;
       const doSave = () => fetch(`${API_URL}/save/${s.wallet}`, {
         method: "POST",
         headers: {
@@ -1385,6 +1414,7 @@ function App() {
           // sans ce garde-fou, le code tombait dans le catch générique ci-dessous, qui
           // CONSERVAIT wallet+jeton mort → joueur "connecté" en apparence, autosave muette
           // en 401, et écran de récupération inatteignable (audit CRITICAL 2, 2026-07-27).
+          if (!latestDeviceRevision() || gRef.current.authToken !== tokenAtRequest) return false;
           const generated = gRef.current.accountKind === ACC.KIND_GENERATED;
           if (generated) {
             clearToken();
@@ -1917,6 +1947,15 @@ function App() {
         newPlayerRef.current = false;
         ACC.markDeviceLinked();
         writeToken(d.token, kind);
+        // Persist the confirmed snapshot before announcing it to other windows.
+        try {
+          localStorage.setItem(SAVE_KEY, JSON.stringify({
+            ...next,
+            authToken: "",
+            serverFight: null
+          }));
+        } catch (e) {/* private storage */}
+        knownDeviceRevision.current = ACC.announceDeviceSession();
         gRef.current = next;
         setG(s => unchanged(s) ? next : s);
         const optional = async (path, patch) => {
