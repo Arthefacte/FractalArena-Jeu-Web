@@ -8,9 +8,31 @@
   var root = document.getElementById('root');
   var enter = document.getElementById('boot-enter');
   var reduced = window.matchMedia('(prefers-reduced-motion: reduce)');
-  var started = Date.now(), minimum = 2400, preparedAt = null, delay = null, fade = null;
+  var started = Date.now(), minimum = 2400, maximum = 15000, preparedAt = null, delay = null, fade = null, ceiling = null;
   var ready = false, leaving = false, disposed = false;
   var preview = !!(controller && controller.preview);
+  var ETAPES = Object.freeze(['react', 'three', 'glb', 'environnement', 'shaders', 'textures', 'images', 'audio', 'polices']);
+  var faites = Object.create(null);
+  var prep = document.querySelector('#boot .boot-prep');
+  function actualiserPrep() {
+    var nombre = ETAPES.filter(function (etape) { return faites[etape]; }).length;
+    if (!prep) return;
+    prep.textContent = nombre === ETAPES.length
+      ? 'MINING GENESIS'
+      : window.FA_I18N.t('BOOT_PREPARATION') + ' ' + Math.round(100 * nombre / ETAPES.length) + ' %';
+  }
+  window.FA_PREP = {
+    ETAPES: ETAPES,
+    etape: function (nom) {
+      if (ETAPES.indexOf(nom) < 0 || faites[nom]) return;
+      faites[nom] = true;
+      actualiserPrep();
+      window.dispatchEvent(new Event('fa:prep-change'));
+    },
+    pret: function () { return ETAPES.every(function (etape) { return faites[etape]; }); },
+    actualiser: actualiserPrep
+  };
+  actualiserPrep();
   if (controller) controller.localize();
 
   function cleanup() {
@@ -18,11 +40,13 @@
     disposed = true;
     clearTimeout(delay);
     clearTimeout(fade);
+    clearTimeout(ceiling);
     observer.disconnect();
     if (enter) enter.removeEventListener('click', leave);
     if (reduced.removeEventListener) reduced.removeEventListener('change', motionChanged);
     window.removeEventListener('pagehide', pageHidden);
     window.removeEventListener('fa:boot-visual-ready', inspect);
+    window.removeEventListener('fa:prep-change', inspect);
     if (controller) controller.dispose();
   }
   function remove() {
@@ -31,8 +55,8 @@
     boot.remove();
     window.dispatchEvent(new Event('fa:boot-complete'));
   }
-  function leave() {
-    if (!ready || disposed || leaving) return;
+  function leave(forced) {
+    if ((!ready || !window.FA_PREP.pret()) && !forced || disposed || leaving) return;
     leaving = true;
     clearTimeout(delay);
     if (enter) enter.disabled = true;
@@ -42,7 +66,7 @@
     fade = setTimeout(remove, 350);
   }
   function schedule() {
-    if (!ready || preview || disposed || leaving) return;
+    if (!ready || !window.FA_PREP.pret() || preview || disposed || leaving) return;
     clearTimeout(delay);
     var until = started + minimum;
     if (preparedAt !== null) until = Math.max(until, preparedAt + 1600);
@@ -58,6 +82,9 @@
       boot.setAttribute('aria-busy', 'false');
       if (enter) enter.disabled = false;
       if (controller) controller.localize();
+    }
+    if (ready && window.FA_PREP.pret()) {
+      if (preparedAt === null) preparedAt = Date.now();
       schedule();
     }
   }
@@ -76,5 +103,7 @@
   if (reduced.addEventListener) reduced.addEventListener('change', motionChanged);
   window.addEventListener('pagehide', pageHidden);
   window.addEventListener('fa:boot-visual-ready', inspect);
+  window.addEventListener('fa:prep-change', inspect);
+  ceiling = setTimeout(function () { leave(true); }, maximum);
   inspect();
 })();

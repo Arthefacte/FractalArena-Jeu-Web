@@ -1068,6 +1068,22 @@ function Cinematique(props) {
 
   // démarrage timeline + listeners audio
   useEffect(() => {
+    if (!awakening) return;
+    const audio = audioRef.current;
+    if (!audio) return;
+    const ready = () => window.FA_PREP && window.FA_PREP.etape('audio');
+    if (audio.readyState >= 4) ready();
+    else audio.addEventListener('canplaythrough', ready, {once: true});
+    try { audio.load(); } catch (_) { /* Le plafond du splash libère le joueur si le média échoue. */ }
+    return () => audio.removeEventListener('canplaythrough', ready);
+  }, [awakening]);
+
+  useEffect(() => {
+    if (!awakening || !document.fonts || !document.fonts.ready) return;
+    document.fonts.ready.then(() => window.FA_PREP && window.FA_PREP.etape('polices'));
+  }, [awakening]);
+
+  useEffect(() => {
     if (!active) return;
     if (awakening && (!visualReady || !preludeReady)) return;
     const audio = audioRef.current;
@@ -1186,6 +1202,7 @@ function Cinematique(props) {
         } = await import('three/addons/environments/RoomEnvironment.js');
         if (disposed) return;
         window.FA_DIAG && window.FA_DIAG.marque('three-importe');
+        window.FA_PREP && window.FA_PREP.etape('three');
         const dpr = Math.min(1.5, window.devicePixelRatio || 1);
         renderer = new THREE.WebGLRenderer({
           canvas,
@@ -1242,6 +1259,7 @@ function Cinematique(props) {
             lease.release();
             return;
           }
+          window.FA_PREP && window.FA_PREP.etape('glb');
           brandLease = lease;
           if (awakening) {
             const copies = new Map();
@@ -1400,6 +1418,7 @@ function Cinematique(props) {
           room.dispose();
         }
         scene.environment = envTex;
+        window.FA_PREP && window.FA_PREP.etape('environnement');
         if (awakening && !activeRef.current) {
           const textures = new Set();
           group.traverse(node => {
@@ -1413,9 +1432,11 @@ function Cinematique(props) {
             await cedeLeThread();
           }
           if (disposed) return;
+          window.FA_PREP && window.FA_PREP.etape('textures');
           if (renderer.compileAsync) await renderer.compileAsync(scene, camera);
           else renderer.compile(scene, camera);
           if (disposed) return;
+          window.FA_PREP && window.FA_PREP.etape('shaders');
         }
         environmentReady = true;
         if (!raf) render();
@@ -1586,6 +1607,7 @@ function Cinematique(props) {
       alt: "", draggable: false, fetchPriority: "high",
       onLoad: event => {
         const img = event.currentTarget;
+        window.FA_PREP && window.FA_PREP.etape('images');
         // Finish image decoding while the loader still covers the scene.
         Promise.resolve(img.decode ? img.decode() : undefined).catch(() => {}).then(() => {
           if (img.isConnected) setPreludeReady(true);
