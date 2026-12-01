@@ -20,7 +20,7 @@ const {
   Bar,
   Modal,
   TokenIcon,
-  TicketInventory,
+  TicketIcon,
   LpBadge
 } = window;
 const {
@@ -288,6 +288,126 @@ function BoostPills() {
       "aria-hidden": "true"
     }), d.label), /*#__PURE__*/React.createElement("b", null, n));
   })));
+}
+function PitReport({
+  g
+}) {
+  const t = I18N.t,
+    eco = D.ECON;
+  const locale = {
+    FR: "fr-FR",
+    EN: "en-US",
+    ZH: "zh-CN"
+  }[g.lang] || "fr-FR";
+  const number = new Intl.NumberFormat(locale);
+  const fmtValue = n => number.format(n);
+  const {
+    wins,
+    losses
+  } = g.session;
+  const total = wins + losses;
+  const winRate = new Intl.NumberFormat(locale, {
+    style: "percent"
+  }).format(total ? wins / total : 0);
+  const completed = g.totalFights % eco.MILESTONE_EVERY;
+  const next = eco.MILESTONE_EVERY - completed;
+  const track = (label, value, max) => /*#__PURE__*/React.createElement("div", {
+    className: "pit-report-track",
+    role: "meter",
+    "aria-label": label,
+    "aria-valuemin": 0,
+    "aria-valuemax": max,
+    "aria-valuenow": value,
+    style: {
+      "--report-fill": 100 * value / max + "%"
+    }
+  }, /*#__PURE__*/React.createElement("i", {
+    "aria-hidden": "true"
+  }));
+  const tiers = [{
+    key: "silver",
+    label: t("AR_SILVER"),
+    max: eco.LOOP_SILVER_MAX,
+    used: g.loopSilverToday,
+    tickets: g.ticketsSilver
+  }, {
+    key: "gold",
+    label: t("AR_GOLD"),
+    max: eco.LOOP_GOLD_MAX,
+    used: g.loopGoldToday,
+    tickets: g.ticketsGold
+  }];
+  return /*#__PURE__*/React.createElement("details", {
+    className: "pit-report"
+  }, /*#__PURE__*/React.createElement("summary", {
+    className: "pit-report-summary"
+  }, /*#__PURE__*/React.createElement("svg", {
+    className: "pit-report-mark",
+    viewBox: "0 0 24 24",
+    fill: "none",
+    stroke: "currentColor",
+    strokeWidth: "1.5",
+    "aria-hidden": "true"
+  }, /*#__PURE__*/React.createElement("path", {
+    d: "M12 2 21 7v10l-9 5-9-5V7zM7 16h10M8 13v-2m4 2V7m4 6V9"
+  })), /*#__PURE__*/React.createElement("span", {
+    className: "pit-report-title"
+  }, t("PIT_REPORT")), /*#__PURE__*/React.createElement("span", {
+    className: "pit-report-rate"
+  }, /*#__PURE__*/React.createElement("b", null, winRate), /*#__PURE__*/React.createElement("span", null, t("PIT_REPORT_RATE"))), /*#__PURE__*/React.createElement("svg", {
+    className: "pit-report-caret",
+    viewBox: "0 0 12 12",
+    fill: "none",
+    stroke: "currentColor",
+    strokeWidth: "1.5",
+    "aria-hidden": "true"
+  }, /*#__PURE__*/React.createElement("path", {
+    d: "m3 4.5 3 3 3-3"
+  }))), /*#__PURE__*/React.createElement("div", {
+    className: "pit-report-body"
+  }, /*#__PURE__*/React.createElement("dl", {
+    className: "pit-report-pair pit-report-record"
+  }, /*#__PURE__*/React.createElement("div", {
+    "data-tone": "win"
+  }, /*#__PURE__*/React.createElement("dt", null, t("PIT_REPORT_WINS")), /*#__PURE__*/React.createElement("dd", null, fmtValue(wins))), /*#__PURE__*/React.createElement("div", {
+    "data-tone": "loss"
+  }, /*#__PURE__*/React.createElement("dt", null, t("PIT_REPORT_LOSSES")), /*#__PURE__*/React.createElement("dd", null, fmtValue(losses)))), /*#__PURE__*/React.createElement("section", {
+    className: "pit-report-milestone"
+  }, /*#__PURE__*/React.createElement("div", {
+    className: "pit-report-line"
+  }, /*#__PURE__*/React.createElement("h3", null, t("PIT_REPORT_MILESTONE")), /*#__PURE__*/React.createElement("span", null, /*#__PURE__*/React.createElement("b", null, fmtValue(next)), " ", t(next === 1 ? "PIT_REPORT_LEFT_ONE" : "PIT_REPORT_LEFT"))), track(t("PIT_REPORT_MILESTONE"), completed, eco.MILESTONE_EVERY)), /*#__PURE__*/React.createElement("section", {
+    className: "pit-report-section"
+  }, /*#__PURE__*/React.createElement("h3", null, t("PIT_REPORT_LOOPS")), /*#__PURE__*/React.createElement("div", {
+    className: "pit-report-pair"
+  }, tiers.map(({
+    key,
+    label,
+    max,
+    used
+  }) => {
+    const left = Math.max(0, Math.min(max, max - (used || 0)));
+    return /*#__PURE__*/React.createElement("div", {
+      key: key,
+      className: "pit-report-quota",
+      "data-tier": key
+    }, /*#__PURE__*/React.createElement("div", {
+      className: "pit-report-line"
+    }, /*#__PURE__*/React.createElement("span", null, label), /*#__PURE__*/React.createElement("b", null, fmtValue(left), /*#__PURE__*/React.createElement("small", null, " / ", fmtValue(max)))), track(t(key === "silver" ? "PIT_REPORT_SILVER_LOOP" : "PIT_REPORT_GOLD_LOOP"), left, max));
+  }))), /*#__PURE__*/React.createElement("section", {
+    className: "pit-report-section"
+  }, /*#__PURE__*/React.createElement("h3", null, t("PIT_REPORT_TICKETS")), /*#__PURE__*/React.createElement("dl", {
+    className: "pit-report-pair pit-report-tickets"
+  }, tiers.map(({
+    key,
+    label,
+    tickets
+  }) => /*#__PURE__*/React.createElement("div", {
+    key: key,
+    "data-tier": key
+  }, /*#__PURE__*/React.createElement("dt", null, /*#__PURE__*/React.createElement(TicketIcon, {
+    kind: key,
+    s: 21
+  }), label), /*#__PURE__*/React.createElement("dd", null, fmtValue(tickets ?? 0))))))));
 }
 function Fosse() {
   const {
@@ -696,9 +816,6 @@ function Fosse() {
     setLoop(true);
     if (!playing) playFight(true);
   }
-  const total = g.session.wins + g.session.losses;
-  const wr = total ? Math.round(g.session.wins / total * 100) : 0;
-  const nextMs = D.ECON.MILESTONE_EVERY - g.totalFights % D.ECON.MILESTONE_EVERY;
   const betTiers = [{
     k: "bronze",
     c: "#CD7F32"
@@ -829,14 +946,9 @@ function Fosse() {
     "aria-hidden": "true"
   }, "\u21BB"), I18N.t(loop ? "PIT_LOOP_ACTIVE" : "PIT_LOOP"))), !ready && /*#__PURE__*/React.createElement("p", {
     className: "pit-warning"
-  }, I18N.t("AR_NEED3"))), /*#__PURE__*/React.createElement(BoostPills, null), /*#__PURE__*/React.createElement("details", {
-    className: "pit-report"
-  }, /*#__PURE__*/React.createElement("summary", null, I18N.t("PIT_REPORT")), /*#__PURE__*/React.createElement("div", {
-    className: "pit-report-grid"
-  }, /*#__PURE__*/React.createElement("span", null, I18N.t("PIT_FIGHT_RECORD", g.session.wins, g.session.losses, wr)), /*#__PURE__*/React.createElement("span", null, I18N.t("AR_NEXT_MS", nextMs)), /*#__PURE__*/React.createElement("span", null, I18N.t("AR_LOOPS_LEFT", Math.max(0, D.ECON.LOOP_SILVER_MAX - g.loopSilverToday), D.ECON.LOOP_SILVER_MAX, Math.max(0, D.ECON.LOOP_GOLD_MAX - g.loopGoldToday), D.ECON.LOOP_GOLD_MAX)), /*#__PURE__*/React.createElement("span", null, /*#__PURE__*/React.createElement(TicketInventory, {
-    silver: g.ticketsSilver,
-    gold: g.ticketsGold
-  })))))), /*#__PURE__*/React.createElement(FosseTeam2Panel, null), /*#__PURE__*/React.createElement("details", {
+  }, I18N.t("AR_NEED3"))), /*#__PURE__*/React.createElement(BoostPills, null), /*#__PURE__*/React.createElement(PitReport, {
+    g: g
+  }))), /*#__PURE__*/React.createElement(FosseTeam2Panel, null), /*#__PURE__*/React.createElement("details", {
     className: "play-journal"
   }, /*#__PURE__*/React.createElement("summary", null, I18N.t('PLAY_JOURNAL')), /*#__PURE__*/React.createElement("div", {
     className: "panel oct",
