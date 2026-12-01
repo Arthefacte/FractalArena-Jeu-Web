@@ -377,19 +377,21 @@ function DesignHeader({
   }), /*#__PURE__*/React.createElement("span", null, I.t(x[1]))))), /*#__PURE__*/React.createElement("div", {
     className: "header-tools"
   }, /*#__PURE__*/React.createElement("button", {
-    className: "icon-button",
+    className: "icon-button header-utility-button",
     title: I.t('CHAT_FAB_LABEL'),
     "aria-label": I.t('CHAT_FAB_LABEL'),
     onClick: () => window.dispatchEvent(new Event('fa:open-chat'))
-  }, /*#__PURE__*/React.createElement(Icon, {
-    name: "help"
+  }, /*#__PURE__*/React.createElement("span", {
+    className: "header-utility-glyph header-utility-glyph--help",
+    "aria-hidden": "true"
   })), /*#__PURE__*/React.createElement("button", {
-    className: "icon-button",
+    className: "icon-button header-utility-button community-utility-button",
     title: I.t('ROOM_FAB_LABEL'),
     "aria-label": I.t('ROOM_FAB_LABEL'),
     onClick: () => window.dispatchEvent(new Event('fa:open-room'))
-  }, /*#__PURE__*/React.createElement(Icon, {
-    name: "chat"
+  }, /*#__PURE__*/React.createElement("span", {
+    className: "header-utility-glyph header-utility-glyph--chat",
+    "aria-hidden": "true"
   }), roomUnread > 0 && /*#__PURE__*/React.createElement("i", {
     className: "design-notification"
   })), /*#__PURE__*/React.createElement("button", {
