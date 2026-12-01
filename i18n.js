@@ -1438,14 +1438,18 @@
     FG_RECYCLE_RELIC_APPLY: {"FR":"Confirmer le recyclage","EN":"Confirm recycling","ZH":"确认回收"},
     FG_RECYCLE_RELIC_DONE: {"FR":"Fragments récupérés","EN":"Fragments recovered","ZH":"已回收碎片"},
     FG_CORE_UPGRADE_TITLE: {"FR":"Amélioration de core","EN":"Core upgrade","ZH":"核心升级"},
-    FG_CORE_UPGRADE_RULE: {"FR":"Choisis un core. Il passe à la rareté supérieure et garde son type, sans hasard.","EN":"Choose a core. It moves up one rarity tier and keeps its type, with no random roll.","ZH":"选择一个核心。保留类型并提升一级稀有度，无随机抽取。"},
+    FG_CORE_UPGRADE_RULE: {"FR":"Garde ton core, sacrifie un core de même rareté et paie en FA. Aucun tirage aléatoire.","EN":"Keep your core, sacrifice a core of the same rarity and pay in FA. No random roll.","ZH":"保留你的核心，消耗同稀有度的另一个核心并支付 FA，无随机抽取。"},
     FG_CORE_UPGRADE_FIXED: {"FR":"L’effet de ce core ne change pas avec la rareté.","EN":"This core’s effect does not change with rarity.","ZH":"该核心的效果不随稀有度改变。"},
     FG_CORE_UPGRADE_DONE: {"FR":"Core amélioré","EN":"Core upgraded","ZH":"核心已升级"},
     FG_CORE_CHAMBER: {"FR":"Chambre des cores","EN":"Core chamber","ZH":"核心熔炉"},
     FG_CORE_UPGRADE_EMPTY: {"FR":"Ton inventaire est vide. Invoque un core ou forge-en un à partir de fragments.","EN":"Your inventory is empty. Summon a core or forge one from fragments.","ZH":"库存为空。召唤核心或用碎片锻造一个。"},
     FG_RELIC_UPGRADE_TITLE: {"FR":"Amélioration de relique","EN":"Relic upgrade","ZH":"遗物升级"},
     FG_RELIC_UPGRADE_TAB: {"FR":"Amélioration","EN":"Upgrade","ZH":"升级"},
-    FG_RELIC_UPGRADE_RULE: {"FR":"Choisis une relique. Elle garde son type et passe à la rareté supérieure, sans hasard.","EN":"Choose a relic. It keeps its type and moves up one rarity tier, with no random roll.","ZH":"选择一件遗物。保留类型并提升一级稀有度，无随机抽取。"},
+    FG_UPGRADE_DONOR_ERR: {"FR":"Choisis un autre objet de la meme famille et rarete.","EN":"Choose another item of the same family and rarity.","ZH":"选择同类型、同稀有度的另一件物品。"},
+    FG_UPGRADE_DONOR: {"FR":"Objet sacrifié définitivement","EN":"Item sacrificed permanently","ZH":"永久消耗的物品"},
+    FG_UPGRADE_DONOR_CHOOSE: {"FR":"Choisir un objet de même rareté","EN":"Choose an item of the same rarity","ZH":"选择同稀有度的物品"},
+    FG_UPGRADE_DONOR_EMPTY: {"FR":"Aucun autre objet de cette rareté","EN":"No other item of this rarity","ZH":"没有另一件同稀有度的物品"},
+    FG_RELIC_UPGRADE_RULE: {"FR":"Garde ta relique, sacrifie une relique de même rareté et paie en FA. Aucun tirage aléatoire.","EN":"Keep your relic, sacrifice a relic of the same rarity and pay in FA. No random roll.","ZH":"保留你的遗物，消耗同稀有度的另一件遗物并支付 FA，无随机抽取。"},
     FG_RELIC_UPGRADE_NOW: {"FR":"Effet actuel","EN":"Current effect","ZH":"当前效果"},
     FG_RELIC_UPGRADE_NEXT: {"FR":"Après amélioration","EN":"After upgrading","ZH":"升级后"},
     FG_RELIC_UPGRADE_BUY: {"FR":"Améliorer · %s FA","EN":"Upgrade · %s FA","ZH":"升级 · %s FA"},
@@ -2555,6 +2559,7 @@
     // screens.jsx (WL_WD_LP, avec plafond + liquidite requise) ; ce repli couvre les autres
     // appelants. Sans lui, le refus tombait sur « Erreur retrait serveur ».
     plafond_liquidite: "WL_WD_LP_SHORT",
+    relic_upgrade_donor: "FG_UPGRADE_DONOR_ERR",
     // Les routes envoient ces deux codes-là (server.js /withdraw, agents.js) : sans eux,
     // un montant hors bornes tombait sur le message générique (audit 22/09/2026).
     below_minimum: "WL_WD_MIN",
