@@ -610,7 +610,11 @@ function CampaignCombat({
             if (J) J.ko(tEl);
             log(I18N.t("L_DOWN", ev.tname), "lc-yellow");
           }
-          delay = Math.max(delay, 550 / spd);
+          // Cadence de combat (01/12/2026) : le plancher de 550 ms par attaque, posé avec le
+          // design du 29/11, allongeait un combat de Fosse à 12-18 s (contre ~3 s avant).
+          // 300 ms rend le déroulé lisible sans l'étirer : ~7 s par combat, et la vitesse ×2
+          // reste disponible pour qui veut plus court.
+          delay = Math.max(delay, 300 / spd);
           if (J) delay += J.hitStopMs(ev.crit) / spd;
           break;
         }
