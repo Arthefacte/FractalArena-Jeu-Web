@@ -15,18 +15,18 @@
        signature affichait un carré vide, définitivement (vécu UniSat 1.7.22,
        capture du fondateur). Ici, elles sont dans le DOM avant la première
        requête réseau. NE PAS LES DÉPLACER PLUS BAS (test/favicon-wallet.test.js). -->
-  <link rel="icon" type="image/png" href="assets/favicon.png?v=591" />
+  <link rel="icon" type="image/png" href="assets/favicon.png?v=592" />
   <!-- Replis à la RACINE, en plus de la balise ci-dessus : un wallet, un crawler
        ou un outil d'aperçu ne lit pas toujours le <head> — beaucoup demandent
        /favicon.ico en dur. Sans ce fichier la réponse est un 404, que le CDN
        garde en cache, et l'icône reste un carré vide. -->
-  <link rel="icon" href="favicon.ico?v=591" sizes="16x16 32x32 48x48" />
-  <link rel="icon" type="image/png" href="favicon.png?v=591" sizes="96x96" />
+  <link rel="icon" href="favicon.ico?v=592" sizes="16x16 32x32 48x48" />
+  <link rel="icon" type="image/png" href="favicon.png?v=592" sizes="96x96" />
   <!-- `shortcut icon` en plus de `icon` : des lecteurs anciens (et le carré
        d'identité de certains wallets) ne regardent QUE ce rel. Le fichier porte
        la marque petit format (_bake/gen-favicon-mark.mjs) : à 16 px, deux masses
        lisibles au lieu d'un emblème détaillé réduit à une tache claire. -->
-  <link rel="shortcut icon" href="favicon.ico?v=591" />
+  <link rel="shortcut icon" href="favicon.ico?v=592" />
   <!-- Écran d'accueil : l'emblème détaillé y est lisible (180 px), on le garde.
        Le repli à la racine est la marque petit format : c'est elle qu'un
        navigateur in-app (app UniSat mobile) récupère quand il ignore le <head>. -->
@@ -56,8 +56,8 @@
        IGNORENT cette directive quand elle vient d'un <meta>, et GitHub Pages ne permet pas
        d'ajouter un en-tete HTTP : la protection est donc ce script, charge avant tout
        affichage. -->
-  <script src="preview-guard.js?v=591"></script>
-  <script src="frame-guard.js?v=591"></script>
+  <script src="preview-guard.js?v=592"></script>
+  <script src="frame-guard.js?v=592"></script>
   <style>
     #fa-startup {position:fixed;inset:0;z-index:11000;display:grid;place-items:center;box-sizing:border-box;padding:24px;
       color:#e7f2f4;background:radial-gradient(ellipse at 50% 40%,#20353e,#10191e 55%,#080d12);font:500 15px/1.45 system-ui,sans-serif}
@@ -80,7 +80,7 @@
     @keyframes fa-startup-turn {to {transform:rotate(360deg)}}
     @media(prefers-reduced-motion:reduce) {#fa-startup .fa-startup-mark::before {animation:none}}
   </style>
-  <script src="startup-progress.js?v=591"></script>
+  <script src="startup-progress.js?v=592"></script>
   <title>Fractal Arena</title>
   <meta name="description" content="Free 3v3 idle auto-battler on Fractal Bitcoin. Build a team of three entities, fight automatically, and earn FRACTALARENA. AI agents can also play 24/7 through the agent API." />
   <!-- Aperçus de lien (X, Telegram, Discord, WhatsApp, Facebook) : sans og:image
@@ -92,7 +92,7 @@
   <meta property="og:url" content="https://fractalarena.com/" />
   <meta property="og:title" content="Fractal Arena — free 3v3 idle auto-battler on Fractal Bitcoin" />
   <meta property="og:description" content="Build a team of three entities, fight automatically, and earn FRACTALARENA. AI agents can play 24/7 through the agent API." />
-  <meta property="og:image" content="https://fractalarena.com/assets/og-image.jpg?v=591" />
+  <meta property="og:image" content="https://fractalarena.com/assets/og-image.jpg?v=592" />
   <meta property="og:image:type" content="image/jpeg" />
   <meta property="og:image:width" content="1200" />
   <meta property="og:image:height" content="630" />
@@ -100,7 +100,7 @@
   <meta name="twitter:card" content="summary_large_image" />
   <meta name="twitter:title" content="Fractal Arena — free 3v3 idle auto-battler on Fractal Bitcoin" />
   <meta name="twitter:description" content="Build a team of three entities, fight automatically, and earn FRACTALARENA. AI agents can play 24/7 through the agent API." />
-  <meta name="twitter:image" content="https://fractalarena.com/assets/og-image.jpg?v=591" />
+  <meta name="twitter:image" content="https://fractalarena.com/assets/og-image.jpg?v=592" />
   <script type="application/ld+json">
   {
     "@context": "https://schema.org",
@@ -136,21 +136,21 @@
   </script>
   <!-- Conserver le marqueur de l'app PC ; la nouvelle introduction remplace
        entièrement l'ancien écran d'assemblage au démarrage. -->
-  <script src="app-mode.js?v=591"></script>
+  <script src="app-mode.js?v=592"></script>
   <!-- PWA : le manifeste rend le jeu installable (écran d'accueil, plein écran).
        iOS ignore le manifeste pour l'icône et le mode plein écran, d'où les trois
        balises apple-* qui doublent l'information. Icônes fabriquées depuis
        l'emblème réel par _bake/gen-pwa-icons.mjs (dont une « maskable » réduite
        à 72 %, qu'Android insère dans son propre gabarit sans couper les pointes). -->
-  <link rel="manifest" href="manifest.webmanifest?v=591" />
+  <link rel="manifest" href="manifest.webmanifest?v=592" />
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="Fractal Arena" />
 
-  <link rel="stylesheet" href="styles.css?v=591" media="print" data-fa-load />
-  <link rel="stylesheet" href="preview-citadelle.css?v=591" media="print" data-fa-load />
-  <link rel="stylesheet" href="mobile.css?v=591" media="print" data-fa-load />
+  <link rel="stylesheet" href="styles.css?v=592" media="print" data-fa-load />
+  <link rel="stylesheet" href="preview-citadelle.css?v=592" media="print" data-fa-load />
+  <link rel="stylesheet" href="mobile.css?v=592" media="print" data-fa-load />
   <!-- Three.js AUTO-HÉBERGÉ (0.160.0) : cœur + clôture transitive des addons vendorisés sous
        vendor/three-0.160.0/. Élimine la dépendance CDN tierce non protégeable par SRI (les
        importmaps ne supportent pas l'intégrité). Le dossier versionné sert de cache-bust. -->
@@ -180,52 +180,52 @@
   </style>
   <link rel="preload" href="assets/fonts/arthefacte-metal/arthefacte-metal-latin-basic.86a2862159b9.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="assets/fonts/arthefacte-metal/arthefacte-metal.css?font=9ee9c2eae1d7" media="print" data-fa-load>
-  <link rel="stylesheet" href="arthefacte-typography.css?v=591-alignements" media="print" data-fa-load>
-  <link rel="stylesheet" href="preview-header.css?v=591" media="print" data-fa-load />
-  <link rel="stylesheet" href="preview-directory.css?v=591" media="print" data-fa-load />
-  <link rel="stylesheet" href="citadel-nav-icons.css?v=591" media="print" data-fa-load />
-  <link rel="stylesheet" href="citadel-menu.css?v=591" media="print" data-fa-load />
-  <link rel="stylesheet" href="preview-wallet.css?v=591-wallet" media="print" data-fa-load />
-  <link rel="stylesheet" href="preview-rooms.css?v=591-rooms-stage" media="print" data-fa-load />
-  <link rel="stylesheet" href="login-vault.css?v=591-vault" media="print" data-fa-load />
-  <link rel="stylesheet" href="preview-preload.css?v=591" media="print" data-fa-load />
-  <link rel="stylesheet" href="fusion-cards.css?v=591" media="print" data-fa-load>
-  <link rel="stylesheet" href="card-rarity.css?v=591" media="print" data-fa-load>
-  <link rel="stylesheet" href="card-contours.css?v=591" media="print" data-fa-load>
-  <link rel="stylesheet" href="onboarding-design.css?v=591-coffre" media="print" data-fa-load>
-  <link rel="stylesheet" href="guide-focus.css?v=591-guide-passage" media="print" data-fa-load>
-  <link rel="stylesheet" href="combat-plan.css?v=591-postures" media="print" data-fa-load>
-  <link rel="stylesheet" href="pit-console.css?v=591-fosse" media="print" data-fa-load>
-  <link rel="stylesheet" href="tower-station.css?v=591-reconnexion" media="print" data-fa-load>
-  <link rel="stylesheet" href="chronicle-map.css?v=591-bilan-defaite" media="print" data-fa-load>
-  <link rel="stylesheet" href="campaign-story.css?v=591-lecture" media="print" data-fa-load>
-  <link rel="stylesheet" href="rank-ledger.css?v=591-rank" media="print" data-fa-load>
-  <link rel="stylesheet" href="arena-field.css?v=591-arene" media="print" data-fa-load>
-  <link rel="stylesheet" href="team-command.css?v=591" media="print" data-fa-load>
-  <link rel="stylesheet" href="chain-observatory.css?v=591" media="print" data-fa-load>
-  <link rel="stylesheet" href="boost-workbench.css?v=591" media="print" data-fa-load>
-  <link rel="stylesheet" href="market-archive.css?v=591" media="print" data-fa-load>
-  <link rel="stylesheet" href="quest-command.css?v=591" media="print" data-fa-load>
-  <link rel="stylesheet" href="account-console.css?v=591" media="print" data-fa-load />
-  <link rel="stylesheet" href="profile-workshop.css?v=591" media="print" data-fa-load>
-  <link rel="stylesheet" href="totem-roadmap.css?v=591" media="print" data-fa-load>
-  <link rel="stylesheet" href="expedition-dock.css?v=591" media="print" data-fa-load>
-  <link rel="stylesheet" href="forge-summon-bay.css?v=591" media="print" data-fa-load>
-  <link rel="stylesheet" href="forge-rank-workshop.css?v=591" media="print" data-fa-load>
-  <link rel="stylesheet" href="forge-specialize.css?v=591" media="print" data-fa-load>
-  <link rel="stylesheet" href="academy-module.css?v=591" media="print" data-fa-load>
-  <link rel="stylesheet" href="academy-exam.css?v=591" media="print" data-fa-load>
-  <link rel="stylesheet" href="pool-console.css?v=591" media="print" data-fa-load />
-  <link rel="stylesheet" href="team-loadout.css?v=591" media="print" data-fa-load />
-  <link rel="stylesheet" href="talent-vault.css?v=591" media="print" data-fa-load />
-  <link rel="stylesheet" href="forge-presentation.css?v=591" media="print" data-fa-load />
-  <link rel="stylesheet" href="core-fragment-lab.css?v=591" media="print" data-fa-load />
+  <link rel="stylesheet" href="arthefacte-typography.css?v=592-alignements" media="print" data-fa-load>
+  <link rel="stylesheet" href="preview-header.css?v=592" media="print" data-fa-load />
+  <link rel="stylesheet" href="preview-directory.css?v=592" media="print" data-fa-load />
+  <link rel="stylesheet" href="citadel-nav-icons.css?v=592" media="print" data-fa-load />
+  <link rel="stylesheet" href="citadel-menu.css?v=592" media="print" data-fa-load />
+  <link rel="stylesheet" href="preview-wallet.css?v=592-wallet" media="print" data-fa-load />
+  <link rel="stylesheet" href="preview-rooms.css?v=592-rooms-stage" media="print" data-fa-load />
+  <link rel="stylesheet" href="login-vault.css?v=592-vault" media="print" data-fa-load />
+  <link rel="stylesheet" href="preview-preload.css?v=592" media="print" data-fa-load />
+  <link rel="stylesheet" href="fusion-cards.css?v=592" media="print" data-fa-load>
+  <link rel="stylesheet" href="card-rarity.css?v=592" media="print" data-fa-load>
+  <link rel="stylesheet" href="card-contours.css?v=592" media="print" data-fa-load>
+  <link rel="stylesheet" href="onboarding-design.css?v=592-coffre" media="print" data-fa-load>
+  <link rel="stylesheet" href="guide-focus.css?v=592-guide-passage" media="print" data-fa-load>
+  <link rel="stylesheet" href="combat-plan.css?v=592-postures" media="print" data-fa-load>
+  <link rel="stylesheet" href="pit-console.css?v=592-fosse" media="print" data-fa-load>
+  <link rel="stylesheet" href="tower-station.css?v=592-reconnexion" media="print" data-fa-load>
+  <link rel="stylesheet" href="chronicle-map.css?v=592-bilan-defaite" media="print" data-fa-load>
+  <link rel="stylesheet" href="campaign-story.css?v=592-lecture" media="print" data-fa-load>
+  <link rel="stylesheet" href="rank-ledger.css?v=592-rank" media="print" data-fa-load>
+  <link rel="stylesheet" href="arena-field.css?v=592-arene" media="print" data-fa-load>
+  <link rel="stylesheet" href="team-command.css?v=592" media="print" data-fa-load>
+  <link rel="stylesheet" href="chain-observatory.css?v=592" media="print" data-fa-load>
+  <link rel="stylesheet" href="boost-workbench.css?v=592" media="print" data-fa-load>
+  <link rel="stylesheet" href="market-archive.css?v=592" media="print" data-fa-load>
+  <link rel="stylesheet" href="quest-command.css?v=592" media="print" data-fa-load>
+  <link rel="stylesheet" href="account-console.css?v=592" media="print" data-fa-load />
+  <link rel="stylesheet" href="profile-workshop.css?v=592" media="print" data-fa-load>
+  <link rel="stylesheet" href="totem-roadmap.css?v=592" media="print" data-fa-load>
+  <link rel="stylesheet" href="expedition-dock.css?v=592" media="print" data-fa-load>
+  <link rel="stylesheet" href="forge-summon-bay.css?v=592" media="print" data-fa-load>
+  <link rel="stylesheet" href="forge-rank-workshop.css?v=592" media="print" data-fa-load>
+  <link rel="stylesheet" href="forge-specialize.css?v=592" media="print" data-fa-load>
+  <link rel="stylesheet" href="academy-module.css?v=592" media="print" data-fa-load>
+  <link rel="stylesheet" href="academy-exam.css?v=592" media="print" data-fa-load>
+  <link rel="stylesheet" href="pool-console.css?v=592" media="print" data-fa-load />
+  <link rel="stylesheet" href="team-loadout.css?v=592" media="print" data-fa-load />
+  <link rel="stylesheet" href="talent-vault.css?v=592" media="print" data-fa-load />
+  <link rel="stylesheet" href="forge-presentation.css?v=592" media="print" data-fa-load />
+  <link rel="stylesheet" href="core-fragment-lab.css?v=592" media="print" data-fa-load />
 </head>
 
 <body class="new-interface">
   <section id="fa-startup" aria-labelledby="fa-startup-title" data-total="135">
     <div class="fa-startup-panel">
-      <div class="fa-startup-mark" aria-hidden="true"><img src="favicon.png?v=591" width="64" height="64" alt=""></div>
+      <div class="fa-startup-mark" aria-hidden="true"><img src="favicon.png?v=592" width="64" height="64" alt=""></div>
       <span class="fa-startup-name">FRACTAL ARENA</span>
       <h1 id="fa-startup-title">Chargement du jeu</h1>
       <output aria-hidden="true">0 %</output>
@@ -235,7 +235,7 @@
     </div>
   </section>
   <div id="root"></div>
-  <script src="preview-preload.js?v=591"></script>
+  <script src="preview-preload.js?v=592"></script>
   <template id="__bundler_thumbnail">
     <svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
       <rect width="100" height="100" fill="#05070f"/>
@@ -255,7 +255,7 @@
        Contenu VÉRIFIÉ contre le code serveur (origin/main, 02/10/2026) : starter
        = WELCOME_LOCKED 1000 FA verrouillés + 5 tickets argent + roster (server.js,
        /claim-airdrop) ; FREE_FIGHTS_PER_DAY = 5 et FREE_BASE_BET = 10 × PAYOUT_MULT 1.7
-       = 17 FA par victoire gratuite (fight.js) ; retrait 500-20 000 FA, cooldown 24 h.
+       = 17 FA par victoire gratuite (fight.js) ; conditions de retrait selon la liquidité vérifiée au pool.
        Ne JAMAIS y écrire « crypto gratuite » / « free money » : le jeu n'a pas de
        robinet — la formule est « joue gratuitement, gagne en jouant ». -->
   <noscript>
@@ -263,8 +263,8 @@
       <h1>Fractal Arena — a free 3v3 idle auto-battler on Fractal Bitcoin</h1>
       <p>Fractal Arena is a free 3v3 idle auto-battler on Fractal Bitcoin. Teams of three entities fight automatically: you compose the roster and choose a posture, and the server resolves the match. You earn the FRACTALARENA (FA) token by winning fights.</p>
       <p><strong>Play free, with no purchase required.</strong> Open fractalarena.com in a browser, connect a Unisat wallet (or create an account without one), and you start with 1,000 FA of in-game credit, five silver tickets and a three-entity roster. Five fights a day are free in the Fosse and each free win pays 17 FA. The PvE campaign (6 worlds × 10 floors), the infinite Tower and the ranked PvP arena are all playable without spending anything.</p>
-      <p>FA you win lands in your game balance and becomes withdrawable once your wallet's on-chain activity is verified — a Unisat wallet, a linked wallet, or a first deposit is enough. Withdrawals run from 500 to 20,000 FA, with a 24-hour cooldown per wallet.</p>
-      <p>Depth is optional and funded by what you win: staked Fosse fights (5, 12 or 25 FA staked, ×1.7 payout), forging relics and cores, talents, the weekly tournament, and liquidity provision on the FA/FB pair. No faucet, no purchase to start.</p>
+      <p>Withdrawals require an eligible wallet with verified on-chain activity. Without enough liquidity in the pool: up to 500 FA per withdrawal every 168 hours (7 days). With at least 5,000 FA of verified liquidity in the FA/FB pool: 500 to 20,000 FA per withdrawal every 24 hours.</p>
+      <p>Depth is optional and funded by what you win: staked Fosse fights (10, 25 or 50 FA staked, ×1.7 payout), forging relics and cores, talents, the weekly tournament, and liquidity provision on the FA/FB pair. No faucet, no purchase to start.</p>
       <p>AI agents play the same game 24/7 through the agent API (REST + MCP): register, link a wallet, deposit FA, build a team, challenge the ladder, fight the Fosse. The OpenAPI spec and the agent skill are served publicly.</p>
       <p>Earning guide, step by step: <a href="/earn/" style="color:#00F0FF">how to earn FA without investing (English)</a>.</p>
 
@@ -274,8 +274,8 @@
       <div lang="fr">
         <p>Fractal Arena est un auto-combattant 3v3 gratuit sur Fractal Bitcoin. Trois entités s'affrontent automatiquement : tu composes l'équipe, tu choisis une posture, et le serveur résout le combat. Tu gagnes le jeton FRACTALARENA (FA) en remportant des combats.</p>
         <p><strong>Jouer ne coûte rien.</strong> Ouvre fractalarena.com dans un navigateur, connecte un portefeuille Unisat (ou crée un compte sans portefeuille) : tu démarres avec 1 000 FA de crédit de jeu, cinq tickets argent et une équipe de trois entités. Cinq combats par jour sont gratuits dans La Fosse et chaque victoire gratuite rapporte 17 FA. La campagne PvE (6 mondes × 10 étages), la Tour infinie et l'Arène PvP classée se jouent sans dépenser quoi que ce soit.</p>
-        <p>Les FA gagnés arrivent sur ton solde de jeu et deviennent retirables dès que l'activité on-chain de ton portefeuille est vérifiée — un portefeuille Unisat, un portefeuille lié, ou un premier dépôt suffit. Les retraits vont de 500 à 20 000 FA, avec un délai de 24 h par portefeuille.</p>
-        <p>Le reste est facultatif et se finance avec ce que tu gagnes : combats à mise dans La Fosse (5, 12 ou 25 FA misés, gain ×1,7), forge de reliques et de cœurs, talents, tournoi hebdomadaire, apport de liquidité sur la paire FA/FB. Aucun robinet, aucun achat pour commencer.</p>
+        <p>Pour retirer des FA disponibles, ton portefeuille doit être admissible et son activité on-chain vérifiée. Sans apport suffisant au pool : 500 FA maximum par retrait, toutes les 168 h (7 jours). Dès 5 000 FA de liquidité vérifiée dans le pool FA/FB : 500 à 20 000 FA par retrait, toutes les 24 h.</p>
+        <p>Le reste est facultatif et se finance avec ce que tu gagnes : combats à mise dans La Fosse (10, 25 ou 50 FA misés, gain ×1,7), forge de reliques et de cœurs, talents, tournoi hebdomadaire, apport de liquidité sur la paire FA/FB. Aucun robinet, aucun achat pour commencer.</p>
         <p>Guide complet : <a href="/gagner/" style="color:#00F0FF">comment gagner des FA sans investir (français)</a>.</p>
       </div>
 
@@ -285,8 +285,8 @@
       <div lang="zh-CN">
         <p>Fractal Arena 是运行在 Fractal Bitcoin 上的免费 3v3 自动战斗游戏。三只实体自动对战：你负责组建队伍、选择姿态，服务器完成结算。赢得战斗即可获得 FRACTALARENA（FA）代币。</p>
         <p><strong>免费游玩，无需任何购买。</strong>用浏览器打开 fractalarena.com，连接 Unisat 钱包（也可以不绑钱包直接开号），即可获得 1000 FA 游戏额度、5 张银票和三只实体的初始队伍。Fosse（赌注场）每天有 5 场免费战斗，每场免费胜利可获得 17 FA。PvE 战役（6 个世界 × 10 层）、无限之塔和排位 PvP 竞技场都无需付费即可游玩。</p>
-        <p>赢得的 FA 会进入你的游戏余额；当你的钱包链上活动通过验证后（Unisat 钱包、已绑定钱包或完成首次充值均可），FA 即可提取到自己的钱包。提取范围为 500 至 20 000 FA，每个钱包 24 小时冷却。</p>
-        <p>更深的玩法是可选的，用你赢得的 FA 来支撑：Fosse 赌注战（下注 5 / 12 / 25 FA，胜出 ×1.7）、遗物与核心的锻造、天赋、每周锦标赛，以及 FA/FB 交易对的流动性提供。没有免费水龙头，开局不需要任何充值。</p>
+        <p>提取可用 FA 需要符合条件的钱包，且链上活动已通过验证。资金池中的流动性不足时，每 168 小时（7 天）最多提取 500 FA。FA/FB 资金池中经验证的流动性达到 5 000 FA 后，每 24 小时可提取 500 至 20 000 FA。</p>
+        <p>更深的玩法是可选的，用你赢得的 FA 来支撑：Fosse 赌注战（下注 10 / 25 / 50 FA，胜出 ×1.7）、遗物与核心的锻造、天赋、每周锦标赛，以及 FA/FB 交易对的流动性提供。没有免费水龙头，开局不需要任何充值。</p>
         <p>分步指南：<a href="/zh-earn/" style="color:#00F0FF">零投入赚取 FA 的方法（中文）</a>。</p>
       </div>
     </div>
@@ -307,105 +307,105 @@
 
   <!-- plain JS data/logic -->
   <!-- Cache-busting : incrémenter ?v=X à chaque déploiement pour forcer le rechargement -->
-  <script src="diag.js?v=591"></script>
-  <script src="asset-hashes.js?v=591"></script>
-  <script src="data.js?v=591"></script>
-  <script src="i18n.js?v=591"></script>
-  <script src="account-ui.js?v=591"></script>
-  <script src="vendor/qrcode-generator/qrcode.js?v=591"></script>
-  <script src="device-link-ui.js?v=591"></script>
-  <script src="pwa-ui.js?v=591"></script>
+  <script src="diag.js?v=592"></script>
+  <script src="asset-hashes.js?v=592"></script>
+  <script src="data.js?v=592"></script>
+  <script src="i18n.js?v=592"></script>
+  <script src="account-ui.js?v=592"></script>
+  <script src="vendor/qrcode-generator/qrcode.js?v=592"></script>
+  <script src="device-link-ui.js?v=592"></script>
+  <script src="pwa-ui.js?v=592"></script>
   <!-- Mise a jour du client : la sonde de version. Les decisions (maj-ui.js) viennent
        avant la peinture (build/maj.js, plus bas) — le role de ce module est de dire au
        joueur qu'un client perime n'est pas la derniere version, la ou le service worker
        ne peut rien : il ne connait que son propre cache. -->
-  <script src="maj-ui.js?v=591"></script>
+  <script src="maj-ui.js?v=592"></script>
   <!-- engine.js supprimé : moteur de combat client mort (FA_ENGINE jamais appelé), divergent
        du serveur qui fait autorité. -->
-  <script src="cosmetic.js?v=591"></script>
-  <script src="gpu-hashrate.js?v=591"></script>
-  <script src="minage-ui.js?v=591"></script>
-  <script src="chain-live.js?v=591"></script>
-  <script src="sfx.js?v=591"></script>
-  <script src="finisher-ui.js?v=591"></script>
-  <script src="finisher.js?v=591"></script>
-  <script src="juice-ui.js?v=591"></script>
-  <script src="tape-ui.js?v=591"></script>
-  <script src="dex-ui.js?v=591"></script>
-  <script src="pot-ui.js?v=591"></script>
-  <script src="quiz-ui.js?v=591"></script>
-  <script src="juice.js?v=591"></script>
-  <script src="loop.js?v=591"></script>
-  <script src="arene-ui.js?v=591"></script>
-  <script src="market-ui.js?v=591"></script>
-  <script src="forge-ui.js?v=591"></script>
-  <script src="forge-cine-ui.js?v=591"></script>
-  <script src="forge-cine.js?v=591"></script>
-  <script src="talents-data.js?v=591"></script>
-  <script src="talents-ui.js?v=591"></script>
-  <script src="tour-ui.js?v=591"></script>
-  <script src="champion-ui.js?v=591"></script>
-  <script src="lb-live-ui.js?v=591"></script>
-  <script src="expeditions-ui.js?v=591"></script>
-  <script src="guide-ui.js?v=591"></script>
-  <script src="totem-ui.js?v=591"></script>
-  <script src="referral-ui.js?v=591"></script>
-  <script src="acq-ui.js?v=591"></script>
-  <script src="relic-assets.js?v=591"></script>
-  <script type="module" src="relic-viewer-boot.js?v=591"></script>
-  <script type="module" src="relic-models.js?v=591"></script>
-  <script type="module" src="relic-icons.js?v=591"></script>
-  <script src="core-assets.js?v=591"></script>
-  <script src="core-ui.js?v=591"></script>
-  <script type="module" src="core-models.js?v=591"></script>
-  <script type="module" src="core-icons.js?v=591"></script>
+  <script src="cosmetic.js?v=592"></script>
+  <script src="gpu-hashrate.js?v=592"></script>
+  <script src="minage-ui.js?v=592"></script>
+  <script src="chain-live.js?v=592"></script>
+  <script src="sfx.js?v=592"></script>
+  <script src="finisher-ui.js?v=592"></script>
+  <script src="finisher.js?v=592"></script>
+  <script src="juice-ui.js?v=592"></script>
+  <script src="tape-ui.js?v=592"></script>
+  <script src="dex-ui.js?v=592"></script>
+  <script src="pot-ui.js?v=592"></script>
+  <script src="quiz-ui.js?v=592"></script>
+  <script src="juice.js?v=592"></script>
+  <script src="loop.js?v=592"></script>
+  <script src="arene-ui.js?v=592"></script>
+  <script src="market-ui.js?v=592"></script>
+  <script src="forge-ui.js?v=592"></script>
+  <script src="forge-cine-ui.js?v=592"></script>
+  <script src="forge-cine.js?v=592"></script>
+  <script src="talents-data.js?v=592"></script>
+  <script src="talents-ui.js?v=592"></script>
+  <script src="tour-ui.js?v=592"></script>
+  <script src="champion-ui.js?v=592"></script>
+  <script src="lb-live-ui.js?v=592"></script>
+  <script src="expeditions-ui.js?v=592"></script>
+  <script src="guide-ui.js?v=592"></script>
+  <script src="totem-ui.js?v=592"></script>
+  <script src="referral-ui.js?v=592"></script>
+  <script src="acq-ui.js?v=592"></script>
+  <script src="relic-assets.js?v=592"></script>
+  <script type="module" src="relic-viewer-boot.js?v=592"></script>
+  <script type="module" src="relic-models.js?v=592"></script>
+  <script type="module" src="relic-icons.js?v=592"></script>
+  <script src="core-assets.js?v=592"></script>
+  <script src="core-ui.js?v=592"></script>
+  <script type="module" src="core-models.js?v=592"></script>
+  <script type="module" src="core-icons.js?v=592"></script>
 
   <!-- React (Babel) — order matters: components → screens → chat/room → app -->
-  <script src="build/components.js?v=591"></script>
-  <script src="build/account.js?v=591"></script>
-  <script src="build/cinematique.js?v=591"></script>
-  <script src="build/fosse.js?v=591"></script>
-  <script src="build/arene-battle.js?v=591"></script>
-  <script src="build/arene.js?v=591"></script>
-  <script src="build/market.js?v=591"></script>
-  <script src="build/screens.js?v=591"></script>
-  <script src="build/chat.js?v=591"></script>
-  <script src="build/roomchat.js?v=591"></script>
-  <script src="build/leaderboard.js?v=591"></script>
-  <script src="build/quests.js?v=591"></script>
-  <script src="build/login.js?v=591"></script>
-  <script src="build/tutorial.js?v=591"></script>
-  <script src="build/guide.js?v=591"></script>
-  <script src="campaign-chronicle.js?v=591"></script>
-  <script src="build/campaign-story.js?v=591"></script>
-  <script src="build/campaign.js?v=591"></script>
-  <script src="build/tour.js?v=591"></script>
-  <script src="build/champion.js?v=591"></script>
-  <script src="build/expeditions.js?v=591"></script>
-  <script src="build/relic-viewer.js?v=591"></script>
-  <script src="build/core-viewer.js?v=591"></script>
-  <script src="build/buyback.js?v=591"></script>
-  <script src="build/link.js?v=591"></script>
-  <script src="build/referral.js?v=591"></script>
-  <script src="build/academie.js?v=591"></script>
-  <script src="build/minage.js?v=591"></script>
-  <script src="build/quiz.js?v=591"></script>
-  <script src="build/pwa.js?v=591"></script>
-  <script src="build/maj.js?v=591"></script>
-  <script src="opening.js?v=591"></script>
-  <script src="forge-translations.js?v=591"></script>
-  <script src="design-demo.js?v=591"></script>
-  <script src="forge-machine.js?v=591"></script>
-  <script src="forge-presentation.js?v=591"></script>
-  <script src="replay-clock.js?v=591"></script>
-  <script src="combat-visuals.js?v=591"></script>
-  <script src="build/interface.js?v=591"></script>
-  <script src="build/design-layout.js?v=591"></script>
-  <script src="build/design-progress.js?v=591"></script>
-  <script src="preview-forge.js?v=591"></script>
-  <script src="build/app.js?v=591"></script>
+  <script src="build/components.js?v=592"></script>
+  <script src="build/account.js?v=592"></script>
+  <script src="build/cinematique.js?v=592"></script>
+  <script src="build/fosse.js?v=592"></script>
+  <script src="build/arene-battle.js?v=592"></script>
+  <script src="build/arene.js?v=592"></script>
+  <script src="build/market.js?v=592"></script>
+  <script src="build/screens.js?v=592"></script>
+  <script src="build/chat.js?v=592"></script>
+  <script src="build/roomchat.js?v=592"></script>
+  <script src="build/leaderboard.js?v=592"></script>
+  <script src="build/quests.js?v=592"></script>
+  <script src="build/login.js?v=592"></script>
+  <script src="build/tutorial.js?v=592"></script>
+  <script src="build/guide.js?v=592"></script>
+  <script src="campaign-chronicle.js?v=592"></script>
+  <script src="build/campaign-story.js?v=592"></script>
+  <script src="build/campaign.js?v=592"></script>
+  <script src="build/tour.js?v=592"></script>
+  <script src="build/champion.js?v=592"></script>
+  <script src="build/expeditions.js?v=592"></script>
+  <script src="build/relic-viewer.js?v=592"></script>
+  <script src="build/core-viewer.js?v=592"></script>
+  <script src="build/buyback.js?v=592"></script>
+  <script src="build/link.js?v=592"></script>
+  <script src="build/referral.js?v=592"></script>
+  <script src="build/academie.js?v=592"></script>
+  <script src="build/minage.js?v=592"></script>
+  <script src="build/quiz.js?v=592"></script>
+  <script src="build/pwa.js?v=592"></script>
+  <script src="build/maj.js?v=592"></script>
+  <script src="opening.js?v=592"></script>
+  <script src="forge-translations.js?v=592"></script>
+  <script src="design-demo.js?v=592"></script>
+  <script src="forge-machine.js?v=592"></script>
+  <script src="forge-presentation.js?v=592"></script>
+  <script src="replay-clock.js?v=592"></script>
+  <script src="combat-visuals.js?v=592"></script>
+  <script src="build/interface.js?v=592"></script>
+  <script src="build/design-layout.js?v=592"></script>
+  <script src="build/design-progress.js?v=592"></script>
+  <script src="preview-forge.js?v=592"></script>
+  <script src="build/app.js?v=592"></script>
 
-  <script src="sw-register.js?v=591"></script>
+  <script src="sw-register.js?v=592"></script>
 </body>
 
 </html>

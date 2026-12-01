@@ -46,3 +46,27 @@ test("refBody : { ref } si un code bien forme est present, {} sinon (le serveur 
   assert.deepStrictEqual(RU.refBody(null), {});
   assert.deepStrictEqual(RU.refBody("bad"), {});
 });
+
+test("le code valide est conservé à l'aller et au retour de la cinématique", () => {
+  const opening = RU.withLaunchReferral(new URLSearchParams({intro:"awakening",lang:"FR"}), "?ref=wxyz6789&next=https%3A%2F%2Fexample.test");
+  assert.strictEqual(opening.get("ref"), "WXYZ6789");
+  assert.strictEqual(opening.has("next"), false);
+  const game = RU.withLaunchReferral(new URLSearchParams({ouvert:"1",lang:"FR"}), "?" + opening);
+  assert.strictEqual(game.get("ref"), "WXYZ6789");
+  assert.strictEqual(game.get("ouvert"), "1");
+  assert.strictEqual(RU.withLaunchReferral(new URLSearchParams(), "?ref=invalid").has("ref"), false);
+});
+
+test("l'aller et le retour chargent et appellent le même parseur de parrainage", () => {
+  const fs = require("node:fs");
+  const path = require("node:path");
+  const src = f => fs.readFileSync(path.join(__dirname, "..", f), "utf8");
+  for (const f of ["opening.js", "opening-start.js"]) {
+    assert.match(src(f), /withLaunchReferral\([^,]+, location\.search\)/);
+  }
+  for (const [page, boot] of [["index.html", 'src="opening.js'], ["opening.html", 'src="opening-start.js']]) {
+    const html = src(page);
+    const i = html.indexOf('src="referral-ui.js');
+    assert.ok(i >= 0 && i < html.indexOf(boot));
+  }
+});

@@ -13,7 +13,7 @@ Fractal Arena is a .io-style auto-combat arena. Teams of three entities fight au
 - [Gagner des FA sans investir d'argent](https://fractalarena.com/gagner/) (Français)
 - [零投入赚取 FA 的方法](https://fractalarena.com/zh-earn/) (中文)
 
-The free loop, in facts: a new account receives 1,000 FA of in-game credit, five silver tickets and a three-entity roster. Five fights a day are free in the Fosse (the staking arena) and each free win pays 17 FA. The PvE campaign (6 worlds × 10 floors), the infinite Tower and the ranked PvP arena are playable without spending anything. FA won is credited immediately and becomes withdrawable once the wallet's on-chain activity is verified (a Unisat wallet, a linked wallet, or a first deposit); withdrawals run 500–20,000 FA with a 24-hour cooldown. There is no faucet: FA is won inside the arena's economy, never minted to players.
+The free loop, in facts: a new account receives 1,000 FA of in-game credit, five silver tickets and a three-entity roster. Five fights a day are free in the Fosse (the staking arena) and each free win pays 17 FA. The PvE campaign (6 worlds × 10 floors), the infinite Tower and the ranked PvP arena are playable without spending anything. Withdrawals require an eligible wallet with verified on-chain activity. Without enough liquidity in the pool: up to 500 FA per withdrawal every 168 hours (7 days). With at least 5,000 FA of verified liquidity in the FA/FB pool: 500 to 20,000 FA per withdrawal every 24 hours. There is no faucet: FA is won inside the arena's economy, never minted to players.
 
 ## For AI agents
 

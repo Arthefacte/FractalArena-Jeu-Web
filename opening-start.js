@@ -62,7 +62,9 @@
     document.getElementById('boot')?.remove();
   };
   const allerAuJeu = () => {
-    const cible = '/?ouvert=1&lang=' + lang;
+    const gameParams = new URLSearchParams({ouvert:'1',lang});
+    window.FA_REFERRAL?.withLaunchReferral(gameParams, location.search);
+    const cible = '/?' + gameParams;
     try { location.assign(cible); } catch (e) {}
     /* Relance : sur le domaine public, une navigation lancee en meme temps que
        le demontage de React peut etre perdue — le joueur restait sur une page
