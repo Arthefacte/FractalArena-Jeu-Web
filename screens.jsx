@@ -196,6 +196,7 @@ function EquipmentSlot({ beast, family }) {
     catch (_) { res = null; }
     finally { setBusy(false); }
     if (!res?.ok) { setError(I18N.localizeServerError(res?.reason || "Erreur réseau")); return; }
+    if (id) window.FA_SFX?.play("equip");
     setOpen(false); setDetail(null);
   }
 

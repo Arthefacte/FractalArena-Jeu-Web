@@ -66,9 +66,13 @@ function AreneBattle({ events, p1Team, p2Team, won, delta, elo, onClose, opponen
       else if (ev.t === "atk" || ev.t === "sp" || ev.t === "crit") {
         if (ev.state) { setP1Live(ev.state.p1); setP2Live(ev.state.p2); }
         window.FA_COMBAT_VISUALS?.attack(boardRef.current, ev, (ev.side === "p1" ? p1Refs : p2Refs).current[ev.idx], (ev.tside === "p1" ? p1Refs : p2Refs).current[ev.tidx], 1, replay.current);
+        const entity=(ev.side==="p1"?p1Team:p2Team)?.[ev.idx]?.type || ev.name;
+        window.FA_SFX?.play("attack",{crit:!!ev.crit||ev.t==="crit",special:ev.t==="sp",entity});
         delay = 550;
         const key = ev.crit ? "L_CRIT" : ev.t === "sp" ? "L_SP" : "L_ATK";
         setLines((L) => [...L, I18N.t(key, ev.name, ev.tname, ev.dmg)]);
+      } else if (ev.t === "corebuff" && ev.core === "guardian_core") {
+        window.FA_SFX?.play("shield");
       } else if (ev.t === "heal") {
         if (ev.state) { setP1Live(ev.state.p1); setP2Live(ev.state.p2); }
         setLines((L) => [...L, I18N.t("L_HEAL", ev.name, ev.heal)]); delay = 220;

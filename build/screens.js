@@ -298,6 +298,7 @@ function EquipmentSlot({
       setError(I18N.localizeServerError(res?.reason || "Erreur réseau"));
       return;
     }
+    if (id) window.FA_SFX?.play("equip");
     setOpen(false);
     setDetail(null);
   }

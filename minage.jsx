@@ -61,7 +61,13 @@ function Minage() {
   const [data, setData] = React.useState({ status: "loading", newId: null, updatedAt: 0, blocks: [] });
   React.useEffect(() => {
     if (!feed) { setData(s => ({...s, status: "offline"})); return; }
-    return feed.subscribe(setData);
+    let previousTip = null;
+    return feed.subscribe(next => {
+      const tip=next.blocks.at(-1);
+      if (previousTip && tip && tip.height > previousTip.height && next.newId===tip.id && next.status!=="offline") window.FA_SFX?.play("block");
+      if (tip) previousTip=tip;
+      setData(next);
+    });
   }, []);
   const lang = locale[g.lang] || locale.FR;
   const num = new Intl.NumberFormat(lang);

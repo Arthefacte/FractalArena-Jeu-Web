@@ -997,6 +997,7 @@ function DesignTeam({
     if (from >= 0) {
       if (slot < g.selected.length) actions.pvpReorderDefense(from, slot);
     } else if (slot === g.selected.length) actions.toggleSelect(beast.id);else actions.replaceSelected(slot, beast.id);
+    if (from !== slot) window.FA_SFX?.play("equip");
   }
   return /*#__PURE__*/React.createElement(React.Fragment, null, window.FA_LOCAL_PREVIEW && /*#__PURE__*/React.createElement(FusionPreviewControls, null), /*#__PURE__*/React.createElement("section", {
     className: "play-team-stage team25 design-team-stage",

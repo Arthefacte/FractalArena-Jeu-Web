@@ -919,6 +919,27 @@ function App() {
   useEffect(() => {
     if (window.FA_SFX) window.FA_SFX.setEnabled(g.options.sound);
   }, [g.options.sound]);
+  const awakeningSound = useRef({
+    wallet: null,
+    seen: null,
+    pending: false
+  });
+  useEffect(() => {
+    const cue = awakeningSound.current;
+    if (cue.wallet !== g.wallet) Object.assign(cue, {
+      wallet: g.wallet,
+      seen: null,
+      pending: false
+    });
+    if (!g.wallet || !g.totem) return;
+    const revealed = !!window.FA_TOTEM_UI?.isAwakened(g.totem);
+    if (cue.seen === false && revealed && g.uiStateLoaded) cue.pending = true;
+    cue.seen = revealed;
+    if (cue.pending && g.view === "lien") {
+      cue.pending = false;
+      window.FA_SFX?.play("awaken");
+    }
+  }, [g.wallet, g.totem, g.uiStateLoaded, g.view]);
 
   /* PWA — installation sur l'écran d'accueil. Le navigateur n'émet
      beforeinstallprompt que s'il juge le site installable, et il faut le

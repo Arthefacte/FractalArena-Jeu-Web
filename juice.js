@@ -15,8 +15,8 @@
   function reduced() {
     return !!(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches);
   }
-  function sfx(name) {
-    if (window.FA_SFX) { try { window.FA_SFX.play(name); } catch (e) {} }
+  function sfx(name, arg) {
+    if (window.FA_SFX) { try { window.FA_SFX.play(name,arg); } catch (e) {} }
   }
   function artOf(cardEl) {
     return cardEl && cardEl.querySelector ? cardEl.querySelector(".art") : null;
@@ -94,7 +94,7 @@
       sparks(cardEl, spec);
       const inten = UI ? UI.shakeIntensity(o.dmg, o.maxHp, crit) : (crit ? 1 : 0);
       screenShake(o.boardEl, inten);
-      sfx(crit ? "crit" : kind === "sp" ? "special" : "hit");
+      sfx("attack",{crit,special:kind==="sp",entity:o.entity});
     } catch (e) {}
   }
 

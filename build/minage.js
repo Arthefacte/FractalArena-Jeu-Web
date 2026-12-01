@@ -127,7 +127,13 @@ function Minage() {
       }));
       return;
     }
-    return feed.subscribe(setData);
+    let previousTip = null;
+    return feed.subscribe(next => {
+      const tip = next.blocks.at(-1);
+      if (previousTip && tip && tip.height > previousTip.height && next.newId === tip.id && next.status !== "offline") window.FA_SFX?.play("block");
+      if (tip) previousTip = tip;
+      setData(next);
+    });
   }, []);
   const lang = locale[g.lang] || locale.FR;
   const num = new Intl.NumberFormat(lang);
