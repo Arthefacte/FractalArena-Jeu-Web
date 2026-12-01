@@ -7,14 +7,14 @@
   if (window.__faRelief25d) return;
   const hosts = '.team25 .stage-slot, .team-stage .stage-slot, .combat-stage, .ni-fighter .duel-motion';
   const imageSelector = 'img.stage-entity, img.ni-fighter-art';
-  const sourcePattern = /(?:^|\/)assets\/entities\/(?:fusions\/((?:hbit|block|genesis|ledger|network|miner)-(?:hbit|block|genesis|ledger|network|miner)-[CBAS])|(?:miner-articulated\/)?([A-Za-z]+))\.webp(?:\?|$)/;
+  const sourcePattern = /(?:^|\/)assets\/entities\/(?:fusions\/((?:hbit|block|genesis|ledger|network|miner)-(?:hbit|block|genesis|ledger|network|miner)-[CBAS])|original-ranks\/((?:hashbyte|block|genesis|ledger|network|miner)-[CBAS])|(?:miner-articulated\/)?([A-Za-z]+))\.webp(?:\?|$)/;
   const reduced = matchMedia('(prefers-reduced-motion: reduce)');
   const mounted = new Map();
   window.__faRelief25d = mounted;
   let modulePromise, frame = 0, planned = 0, last = 0;
   const load = () => modulePromise ||= import('./relief.js?v='+(window.FA_ASSET_V || '448')).catch(() => {modulePromise=null;return null;});
   const getImage = host => host.querySelector(imageSelector);
-  const keyOf = img => {const match=(img?.getAttribute('src')||'').match(sourcePattern);return match && (match[1]||match[2]);};
+  const keyOf = img => {const match=(img?.getAttribute('src')||'').match(sourcePattern);return match && (match[1]||match[2]||match[3]);};
   const motionReduced = () => reduced.matches || document.documentElement.dataset.reducedMotion === 'true';
 
   function fit(host, entry) {
