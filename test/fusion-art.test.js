@@ -44,12 +44,12 @@ test('120 silhouettes de scène distinctes des cartes, avec sens et rang conserv
 test('silhouettes : rang absent/invalide et entités originales',()=>{
  const b={type:'HASH',fusion_art:{primary:'HASH',secondary:'BLOCK'}};
  for(const rank of [undefined,'??'])assert.equal(N.entityArt({...b,rank}),'assets/entities/fusions/hbit-block-C.webp');
- assert.equal(N.entityArt({type:'HASH'}),'assets/entities/HashByte.webp');
+ assert.equal(N.entityArt({type:'HASH'}),'assets/entities/original-ranks/hashbyte-C.webp');
  for(const miner of [{type:'MINING'}, {image_key:'MINER'}, {name:'Miner #2'}]){
-  assert.equal(N.entityArt(miner),'assets/entities/miner-articulated/Miner.webp');
+  assert.equal(N.entityArt(miner),'assets/entities/original-ranks/miner-C.webp');
  }
- assert.equal(N.entityCardArt({type:'HASH'}),'assets/entities/HashByte.webp');
- assert.equal(N.entityArt({...b,fusion_art:{primary:'BLOCK',secondary:'HASH'}}),'assets/entities/HashByte.webp');
+ assert.equal(N.entityCardArt({type:'HASH'}),'assets/entities/original-ranks/hashbyte-C.webp');
+ assert.equal(N.entityArt({...b,fusion_art:{primary:'BLOCK',secondary:'HASH'}}),'assets/entities/original-ranks/hashbyte-C.webp');
  assert.equal(N.entityArt(null),'');
 });
 test('120 cartes : paire ordonnée × rang, présentes et sous le budget mobile',()=>{

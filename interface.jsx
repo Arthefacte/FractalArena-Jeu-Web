@@ -14,6 +14,7 @@ function NewFrame({children}){
  </div>{children}{g.view==='forge'&&<ForgePreview/>}<footer className="ni-footer"><span>FRACTAL ARENA</span><button className="btn ghost sm" onClick={()=>window.DesignOpening.start({lang:g.lang,reducedMotion:g.options.reducedMotion,onDone:()=>{}})}>{I.t('NI_OPENING')}</button></footer></main>;
 }
 const CUTOUT={HASH:'HashByte',MINING:'Miner',BLOCK:'Block',LEDGER:'LEDGER',NETWORK:'Network',GENESIS:'Genesis'};
+const ORIGINAL_RANK_CUTOUTS=new Set(['hashbyte','miner','block','ledger','network','genesis'].flatMap(key=>D.RANK_LIST.map(rank=>`${key}-${rank}`)));
 function entityName(b){
  if(D.fusionArtKey(b))return 'Fusion';
  if(CUTOUT[b?.type])return CUTOUT[b.type];
@@ -21,10 +22,15 @@ function entityName(b){
  return /hash/i.test(b?.name)?'HashByte':null;
 }
 // Silhouettes pour les scènes ; les cartes conservent leur illustration complète.
-function entityArt(b){
+function entityArt(b,hasOriginalRankCutout=key=>ORIGINAL_RANK_CUTOUTS.has(key)){
  const fusion=D.fusionArtKey(b);
  if(fusion)return `assets/entities/fusions/${fusion}-${D.RANK_LIST.includes(b.rank)?b.rank:'C'}.webp`;
  const name=entityName(b);
+ const cutout=name==='HashByte'?'hashbyte':name==='Miner'?'miner':name?.toLowerCase();
+ if(cutout){
+  const rank=D.RANK_LIST.includes(b?.rank)?b.rank:'C',key=`${cutout}-${rank}`;
+  if(hasOriginalRankCutout(key))return `assets/entities/original-ranks/${key}.webp`;
+ }
  if(name==='Miner')return 'assets/entities/miner-articulated/Miner.webp';
  return name?`assets/entities/${name}.webp`:b?D.artFor(b):'';
 }

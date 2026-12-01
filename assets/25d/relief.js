@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import {fusionKey, loadFusionProfile} from './fusion-profile.js?v=448';
+import {fusionKey, loadFusionProfile, originalRankKey, loadOriginalRankProfile} from './fusion-profile.js?v=448';
 // Coordinates are normalized image coordinates (origin top left).
 export const profiles={
  Sentinel:{id:2,color:'#ff7054',cores:[[.623,.30,.07,.085],[.553,.248,.025,.025]],warm:1,zones:[[.58,.32,.23,.25,.7],[.21,.53,.19,.25,.55],[.87,.56,.16,.27,.6],[.36,.78,.18,.2,.45],[.70,.76,.17,.2,.5]],description:'Blindage épais, optiques rouges et vibration des servomoteurs.'},
@@ -10,6 +10,7 @@ export const profiles={
  Network:{id:4,color:'#8de7ff',cores:[[.54,.198,.042,.05],[.501,.055,.03,.025],[.546,.059,.028,.025]],warm:0,zones:[[.52,.1,.09,.13,.5],[.51,.29,.17,.19,.52],[.225,.17,.11,.1,.69],[.79,.27,.12,.1,.67],[.385,.64,.13,.27,.32],[.625,.69,.12,.24,.32],[.295,.94,.13,.09,.45],[.71,.95,.15,.08,.45]],description:'Impulsions dans les nœuds du corps entier, câbles souples et pieds ancrés.'},
  Genesis:{id:5,color:'#ffd08a',cores:[[.563,.222,.042,.045],[.33,.104,.11,.095]],warm:1,zones:[[.523,.105,.075,.09,.46],[.546,.285,.13,.15,.57],[.299,.225,.08,.15,.77],[.707,.432,.08,.13,.65],[.439,.57,.1,.17,.5],[.589,.625,.085,.2,.42],[.323,.93,.12,.09,.7],[.675,.94,.13,.08,.7]],description:'Cœur ambre et cubes cyan recalés sur le corps entier, appui stable des pieds.'}
 };
+const originalProfileFallback={hashbyte:'HashByte',block:'Block',genesis:'Genesis',ledger:'LEDGER',network:'Network',miner:'Miner'};
 // Partage uniquement entre les vues vivantes : parcourir 120 entités ne garde pas
 // leurs textures RGBA en mémoire GPU. Une réponse tardive est libérée elle aussi.
 const textures=new Map();
@@ -48,7 +49,7 @@ export class EntityRelief{
  clear(){if(this.mesh){this.scene.remove(this.mesh);this.mesh.geometry.dispose();this.mesh.material.dispose();this.mesh=null;}this.textureLease?.release();this.textureLease=null;}
  async setEntity(name){const token=++this.serial;this.name=name;this.img=this.host.querySelector('img.stage-entity,img.ni-fighter-art,img');this.clear();this.fallback();this.host.dataset.reliefEntity=name;if(this.failed||this.disposed||!this.img)return;
  const lease=acquireTexture(this.resolveAsset(name));this.textureLease=lease;
- try{const [tex,profile]=await Promise.all([lease.promise,fusionKey.test(name)?loadFusionProfile(name):Promise.resolve(profiles[name])]);if(token!==this.serial||this.disposed){lease.release();return;}if(!profile)throw Error('Profil absent');this.profile=profile;
+ try{const [tex,profile]=await Promise.all([lease.promise,fusionKey.test(name)?loadFusionProfile(name):originalRankKey.test(name)?loadOriginalRankProfile(name).catch(()=>profiles[originalProfileFallback[name.slice(0,name.lastIndexOf('-'))]]):Promise.resolve(profiles[name])]);if(token!==this.serial||this.disposed){lease.release();return;}if(!profile)throw Error('Profil absent');this.profile=profile;
  const g=new THREE.PlaneGeometry(6.5,6.5,64,64),pos=g.attributes.position,uv=g.attributes.uv;
  for(let i=0;i<pos.count;i++){let z=.12,x=uv.getX(i),y=1-uv.getY(i);if(profile.samples){z=profile.samples[Math.round(y*64)*65+Math.round(x*64)]/255*profile.depthScale;}else{for(const [cx,cy,sx,sy,h] of profile.zones)z+=h*Math.exp(-(((x-cx)/sx)**2)-(((y-cy)/sy)**2));}pos.setZ(i,z)}
  const cores=this.profile.cores.map(c=>new THREE.Vector4(...c));while(cores.length<3)cores.push(new THREE.Vector4(-10,-10,.001,.001));
