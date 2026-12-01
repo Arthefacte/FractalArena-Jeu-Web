@@ -5560,13 +5560,7 @@ function DeviceLinkPanel() {
       textAlign: "center"
     }
   }, svg && /*#__PURE__*/React.createElement("div", {
-    style: {
-      background: "#fff",
-      padding: 10,
-      width: 208,
-      margin: "0 auto",
-      borderRadius: 6
-    },
+    className: "options-device-qr",
     dangerouslySetInnerHTML: {
       __html: svg
     }

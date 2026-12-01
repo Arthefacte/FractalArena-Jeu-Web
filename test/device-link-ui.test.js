@@ -134,3 +134,12 @@ test("le kind du compte vient du serveur, jamais devine", () => {
   assert.match(bloc, /d\.kind === "generated"/);
   assert.match(bloc, /KIND_UNISAT/);
 });
+
+test("Options keeps the device QR responsive, square and full-width", () => {
+  const fs = require("node:fs"), path = require("node:path"), assert = require("node:assert/strict");
+  const read = (file) => fs.readFileSync(path.join(__dirname, "..", file), "utf8");
+  assert.match(read("screens.jsx"), /className="options-device-qr"/);
+  const css = read("account-console.css");
+  assert.match(css, /\.options-device-qr\s*\{[^}]*width: min\(100%, 22rem\)[^}]*padding: clamp\(18px, 12%, 40px\)[^}]*background: #fff/s);
+  assert.match(css, /\.options-device-qr\s*>\s*svg\s*\{[^}]*width: 100%[^}]*height: auto[^}]*aspect-ratio: 1/s);
+});

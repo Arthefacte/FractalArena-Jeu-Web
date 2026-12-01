@@ -71,3 +71,19 @@
  grid-template-columns:minmax(0,1fr);grid-template-areas:"identity" "preferences" "device" "invite" "exit" "legal";}
  .relay-data{grid-template-columns:minmax(0,1fr);}
 }
+
+/* Device linking: large, square and with an unobstructed white quiet zone. */
+.options-device-qr {
+  box-sizing: border-box;
+  width: min(100%, 22rem);
+  margin: 0 auto;
+  padding: clamp(18px, 12%, 40px);
+  border-radius: 12px;
+  background: #fff;
+}
+.options-device-qr > svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 1;
+}
