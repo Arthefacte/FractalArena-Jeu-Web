@@ -2647,6 +2647,7 @@ Object.assign(FA_I18N_EXTENSIONS,{
 BOOT_SPIN_PAUSE: {"FR":"Pause rotation","EN":"Pause rotation","ZH":"暂停旋转"},
 BOOT_SPIN_RESUME: {"FR":"Reprendre la rotation","EN":"Resume rotation","ZH":"继续旋转"},
 BOOT_KICKER: {"FR":"L’arène s’éveille","EN":"The arena awakens","ZH":"竞技场正在苏醒"},
+BOOT_PREPARATION: {"FR":"PRÉPARATION","EN":"PREPARATION","ZH":"准备进度"},
 BOOT_LOADING: {"FR":"Chargement de l’arène","EN":"Loading the arena","ZH":"正在加载竞技场"},
 BOOT_ENTER: {"FR":"Entrer dans l’arène","EN":"Enter the arena","ZH":"进入竞技场"},
 CINE_CTA: {"FR":"APPUYER POUR COMMENCER","EN":"PRESS TO START","ZH":"点击开始"},

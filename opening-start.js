@@ -134,6 +134,7 @@
       return;
     }
     window.FA_I18N.setLang(lang);
+    window.FA_PREP?.actualiser();
     window.FA_BOOT?.localize();
     observer = new MutationObserver(observeStage);
     observer.observe(root, {childList: true, subtree: true, attributes: true,
@@ -142,6 +143,7 @@
     // Keep this same component and renderer through the handoff. Preparation
     // may upload large textures; none of the visible decryption runs yet.
     ReactDOM.flushSync(() => renderCinematic(false));
+    window.FA_PREP && window.FA_PREP.etape('react');
     notify('fa:opening-loaded', {stage: 'boot', reducedMotion: forcedReduced || nativeReduced});
     beginCinematic(); // also handles a splash already removed before initialization
   }
