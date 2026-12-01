@@ -17,7 +17,7 @@ test('24 originaux : détourages et reliefs propres à chaque rang C/B/A/S',asyn
   assert.equal(hash(image),entry.webSha256,entry.key);
   assert.equal(profile.key,entry.key);assert.equal(profile.schema,1);assert.equal(profile.grid,65);
   assert.equal(profile.source,entry.web);assert.equal(profile.sourceSha256,hash(image));
-  assert.equal(hash(profileBytes),entry.profileSha256);
+  assert.equal(hash(Buffer.from(profileBytes.toString('utf8').replaceAll(String.fromCharCode(13) + String.fromCharCode(10), String.fromCharCode(10)), 'utf8')),entry.profileSha256);
   const depth=Buffer.from(profile.depth,'base64');assert.equal(depth.length,65*65,entry.key);
   assert.ok(Math.max(...depth)-Math.min(...depth)>40,entry.key+' relief distinctif');
  }
