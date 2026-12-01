@@ -59,7 +59,7 @@ test("aucun resync n'applique plus serverToState sans garde", () => {
   // Seules trois occurrences sont legitimes : la definition, le helper, et
   // connectWallet (garde inline sur le jeton, voir test suivant).
   const occurrences = APP.match(/serverToState\(/g) || [];
-  assert.strictEqual(occurrences.length, 3, "serverToState( doit apparaitre 3 fois exactement (definition, applySave, connectWallet) — un resync a ete ajoute sans garde ?");
+  assert.strictEqual(occurrences.length, 4, "serverToState: definition, applySave, connectWallet, verified QR claim");
   assert.ok(!/setG\(\(st\) => serverToState\(/.test(APP), "resync nu setG((st) => serverToState(...)) interdit : passer par applySave");
   // Les fusions LOCALES des Expeditions (start/claim/recall) gardent leur garde
   // inline de jeton : ce ne sont pas des resyncs /save. Seule l'ancienne forme

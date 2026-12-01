@@ -93,6 +93,9 @@ function RecoverScreen({ onClose }) {
       return;
     }
     if (r.reason === "rate") { setEchec({ cle: "ACC_RECOVER_RATE", voie }); return; }
+    if (r.reason === "session" || r.reason === "sync") {
+      setEchec({ cle: r.reason === "session" ? "DEVLINK_SESSION" : "DEVLINK_SYNC", voie }); return;
+    }
     // Panne réseau ou serveur (5xx / exception fetch) : le code n'a PAS été jugé faux,
     // on n'a simplement pas pu le vérifier. Même soin que pour verifyOnchain (98082b1) —
     // sinon un joueur avec un code correct mais du réseau instable s'entend dire que son

@@ -1319,6 +1319,8 @@
       ZH: "此浏览器已登录（%s）。继续操作将替换为另一台设备上的账号。",
     },
     DEVLINK_CLAIM_BTN: { FR: "Connecter", EN: "Connect", ZH: "连接" },
+    DEVLINK_SESSION: {"FR":"Session refusée après le scan. Reconnecte-toi sur l’appareil d’origine, puis génère un nouveau QR code.","EN":"Session rejected after scanning. Sign in on the original device, then generate a fresh QR code.","ZH":"扫码后会话被拒绝。请在原设备上重新登录，然后生成新的二维码。"},
+    DEVLINK_SYNC: {"FR":"QR code accepté, mais la sauvegarde n’a pas pu être chargée. Génère un nouveau QR code pour réessayer.","EN":"QR code accepted, but your save could not be loaded. Generate a fresh QR code to try again.","ZH":"二维码已接受，但无法加载存档。请生成新的二维码后重试。"},
     DEVLINK_DONE: { FR: "Appareil connecté à ton compte ✓", EN: "Device connected to your account ✓", ZH: "设备已连接到你的账号 ✓" },
     DEVLINK_FAIL: { FR: "Code invalide ou expiré — regénère-le sur l'autre appareil", EN: "Invalid or expired code — regenerate it on the other device", ZH: "代码无效或已过期——请在另一台设备上重新生成" },
     DEVLINK_ERROR: { FR: "Connexion impossible pour l'instant — le code n'a pas pu être vérifié, réessaie", EN: "Can't connect right now — the code couldn't be checked, try again", ZH: "暂时无法连接——代码未能验证，请重试" },

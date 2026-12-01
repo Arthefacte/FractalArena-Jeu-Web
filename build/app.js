@@ -678,6 +678,7 @@ function App() {
   // de parrain — c'est lui qui crée la ligne si /claim-airdrop a échoué.
   // Baissé dès que le serveur a accepté une création (ligne existante ensuite).
   const newPlayerRef = useRef(false);
+  const deviceClaimPending = useRef(false);
   // État d'interface du COMPTE, exposé aux modules qui n'ont pas les actions sous
   // la main (tutorial.jsx et login.jsx lisent ce drapeau pour ne pas rouvrir un
   // tutoriel déjà vu sur un autre appareil). Le serveur reste la référence :
@@ -789,12 +790,14 @@ function App() {
     if (saveTimerRef.current) clearTimeout(saveTimerRef.current);
     saveTimerRef.current = setTimeout(async () => {
       const s = gRef.current;
-      if (!s.wallet || !s.authToken) return;
+      if (!s.wallet || !s.authToken || deviceClaimPending.current) return;
+      let sentToken = s.authToken;
+      const sameSaveSession = () => !deviceClaimPending.current && gRef.current.wallet === s.wallet && gRef.current.authToken === sentToken;
       const doSave = () => fetch(`${API_URL}/save/${s.wallet}`, {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
-          "Authorization": `Bearer ${gRef.current.authToken}`
+          "Authorization": `Bearer ${sentToken}`
         },
         // Parrainage : `ref` UNIQUEMENT pour un joueur nouveau (drapeau levé en 404),
         // jamais sur un resync — le serveur l'ignore de toute façon hors INSERT.
@@ -804,17 +807,21 @@ function App() {
         })
       });
       let r = await doSave();
+      if (!sameSaveSession()) return;
       // E5 (audit D10, finding M2) — la MÊME branche 401 que /fight, le totem et les
       // forges : re-signer, puis rejouer UNE fois. Sans elle, un jeton expiré en cours de
       // session faisait répondre 401 à l'autosave jusqu'à la fin : plus rien n'était
       // persisté (`lang`, `ordinal_name`), et rien ne le disait au joueur.
       if (r.status === 401) {
         const re = await actions.authenticate(s.wallet);
+        if (deviceClaimPending.current || gRef.current.wallet !== s.wallet || gRef.current.authToken !== (re || sentToken)) return;
         if (!re) {
           toast(I18N.t("AUTH_EXPIRED"), "bad");
           return;
         }
+        sentToken = re;
         r = await doSave();
+        if (!sameSaveSession()) return;
       }
       if (!r.ok) {
         // Échec NON rejoué (400/403/429/5xx) : il est REMONTÉ au joueur, une fois, au lieu
@@ -830,13 +837,14 @@ function App() {
       newPlayerRef.current = false;
       refConsumed();
       const data = await r.json().catch(() => null);
+      if (!sameSaveSession()) return;
       {
         // creatures SERVER-OWNED : on adopte le roster faisant foi renvoyé par le serveur
         // (roster de départ généré serveur pour un nouveau joueur, resync sinon). Compare
         // par signature pour ne PAS reboucler l'autosave quand c'est déjà synchrone.
         if (data && Array.isArray(data.creatures)) {
           const sig = arr => arr.map(b => `${b.id}:${b.level}:${b.xp}:${b.rarity}`).join("|");
-          setG(st => sig(st.roster) === sig(data.creatures) ? st : {
+          setG(st => st.wallet !== s.wallet || st.authToken !== sentToken || sig(st.roster) === sig(data.creatures) ? st : {
             ...st,
             roster: data.creatures
           });
@@ -1829,12 +1837,21 @@ function App() {
     // recoverAccount, à une différence près : le compte rejoint peut être un
     // compte venu-avec-UniSat, et c'est le serveur qui dit le genre (kind) —
     // le client ne devine jamais l'UX de compte à partir de rien.
+    // Treat claiming a QR and loading its save as a single account switch.
     async claimDeviceLink(code) {
       const DL = window.FA_DEVICE_LINK;
       if (!DL || !DL.isLinkCode(code)) return {
         ok: false,
         reason: "invalid"
       };
+      if (deviceClaimPending.current) return {
+        ok: false,
+        reason: "sync"
+      };
+      const before = gRef.current;
+      const unchanged = s => s.authToken === before.authToken && s.wallet === before.wallet;
+      deviceClaimPending.current = true;
+      let claimed = false;
       try {
         const r = await fetch(`${API_URL}/auth/device-claim`, {
           method: "POST",
@@ -1849,38 +1866,90 @@ function App() {
           ok: false,
           reason: "rate"
         };
-        // Même partage 4xx/5xx que recoverAccount : un 500 passager n'est pas
-        // un verdict sur le code (IMPORTANT 7).
         if (!r.ok) return {
           ok: false,
           reason: r.status >= 500 ? "server" : "invalid"
         };
+        claimed = true;
         const d = await r.json();
-        if (!d.wallet || !d.token) return {
+        if (typeof d.wallet !== "string" || !d.wallet || typeof d.token !== "string" || !d.token || !unchanged(gRef.current)) return {
           ok: false,
-          reason: "server"
+          reason: "sync"
         };
         const kind = d.kind === "generated" ? ACC.KIND_GENERATED : ACC.KIND_UNISAT;
-        // AVANT writeToken : le marqueur décide du stockage (localStorage) —
-        // sans lui, un compte UniSat rejoint en onglet mobile perdrait son
-        // jeton à la fermeture et devrait re-scanner un QR à chaque session.
-        ACC.markDeviceLinked();
-        // kind + authToken en UN SEUL setG (même raison que recoverAccount).
-        writeToken(d.token, kind);
-        setG(s => ({
-          ...s,
+        // Do not install the new token while the old wallet and roster are still on screen.
+        // Ancillary requests cannot turn a successful save load into an offline fallback.
+        const base = encodeURIComponent(d.wallet);
+        const saveResp = await fetch(`${API_URL}/save/${base}`, {
+          cache: "no-store",
+          headers: {
+            "Authorization": `Bearer ${d.token}`
+          }
+        });
+        if (saveResp.status === 401 || saveResp.status === 403) return {
+          ok: false,
+          reason: "session"
+        };
+        if (!saveResp.ok) return {
+          ok: false,
+          reason: "sync"
+        };
+        const {
+          save
+        } = await saveResp.json();
+        if (!save || !Array.isArray(save.creatures) || !unchanged(gRef.current)) return {
+          ok: false,
+          reason: "sync"
+        };
+        const current = gRef.current;
+        const local = current.wallet === d.wallet ? current : {
+          ...freshState(),
+          options: current.options,
+          lang: current.lang
+        };
+        const next = Object.assign(serverToState(save, d.wallet, local), {
           accountKind: kind,
-          authToken: d.token
+          authToken: d.token,
+          ordinalName: save.ordinal_name || "",
+          onchainVerified: save.onchain_verified !== false,
+          linkedWallet: save.linked_wallet || ""
+        });
+        newPlayerRef.current = false;
+        ACC.markDeviceLinked();
+        writeToken(d.token, kind);
+        gRef.current = next;
+        setG(s => unchanged(s) ? next : s);
+        const optional = async (path, patch) => {
+          try {
+            const resp = await fetch(`${API_URL}/${path}/${base}`);
+            if (!resp.ok) return;
+            const data = await resp.json();
+            setG(s => s.wallet === d.wallet && s.authToken === d.token ? {
+              ...s,
+              ...patch(data)
+            } : s);
+          } catch (e) {/* optional data, not a login failure */}
+        };
+        void optional("boosts/status", data => {
+          const bm = mapBoostStatus(data);
+          return {
+            boosts: bm.charges,
+            boostsArmed: bm.armed
+          };
+        });
+        void optional("totem", totem => ({
+          totem
         }));
-        await actions.connectWallet(d.wallet, d.token);
         return {
           ok: true
         };
       } catch (e) {
         return {
           ok: false,
-          reason: "network"
+          reason: claimed ? "sync" : "network"
         };
+      } finally {
+        deviceClaimPending.current = false;
       }
     },
     // Historique des mouvements on-chain (dépôts + retraits) du compte : le
@@ -6322,6 +6391,10 @@ function DeviceLinkClaimGate() {
     }
     if (r.reason === "invalid") {
       toast(I18N.t("DEVLINK_FAIL"), "bad");
+      return;
+    }
+    if (r.reason === "session" || r.reason === "sync") {
+      toast(I18N.t(r.reason === "session" ? "DEVLINK_SESSION" : "DEVLINK_SYNC"), "bad");
       return;
     }
     // réseau / serveur / rate : le code n'a pas été jugé faux — le dire tel quel.
