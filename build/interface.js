@@ -362,21 +362,33 @@ function CombatStage({
     metaStats: metaStats,
     scales: scales2
   }))) : /*#__PURE__*/React.createElement("div", {
-    className: 'ni-combat-rosters' + (details ? ' ni-details' : '')
+    className: 'ni-combat-rosters ni-roster-panel' + (details ? ' ni-details' : '')
   }, /*#__PURE__*/React.createElement("div", {
-    className: "ni-stat-toggle flex gap8"
-  }, /*#__PURE__*/React.createElement("button", {
+    className: "ni-roster-toolbar"
+  }, /*#__PURE__*/React.createElement("strong", null, I.t('NI_CIT_TELEMETRY')), /*#__PURE__*/React.createElement("button", {
     type: "button",
-    className: "btn ghost sm",
+    className: "btn ghost sm ni-roster-toggle",
     "aria-expanded": details,
     onClick: () => setDetails(!details)
-  }, I.t('NI_DETAILS'), " ", details ? '−' : '+')), /*#__PURE__*/React.createElement("div", {
+  }, I.t('NI_DETAILS'), " ", /*#__PURE__*/React.createElement("span", {
+    "aria-hidden": "true"
+  }, details ? '−' : '+'))), /*#__PURE__*/React.createElement("section", {
+    className: "ni-roster-side p1",
+    "aria-label": ownLabel
+  }, /*#__PURE__*/React.createElement("h3", {
+    title: ownLabel
+  }, ownLabel), /*#__PURE__*/React.createElement("div", {
     className: "ni-roster p1"
-  }, cards1), mode === 'campaign' && !p2.some(Boolean) ? /*#__PURE__*/React.createElement("p", {
+  }, cards1)), /*#__PURE__*/React.createElement("section", {
+    className: "ni-roster-side p2",
+    "aria-label": enemyLabel
+  }, /*#__PURE__*/React.createElement("h3", {
+    title: enemyLabel
+  }, enemyLabel), mode === 'campaign' && !p2.some(Boolean) ? /*#__PURE__*/React.createElement("p", {
     className: "camp-enemy-pending"
   }, I.t('CAMP_ENEMY_PENDING')) : /*#__PURE__*/React.createElement("div", {
     className: "ni-roster p2"
-  }, cards2)));
+  }, cards2))));
 }
 function ForgePreview() {
   const {

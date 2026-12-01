@@ -118,3 +118,96 @@
 @media (pointer: coarse) {
   .arene-plan-close, .arene-plan-moves button { min-width: 40px; min-height: 40px; }
 }
+
+/* Live combat readout: separate each label from its number even in a 3-card row. */
+.ni-combat .ni-roster-panel {
+  background:linear-gradient(145deg,#17272c,#10191d 64%);
+  padding:clamp(9px,1.8vw,16px);
+  gap:12px clamp(10px,2vw,22px);
+}
+.ni-roster-panel .ni-roster-toolbar {
+  grid-column:1/-1;
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  flex-wrap:wrap;
+  gap:8px;
+  padding-bottom:9px;
+  border-bottom:1px solid #52646b66;
+}
+.ni-roster-toolbar > strong {color:#bacbcf;font:600 11px/1.35 Plex,system-ui,sans-serif;letter-spacing:.08em;text-transform:uppercase}
+.ni-roster-panel .ni-roster-toggle {display:inline-flex;align-items:center;gap:8px;color:#e3edef;min-height:38px;padding:6px 10px}
+.ni-roster-toggle > span {color:#efb486;font:600 16px/1 PlexMono,monospace}
+.ni-roster-toggle[aria-expanded=true] {border-color:#be956e;background:#c895631c}
+.ni-roster-panel .ni-roster-side {
+  --side-color:#88dbe0;
+  display:grid;
+  grid-template-rows:auto 1fr;
+  min-width:0;
+  gap:7px;
+}
+.ni-roster-panel .ni-roster-side.p2 {--side-color:#edb18a}
+.ni-roster-side > h3 {
+  color:var(--side-color);
+  margin:0;
+  padding:5px 8px;
+  overflow:hidden;
+  text-overflow:ellipsis;
+  white-space:nowrap;
+  border-inline-start:2px solid currentColor;
+  background:#91a5a911;
+  font:700 11px/1.4 Plex,system-ui,sans-serif;
+  letter-spacing:.075em;
+  text-transform:uppercase;
+}
+.ni-roster-panel .ni-roster {gap:clamp(4px,.75vw,9px);align-items:stretch}
+.ni-combat .ni-roster-panel .ni-roster :is(.card,.ab-unit) {
+  display:flex;
+  flex-direction:column;
+  min-width:0;
+  background:linear-gradient(150deg,#1d2c31,#121c21 75%);
+  border:1px solid #41555c;
+  border-top-color:var(--side-color);
+}
+.ni-combat .ni-roster-panel .ni-roster .card > .body {
+  display:flex;
+  flex:1;
+  flex-direction:column;
+  min-width:0;
+  padding:clamp(5px,.8vw,9px);
+  border-top:0;
+  background:none;
+}
+.ni-combat .ni-roster-panel .ni-roster :is(.cname,.bar-label,.cpreset) {min-width:0;overflow-wrap:anywhere}
+.ni-combat .ni-roster-panel .ni-roster .bar-label {gap:2px;font-size:clamp(8px,1.15vw,10px);font-variant-numeric:tabular-nums}
+.ni-combat .ni-roster-panel.ni-details .ni-roster .stat-row {
+  display:grid;
+  grid-template-columns:repeat(2,minmax(0,1fr));
+  gap:4px;
+  margin-top:auto;
+  padding-top:9px;
+}
+.ni-combat .ni-roster-panel.ni-details .ni-roster .stat-row .stat {
+  display:grid;
+  align-content:start;
+  justify-items:center;
+  min-width:0;
+  gap:2px;
+  padding:4px 2px;
+  border:1px solid #52646b66;
+  border-radius:3px;
+  background:#0c151ac4;
+  text-align:center;
+}
+.ni-combat .ni-roster-panel .ni-roster .stat .k {
+  color:#b5c8cd;
+  font:600 8px/1.1 PlexMono,monospace;
+  letter-spacing:.04em;
+}
+.ni-combat .ni-roster-panel .ni-roster .stat .v {
+  max-width:100%;
+  color:#e7f2ef;
+  font:700 clamp(13px,1.5vw,17px)/1.15 Rajdhani,system-ui,sans-serif;
+  font-variant-numeric:tabular-nums;
+  overflow-wrap:anywhere;
+}

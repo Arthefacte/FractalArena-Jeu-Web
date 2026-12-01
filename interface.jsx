@@ -104,9 +104,21 @@ function CombatStage({mode='fosse',p1=[],p2=[],live1,live2,refs1,refs2,boardRef,
     <TelemetryReadout side="p1" label={ownLabel} team={p1} metaStats={metaStats}/>
     {hasEnemy&&<TelemetryReadout side="p2" label={enemyLabel} team={p2} metaStats={metaStats} scales={scales2}/>}
    </div>}
-  </div>:<div className={'ni-combat-rosters'+(details?' ni-details':'')}>
-   <div className="ni-stat-toggle flex gap8"><button type="button" className="btn ghost sm" aria-expanded={details} onClick={()=>setDetails(!details)}>{I.t('NI_DETAILS')} {details?'−':'+'}</button></div>
-   <div className="ni-roster p1">{cards1}</div>{mode==='campaign'&&!p2.some(Boolean)?<p className="camp-enemy-pending">{I.t('CAMP_ENEMY_PENDING')}</p>:<div className="ni-roster p2">{cards2}</div>}
+  </div>:<div className={'ni-combat-rosters ni-roster-panel'+(details?' ni-details':'')}>
+   <div className="ni-roster-toolbar">
+    <strong>{I.t('NI_CIT_TELEMETRY')}</strong>
+    <button type="button" className="btn ghost sm ni-roster-toggle" aria-expanded={details} onClick={()=>setDetails(!details)}>
+     {I.t('NI_DETAILS')} <span aria-hidden="true">{details?'−':'+'}</span>
+    </button>
+   </div>
+   <section className="ni-roster-side p1" aria-label={ownLabel}>
+    <h3 title={ownLabel}>{ownLabel}</h3>
+    <div className="ni-roster p1">{cards1}</div>
+   </section>
+   <section className="ni-roster-side p2" aria-label={enemyLabel}>
+    <h3 title={enemyLabel}>{enemyLabel}</h3>
+    {mode==='campaign'&&!p2.some(Boolean)?<p className="camp-enemy-pending">{I.t('CAMP_ENEMY_PENDING')}</p>:<div className="ni-roster p2">{cards2}</div>}
+   </section>
   </div>}
  </section>;
 }
