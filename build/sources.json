@@ -12,7 +12,7 @@
   "leaderboard.jsx": "c02c05dcd68382afe593de37f925c570d85c15003bdcf4c6b39bb9fc2d963501",
   "quests.jsx": "17b4663823e9257a5839777a689db05b898da51dd3d0af86a399b248e8bae20d",
   "login.jsx": "f08404ced7667698717360bf90a52c825ce2fbf552b6d9917f36b2bc6dabc43c",
-  "tutorial.jsx": "5b67d65f548033de99c43366bd4cc750ba62b6c1bd2c4d43c3fccfac68e77cfb",
+  "tutorial.jsx": "f838e50938e7ace96ee823a011bbe9b9c6f22c6fc5e79455accb7b05f97a11be",
   "guide.jsx": "4bea0401d8bfb2ffa64d54da5e87a07aec3d83875043ea71fa9c3d609af9d9fe",
   "campaign-story.jsx": "e45a86c34f2297699d13dfd99187e7d0f65142e7b90af3b66e8f570705eb75b4",
   "campaign.jsx": "3431456aada5c88166bd73ad10652cd9e055b7eca77fe76e580a22d058e8cda7",
@@ -32,5 +32,5 @@
   "interface.jsx": "55dd5dcc7f4dce699cdedeef8156a31686dd4f148a645f6e6ffa73e11d2c9da3",
   "design-layout.jsx": "21600b331fd249de659c795005c75b5a45d29993c0831be76bba6068ba3830fa",
   "design-progress.jsx": "bc17c20f2ff2407aa80be2c57b2e19edc580c36caad5204543d9bc41a8332fdf",
-  "app.jsx": "176b2aa1cc27e32c724b622c6a421ad39bfc0149203e34a1cb08770e1af523af"
+  "app.jsx": "08e64e9a277750c3de5ff85286754746345e5881e2a85462ce58a700df43aaf3"
 }

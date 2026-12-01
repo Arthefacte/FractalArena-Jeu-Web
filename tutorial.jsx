@@ -47,7 +47,10 @@ const SECTIONS = [
   { t: "TUT_S5_T", b: "TUT_S5_B" },
 ];
 
-function tutSeen() {
+function tutSeen(accountUiState, authoritative = false) {
+  // Après /save (ou le 404 de création), cet état compte remplace le cache local :
+  // celui-ci peut appartenir à un autre compte sur le même navigateur.
+  if (authoritative) return accountUiState?.tutorial_seen === true;
   // Le drapeau du compte d'abord : il suit le joueur d'un appareil à l'autre.
   if (window.FA_UI_STATE && window.FA_UI_STATE.tutorial_seen === true) return true;
   try { return localStorage.getItem(TUT_KEY) === "1"; } catch (e) { return false; }
@@ -71,8 +74,8 @@ function TutorialGate({ blocked }) {
 
   // Auto-ouverture unique après la 1ère connexion (flag absent).
   useEffect(() => {
-    if (g.wallet && !blocked && !tutSeen()) setOpen(true);
-  }, [g.wallet, blocked]);
+    if (g.wallet && g.uiStateLoaded && !blocked && !tutSeen(g.uiState, true)) setOpen(true);
+  }, [g.wallet, g.uiStateLoaded, g.uiState, blocked]);
 
   // Ouverture depuis le « ? » du bandeau (desktop) et depuis sa copie du tiroir
   // « Plus » (mobile) — le même événement, deux points d'entrée.
