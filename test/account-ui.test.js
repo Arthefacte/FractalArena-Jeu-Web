@@ -259,3 +259,16 @@ test("estDansAppUnisat accepte aussi l'ancien global window.unisat", () => {
   assert.strictEqual(A.estDansAppUnisat(), true,
     "versions installées aujourd'hui : seul window.unisat est exposé");
 });
+
+test("a confirmed QR is shared without allowing an old tab's session to take priority", () => {
+  const pc=load(), pwa=load({localStorage:pc.win.localStorage});
+  pwa.win.sessionStorage.setItem(pwa.A.TOKEN_KEY,"old-window-token");
+  assert.strictEqual(pwa.A.readToken(),"old-window-token");
+  pc.A.markDeviceLinked();
+  pc.A.writeToken("confirmed-shared-token",pc.A.KIND_UNISAT);
+  const marker=pc.A.announceDeviceSession();
+  assert.ok(marker);
+  assert.strictEqual(pwa.A.deviceSessionRevision(),marker);
+  assert.strictEqual(pwa.A.readToken(),"confirmed-shared-token");
+  assert.strictEqual(pwa.win.sessionStorage.getItem(pwa.A.TOKEN_KEY),"old-window-token");
+});

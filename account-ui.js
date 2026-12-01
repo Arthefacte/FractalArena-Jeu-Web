@@ -50,6 +50,13 @@
   // re-scanner un QR a chaque ouverture. Le marqueur persiste avec le jeton
   // et part avec lui (clearToken).
   const DEVICE_LINKED_KEY = "fa_device_linked";
+  const DEVICE_SESSION_KEY = "fa_device_session_revision";
+  function deviceSessionRevision() { return get(window.localStorage, DEVICE_SESSION_KEY); }
+  function announceDeviceSession() {
+    const revision = String(Date.now()) + "." + Math.random().toString(36).slice(2);
+    set(window.localStorage, DEVICE_SESSION_KEY, revision);
+    return deviceSessionRevision();
+  }
   function markDeviceLinked() { set(window.localStorage, DEVICE_LINKED_KEY, "1"); }
   function estAppareilLie() { return get(window.localStorage, DEVICE_LINKED_KEY) === "1"; }
 
@@ -64,7 +71,10 @@
   function readKind() { return get(window.localStorage, KIND_KEY); }
 
   function readToken() {
-    return get(window.sessionStorage, TOKEN_KEY) || get(window.localStorage, TOKEN_KEY);
+    const shared = get(window.localStorage, TOKEN_KEY);
+    // Session storage is scoped to a window. An installed app may retain an
+    // old value after a QR is accepted in a different window of the same origin.
+    return (estAppareilLie() && shared) || get(window.sessionStorage, TOKEN_KEY) || shared;
   }
 
   function writeToken(token, kind) {
@@ -346,6 +356,7 @@
   window.FA_ACCOUNT = {
     KIND_GENERATED, KIND_UNISAT, TOKEN_KEY, KIND_KEY, DEVICE_LINKED_KEY, BANNER_SNOOZE_MS,
     readToken, writeToken, clearToken, readKind, markDeviceLinked, estAppareilLie,
+    DEVICE_SESSION_KEY, deviceSessionRevision, announceDeviceSession,
     isValidRecoveryCode, looksLikeSeed, shouldShowLockedBanner, discoveryNextAction,
     withdrawSigner, withdrawDestination, cheminLiaison, estNavigateurMobile, estDansAppUnisat, authFailure,
     estAppInstallee, provider, hasProvider, localDisplayName,

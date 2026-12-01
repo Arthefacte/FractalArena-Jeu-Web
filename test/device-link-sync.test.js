@@ -15,10 +15,10 @@ function harness(saveResult) {
   const calls = [];
   const installed = [];
   const deviceClaimPending = {current:false};
-  const sandbox = {gRef, deviceClaimPending, newPlayerRef:{current:true},
+  const sandbox = {gRef, deviceClaimPending, newPlayerRef:{current:true}, knownDeviceRevision:{current:""},
     API_URL:"https://api.test.invalid",
     window:{FA_DEVICE_LINK:{isLinkCode:()=>true,normalizeLinkCode:x=>x}},
-    ACC:{KIND_GENERATED:"generated",KIND_UNISAT:"unisat",markDeviceLinked:()=>installed.push("linked")},
+    ACC:{KIND_GENERATED:"generated",KIND_UNISAT:"unisat",markDeviceLinked:()=>installed.push("linked"),announceDeviceSession:()=> "new-revision"},
     writeToken:(token,kind)=>installed.push([token,kind]),
     setG:(f)=>{state=gRef.current=f(state);},
     serverToState:(save,wallet,prev)=>({...prev,wallet,roster:save.creatures}),

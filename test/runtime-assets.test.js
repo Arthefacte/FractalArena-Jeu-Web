@@ -28,7 +28,7 @@ test('worker reuses static bytes and audio ranges, never a protected or external
  assert.equal(ctx.staticAsset(req(base+'/assets/sound.mp3')), '/assets/sound.mp3?fa-asset='+stamp);
  for(const r of [req(base+'/save'),req(base+'/assets/sound.mp3?token=sample'),
    req('https://else.test/assets/sound.mp3'),req(base+'/assets/sound.mp3',{method:'POST'}),
-   req(base+'/assets/sound.mp3',{headers:new Headers({Authorization:'Bearer sample'})}),req(base+'/i18n.js?v=598')]) assert.equal(ctx.staticAsset(r),null);
+   req(base+'/assets/sound.mp3',{headers:new Headers({Authorization:'Bearer sample'})}),req(base+'/i18n.js?v=599')]) assert.equal(ctx.staticAsset(r),null);
  assert.ok(ctx.staticAsset(req(base+'/i18n.js?v=582')));
  const rsp=await ctx.serveStatic(req(base+'/assets/sound.mp3',{headers:new Headers({Range:'bytes=1-3'})}),'/cache-key');
  assert.equal(rsp.status,206);
