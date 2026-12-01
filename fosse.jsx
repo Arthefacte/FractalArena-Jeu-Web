@@ -3,7 +3,7 @@
    ============================================================ */
 const { useState, useEffect, useRef, useMemo } = React;
 const D = window.FA_DATA, I18N = window.FA_I18N;
-const { useFA, cx, fmt, presetLabel, rarityLabel, Bar, Modal, TokenIcon, TicketInventory, LpBadge } = window;
+const { useFA, cx, fmt, presetLabel, rarityLabel, Bar, Modal, TokenIcon, TicketIcon, LpBadge } = window;
 const { cosmeticEnemyScale } = window.FA_COSMETIC;
 const { loopDecision } = window.FA_LOOP;
 
@@ -157,6 +157,61 @@ function BoostPills() {
   );
 }
 
+function PitReport({ g }) {
+  const t = I18N.t, eco = D.ECON;
+  const locale = { FR:"fr-FR", EN:"en-US", ZH:"zh-CN" }[g.lang] || "fr-FR";
+  const number = new Intl.NumberFormat(locale);
+  const fmtValue = n => number.format(n);
+  const { wins, losses } = g.session;
+  const total = wins + losses;
+  const winRate = new Intl.NumberFormat(locale, { style:"percent" }).format(total ? wins/total : 0);
+  const completed = g.totalFights % eco.MILESTONE_EVERY;
+  const next = eco.MILESTONE_EVERY - completed;
+  const track = (label, value, max) => <div className="pit-report-track" role="meter" aria-label={label}
+    aria-valuemin={0} aria-valuemax={max} aria-valuenow={value} style={{"--report-fill":100*value/max+"%"}}><i aria-hidden="true"/></div>;
+  const tiers = [
+    { key:"silver", label:t("AR_SILVER"), max:eco.LOOP_SILVER_MAX, used:g.loopSilverToday, tickets:g.ticketsSilver },
+    { key:"gold", label:t("AR_GOLD"), max:eco.LOOP_GOLD_MAX, used:g.loopGoldToday, tickets:g.ticketsGold },
+  ];
+  return <details className="pit-report">
+    <summary className="pit-report-summary">
+      <svg className="pit-report-mark" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" aria-hidden="true"><path d="M12 2 21 7v10l-9 5-9-5V7zM7 16h10M8 13v-2m4 2V7m4 6V9"/></svg>
+      <span className="pit-report-title">{t("PIT_REPORT")}</span>
+      <span className="pit-report-rate"><b>{winRate}</b><span>{t("PIT_REPORT_RATE")}</span></span>
+      <svg className="pit-report-caret" viewBox="0 0 12 12" fill="none" stroke="currentColor" strokeWidth="1.5" aria-hidden="true"><path d="m3 4.5 3 3 3-3"/></svg>
+    </summary>
+    <div className="pit-report-body">
+      <dl className="pit-report-pair pit-report-record">
+        <div data-tone="win"><dt>{t("PIT_REPORT_WINS")}</dt><dd>{fmtValue(wins)}</dd></div>
+        <div data-tone="loss"><dt>{t("PIT_REPORT_LOSSES")}</dt><dd>{fmtValue(losses)}</dd></div>
+      </dl>
+      <section className="pit-report-milestone">
+        <div className="pit-report-line"><h3>{t("PIT_REPORT_MILESTONE")}</h3><span><b>{fmtValue(next)}</b> {t(next===1?"PIT_REPORT_LEFT_ONE":"PIT_REPORT_LEFT")}</span></div>
+        {track(t("PIT_REPORT_MILESTONE"), completed, eco.MILESTONE_EVERY)}
+      </section>
+      <section className="pit-report-section">
+        <h3>{t("PIT_REPORT_LOOPS")}</h3>
+        <div className="pit-report-pair">
+          {tiers.map(({key,label,max,used})=>{
+            const left=Math.max(0, Math.min(max, max-(used||0)));
+            return <div key={key} className="pit-report-quota" data-tier={key}>
+              <div className="pit-report-line"><span>{label}</span><b>{fmtValue(left)}<small> / {fmtValue(max)}</small></b></div>
+              {track(t(key==="silver"?"PIT_REPORT_SILVER_LOOP":"PIT_REPORT_GOLD_LOOP"), left, max)}
+            </div>;
+          })}
+        </div>
+      </section>
+      <section className="pit-report-section">
+        <h3>{t("PIT_REPORT_TICKETS")}</h3>
+        <dl className="pit-report-pair pit-report-tickets">
+          {tiers.map(({key,label,tickets})=><div key={key} data-tier={key}>
+            <dt><TicketIcon kind={key} s={21}/>{label}</dt><dd>{fmtValue(tickets??0)}</dd>
+          </div>)}
+        </dl>
+      </section>
+    </div>
+  </details>;
+}
 function Fosse() {
   const { g, actions, toast } = useFA();
   const [tutorialFirstWin, setTutorialFirstWin] = useState(() => window.FA_GUIDE_LOCK?.step === "d_win");
@@ -435,9 +490,6 @@ function Fosse() {
     if (!playing) playFight(true);
   }
 
-  const total = g.session.wins + g.session.losses;
-  const wr = total ? Math.round((g.session.wins / total) * 100) : 0;
-  const nextMs = D.ECON.MILESTONE_EVERY - (g.totalFights % D.ECON.MILESTONE_EVERY);
 
   const betTiers = [
     { k: "bronze", c: "#CD7F32" },
@@ -490,14 +542,7 @@ function Fosse() {
           {!ready && <p className="pit-warning">{I18N.t("AR_NEED3")}</p>}
         </section>
         <BoostPills />
-        <details className="pit-report"><summary>{I18N.t("PIT_REPORT")}</summary>
-          <div className="pit-report-grid">
-            <span>{I18N.t("PIT_FIGHT_RECORD", g.session.wins, g.session.losses, wr)}</span>
-            <span>{I18N.t("AR_NEXT_MS", nextMs)}</span>
-            <span>{I18N.t("AR_LOOPS_LEFT", Math.max(0, D.ECON.LOOP_SILVER_MAX - g.loopSilverToday), D.ECON.LOOP_SILVER_MAX, Math.max(0, D.ECON.LOOP_GOLD_MAX - g.loopGoldToday), D.ECON.LOOP_GOLD_MAX)}</span>
-            <span><TicketInventory silver={g.ticketsSilver} gold={g.ticketsGold} /></span>
-          </div>
-        </details>
+        <PitReport g={g} />
         </aside></div><FosseTeam2Panel /><details className="play-journal"><summary>{I18N.t('PLAY_JOURNAL')}</summary><div className="panel oct" style={{ border: "1px solid var(--line)", display: "flex", flexDirection: "column", minHeight: 260 }}>
           <div className="flex between center arena-log-head" style={{ padding: "12px 16px", borderBottom: "1px solid var(--line)" }}>
             <span className="h2" style={{ fontSize: 14, color: "var(--fire)" }}>{I18N.t("AR_LOG")}</span>
