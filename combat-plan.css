@@ -211,3 +211,125 @@
   font-variant-numeric:tabular-nums;
   overflow-wrap:anywhere;
 }
+/* Telemetry deck: portraits and vital signs first, optional stats below. */
+.ni-combat .ni-roster-panel {
+  background:
+    linear-gradient(90deg,#50d9e91a,transparent 46%,#ee9d5a19) top/100% 1px no-repeat,
+    radial-gradient(ellipse at 0 0,#17383f 0,transparent 55%),
+    radial-gradient(ellipse at 100% 0,#3b2b24 0,transparent 52%),#10191e;
+  padding:clamp(10px,2.1cqw,20px);
+  gap:12px clamp(10px,2.8cqw,26px);
+}
+@container (max-width: 640px) {
+  .ni-combat .ni-roster-panel {grid-template-columns:minmax(0,1fr)}
+}
+.ni-roster-panel .ni-roster-toolbar {
+  padding-bottom:11px;
+  border-color:#afc5cb40;
+}
+.ni-roster-panel .ni-roster-toolbar > strong {
+  display:flex;
+  align-items:center;
+  gap:9px;
+  color:#e4f1ef;
+  font:700 clamp(15px,2.5cqw,24px)/1.1 Rajdhani,system-ui,sans-serif;
+  letter-spacing:.075em;
+}
+.ni-roster-panel .ni-roster-toolbar > strong::before {
+  content:"";
+  inline-size:16px;
+  block-size:14px;
+  flex:none;
+  background:#91e7ec;
+  clip-path:polygon(0 61%,24% 61%,37% 19%,56% 77%,73% 44%,100% 44%,100% 59%,82% 59%,55% 100%,36% 45%,28% 76%,0 76%);
+}
+.ni-roster-panel .ni-roster-toggle {
+  border-radius:4px;
+  border-color:#6e879483;
+  min-height:42px;
+}
+.ni-roster-panel .ni-roster-toggle:focus-visible {outline:2px solid #a3f4f1;outline-offset:3px}
+.ni-roster-panel .ni-roster-toggle[aria-expanded=true] {border-color:#e4ad7e;background:#b9865838;color:#fff4e5}
+.ni-roster-panel .ni-roster-toggle > span {min-width:1em;text-align:center}
+.ni-roster-panel .ni-roster-side {--side-color:#91e8ec;--side-wash:#1c3b43;--side-dim:#3b6670}
+.ni-roster-panel .ni-roster-side.p2 {--side-color:#ffbf89;--side-wash:#3e2c24;--side-dim:#705043}
+.ni-roster-panel .ni-roster-side > h3 {
+  border-inline-start:3px solid var(--side-color);
+  background:repeating-linear-gradient(135deg,#fff1 0 1px,transparent 1px 5px) right 7px center/24px 12px no-repeat,
+    linear-gradient(90deg,var(--side-wash),#10191e 92%);
+  padding:7px 38px 7px 10px;
+  font-size:12px;
+}
+.ni-combat .ni-roster-panel .ni-roster :is(.card,.ab-unit) {
+  position:relative;
+  border-radius:5px;
+  border-color:var(--side-dim);
+  border-top-color:var(--side-color);
+  background:linear-gradient(165deg,var(--side-wash),#121e24 58%);
+}
+.ni-combat .ni-roster-panel .ni-roster .card > .art {
+  display:block;
+  position:relative;
+  height:clamp(44px,9cqw,76px);
+  aspect-ratio:auto;
+  overflow:hidden;
+  background:radial-gradient(ellipse at 50% 35%,var(--side-wash),#0e181e 82%);
+  border-bottom:2px solid var(--rc,var(--side-dim));
+}
+.ni-combat .ni-roster-panel .ni-roster .card > .art::before,
+.ni-combat .ni-roster-panel .ni-roster .card > .art::after {display:none}
+.ni-combat .ni-roster-panel .ni-roster .card > .art img {
+  display:block;
+  width:100%;
+  height:100%;
+  object-fit:cover;
+  object-position:50% 35%;
+  transform:none;
+}
+.ni-combat .ni-roster-panel .ni-roster .card > .body {padding:clamp(5px,1.05cqw,10px)}
+.ni-combat .ni-roster-panel .ni-roster .cname {
+  font:700 clamp(12px,1.8cqw,17px)/1.08 Rajdhani,system-ui,sans-serif;
+  color:#f0f7f5;
+}
+.ni-combat .ni-roster-panel .ni-roster .cpreset {
+  display:block;
+  margin-top:4px;
+  font-size:clamp(8px,1.2cqw,10px);
+  line-height:1.15;
+  opacity:1;
+}
+.ni-combat .ni-roster-panel .ni-roster .bar-label {
+  font-size:clamp(9px,1.25cqw,11px);
+  line-height:1.25;
+}
+.ni-combat .ni-roster-panel .ni-roster .bar.hp {height:5px;background:#080e13;box-shadow:inset 0 0 0 1px #ffffff20}
+.ni-combat .ni-roster-panel .ni-roster .bar.hp:not(.mid):not(.low) > i {background:var(--side-color)}
+.ni-combat .ni-roster-panel .ni-roster .rar-line > span {overflow-wrap:anywhere}
+.ni-combat .ni-roster-panel .ni-roster .card.dead {
+  filter:none;
+  opacity:1;
+  background:linear-gradient(160deg,#26282b,#151d22 74%);
+  border-color:#68767c;
+}
+.ni-combat .ni-roster-panel .ni-roster .card.dead > .art img {filter:grayscale(1) brightness(.64)}
+.ni-combat .ni-roster-panel .ni-roster .card.dead::after {
+  content:"K.O.";
+  z-index:1;
+  position:absolute;
+  inset:5px 5px auto auto;
+  color:#ffe0ca;
+  background:#302121;
+  border:1px solid #e6a581aa;
+  border-radius:3px;
+  padding:2px 6px;
+  font:700 11px/1.2 PlexMono,monospace;
+}
+.ni-combat .ni-roster-panel .ni-roster .card.dead .cname {color:#ced9dc}
+.ni-combat .ni-roster-panel.ni-details .ni-roster .stat-row .stat {
+  box-shadow:inset 0 1px 0 #ffffff0f;
+  border-color:var(--side-dim);
+  background:#0b141a;
+  border-radius:4px;
+}
+.ni-combat .ni-roster-panel .ni-roster .stat .k {color:#b4cbd0}
+.ni-combat .ni-roster-panel .ni-roster .stat .v {font-size:clamp(14px,2.3cqw,22px)}
