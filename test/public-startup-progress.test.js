@@ -37,7 +37,7 @@ function simulate({preview = false} = {}) {
     setTimeout(cb,ms) { timers.push({cb,ms}); return timers.length; }, clearTimeout() {},
   });
   const css = {tagName:'LINK', hasAttribute: () => true, media:'print'};
-  const script = {tagName:'SCRIPT', parentNode:document.body, src:'https://test.invalid/build/app.js?v=589'};
+  const script = {tagName:'SCRIPT', parentNode:document.body, src:'https://test.invalid/build/app.js?v=590'};
   return {nodes, handlers, timers, shell, document, window, inspect, css, script};
 }
 
@@ -77,4 +77,12 @@ test('the local preview keeps its own loader and still activates styles', () => 
   assert.equal(n.shell.removed,true);
   assert.equal(n.css.media,'all');
   assert.equal(n.window.FA_PAGE_LOAD,undefined);
+});
+
+test('the startup title stays centered and does not inherit the decorative heading font', () => {
+  const match=read('index.html').match(/#fa-startup #fa-startup-title *\{([^}]+)\}/);
+  assert.ok(match);
+  assert.match(match[1], /text-align:center/);
+  assert.match(match[1], /font-family:system-ui,sans-serif !important/);
+  assert.match(match[1], /text-shadow:none !important/);
 });

@@ -10,7 +10,7 @@
    sur le serveur ; sans réseau, aucun match ne peut démarrer. On ne fabrique
    donc jamais de réponse de remplacement pour l'API.
    ============================================================ */
-importScripts("sw-policy.js?v=589");
+importScripts("sw-policy.js?v=590");
 const P = self.FA_SW_POLICY;
 
 /* Une seule ouverture pour toute la vie du worker : caches.open() était appelé
