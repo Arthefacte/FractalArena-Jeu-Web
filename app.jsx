@@ -257,6 +257,7 @@ function serverToState(save, addr, s) {
     campaignFreeTs: Number(save.campaign_free_ts) || 0,
     campaignWeekly: save.campaign_weekly || {},
     uiState: (save.ui_state && typeof save.ui_state === "object") ? save.ui_state : {},
+    uiStateLoaded: true,
     session: { wins: save.session_wins ?? 0, losses: save.session_losses ?? 0, net: save.session_arte_net ?? 0 },
     roster,
     rarityXpV2: save.rarity_xp_v2 === true,
@@ -360,6 +361,7 @@ function freshState() {
     // d'UniSat, ou le joueur va retirer ses gains) rouvrait le tutoriel et rallumait le
     // badge de chat : le jeu paraissait « pas a jour ».
     uiState: {},
+    uiStateLoaded: false,
     view: "team",
     authToken: "",
     accountKind: "",      // "generated" | "unisat" | "" — decide ou vit le jeton
@@ -407,6 +409,9 @@ function loadState() {
     const s = JSON.parse(raw);
     return Object.assign(freshState(), s, {
       view: "team",
+      // Ce bit décrit uniquement le /save de la session en cours : le cache local
+      // ne peut jamais servir de preuve que l'ui_state du compte est à jour.
+      uiStateLoaded: false,
       // Token restauré depuis le stockage adapté au type de compte (cf. ACC en tête de
       // fichier) : sessionStorage pour UniSat, localStorage pour un compte généré.
       // JAMAIS dans le blob localStorage (ce blob-ci).
@@ -952,6 +957,7 @@ function App() {
             // storage (writeToken("", ...) => clearToken()).
             authToken: s.authToken,
             onchainVerified: false,
+            uiStateLoaded: true,
             view: "team",
             playerName: ACC.localDisplayName(addr, s.accountKind),
             roster: D.starterRoster(),
