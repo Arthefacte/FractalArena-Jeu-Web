@@ -4,12 +4,16 @@
 (function () {
   'use strict';
   const online = !window.FA_LOCAL_CONNECTED && !window.FA_LOCAL_PREVIEW;
+  if (online && document.currentScript?.hasAttribute("data-full-preload")) window.FA_FULL_PRELOAD = true;
   const langs = {
     FR: ['Chargement du jeu', 'Le chargement est interrompu.', 'Réessayer'],
     EN: ['Loading the game', 'Loading was interrupted.', 'Try again'],
     ZH: ['正在加载游戏', '加载已中断。', '重试']
   };
   const displayLang = new URLSearchParams(location.search).get('lang');
+  // A QR code is a short-lived sign-in, not the normal cinematic path.
+  const signInLink = /(?:^|[?#&])link=/.test(location.search + location.hash);
+  let warming = false, downloaded = 0, bytesTotal = 0;
   const browserLang = String(navigator.language || 'fr').slice(0, 2).toUpperCase();
   const lang = (displayLang || browserLang).toUpperCase();
   const labels = Object.hasOwn(langs, lang) ? langs[lang] : langs.FR;
@@ -48,16 +52,32 @@
       return;
     }
     const total = Number(shell.dataset.total);
-    const pct = Math.floor(Math.min(completed / total, 1) * 100);
+    const pct = finishing ? 100 : window.FA_FULL_PRELOAD && !signInLink
+      ? Math.min(99, Math.floor(20 * Math.min(completed / total, 1) + (bytesTotal ? 80 * downloaded / bytesTotal : 0)))
+      : Math.floor(Math.min(completed / total, 1) * 100);
     if (progress.value !== pct) {
       progress.value = pct;
       value.textContent = pct + ' %';
     }
     if (failed) showError();
-    if (!finishing && completed === total && !failed) {
+    const finish = () => {
       finishing = true;
-      // Let the browser paint the real 100 % before navigating.
+      inspect();
+      // Paint the completed state before handing off to the intro.
       setTimeout(() => { ready = true; resolve(); inspect(); }, 230);
+    };
+    if (!warming && !finishing && completed === total && !failed) {
+      if (!window.FA_FULL_PRELOAD || signInLink) finish();
+      else {
+        warming = true;
+        clearTimeout(timer);
+        const warm = window.FA_RUNTIME_PRELOAD?.warm;
+        if (!warm) { failed = true; showError(); return; }
+        warm((n, full) => { downloaded = n; bytesTotal = full; inspect(); }).then(finish, e => {
+          console.warn("[Fractal Arena] Static preparation failed:", e?.message);
+          failed = true; showError();
+        });
+      }
     }
     const first = document.getElementById('root')?.firstElementChild;
     if (ready && first && !first.hasAttribute('data-fa-opening-pending')) {

@@ -1203,11 +1203,11 @@ function Cinematique(props) {
         if (disposed) return;
         window.FA_DIAG && window.FA_DIAG.marque('three-importe');
         window.FA_PREP && window.FA_PREP.etape('three');
-        const dpr = Math.min(1.5, window.devicePixelRatio || 1);
+        const dpr = Math.min(fullQuality ? 1.5 : 1, window.devicePixelRatio || 1);
         renderer = new THREE.WebGLRenderer({
           canvas,
           alpha: true,
-          antialias: true
+          antialias: fullQuality
         });
         renderer.setPixelRatio(dpr);
         renderer.outputColorSpace = THREE.SRGBColorSpace;
@@ -1287,32 +1287,19 @@ function Cinematique(props) {
           window.FA_DIAG && window.FA_DIAG.marque('emblème-charge');
         } else {
           const loader = new GLTFLoader();
-          loader.load(EMBLEM_GLB, gltf => {
-            if (disposed) {
-              disposeThreeScene({
-                scene: gltf.scene
-              });
-              return;
-            }
-            // Le jeton porte déjà ses deux faces (FA/FB) : centrage et échelle suffisent.
-            const m1 = gltf.scene;
-            const box = new THREE.Box3().setFromObject(m1);
-            const size = box.getSize(new THREE.Vector3());
-            const center = box.getCenter(new THREE.Vector3());
-            const maxDim = Math.max(size.x, size.y, size.z) || 1;
-            m1.position.sub(center);
-            group.add(m1);
-            group.scale.setScalar(2.9 / maxDim);
-            window.FA_DIAG && window.FA_DIAG.marque('emblème-charge');
-          }, undefined, err => {
-            console.warn('GLB load error', err);
-            // Sans modele il n'y aura jamais rien a montrer : repli sur le bake.
-            if (!disposed) {
-              cancelAnimationFrame(raf);
-              setTroisDKo(true);
-              if (awakening) setVisualReady(true);
-            }
-          });
+          const gltf = await loader.loadAsync(EMBLEM_GLB);
+          if (disposed) { disposeThreeScene({scene:gltf.scene}); return; }
+          // The lightweight model is also compiled and uploaded behind the splash.
+          const m1 = gltf.scene;
+          const box = new THREE.Box3().setFromObject(m1);
+          const size = box.getSize(new THREE.Vector3());
+          const center = box.getCenter(new THREE.Vector3());
+          const maxDim = Math.max(size.x, size.y, size.z) || 1;
+          m1.position.sub(center);
+          group.add(m1);
+          group.scale.setScalar(2.9 / maxDim);
+          window.FA_PREP?.etape("glb");
+          window.FA_DIAG && window.FA_DIAG.marque("emblème-charge");
         }
         const clock = new THREE.Clock();
         let lastRenderFrame = -1;
@@ -1325,7 +1312,7 @@ function Cinematique(props) {
           raf = 0;
           if (disposed) return;
           if (awakening && document.hidden) { raf = requestAnimationFrame(render); return; }
-          const renderFrame = Math.floor(now * 60 / 1000);
+          const renderFrame = Math.floor(now * (fullQuality ? 60 : 30) / 1000);
           if (renderFrame === lastRenderFrame) { raf = requestAnimationFrame(render); return; }
           lastRenderFrame = renderFrame;
           window.FA_DIAG && window.FA_DIAG.marque('1re-image');

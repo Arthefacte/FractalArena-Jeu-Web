@@ -17,7 +17,7 @@ test('the public progress total accounts for the CSS and scripts actually loaded
   assert.ok(body.indexOf('id="fa-startup"') < body.indexOf('vendor/react.production.min.js'));
 });
 
-function simulate({preview = false} = {}) {
+function simulate({preview = false, warm, hash = ''} = {}) {
   const nodes = {
     h1: {}, output: {}, progress: {value: 0}, '[data-fa-boot-error]': {hidden: true},
     button: {hidden: true, addEventListener() {}}
@@ -29,15 +29,16 @@ function simulate({preview = false} = {}) {
     getElementById(id) { return id === 'fa-startup' ? shell : this.root; },
     addEventListener(type, cb) { handlers[type] = cb; }, removeEventListener() {}
   };
-  const window = {FA_LOCAL_PREVIEW: preview};
+  const window = {FA_LOCAL_PREVIEW: preview, FA_FULL_PRELOAD: !!warm, FA_RUNTIME_PRELOAD: {warm}};
   let inspect;
   vm.runInNewContext(read('startup-progress.js'), {
-    window, document, navigator:{language:'fr-FR'}, location:{search:''}, URLSearchParams,
+    window, document, navigator:{language:'fr-FR'}, location:{search:'',hash}, URLSearchParams,
+    console:{warn(){}},
     MutationObserver: class { constructor(cb) { inspect = cb; } observe() {} disconnect() {} },
     setTimeout(cb,ms) { timers.push({cb,ms}); return timers.length; }, clearTimeout() {},
   });
   const css = {tagName:'LINK', hasAttribute: () => true, media:'print'};
-  const script = {tagName:'SCRIPT', parentNode:document.body, src:'https://test.invalid/build/app.js?v=597'};
+  const script = {tagName:'SCRIPT', parentNode:document.body, src:'https://test.invalid/build/app.js?v=598'};
   return {nodes, handlers, timers, shell, document, window, inspect, css, script};
 }
 
@@ -85,4 +86,43 @@ test('the startup title stays centered and does not inherit the decorative headi
   assert.match(match[1], /text-align:center/);
   assert.match(match[1], /font-family:system-ui,sans-serif !important/);
   assert.match(match[1], /text-shadow:none !important/);
+});
+
+test('starts the cinematic only after every static byte has been stored', async () => {
+  let done, tick;
+  const n=simulate({warm: cb => new Promise(resolve => { tick=cb;done=resolve; })});
+  n.handlers.load({target:n.css,type:'load'});
+  n.handlers.load({target:n.script,type:'load'});
+  assert.equal(n.nodes.progress.value,20);
+  tick(50,100);
+  assert.equal(n.nodes.progress.value,60);
+  tick(100,100);
+  assert.equal(n.nodes.progress.value,99);
+  assert.equal(n.timers.some(x=>x.ms===230),false);
+  done();
+  await Promise.resolve();
+  assert.equal(n.nodes.progress.value,100);
+  n.timers.find(x=>x.ms===230).cb();
+  await n.window.FA_PAGE_LOAD;
+});
+
+test('a short-lived device login does not wait for hundreds of MB', () => {
+  const n=simulate({hash:'#link=EXAMPLE',warm: () => { throw Error('QR must not wait'); }});
+  n.handlers.load({target:n.css,type:'load'});
+  n.handlers.load({target:n.script,type:'load'});
+  assert.equal(n.nodes.progress.value,100);
+  assert.equal(n.timers.some(x=>x.ms===230),true);
+});
+
+test('an interrupted asset warm-up cannot reach 100% and displays Retry', async () => {
+  let fail, tick;
+  const n=simulate({warm: cb => new Promise((resolve,reject) => { tick=cb;fail=reject; })});
+  n.handlers.load({target:n.css,type:'load'});
+  n.handlers.load({target:n.script,type:'load'});
+  tick(52,100);
+  fail(Error('mock asset unavailable'));
+  await Promise.resolve();
+  assert.equal(n.nodes.progress.value,61);
+  assert.equal(n.nodes.button.hidden,false);
+  assert.equal(n.timers.some(x=>x.ms===230),false);
 });
