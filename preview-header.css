@@ -169,7 +169,7 @@ html[data-fa-local] :is(.context-nav,.mobile-nav) button.active .sigil-light {st
 .design-client .masthead .header-tools .community-utility-button {--utility-accent:var(--nav-frost);}
 .design-client .masthead .header-tools .header-utility-glyph {
   display:block;width:30px;height:30px;flex:0 0 30px;
-  background-image:url('assets/header-communication-icons.webp?v=583');
+  background-image:url('assets/header-communication-icons.webp?v=584');
   background-repeat:no-repeat;background-size:200% 100%;
   filter:drop-shadow(0 1px 2px #0009);
 }
