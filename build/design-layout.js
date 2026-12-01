@@ -340,6 +340,11 @@ function DesignHeader({
   const [menu, setMenu] = useState(false),
     [lang, setLang] = useState(false);
   const group = GROUPS.find(x => x[2].includes(g.view)) || GROUPS[0];
+  const languageTrigger = useRef(null);
+  const closeLanguage = () => {
+    setLang(false);
+    languageTrigger.current?.focus();
+  };
   const money = window.fmt(g.liquid),
     locked = window.FA_LOCAL_PREVIEW ? '—' : window.fmt(g.locked);
   const fb = fbLiq ? ((Number(fbLiq.fb_sats) || 0) / 1e8).toLocaleString(g.lang === 'FR' ? 'fr-FR' : 'en-US', {
@@ -395,9 +400,45 @@ function DesignHeader({
   }), roomUnread > 0 && /*#__PURE__*/React.createElement("i", {
     className: "design-notification"
   })), /*#__PURE__*/React.createElement("button", {
-    className: "language-button",
-    onClick: () => setLang(true)
-  }, g.lang, /*#__PURE__*/React.createElement("span", null, "\u2304")), /*#__PURE__*/React.createElement("button", {
+    ref: languageTrigger,
+    type: "button",
+    className: "language-button masthead-language",
+    onClick: () => setLang(true),
+    "aria-label": I.t('ENTRY_LANGUAGE') + ': ' + g.lang,
+    "aria-haspopup": "dialog",
+    "aria-expanded": lang
+  }, /*#__PURE__*/React.createElement("svg", {
+    className: "language-globe",
+    viewBox: "0 0 24 24",
+    fill: "none",
+    stroke: "currentColor",
+    strokeWidth: "1.5",
+    "aria-hidden": "true"
+  }, /*#__PURE__*/React.createElement("circle", {
+    cx: "12",
+    cy: "12",
+    r: "9"
+  }), /*#__PURE__*/React.createElement("ellipse", {
+    cx: "12",
+    cy: "12",
+    rx: "4",
+    ry: "9"
+  }), /*#__PURE__*/React.createElement("path", {
+    d: "M3 12h18"
+  })), /*#__PURE__*/React.createElement("span", {
+    className: "language-current"
+  }, g.lang), /*#__PURE__*/React.createElement("svg", {
+    className: "language-chevron",
+    viewBox: "0 0 12 12",
+    fill: "none",
+    stroke: "currentColor",
+    strokeWidth: "1.5",
+    strokeLinecap: "round",
+    strokeLinejoin: "round",
+    "aria-hidden": "true"
+  }, /*#__PURE__*/React.createElement("path", {
+    d: "m3 4.5 3 3 3-3"
+  }))), /*#__PURE__*/React.createElement("button", {
     className: "icon-button menu-button",
     onClick: () => setMenu(true),
     "aria-label": I.t('DS_MENU')
@@ -477,17 +518,45 @@ function DesignHeader({
     roomUnread: roomUnread,
     quizReady: quizReady
   }), lang && /*#__PURE__*/React.createElement(window.Modal, {
-    onClose: () => setLang(false)
-  }, /*#__PURE__*/React.createElement("h2", null, I.t('NAV_OPTIONS')), /*#__PURE__*/React.createElement("div", {
-    className: "language-options"
-  }, [['FR', 'Français'], ['EN', 'English'], ['ZH', '中文']].map(([code, name]) => /*#__PURE__*/React.createElement("button", {
-    key: code,
-    className: g.lang === code ? 'active' : '',
-    onClick: () => {
-      actions.setLang(code);
-      setLang(false);
-    }
-  }, name, g.lang === code ? ' ✓' : '')))));
+    className: "masthead-language-dialog",
+    onClose: closeLanguage,
+    titleId: "masthead-language-title",
+    closeLabel: I.t('CLOSE')
+  }, /*#__PURE__*/React.createElement("h2", {
+    id: "masthead-language-title"
+  }, I.t('ENTRY_LANGUAGE')), /*#__PURE__*/React.createElement("div", {
+    className: "language-options masthead-language-list"
+  }, [['FR', 'Français', 'fr'], ['EN', 'English', 'en'], ['ZH', '中文', 'zh-CN']].map(([code, name, local]) => {
+    const selected = g.lang === code;
+    return /*#__PURE__*/React.createElement("button", {
+      type: "button",
+      key: code,
+      className: selected ? 'active' : '',
+      "aria-pressed": selected,
+      autoFocus: selected,
+      onClick: () => {
+        actions.setLang(code);
+        closeLanguage();
+      }
+    }, /*#__PURE__*/React.createElement("span", {
+      className: "language-code",
+      "aria-hidden": "true"
+    }, code), /*#__PURE__*/React.createElement("span", {
+      className: "language-name",
+      lang: local
+    }, name), selected && /*#__PURE__*/React.createElement("svg", {
+      className: "language-check",
+      viewBox: "0 0 24 24",
+      fill: "none",
+      stroke: "currentColor",
+      strokeWidth: "2",
+      strokeLinecap: "round",
+      strokeLinejoin: "round",
+      "aria-hidden": "true"
+    }, /*#__PURE__*/React.createElement("path", {
+      d: "m5 12 4 4L19 6"
+    })));
+  }))));
 }
 function DesignNav({
   go,

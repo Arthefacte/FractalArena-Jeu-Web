@@ -143,12 +143,18 @@ function DesignMenu({onClose,roomUnread=0,quizReady=false}) {
 }
 function DesignHeader({fbLiq,fbPending,roomUnread,quizReady,liquidPop,lockedPop}){
  const {g,actions}=window.useFA();const [menu,setMenu]=useState(false),[lang,setLang]=useState(false);const group=GROUPS.find(x=>x[2].includes(g.view))||GROUPS[0];
+ const languageTrigger=useRef(null);
+ const closeLanguage=()=>{setLang(false);languageTrigger.current?.focus();};
  const money=window.fmt(g.liquid),locked=window.FA_LOCAL_PREVIEW?'—':window.fmt(g.locked);
  const fb=fbLiq?((Number(fbLiq.fb_sats)||0)/1e8).toLocaleString(g.lang==='FR'?'fr-FR':'en-US',{maximumFractionDigits:8}):'—';
  return <>{window.FA_LOCAL_PREVIEW&&<div className="review-bar"><span><i/>{I.t('NI_PREVIEW')}</span><span>{g.playerName||g.ordinalName||''}</span><button onClick={()=>window.DesignOpening.start({lang:g.lang,reducedMotion:g.options.reducedMotion,onDone:()=>{}})}>{I.t('DS_BEGIN')} <Icon/></button></div>}
  <header className="masthead"><button className="brand" onClick={()=>actions.setView('team')} aria-label="Fractal Arena"><span className="design-brand-model">{window.Emblem3D?<window.Emblem3D/>:<img src="assets/LOGO_cut.webp" alt=""/>}</span><span>FRACTAL <b>ARENA</b></span></button><nav className="primary-nav" aria-label={I.t('DS_MENU')}>{GROUPS.map(x=><button key={x[0]} className={x===group?'active':''} aria-current={x===group?'location':undefined} onClick={()=>actions.setView(x[0])}><DirectoryGlyph name={'group-'+x[0]}/><span>{I.t(x[1])}</span></button>)}</nav><div className="header-tools">
 <button className="icon-button header-utility-button" title={I.t('CHAT_FAB_LABEL')} aria-label={I.t('CHAT_FAB_LABEL')} onClick={()=>window.dispatchEvent(new Event('fa:open-chat'))}><span className="header-utility-glyph header-utility-glyph--help" aria-hidden="true"/></button>
-<button className="icon-button header-utility-button community-utility-button" title={I.t('ROOM_FAB_LABEL')} aria-label={I.t('ROOM_FAB_LABEL')} onClick={()=>window.dispatchEvent(new Event('fa:open-room'))}><span className="header-utility-glyph header-utility-glyph--chat" aria-hidden="true"/>{roomUnread>0&&<i className="design-notification"/>}</button><button className="language-button" onClick={()=>setLang(true)}>{g.lang}<span>⌄</span></button><button className="icon-button menu-button" onClick={()=>setMenu(true)} aria-label={I.t('DS_MENU')}><Icon name="menu"/>{(roomUnread>0||quizReady)&&<i className="design-notification"/>}</button></div></header>
+<button className="icon-button header-utility-button community-utility-button" title={I.t('ROOM_FAB_LABEL')} aria-label={I.t('ROOM_FAB_LABEL')} onClick={()=>window.dispatchEvent(new Event('fa:open-room'))}><span className="header-utility-glyph header-utility-glyph--chat" aria-hidden="true"/>{roomUnread>0&&<i className="design-notification"/>}</button><button ref={languageTrigger} type="button" className="language-button masthead-language" onClick={()=>setLang(true)} aria-label={I.t('ENTRY_LANGUAGE')+': '+g.lang} aria-haspopup="dialog" aria-expanded={lang}>
+   <svg className="language-globe" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" aria-hidden="true"><circle cx="12" cy="12" r="9"/><ellipse cx="12" cy="12" rx="4" ry="9"/><path d="M3 12h18"/></svg>
+   <span className="language-current">{g.lang}</span>
+   <svg className="language-chevron" viewBox="0 0 12 12" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="m3 4.5 3 3 3-3"/></svg>
+ </button><button className="icon-button menu-button" onClick={()=>setMenu(true)} aria-label={I.t('DS_MENU')}><Icon name="menu"/>{(roomUnread>0||quizReady)&&<i className="design-notification"/>}</button></div></header>
  <div className="context-bar"><nav className="context-nav" aria-label={I.t(group[1])}>{group[2].map(v=><NavButton key={v} view={v} current={g.view} go={actions.setView} sigil={(window.FA_LOCAL_PREVIEW||window.FA_LOCAL_CONNECTED)?v:undefined}/>)}</nav><button type="button" className="balance-summary fa-balance-deck" onClick={()=>actions.setView('wallet')}>
    <span className="fa-balance-cell" data-balance="available">
      <img src="assets/TOKEN.png" alt="" width="26" height="26"/><span className="fa-balance-label">{I.t('DS_BALANCE_AVAILABLE')}</span><b key={liquidPop?.n}>{money}</b>
@@ -162,7 +168,18 @@ function DesignHeader({fbLiq,fbPending,roomUnread,quizReady,liquidPop,lockedPop}
    </span>
    <span className="fa-balance-action"><span>{I.t('NAV_WALLET')}</span><svg aria-hidden="true" viewBox="0 0 18 18" fill="none" stroke="currentColor" strokeWidth="1.6"><path d="m7 4 5 5-5 5"/></svg></span>
  </button></div>
- {menu&&<DesignMenu onClose={()=>setMenu(false)} roomUnread={roomUnread} quizReady={quizReady}/>}{lang&&<window.Modal onClose={()=>setLang(false)}><h2>{I.t('NAV_OPTIONS')}</h2><div className="language-options">{[['FR','Français'],['EN','English'],['ZH','中文']].map(([code,name])=><button key={code} className={g.lang===code?'active':''} onClick={()=>{actions.setLang(code);setLang(false);}}>{name}{g.lang===code?' ✓':''}</button>)}</div></window.Modal>}</>;
+ {menu&&<DesignMenu onClose={()=>setMenu(false)} roomUnread={roomUnread} quizReady={quizReady}/>}{lang&&<window.Modal className="masthead-language-dialog" onClose={closeLanguage} titleId="masthead-language-title" closeLabel={I.t('CLOSE')}>
+  <h2 id="masthead-language-title">{I.t('ENTRY_LANGUAGE')}</h2>
+  <div className="language-options masthead-language-list">{[['FR','Français','fr'],['EN','English','en'],['ZH','中文','zh-CN']].map(([code,name,local])=>{
+   const selected=g.lang===code;
+   return <button type="button" key={code} className={selected?'active':''} aria-pressed={selected} autoFocus={selected}
+    onClick={()=>{actions.setLang(code);closeLanguage();}}>
+    <span className="language-code" aria-hidden="true">{code}</span>
+    <span className="language-name" lang={local}>{name}</span>
+    {selected&&<svg className="language-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="m5 12 4 4L19 6"/></svg>}
+   </button>;
+  })}</div>
+ </window.Modal>}</>;
 }
 function DesignNav({go,blocked,areneBadge,expReady}){
  const {g}=window.useFA();const [menu,setMenu]=useState(false);

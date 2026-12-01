@@ -37,7 +37,7 @@ function simulate({preview = false} = {}) {
     setTimeout(cb,ms) { timers.push({cb,ms}); return timers.length; }, clearTimeout() {},
   });
   const css = {tagName:'LINK', hasAttribute: () => true, media:'print'};
-  const script = {tagName:'SCRIPT', parentNode:document.body, src:'https://test.invalid/build/app.js?v=592'};
+  const script = {tagName:'SCRIPT', parentNode:document.body, src:'https://test.invalid/build/app.js?v=593'};
   return {nodes, handlers, timers, shell, document, window, inspect, css, script};
 }
 
