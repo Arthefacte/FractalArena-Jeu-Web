@@ -47,7 +47,13 @@
     return c ? { ref: c } : {};
   }
 
-  const api = { CODE_ALPHABET, CODE_LEN, SITE_URL, normalizeRefCode, parseRefSearch, referralLink, refBody };
+  function withLaunchReferral(params, search) {
+    const code = parseRefSearch(search);
+    if (code) params.set("ref", code);
+    return params;
+  }
+
+  const api = { withLaunchReferral, CODE_ALPHABET, CODE_LEN, SITE_URL, normalizeRefCode, parseRefSearch, referralLink, refBody };
   if (typeof window === "undefined") { global.window = global.window || {}; }
   window.FA_REFERRAL = api;
 })();

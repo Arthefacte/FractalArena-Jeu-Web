@@ -12,7 +12,9 @@
    let done=false;
    const go=()=>{
     if(done)return;
-    location.replace('opening.html?'+new URLSearchParams({atelier:'1',intro:'awakening',lang:L,v:(window.FA_ASSET_V||'579')}));
+    const params=new URLSearchParams({atelier:'1',intro:'awakening',lang:L,v:(window.FA_ASSET_V||'579')});
+    window.FA_REFERRAL?.withLaunchReferral(params, location.search);
+    location.replace('opening.html?'+params);
     // If navigation stalls, keep the direct route to the game usable.
     setTimeout(()=>{if(!done){onDone();done=true;}},20000);
    };
