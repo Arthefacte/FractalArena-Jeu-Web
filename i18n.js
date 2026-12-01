@@ -1117,7 +1117,15 @@
     WL_DEP_DETECT: { FR: "Détection on-chain…", EN: "Detecting on-chain…", ZH: "链上检测中…" },
     WL_DEP_OK: { FR: "Dépôt confirmé — +%d Liquide", EN: "Deposit confirmed — +%d Liquid", ZH: "充值成功 — +%d 可用" },
     WL_DEP_MIN: { FR: "Minimum %d FA", EN: "Minimum %d FA", ZH: "最低 %d FA" },
-    WL_WD_INFO: { FR: "Retire ton solde Liquide vers ton wallet. Un seul retrait toutes les 24 h, de 500 à 20 000 FA.", EN: "Withdraw your Liquid balance to your wallet. One withdrawal per 24 h, 500 to 20,000 FA.", ZH: "将可用余额提取到你的钱包。每 24 小时仅可提现一次，单次 500 至 20,000 FA。" },
+    // Regle du 01/12/2026 : le plafond de retrait dépend de la liquidité fournie au pool
+    // FA/FB. Elle est dite AVANT la saisie — un joueur qui decouvre son plafond au moment
+    // du refus croit a un bug.
+    WL_WD_INFO: { FR: "Retire ton solde Liquide vers ton wallet. 500 FA minimum, 20 000 FA maximum. Sans liquidité fournie au pool FA/FB : 500 FA maximum et un seul retrait par semaine — fournis 5 000 FA de liquidité (InSwap, FA/FB) pour retirer jusqu'à 20 000 FA toutes les 24 h.", EN: "Withdraw your Liquid balance to your wallet. Min 500 FA, max 20,000 FA. With no liquidity provided to the FA/FB pool: 500 FA max and one withdrawal per week — provide 5,000 FA of liquidity (InSwap, FA/FB) to withdraw up to 20,000 FA every 24 h.", ZH: "将可用余额提取到你的钱包。最低 500 FA，最高 20,000 FA。未向 FA/FB 资金池提供流动性时：上限 500 FA，每周仅可提现一次——向 InSwap 的 FA/FB 资金池提供 5,000 FA 流动性，即可每 24 小时提现最高 20,000 FA。" },
+    // Refus serveur « plafond_liquidite » AVEC ses chiffres : le joueur voit son plafond
+    // reel et ce qu'il doit fournir, pas un code technique.
+    WL_WD_LP: { FR: "Sans liquidité au pool, ton retrait est plafonné à %s FA. Fournis %s FA de liquidité au pool FA/FB (InSwap) pour retirer jusqu'à 20 000 FA.", EN: "Without liquidity in the pool, your withdrawal is capped at %s FA. Provide %s FA of liquidity to the FA/FB pool (InSwap) to withdraw up to 20,000 FA.", ZH: "资金池中没有你的流动性时，提现上限为 %s FA。向 InSwap 的 FA/FB 资金池提供 %s FA 流动性，即可提现最高 20,000 FA。" },
+    // Repli sans chiffres (appelant qui ne les transmet pas).
+    WL_WD_LP_SHORT: { FR: "Plafond de retrait réduit : fournis de la liquidité au pool FA/FB pour retirer davantage.", EN: "Withdrawal cap reduced: provide liquidity to the FA/FB pool to withdraw more.", ZH: "提现上限已降低：向 FA/FB 资金池提供流动性即可提高上限。" },
     WL_WD_SEND: { FR: "Confirmer le retrait", EN: "Confirm withdrawal", ZH: "确认提取" },
     WL_WD_PROC: { FR: "Traitement…", EN: "Processing…", ZH: "处理中…" },
     WL_WD_OK: { FR: "Retrait confirmé — %d FA envoyés", EN: "Withdrawal confirmed — %d FA sent", ZH: "提取成功 — 已发送 %d FA" },
@@ -2543,6 +2551,10 @@
     rarity_xp_invalid: "FG_RARITY_ERROR",
     below_min: "WL_WD_MIN",
     above_max: "WL_WD_MAX",
+    // Plafond lie a la liquidite du pool (regle du 01/12/2026) : le chemin chiffre passe par
+    // screens.jsx (WL_WD_LP, avec plafond + liquidite requise) ; ce repli couvre les autres
+    // appelants. Sans lui, le refus tombait sur « Erreur retrait serveur ».
+    plafond_liquidite: "WL_WD_LP_SHORT",
     // Les routes envoient ces deux codes-là (server.js /withdraw, agents.js) : sans eux,
     // un montant hors bornes tombait sur le message générique (audit 22/09/2026).
     below_minimum: "WL_WD_MIN",
