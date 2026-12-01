@@ -123,7 +123,7 @@
     root.inert = !active;
     root.setAttribute('aria-hidden', String(!active));
     reactRoot.render(React.createElement(window.Cinematique, {
-      variant: 'awakening', fullQuality: true, reducedMotion: forcedReduced, active,
+      variant: 'awakening', fullQuality: matchMedia('(min-width: 800px) and (hover: hover) and (pointer: fine)').matches, reducedMotion: forcedReduced, active,
       loreLine1: window.FA_I18N.t('DS_OPENING_LORE1'), loreLine2: window.FA_I18N.t('DS_OPENING_LORE2'),
       ctaText: window.FA_I18N.t('DS_OPENING_CTA'), onEnter: complete
     }));

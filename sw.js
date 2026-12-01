@@ -10,8 +10,39 @@
    sur le serveur ; sans réseau, aucun match ne peut démarrer. On ne fabrique
    donc jamais de réponse de remplacement pour l'API.
    ============================================================ */
-importScripts("sw-policy.js?v=597");
+importScripts("sw-policy.js?v=598");
+importScripts("runtime-assets.js?v=598");
 const P = self.FA_SW_POLICY;
+const STATIC_CACHE = "fa-runtime-assets-v1";
+const assets = new Map(self.FA_RUNTIME_ASSETS.map(([path,size,stamp,profile,openingQuery]) => [path,{size,stamp,openingQuery}]));
+function staticAsset(request) {
+  const u = new URL(request.url);
+  if (u.origin !== self.location.origin || request.method !== "GET" || request.mode === "navigate" || request.headers.has("Authorization")) return null;
+  const path = decodeURIComponent(u.pathname);
+  const asset = assets.get(path);
+  if (!asset || [...u.searchParams.keys()].some(k => k !== "v" && k !== "font")) return null;
+  if (path.startsWith("/assets/")) {
+    const v=u.searchParams.get("v");
+    if (v && /^[0-9a-f]{10}$/i.test(v) && !asset.stamp.startsWith(v)) return null;
+  } else if (!path.startsWith("/vendor/three-0.160.0/") && u.search !== asset.openingQuery) return null;
+  return u.pathname+"?fa-asset="+asset.stamp;
+}
+async function serveStatic(request, key) {
+  let found;
+  try { found=await (await caches.open(STATIC_CACHE)).match(key); } catch (e) { /* storage disabled */ }
+  if (!found) return fetch(request);
+  const range=request.headers.get("Range");
+  if (!range) return found;
+  const match=/^bytes=(\d+)-(\d*)$/.exec(range);
+  if (!match) return fetch(request);
+  const size=Number(found.headers.get("Content-Length"));
+  const first=Number(match[1]), last=match[2]?Math.min(size-1,Number(match[2])):size-1;
+  if (!Number.isSafeInteger(size) || first>last) return fetch(request);
+  const headers=new Headers(found.headers);
+  headers.set("Content-Range", "bytes "+first+"-"+last+"/"+size);
+  headers.set("Content-Length",String(last-first+1));
+  return new Response((await found.blob()).slice(first,last+1),{status:206,headers});
+}
 
 /* Une seule ouverture pour toute la vie du worker : caches.open() était appelé
    à chaque requête, soit une cinquantaine de fois par lancement. */
@@ -44,6 +75,16 @@ self.addEventListener("activate", (e) => {
   e.waitUntil((async () => {
     const noms = await caches.keys();
     await Promise.all(noms.filter(P.obsolete).map((n) => caches.delete(n)));
+    // Keep entries unchanged across releases and all device variants.
+    try {
+      const runtime=await caches.open(STATIC_CACHE);
+      const keys=await runtime.keys();
+      await Promise.allSettled(keys.filter(request=>{
+        const url=new URL(request.url);
+        const item=assets.get(decodeURIComponent(url.pathname));
+        return !item || url.searchParams.get("fa-asset") !== item.stamp;
+      }).map(request=>runtime.delete(request)));
+    } catch (e) { /* a storage failure cannot block worker activation */ }
     /* Sans ceci, intercepter la navigation SÉRIALISE le démarrage du worker et
        le téléchargement du document : rien ne part tant que le worker n'est pas
        prêt. Mesuré sur téléphone simulé, c'est ce qui rendait le lancement
@@ -71,6 +112,9 @@ function metsEnCache(e, req, res) {
 }
 
 self.addEventListener("fetch", (e) => {
+  let key;
+  try { key = staticAsset(e.request); } catch (err) { /* unrecognized path */ }
+  if (key) { e.respondWith(serveStatic(e.request, key)); return; }
   const route = P.routeFor(e.request, self.location.origin);
   if (route === "reseau-seul") return; // on ne s'interpose pas du tout
 
