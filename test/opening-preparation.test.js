@@ -34,16 +34,14 @@ test('la préparation suit les neuf étapes dans l’ordre, une seule fois chacu
   assert.equal(status.textContent, 'PREPARATION 0 %');
   etapes.forEach((nom, index) => {
     window.FA_PREP.etape(nom);
-    const attendu = index === etapes.length - 1
-      ? 'MINING GENESIS'
-      : `PREPARATION ${Math.round(100 * (index + 1) / 9)} %`;
+    const attendu = `PREPARATION ${Math.round(100 * (index + 1) / 9)} %`;
     assert.equal(status.textContent, attendu);
     const apresEtape = status.textContent;
     window.FA_PREP.etape(nom);
     assert.equal(status.textContent, apresEtape, `${nom} ne doit compter qu’une fois`);
     assert.equal(window.FA_PREP.pret(), index === etapes.length - 1);
   });
-  assert.equal(status.textContent, 'MINING GENESIS');
+  assert.equal(status.textContent, 'PREPARATION 100 %');
 });
 
 test('les étapes de la cinématique sont acquittées après leurs événements réels', () => {

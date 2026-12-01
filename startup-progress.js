@@ -1,0 +1,92 @@
+/* Capture the actual resource events, early enough to include cached assets.
+   The first paint uses only the inline shell; the game keeps its own CSS order.
+   Preview keeps the local server's separate, byte-counted resource loader. */
+(function () {
+  'use strict';
+  const online = !window.FA_LOCAL_CONNECTED && !window.FA_LOCAL_PREVIEW;
+  const langs = {
+    FR: ['Chargement du jeu', 'Le chargement est interrompu.', 'Réessayer'],
+    EN: ['Loading the game', 'Loading was interrupted.', 'Try again'],
+    ZH: ['正在加载游戏', '加载已中断。', '重试']
+  };
+  const displayLang = new URLSearchParams(location.search).get('lang');
+  const browserLang = String(navigator.language || 'fr').slice(0, 2).toUpperCase();
+  const lang = (displayLang || browserLang).toUpperCase();
+  const labels = Object.hasOwn(langs, lang) ? langs[lang] : langs.FR;
+  const seen = new WeakSet();
+  let resolve, finishing = false, ready = false, ended = false, completed = 0, failed = false;
+  let shell, value, progress, error, retry;
+  let timer;
+  if (online) window.FA_PAGE_LOAD = new Promise(done => { resolve = done; });
+
+  function bind() {
+    if (shell) return;
+    shell = document.getElementById('fa-startup');
+    if (!shell) return;
+    if (!online) { shell.remove(); return; }
+    shell.lang = Object.hasOwn(langs, lang) ? lang.toLowerCase() : 'fr';
+    shell.querySelector('h1').textContent = labels[0];
+    value = shell.querySelector('output');
+    progress = shell.querySelector('progress');
+    error = shell.querySelector('[data-fa-boot-error]');
+    retry = shell.querySelector('button');
+    error.textContent = labels[1];
+    retry.textContent = labels[2];
+    retry.addEventListener('click', () => location.reload());
+  }
+
+  function showError() {
+    bind();
+    if (error && !ended) { error.hidden = false; retry.hidden = false; }
+  }
+
+  function inspect() {
+    if (ended) return;
+    bind();
+    if (!progress) {
+      if (!online && shell) observer.disconnect();
+      return;
+    }
+    const total = Number(shell.dataset.total);
+    const pct = Math.floor(Math.min(completed / total, 1) * 100);
+    if (progress.value !== pct) {
+      progress.value = pct;
+      value.textContent = pct + ' %';
+    }
+    if (failed) showError();
+    if (!finishing && completed === total && !failed) {
+      finishing = true;
+      // Let the browser paint the real 100 % before navigating.
+      setTimeout(() => { ready = true; resolve(); inspect(); }, 230);
+    }
+    const first = document.getElementById('root')?.firstElementChild;
+    if (ready && first && !first.hasAttribute('data-fa-opening-pending')) {
+      ended = true;
+      clearTimeout(timer);
+      shell.remove();
+      observer.disconnect();
+      document.removeEventListener('load', onResource, true);
+      document.removeEventListener('error', onResource, true);
+    }
+  }
+
+  function onResource(event) {
+    const resource = event.target;
+    const stylesheet = resource?.tagName === 'LINK' && resource.hasAttribute('data-fa-load');
+    const script = resource?.tagName === 'SCRIPT' && resource.parentNode === document.body && resource.src
+      && !/(?:^|\/)(?:preview-guard|frame-guard|app-mode|startup-progress|preview-preload|sw-register)\.js(?:\?|$)/.test(resource.src);
+    if ((!stylesheet && !script) || seen.has(resource)) return;
+    seen.add(resource);
+    if (stylesheet && event.type === 'load') resource.media = 'all';
+    if (!online) return;
+    if (event.type === 'load') completed++;
+    else failed = true;
+    inspect();
+  }
+
+  document.addEventListener('load', onResource, true);
+  document.addEventListener('error', onResource, true);
+  const observer = new MutationObserver(inspect);
+  observer.observe(document.documentElement, {childList:true, subtree:true});
+  if (online) timer = setTimeout(showError, 45000);
+})();

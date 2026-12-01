@@ -169,6 +169,6 @@ function PreviewTools(){
    cards2={right.map(b=><window.AB_Unit key={b.id} beast={b} oppTypes={left.map(x=>x.type)}/>)}/>}
  </section>;
 }
-function NewOpening({onEnter}){const {g}=window.useFA();useEffect(()=>window.DesignOpening.start({lang:g.lang,reducedMotion:g.options.reducedMotion,onDone:onEnter}),[]);return <div/>;}
+function NewOpening({onEnter}){const {g}=window.useFA();useEffect(()=>window.DesignOpening.start({lang:g.lang,reducedMotion:g.options.reducedMotion,onDone:onEnter}),[]);return <div data-fa-opening-pending="true"/>;}
 window.NewInterface={GROUPS,titleKey,entityArt,entityCardArt,entityName};
 Object.assign(window,{NewGroups,NewFrame,TeamStage,CombatStage,NewOpening,PreviewTools});
