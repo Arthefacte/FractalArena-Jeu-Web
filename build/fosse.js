@@ -21,7 +21,8 @@ const {
   Modal,
   TokenIcon,
   TicketIcon,
-  LpBadge
+  LpBadge,
+  CombatJournal
 } = window;
 const {
   cosmeticEnemyScale
@@ -452,7 +453,6 @@ function Fosse() {
   if (!replay.current) replay.current = window.FA_REPLAY.createReplayClock();
   useEffect(() => () => replay.current.dispose(), []);
   const battleRef = useRef(null);
-  const logRef = useRef(null);
   const p1Refs = useRef([]);
   const p2Refs = useRef([]);
   const boardRef = useRef(null);
@@ -536,15 +536,14 @@ function Fosse() {
       if (window.FA_COMBAT_VU) window.FA_COMBAT_VU();
     }
   }, []);
-  function log(text, cls) {
+  function log(text, cls, kind, amount) {
     setLogLines(L => [...L.slice(-120), {
       text,
-      cls
+      cls,
+      kind,
+      amount
     }]);
   }
-  useEffect(() => {
-    if (logRef.current) logRef.current.scrollTop = logRef.current.scrollHeight;
-  }, [logLines]);
   function stopBattle() {
     if (stepRef.current) {
       replay.current.cancel();
@@ -641,7 +640,7 @@ function Fosse() {
     switch (ev.t) {
       case "round":
         setRound(ev.round);
-        log("── " + I18N.t("AR_ROUND", ev.round) + " ──", "lc-yellow");
+        log(I18N.t("AR_ROUND", ev.round), "lc-yellow", "round");
         delay = baseDelay * 0.6 / spd;
         break;
       case "atk":
@@ -665,11 +664,11 @@ function Fosse() {
           }
           setP1Live(ev.state.p1);
           setP2Live(ev.state.p2);
-          const key = ev.crit ? "L_CRIT" : ev.t === "sp" ? "L_SP" : "L_ATK";
-          log(I18N.t(key, ev.name, ev.tname, ev.dmg), ev.crit ? "lc-gold" : ev.t === "sp" ? "lc-purple" : "lc-red");
+          const critical = ev.crit || ev.t === "crit";
+          log(ev.name + " → " + ev.tname, critical ? "lc-gold" : ev.t === "sp" ? "lc-purple" : "lc-red", critical ? "crit" : ev.t === "sp" ? "special" : "hit", -ev.dmg);
           if (ev.down) {
             if (J) J.ko(tEl);
-            log(I18N.t("L_DOWN", ev.tname), "lc-yellow");
+            log(I18N.t("L_DOWN", ev.tname), "lc-yellow", "ko");
           }
           // Cadence de combat (01/12/2026) : le plancher de 550 ms par attaque, posé avec le
           // design du 29/11, allongeait un combat de Fosse à 12-18 s (contre ~3 s avant).
@@ -685,7 +684,7 @@ function Fosse() {
           break;
         }
       case "miss":
-        log(I18N.t("L_MISS", ev.name), "lc-dim");
+        log(I18N.t("L_MISS", ev.name), "lc-dim", "miss");
         delay = baseDelay * 0.6 / spd;
         break;
       case "heal":
@@ -696,7 +695,7 @@ function Fosse() {
           });
           setP1Live(ev.state.p1);
           setP2Live(ev.state.p2);
-          log(I18N.t("L_HEAL", ev.name, ev.heal), "lc-green");
+          log(ev.name, "lc-green", "heal", ev.heal);
           delay = baseDelay * 0.5 / spd;
           break;
         }
@@ -725,7 +724,7 @@ function Fosse() {
       spd
     } = ctx;
     const win = battle.winner === "p1";
-    log(win ? I18N.t("L_WIN") : I18N.t("L_LOSE"), win ? "lc-green" : "lc-red");
+    log(win ? I18N.t("L_WIN") : I18N.t("L_LOSE"), win ? "lc-green" : "lc-red", win ? "victory" : "defeat");
     const summary = actions.resolveFight({
       win,
       free,
@@ -948,47 +947,9 @@ function Fosse() {
     className: "pit-warning"
   }, I18N.t("AR_NEED3"))), /*#__PURE__*/React.createElement(BoostPills, null), /*#__PURE__*/React.createElement(PitReport, {
     g: g
-  }))), /*#__PURE__*/React.createElement(FosseTeam2Panel, null), /*#__PURE__*/React.createElement("details", {
-    className: "play-journal"
-  }, /*#__PURE__*/React.createElement("summary", null, I18N.t('PLAY_JOURNAL')), /*#__PURE__*/React.createElement("div", {
-    className: "panel oct",
-    style: {
-      border: "1px solid var(--line)",
-      display: "flex",
-      flexDirection: "column",
-      minHeight: 260
-    }
-  }, /*#__PURE__*/React.createElement("div", {
-    className: "flex between center arena-log-head",
-    style: {
-      padding: "12px 16px",
-      borderBottom: "1px solid var(--line)"
-    }
-  }, /*#__PURE__*/React.createElement("span", {
-    className: "h2",
-    style: {
-      fontSize: 14,
-      color: "var(--fire)"
-    }
-  }, I18N.t("AR_LOG")), /*#__PURE__*/React.createElement("span", {
-    className: "mono",
-    style: {
-      fontSize: 11,
-      color: "var(--text-dim)"
-    }
-  }, "terminal://fractal.arena")), /*#__PURE__*/React.createElement("div", {
-    className: "log",
-    ref: logRef,
-    style: {
-      flex: 1,
-      maxHeight: 320
-    }
-  }, logLines.length === 0 && /*#__PURE__*/React.createElement("div", {
-    className: "lc-dim"
-  }, "> ", I18N.t("TEAM_HINT"), "\u2026"), logLines.map((l, i) => /*#__PURE__*/React.createElement("div", {
-    key: i,
-    className: cx("log-line", l.cls)
-  }, l.text))))), result && /*#__PURE__*/React.createElement(ResultModal, {
+  }))), /*#__PURE__*/React.createElement(FosseTeam2Panel, null), /*#__PURE__*/React.createElement(CombatJournal, {
+    entries: logLines
+  }), result && /*#__PURE__*/React.createElement(ResultModal, {
     data: result,
     onClose: () => setResult(null)
   }));

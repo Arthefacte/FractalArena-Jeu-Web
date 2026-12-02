@@ -909,7 +909,76 @@ function IllustratedMark({
     draggable: false
   });
 }
+const JOURNAL_EVENT_LABELS = {
+  hit: "JOURNAL_HIT",
+  special: "JOURNAL_SPECIAL",
+  crit: "JOURNAL_CRIT",
+  heal: "JOURNAL_HEAL",
+  ko: "JOURNAL_KO",
+  miss: "JOURNAL_MISS"
+};
+function CombatJournal({
+  entries
+}) {
+  const scroller = useRef(null);
+  const followsLatest = useRef(true);
+  const title = I18N.t("PLAY_JOURNAL");
+  function scrollToLatest() {
+    const node = scroller.current;
+    if (node) node.scrollTop = node.scrollHeight;
+  }
+  useEffect(() => {
+    if (!entries.length) followsLatest.current = true;
+    if (followsLatest.current) scrollToLatest();
+  }, [entries]);
+  const content = /*#__PURE__*/React.createElement("div", {
+    className: "combat-journal-stream",
+    ref: scroller,
+    role: "region",
+    "aria-label": title,
+    tabIndex: entries.length ? 0 : undefined,
+    onScroll: e => {
+      const node = e.currentTarget;
+      followsLatest.current = node.scrollHeight - node.clientHeight - node.scrollTop < 28;
+    }
+  }, !entries.length ? /*#__PURE__*/React.createElement("p", {
+    className: "combat-journal-empty"
+  }, I18N.t("JOURNAL_EMPTY")) : /*#__PURE__*/React.createElement("ol", {
+    className: "combat-journal-events",
+    role: "list"
+  }, entries.map(({
+    text,
+    cls,
+    kind,
+    amount
+  }, i) => /*#__PURE__*/React.createElement("li", {
+    key: i,
+    className: cx("combat-journal-event", cls),
+    "data-event": kind || "note"
+  }, kind === "round" ? /*#__PURE__*/React.createElement("strong", null, text) : /*#__PURE__*/React.createElement(React.Fragment, null, JOURNAL_EVENT_LABELS[kind] && /*#__PURE__*/React.createElement("span", {
+    className: "combat-journal-badge"
+  }, I18N.t(JOURNAL_EVENT_LABELS[kind])), /*#__PURE__*/React.createElement("span", {
+    className: "combat-journal-message"
+  }, text), Number.isFinite(amount) && /*#__PURE__*/React.createElement("b", {
+    className: "combat-journal-amount"
+  }, amount < 0 ? "−" : kind === "heal" ? "+" : "", Math.abs(amount)))))));
+  const heading = /*#__PURE__*/React.createElement(React.Fragment, null, /*#__PURE__*/React.createElement("span", {
+    className: "combat-journal-mark",
+    "aria-hidden": "true"
+  }, "\u224B"), /*#__PURE__*/React.createElement("strong", null, title));
+  return /*#__PURE__*/React.createElement("details", {
+    className: "play-journal combat-journal",
+    onToggle: e => {
+      if (e.currentTarget.open && followsLatest.current) scrollToLatest();
+    }
+  }, /*#__PURE__*/React.createElement("summary", {
+    className: "combat-journal-heading"
+  }, heading, /*#__PURE__*/React.createElement("i", {
+    "aria-hidden": "true"
+  })), content);
+}
 Object.assign(window, {
+  CombatJournal,
   IllustratedMark,
   FA_Ctx,
   useFA,
