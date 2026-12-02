@@ -12,7 +12,7 @@ test("le dérouleur ne renvoie plus en bas quand le joueur lit plus haut", () =>
   // On mémorise si le lecteur est en bas, et on ne défile que dans ce cas.
   assert.match(room, /enBasRef/, "le panneau doit suivre la position de lecture");
   assert.match(room, /function onScroll\(\)/, "la position se mesure au défilement");
-  assert.match(room, /if \(enBasRef\.current\) el\.scrollTop = el\.scrollHeight/,
+  assert.match(room, /if \(enBasRef\.current\) \{\s*el\.scrollTop = el\.scrollHeight/,
     "le défilement automatique est conditionné à la position");
   assert.match(room, /onScroll=\{onScroll\}/, "le conteneur écoute le défilement");
 });

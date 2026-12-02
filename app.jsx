@@ -3547,7 +3547,7 @@ function App() {
           déjà connecté) remonte le ChatFab — sinon il garde l'historique de
           l'ancien compte sous la clé du nouveau (audit web 2026-09-08, P2#14). */}
       <ChatFab key={g.wallet} />
-      <RoomFab />
+      <RoomFab key={g.wallet || "room-guest"} />
       <Toasts toasts={toasts} />
       <window.PwaOfflineGate etat={etatReseau} onReessayer={() => { window.FA_ECHECS_API_RAZ(); setEnLigne(navigator.onLine !== false); }} />
       {g.wallet && <TutorialGate blocked={!!accSecrets} />}
@@ -4482,7 +4482,7 @@ function LocalPreview() {
   {g.view==='forge'&&<div className="panel flex between center gap12 wrap" style={{marginBottom:20,padding:14}} data-preview-forge><div><strong data-preview-balance>{I18N.t('NI_TEST_FA',fmt(g.liquid))}</strong><div className="muted">{I18N.t('NI_TEST_FORGE_NOTE')}</div></div><button type="button" className="btn ghost" onClick={()=>actions.previewRefill()}>{I18N.t('NI_TEST_FORGE_REFILL')}</button></div>}
   {['arene','tour'].includes(g.view)&&<window.PreviewTools key={g.view}/>}
   <div className={cx("view-anim", g.view === "minage" && "minage-view")} key={g.view+'-view'}><View/></div>
- </window.NewFrame><div role="status" className="ni-preview-message">{message}</div></div><TutorialGate/><ChatFab/><RoomFab/></FA_Ctx.Provider>;
+ </window.NewFrame><div role="status" className="ni-preview-message">{message}</div></div><TutorialGate/><ChatFab/><RoomFab key={g.wallet || "room-guest"}/></FA_Ctx.Provider>;
 }
 function EquipmentPilotPage() {
  const req=(new URLSearchParams(location.search).get("lang")||"FR").toUpperCase();

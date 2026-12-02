@@ -9,7 +9,7 @@ const css = fs.readFileSync(path.join(root, "preview-header.css"), "utf8");
 
 test("support and chat shortcuts opt into their header utility styling", () => {
   assert.match(jsx, /className="icon-button header-utility-button" title=\{I\.t\('CHAT_FAB_LABEL'\)\}/);
-  assert.match(jsx, /className="icon-button header-utility-button community-utility-button" title=\{I\.t\('ROOM_FAB_LABEL'\)\}/);
+  assert.match(jsx, /className="icon-button header-utility-button community-utility-button"[^\n]*title=\{chatLabel\}/);
 });
 
 test("communication glyphs are decorative, backed by the shipped WebP sprite", () => {

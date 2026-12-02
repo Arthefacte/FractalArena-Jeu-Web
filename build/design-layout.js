@@ -312,7 +312,7 @@ function DesignMenu({
     lang: g.lang
   }))), /*#__PURE__*/React.createElement("div", {
     className: "design-utilities"
-  }, refine && /*#__PURE__*/React.createElement("h3", null, I.t('DS_MENU_RESOURCES')), [['fa-open-tutorial', 'TUT_HELP', 'help'], ['fa:open-quiz', 'QUIZ_FAB_LABEL'], ['fa:toggle-pools', 'DS_MENU_POOLS']].map(([event, key, icon]) => /*#__PURE__*/React.createElement("button", {
+  }, refine && /*#__PURE__*/React.createElement("h3", null, I.t('DS_MENU_RESOURCES')), [['fa-open-tutorial', 'TUT_HELP', 'help'], ['fa:open-quiz', 'QUIZ_FAB_LABEL'], ['fa:open-room', 'ROOM_TITLE', 'chat'], ['fa:toggle-pools', 'DS_MENU_POOLS']].map(([event, key, icon]) => /*#__PURE__*/React.createElement("button", {
     type: "button",
     className: "button button-quiet",
     key: event,
@@ -320,7 +320,7 @@ function DesignMenu({
       onClose();
       window.dispatchEvent(new Event(event));
     }
-  }, /*#__PURE__*/React.createElement("span", null, I.t(key), event === 'fa:open-room' && roomUnread > 0 ? ' (' + roomUnread + ')' : '', event === 'fa:open-quiz' && quizReady ? ' •' : ''), /*#__PURE__*/React.createElement(Icon, {
+  }, /*#__PURE__*/React.createElement("span", null, I.t(key), event === 'fa:open-room' && roomUnread > 0 ? ' · ' + window.roomUnreadLabel(roomUnread) : '', event === 'fa:open-quiz' && quizReady ? ' •' : ''), /*#__PURE__*/React.createElement(Icon, {
     name: icon
   })))));
 }
@@ -340,6 +340,7 @@ function DesignHeader({
     [lang, setLang] = useState(false);
   const group = GROUPS.find(x => x[2].includes(g.view)) || GROUPS[0];
   const languageTrigger = useRef(null);
+  const chatLabel = roomUnread > 0 ? I.t("ROOM_TITLE") + " : " + window.roomUnreadLabel(roomUnread) : I.t("ROOM_FAB_LABEL");
   const closeLanguage = () => {
     setLang(false);
     languageTrigger.current?.focus();
@@ -390,15 +391,17 @@ function DesignHeader({
     "aria-hidden": "true"
   })), /*#__PURE__*/React.createElement("button", {
     className: "icon-button header-utility-button community-utility-button",
-    title: I.t('ROOM_FAB_LABEL'),
-    "aria-label": I.t('ROOM_FAB_LABEL'),
+    "data-unread": roomUnread > 0 || undefined,
+    title: chatLabel,
+    "aria-label": chatLabel,
     onClick: () => window.dispatchEvent(new Event('fa:open-room'))
   }, /*#__PURE__*/React.createElement("span", {
     className: "header-utility-glyph header-utility-glyph--chat",
     "aria-hidden": "true"
-  }), roomUnread > 0 && /*#__PURE__*/React.createElement("i", {
-    className: "design-notification"
-  })), /*#__PURE__*/React.createElement("button", {
+  }), roomUnread > 0 && /*#__PURE__*/React.createElement("span", {
+    className: "room-header-unread",
+    "aria-hidden": "true"
+  }, roomUnread > 9 ? "9+" : roomUnread)), /*#__PURE__*/React.createElement("button", {
     ref: languageTrigger,
     type: "button",
     className: "language-button masthead-language",
@@ -443,7 +446,7 @@ function DesignHeader({
     "aria-label": I.t('DS_MENU')
   }, /*#__PURE__*/React.createElement(Icon, {
     name: "menu"
-  }), (roomUnread > 0 || quizReady) && /*#__PURE__*/React.createElement("i", {
+  }), quizReady && /*#__PURE__*/React.createElement("i", {
     className: "design-notification"
   })))), /*#__PURE__*/React.createElement("div", {
     className: "context-bar"

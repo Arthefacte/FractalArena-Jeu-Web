@@ -17,7 +17,8 @@ const {
 const I18N = window.FA_I18N;
 const ROOM_MAXLEN = 280;
 const ROOM_POLL_MS = 4000;
-const ROOM_BG_POLL_MS = 30000;
+const ROOM_BG_POLL_MS = 12000;
+const ROOM_FIRST_LOOKBACK_MS = 24 * 60 * 60 * 1000;
 // Étiquette des messages d'agent dans la pièce commune : la seule information
 // qu'un joueur doit voir d'un coup d'œil, c'est QU'IL PARLE À UNE IA.
 const AGENT_TAG = {
@@ -70,12 +71,11 @@ function saveSeenId(wallet, id) {
 // 655 voyait donc TOUT comme déjà lu à chaque ouverture — les messages arrivés
 // pendant que le jeu était fermé étaient comptés « vus » avant d'être affichés,
 // et la pastille ne se rallumait que pour un message reçu page ouverte.
-// Un curseur neuf repart de la pièce telle qu'elle est (voir le recalage dans
-// RoomFab), donc « tout est lu » à l'instant du déploiement, et le message
-// suivant rallume. `room_seen_id` n'est plus lu nulle part.
+// Un nouveau compte n’a pas encore de curseur : on signale les messages
+// récents, sans écrire de marqueur avant lecture. `room_seen_id` reste ignoré.
 function seenIdDepuis(g) {
   const ui = g && g.uiState || {};
-  const serveur = parseInt(ui.room_seen_seq, 10) || 0;
+  const serveur = g && g.uiStateLoaded ? parseInt(ui.room_seen_seq, 10) || 0 : 0;
   return Math.max(loadSeenId(g && g.wallet), serveur);
 }
 function mutedKey(wallet) {
@@ -181,6 +181,15 @@ function msgKey(m) {
   if (m && m.ref) return m.ref;
   return (m && m.kind ? m.kind : "h") + ":" + msgCursor(m);
 }
+
+// First visit: surface recent messages, not the entire public history. Never
+// advance the real account cursor until the player has actually opened the room.
+function roomUnreadMessages(messages, seen, muted, myId, myWallet, now) {
+  return messages.filter(m => (seen > 0 ? msgCursor(m) > seen : Number(new Date(m.created_at)) >= now - ROOM_FIRST_LOOKBACK_MS) && !estMoi(m, myId, myWallet) && !estMute(m, muted));
+}
+function roomUnreadLabel(count) {
+  return I18N.t(count === 1 ? "ROOM_UNREAD_ONE" : "ROOM_UNREAD_MANY", count > 9 ? "9+" : count);
+}
 function RoomPanel({
   messages,
   myWallet,
@@ -188,7 +197,9 @@ function RoomPanel({
   muted,
   onMute,
   onSend,
-  onClose
+  onClose,
+  tabVisible,
+  onReadLatest
 }) {
   const [input, setInput] = useState("");
   const listRef = useRef(null);
@@ -202,14 +213,18 @@ function RoomPanel({
     const el = listRef.current;
     if (!el) return;
     enBasRef.current = el.scrollHeight - el.scrollTop - el.clientHeight < 40;
+    if (enBasRef.current && tabVisible) onReadLatest?.();
   }
   useEffect(() => {
     const el = listRef.current;
     if (!el) return;
     // Ne descendre QUE si le lecteur était déjà en bas (nouveau message naturel),
     // ou pendant la première seconde d'ouverture (on le pose sur le plus récent).
-    if (enBasRef.current) el.scrollTop = el.scrollHeight;
-  }, [messages, muted]);
+    if (enBasRef.current) {
+      el.scrollTop = el.scrollHeight;
+      if (tabVisible) onReadLatest?.();
+    }
+  }, [messages, muted, tabVisible, onReadLatest]);
   useEffect(() => {
     // À l'ouverture du panneau : on part du bas, puis on laisse le joueur libre.
     const el = listRef.current;
@@ -290,26 +305,22 @@ function RoomFab() {
   const [muted, setMuted] = useState(() => mutedDepuis(g));
   const [unread, setUnread] = useState(0);
   const unreadRef = useRef(0);
-  const lastSeqRef = useRef(0);
-  const timerRef = useRef(null);
-  const seenIdRef = useRef(seenIdDepuis(g));
-
-  // Recharge quand le compte change — et quand sa sauvegarde arrive, puisqu'elle
-  // apporte ui_state (dernier id vu, mutés) : c'est elle qui porte l'état lu
-  // ailleurs, sans quoi le badge se rallumerait ici.
+  const [seen, setSeen] = useState(() => seenIdDepuis(g));
+  const [tabVisible, setTabVisible] = useState(() => !document.hidden);
+  const pollGeneration = useRef(0);
+  const inFlight = useRef(null);
   useEffect(() => {
     setMuted(mutedDepuis(g));
   }, [g.wallet, g.uiState]);
-  // Le curseur « vu » ne DESCEND jamais sous celui du compte (lu sur un autre
-  // appareil), mais il ne s'y aligne plus d'office : un `seq` sauté — message
-  // supprimé par la modération, ou envoyé pendant une reconnexion — laissait
-  // `seen_id` au-dessus de messages jamais affichés, et la pastille restait
-  // éteinte pour eux (constat fondateur 30/10 : « la pastille n'apparaît plus »).
-  // Le curseur propage donc la valeur LOCALE la plus haute, pas celle du compte.
   useEffect(() => {
-    const local = loadSeenId(g.wallet);
-    if (local > seenIdRef.current) seenIdRef.current = local;
-  }, [g.wallet]);
+    const sync = () => setSeen(prev => Math.max(prev, seenIdDepuis(g)));
+    sync();
+    const onStorage = event => {
+      if (event.key === seenKey(g.wallet)) sync();
+    };
+    window.addEventListener("storage", onStorage);
+    return () => window.removeEventListener("storage", onStorage);
+  }, [g.wallet, g.uiStateLoaded, g.uiState]);
 
   // Coquille mobile : la bulle flottante disparaît, un bouton du header ouvre
   // le panneau via cet événement ; le badge de non-lus lui est renvoyé.
@@ -333,7 +344,12 @@ function RoomFab() {
       detail: unreadRef.current
     }));
     window.addEventListener("fa:room-unread-ask", h);
-    return () => window.removeEventListener("fa:room-unread-ask", h);
+    return () => {
+      window.removeEventListener("fa:room-unread-ask", h);
+      window.dispatchEvent(new CustomEvent("fa:room-unread", {
+        detail: 0
+      }));
+    };
   }, []);
 
   // `?after=` ne renvoie JAMAIS un message déjà reçu : une ligne connue ne peut
@@ -367,11 +383,12 @@ function RoomFab() {
       merged.sort((a, b) => msgCursor(a) - msgCursor(b));
       return merged.slice(-200);
     });
-    // Curseur : `seq` de la pièce commune, plus l'id d'une seule table.
-    const maxSeq = incoming.reduce((mx, m) => Math.max(mx, msgCursor(m)), lastSeqRef.current);
-    lastSeqRef.current = maxSeq;
   }, []);
   const poll = useCallback(async () => {
+    if (document.hidden || inFlight.current) return;
+    const generation = pollGeneration.current;
+    const request = {};
+    inFlight.current = request;
     try {
       // On relit la LISTE COMPLÈTE, jamais `?after=`. Le compteur vit dans ce
       // navigateur : il lui faut donc les 50 derniers messages à chaque tour, sinon
@@ -381,62 +398,52 @@ function RoomFab() {
       // `ref` d'AGENT sans préfixe, que la fusion prend alors pour des messages
       // de joueur (les mêmes numéros existent dans les deux tables).
       const res = await actions.fetchRoomMessages();
-      if (!res.ok) return;
+      if (!res.ok || generation !== pollGeneration.current) return;
       ingest(res.messages);
-    } catch (e) {/* réseau : on réessaiera au prochain poll */}
+    } catch (e) {/* réseau : on réessaiera au prochain poll */} finally {
+      if (inFlight.current === request) inFlight.current = null;
+    }
   }, [actions, ingest]);
 
-  // Polling : rapide quand le panneau est ouvert, lent en arrière-plan
-  // (pastille de non-lus sur le bouton).
+  // Polling : rapide quand le panneau est ouvert, régulier dans le jeu.
+  // Une fenêtre masquée ne poll pas. Retour de focus / réseau = relance immédiate.
   useEffect(() => {
-    poll(); // fetch initial (ouverture ou passage en arrière-plan)
-    timerRef.current = setInterval(poll, open ? ROOM_POLL_MS : ROOM_BG_POLL_MS);
+    const resume = () => {
+      setTabVisible(!document.hidden);
+      poll();
+    };
+    resume();
+    const timer = setInterval(poll, open ? ROOM_POLL_MS : ROOM_BG_POLL_MS);
+    document.addEventListener("visibilitychange", resume);
+    window.addEventListener("focus", resume);
+    window.addEventListener("online", resume);
     return () => {
-      if (timerRef.current) {
-        clearInterval(timerRef.current);
-        timerRef.current = null;
-      }
+      clearInterval(timer);
+      document.removeEventListener("visibilitychange", resume);
+      window.removeEventListener("focus", resume);
+      window.removeEventListener("online", resume);
     };
   }, [open, poll]);
-
-  // Compteur de non-lus : panneau ouvert = tout est vu ; fermé = messages
-  // plus récents que le dernier vu, hors les miens et les wallets mutés.
-  useEffect(() => {
-    // Seuls les messages RÉELLEMENT affichés font avancer le curseur : un message tu
-    // ne doit pas servir de borne (sinon les suivants, jamais vus, passent pour lus).
-    // Les refs d'AGENT (/chat-room/messages) peuvent arriver sans `seq` : on accepte
-    // donc les deux formes, sinon un message d'agent venu après coup ne faisait pas
-    // avancer le curseur et la pastille restait allumée sur des messages déjà lus.
+  // Last request from a previous account or unmounted panel must not be ingested.
+  useEffect(() => () => {
+    pollGeneration.current++;
+    inFlight.current = null;
+  }, []);
+  const onReadLatest = useCallback(() => {
+    if (!tabVisible || document.hidden || g.wallet && g.authToken && !g.uiStateLoaded) return;
     const maxSeq = messages.reduce((mx, m) => estMute(m, muted) ? mx : Math.max(mx, msgCursor(m)), 0);
-    // Premier démarrage sur le curseur `seq` (bascule du 01/11/2026) : la pièce
-    // telle qu'elle est devient « lue ». Sans ce recalage, le salon entier
-    // s'afficherait d'un coup en non-lus au premier chargement après déploiement.
-    if (maxSeq > 0 && seenIdRef.current === 0) {
-      seenIdRef.current = maxSeq;
-      saveSeenId(g.wallet, maxSeq);
-      actions.pushUiState({
-        room_seen_seq: maxSeq
-      });
-    }
-    if (open) {
-      if (maxSeq > seenIdRef.current) {
-        seenIdRef.current = maxSeq;
-        saveSeenId(g.wallet, maxSeq); // cache de ce navigateur
-        actions.pushUiState({
-          room_seen_seq: maxSeq
-        }); // et le compte, pour les autres
-      }
-      setUnread(0);
-      return;
-    }
-    // E3 (D10/M4, emplacement 6) : « pas les miens » et « pas les tus » se décident sur l'identifiant
-    // opaque, avec repli sur l'adresse (phase 1) — la même règle que dans le panneau, sinon le
-    // compteur et la liste ne diraient pas la même chose.
-    // Les messages d'AGENTS (Omni) comptent : un agent n'est « moi » que si le serveur le dit
-    // (`mine`), donc la conversation avec lui rallume la pastille comme celle d'un joueur.
-    const nonVus = messages.filter(m => msgCursor(m) > seenIdRef.current && !estMoi(m, g.publicId, g.wallet) && !estMute(m, muted));
+    if (maxSeq <= Math.max(seen, seenIdDepuis(g))) return;
+    saveSeenId(g.wallet, maxSeq);
+    setSeen(maxSeq);
+    if (g.wallet && g.authToken) actions.pushUiState({
+      room_seen_seq: maxSeq
+    });
+  }, [messages, muted, seen, tabVisible, g.wallet, g.authToken, g.uiStateLoaded, g.uiState, actions]);
+  useEffect(() => {
+    const cursor = Math.max(seen, seenIdDepuis(g));
+    const nonVus = roomUnreadMessages(messages, cursor, muted, g.publicId, g.wallet, Date.now());
     setUnread(nonVus.length);
-  }, [messages, muted, open, g.wallet, g.publicId]);
+  }, [messages, muted, seen, g.wallet, g.publicId, g.uiStateLoaded, g.uiState]);
 
   // Phase 2 : les sourdines écrites AVANT cette phase sont des adresses. Le serveur va cesser
   // d'envoyer `wallet`, et une sourdine en forme d'adresse cesserait alors de correspondre — les
@@ -492,7 +499,7 @@ function RoomFab() {
   }
   return /*#__PURE__*/React.createElement(React.Fragment, null, /*#__PURE__*/React.createElement("button", {
     className: "room-fab",
-    "aria-label": I18N.t("ROOM_FAB_LABEL"),
+    "aria-label": unread ? I18N.t("ROOM_TITLE") + " : " + roomUnreadLabel(unread) : I18N.t("ROOM_FAB_LABEL"),
     onClick: () => setOpen(true)
   }, /*#__PURE__*/React.createElement("span", {
     "aria-hidden": "true"
@@ -505,11 +512,14 @@ function RoomFab() {
     muted: muted,
     onMute: mute,
     onSend: send,
+    tabVisible: tabVisible,
+    onReadLatest: onReadLatest,
     onClose: () => setOpen(false)
   }));
 }
 Object.assign(window, {
   RoomFab,
-  RoomPanel
+  RoomPanel,
+  roomUnreadLabel
 });
 })();

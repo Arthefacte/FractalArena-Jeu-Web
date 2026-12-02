@@ -6193,7 +6193,9 @@ function App() {
     key: g.view
   }, /*#__PURE__*/React.createElement(View, null)))), /*#__PURE__*/React.createElement(ChatFab, {
     key: g.wallet
-  }), /*#__PURE__*/React.createElement(RoomFab, null), /*#__PURE__*/React.createElement(Toasts, {
+  }), /*#__PURE__*/React.createElement(RoomFab, {
+    key: g.wallet || "room-guest"
+  }), /*#__PURE__*/React.createElement(Toasts, {
     toasts: toasts
   }), /*#__PURE__*/React.createElement(window.PwaOfflineGate, {
     etat: etatReseau,
@@ -7608,7 +7610,9 @@ function LocalPreview() {
   }, /*#__PURE__*/React.createElement(View, null))), /*#__PURE__*/React.createElement("div", {
     role: "status",
     className: "ni-preview-message"
-  }, message)), /*#__PURE__*/React.createElement(TutorialGate, null), /*#__PURE__*/React.createElement(ChatFab, null), /*#__PURE__*/React.createElement(RoomFab, null));
+  }, message)), /*#__PURE__*/React.createElement(TutorialGate, null), /*#__PURE__*/React.createElement(ChatFab, null), /*#__PURE__*/React.createElement(RoomFab, {
+    key: g.wallet || "room-guest"
+  }));
 }
 function EquipmentPilotPage() {
   const req = (new URLSearchParams(location.search).get("lang") || "FR").toUpperCase();
