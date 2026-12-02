@@ -77,3 +77,88 @@
   .arene-field-opponent > .btn { width:100%; }
   .arene-field-heading { align-items:flex-start; }
 }
+
+/* Arena archives: header and close controls stay visible while the records scroll. */
+.modal.arena-history-dialog,
+.design-client .modal.arena-history-dialog {
+  box-sizing:border-box; width:min(820px,calc(100vw - 24px)); max-width:calc(100vw - 24px);
+  max-height:calc(100dvh - 26px); padding:0; display:flex; flex-direction:column; gap:0;
+  overflow:hidden; border:1px solid #536576; border-top:2px solid #e4a775; border-radius:12px;
+  background:linear-gradient(160deg,#192936,#101922 55%,#111b24); color:#f0f3f5;
+  box-shadow:0 24px 80px #000b; text-align:start;
+}
+.arena-history-head {
+  display:flex; align-items:center; gap:14px; padding:19px 64px 14px 22px;
+  background:radial-gradient(ellipse at 10% 12%,#244c5d 0,transparent 65%); flex:none;
+}
+.arena-history-head[data-kind=payout] {background:radial-gradient(ellipse at 10% 12%,#513d2d 0,transparent 65%)}
+.arena-history-mark {
+  width:44px;height:44px;display:grid;place-items:center;flex:none;
+  color:#b5eff2;border:1px solid #678e9b;border-radius:9px;background:#1a303e;
+}
+.arena-history-head[data-kind=payout] .arena-history-mark {color:#ffd29c;border-color:#96704d;background:#33271c}
+.arena-history-mark svg {width:23px;height:23px}
+.arena-history-kicker {display:block;color:#adc1cc;font:700 11px/1.3 PlexMono,monospace;text-transform:uppercase;letter-spacing:.13em}
+.modal.arena-history-dialog .arena-history-head h2 {margin:3px 0 0;color:#f5f8fa;font:700 clamp(21px,4.2vw,33px)/1.07 Rajdhani,system-ui,sans-serif}
+.arena-history-summary {display:flex;flex-wrap:wrap;gap:7px;padding:0 22px 13px;flex:none}
+.arena-history-summary > div {
+  display:flex; flex:1 1 125px; align-items:baseline; gap:7px 12px; flex-wrap:wrap; justify-content:space-between;
+  min-width:0; padding:8px 11px; border:1px solid #415464; border-radius:7px; background:#0d1923;
+}
+.arena-history-summary > div > span {color:#c6d6de;font-size:12px;font-weight:650}
+.arena-history-summary strong {color:#ffcb97;font:800 clamp(16px,3vw,23px)/1 PlexMono,monospace;overflow-wrap:anywhere;letter-spacing:-.03em}
+.arena-history-summary [data-result=held] strong {color:#a7e7d0}
+.arena-history-summary [data-result=breached] strong {color:#ffb1a7}
+.arena-history-scroll {padding:0 22px 12px; overflow:auto; min-height:0; max-height:56vh; overscroll-behavior:contain; scrollbar-color:#59778a #0e1a25; scrollbar-gutter:stable}
+.arena-history-scroll:focus-visible {outline:1px solid #8cc4cc;outline-offset:-2px}
+.arena-history-list,.arena-attack-team {list-style:none;padding:0;margin:0}
+.arena-history-list {display:grid;gap:8px}
+.arena-attack-record,.arena-payment-record {min-width:0;border:1px solid #3e5262;border-radius:8px;background:#15232f}
+.arena-attack-record {padding:10px 12px}
+.arena-attack-heading {display:flex;align-items:flex-start;justify-content:space-between;gap:8px;margin-bottom:8px;flex-wrap:wrap}
+.arena-attack-heading > div {display:grid;gap:3px;min-width:0}
+.arena-attack-heading strong,.arena-payment-identity strong {color:#f2f5f7;font-size:15px;overflow-wrap:anywhere}
+.arena-attack-heading time {color:#b4c6cf;font-size:11px}
+.arena-history-chip {
+  align-self:flex-start;display:inline-flex;align-items:center;gap:5px;
+  border:1px solid #557c72;border-radius:20px;padding:4px 8px;
+  color:#b8f1dc;background:#213b39;font-size:11px;line-height:1.15;font-weight:700;
+}
+.arena-history-chip[data-result=breached] {background:#3a2328;color:#ffc2ba;border-color:#8f5759}
+.arena-history-chip svg {width:14px;height:14px;flex:none}
+.arena-attack-team {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}
+.arena-history-unit {min-width:0;display:grid;grid-template-columns:42px minmax(0,1fr);align-content:start;align-items:center;gap:7px;padding:6px;border:1px solid #344858;border-radius:6px;background:#101b25}
+.arena-history-portrait {width:100%;aspect-ratio:1;border-radius:5px;background:radial-gradient(#365269,#172936);overflow:hidden}
+.arena-history-portrait img {width:100%;height:100%;object-fit:contain}
+.arena-history-unit-info {min-width:0;display:grid;gap:2px;color:#b8cbd3;font-size:11px;line-height:1.2}
+.arena-history-unit-info strong {color:#ecf2f5;font-weight:700;overflow-wrap:anywhere}
+.arena-history-unit-stats {display:flex;gap:2px 6px;flex-wrap:wrap}
+.arena-history-unit-stats span {white-space:nowrap;color:#c5d4dd;font-size:10px}
+.arena-history-unit-stats b {color:#f0f6fa;font-variant-numeric:tabular-nums}
+.arena-payment-record {display:grid;grid-template-columns:minmax(0,1fr) minmax(0,auto);align-items:center;gap:8px 12px;padding:10px 12px}
+.arena-payment-identity {min-width:0;display:grid;gap:4px}
+.arena-payment-identity > div {display:flex;align-items:center;flex-wrap:wrap;gap:4px 8px;color:#bdcdd5;font-size:11px}
+.arena-history-league {color:var(--league-color,#b2d8ec);border:1px solid #566f82;padding:2px 6px;border-radius:8px;font-weight:700}
+.arena-payment-amount {min-width:0;display:grid;gap:4px;justify-items:end;text-align:right}
+.arena-payment-amount strong {color:#ffd5a1;overflow-wrap:anywhere;font:750 clamp(14px,3vw,21px)/1.17 PlexMono,monospace;letter-spacing:-.03em}
+.arena-payment-amount small,.arena-history-summary small {font-size:.64em;color:#e0cbb8}
+.arena-payment-amount > span {font-size:11px;color:#cddbe7;background:#253747;border:1px solid #4d677c;border-radius:10px;padding:2px 6px}
+.arena-history-empty {margin:4px 0 0;padding:16px;border:1px dashed #51697a;border-radius:8px;color:#c7d7e0}
+.arena-history-footer {flex:none;display:flex;justify-content:flex-end;padding:10px 22px 13px;border-top:1px solid #415464;background:#111b24}
+.arena-history-footer .button {min-height:44px; min-width:125px; padding:7px 15px}
+@media (max-width:560px) {
+  .arena-history-head {padding:14px 53px 10px 12px;gap:9px}
+  .arena-history-mark {width:35px;height:35px}
+  .arena-history-mark svg {width:18px;height:18px}
+  .arena-history-summary {padding:0 12px 9px}
+  .arena-history-summary > div {flex-basis:100px;padding:6px 7px;gap:4px}
+  .arena-history-summary > div > span {font-size:11px}
+  .arena-history-scroll {padding:0 12px 9px}
+  .arena-attack-record,.arena-payment-record {padding:8px}
+  .arena-attack-team {gap:4px}
+  .arena-history-unit {grid-template-columns:minmax(0,1fr);justify-items:center;align-content:start;text-align:center;padding:4px;gap:4px}
+  .arena-history-portrait {width:31px}
+  .arena-history-unit-stats {justify-content:center;gap:2px 5px}
+  .arena-history-footer {padding:7px 12px 9px}
+  .arena-history-footer .button {width:100%}
+}

@@ -1134,165 +1134,13 @@ function Arene() {
     style: {
       opacity: .7
     }
-  }, " \xB7 ", g.pvpPrizesHistory.length))), combatsOpen && /*#__PURE__*/React.createElement(Modal, {
-    onClose: () => setCombatsOpen(false),
-    accent: "var(--alert)"
-  }, /*#__PURE__*/React.createElement("div", {
-    className: "card"
-  }, /*#__PURE__*/React.createElement("h3", {
-    style: {
-      margin: "0 0 8px"
-    }
-  }, I18N.t("AR2_ATTACKS_TITLE")), !pvp.attacks || pvp.attacks.length === 0 ? /*#__PURE__*/React.createElement("div", {
-    style: {
-      color: "var(--text-dim)",
-      fontSize: 12
-    }
-  }, I18N.t("AR2_ATTACKS_NONE")) : /*#__PURE__*/React.createElement("div", {
-    "data-fa": "combats",
-    style: {
-      maxHeight: "55vh",
-      overflowY: "auto",
-      WebkitOverflowScrolling: "touch"
-    }
-  }, pvp.attacks.map((a, i) => /*#__PURE__*/React.createElement("div", {
-    key: i,
-    style: {
-      borderTop: i ? "1px solid var(--line,#1c2740)" : "none",
-      padding: "8px 0"
-    }
-  }, /*#__PURE__*/React.createElement("div", {
-    style: {
-      display: "flex",
-      justifyContent: "space-between",
-      fontSize: 12
-    }
-  }, /*#__PURE__*/React.createElement("span", {
-    style: {
-      fontWeight: 700
-    }
-  }, a.attacker_name || a.attacker_id || "…"), /*#__PURE__*/React.createElement("span", {
-    style: {
-      color: a.attacker_won ? "var(--alert)" : "var(--success)"
-    }
-  }, a.attacker_won ? I18N.t("AR2_ATTACKS_BEAT") : I18N.t("AR2_ATTACKS_REPELLED"))), /*#__PURE__*/React.createElement("div", {
-    style: {
-      display: "flex",
-      gap: 6,
-      marginTop: 4
-    }
-  }, (a.team || []).map((b, j) => /*#__PURE__*/React.createElement("div", {
-    key: j,
-    style: {
-      flex: 1,
-      textAlign: "center",
-      fontSize: 10,
-      color: "var(--text-dim)"
-    }
-  }, /*#__PURE__*/React.createElement("div", {
-    style: {
-      width: 36,
-      height: 36,
-      margin: "0 auto",
-      borderRadius: 6,
-      overflow: "hidden",
-      background: "#0b1020"
-    }
-  }, D.ART[b.image_key] ? /*#__PURE__*/React.createElement("img", {
-    src: D.artFor(b),
-    alt: "",
-    style: {
-      width: "100%",
-      height: "100%",
-      objectFit: "contain"
-    },
-    onError: e => {
-      const fb = D.ART[b.image_key];
-      if (fb && !e.currentTarget.dataset.fb) {
-        e.currentTarget.dataset.fb = "1";
-        e.currentTarget.src = fb;
-      }
-    }
-  }) : null), /*#__PURE__*/React.createElement("div", {
-    style: {
-      whiteSpace: "nowrap",
-      overflow: "hidden",
-      textOverflow: "ellipsis"
-    }
-  }, D.displayName(b)), /*#__PURE__*/React.createElement("div", null, I18N.t("LINK_TIER"), b.level, " \xB7 ", D.fmtStat(D.eff(b, "atk")), "/", D.fmtStat(D.eff(b, "def"))))))))), /*#__PURE__*/React.createElement("button", {
-    className: "btn block",
-    style: {
-      marginTop: 14
-    },
-    onClick: () => setCombatsOpen(false)
-  }, I18N.t("CLOSE")))), histOpen && (() => {
-    const hist = Array.isArray(g.pvpPrizesHistory) ? g.pvpPrizesHistory : [];
-    const totalHist = hist.reduce((s, h) => s + (h.reward || 0), 0);
-    return /*#__PURE__*/React.createElement(Modal, {
-      onClose: () => setHistOpen(false),
-      accent: "var(--gold)"
-    }, /*#__PURE__*/React.createElement("h3", {
-      style: {
-        margin: "0 0 10px"
-      }
-    }, I18N.t("AR2_HIST_TITLE")), hist.length === 0 ? /*#__PURE__*/React.createElement("div", {
-      style: {
-        color: "var(--text-dim)",
-        fontSize: 12
-      }
-    }, I18N.t("AR2_HIST_NONE")) :
-    /*#__PURE__*/
-    /* La fenêtre défile : une saison par ligne, la plus récente en haut. Le plafond
-       de hauteur garde le bouton de fermeture accessible sur un petit écran. */
-    React.createElement("div", {
-      style: {
-        maxHeight: "55vh",
-        overflowY: "auto",
-        WebkitOverflowScrolling: "touch"
-      },
-      "data-fa": "hist-prix"
-    }, hist.map((h, i) => /*#__PURE__*/React.createElement("div", {
-      key: h.season + "-" + i,
-      className: "flex between",
-      style: {
-        borderTop: i ? "1px solid var(--line,#1c2740)" : "none",
-        padding: "8px 0",
-        fontSize: 12,
-        gap: 8
-      }
-    }, /*#__PURE__*/React.createElement("span", {
-      className: "mono",
-      style: {
-        color: AU.leagueColor(h.league)
-      }
-    }, I18N.t("PRIZE_SEASON_RANK", h.season, h.rank, AU.leagueLabel(h.league))), /*#__PURE__*/React.createElement("span", {
-      className: "mono",
-      style: {
-        color: h.locked ? "var(--text-dim)" : "var(--success)",
-        whiteSpace: "nowrap"
-      }
-    }, /*#__PURE__*/React.createElement(FaText, {
-      text: "+" + (h.reward || 0) + " FA" + (h.locked ? " 🔒" : ""),
-      s: 12
-    }))))), /*#__PURE__*/React.createElement("div", {
-      className: "mono",
-      style: {
-        marginTop: 10,
-        fontSize: 11,
-        color: "var(--text-dim)",
-        textAlign: "right"
-      }
-    }, /*#__PURE__*/React.createElement(FaText, {
-      text: I18N.t("AR2_HIST_TOTAL", totalHist),
-      s: 11
-    })), /*#__PURE__*/React.createElement("button", {
-      className: "btn block",
-      style: {
-        marginTop: 14
-      },
-      onClick: () => setHistOpen(false)
-    }, I18N.t("CLOSE")));
-  })(), pick && (() => {
+  }, " \xB7 ", g.pvpPrizesHistory.length))), combatsOpen && /*#__PURE__*/React.createElement(ArenaAttacksHistory, {
+    attacks: pvp.attacks,
+    onClose: () => setCombatsOpen(false)
+  }), histOpen && /*#__PURE__*/React.createElement(ArenaPaymentsHistory, {
+    history: g.pvpPrizesHistory,
+    onClose: () => setHistOpen(false)
+  }), pick && (() => {
     const byId = id => g.roster.find(b => b.id === id);
     // Affinités face à l'équipe adverse affichée — cosmétique (arene-ui.js).
     const oppTypes = (pick.oppTeam || []).map(b => b && b.type);
@@ -1475,6 +1323,197 @@ function Arene() {
     }
   }));
 }
+function arenaHistoryLocale() {
+  return {
+    FR: "fr-FR",
+    EN: "en-GB",
+    ZH: "zh-CN"
+  }[I18N.getLang()] || "fr-FR";
+}
+function arenaHistoryNumber(value) {
+  const num = Number(value);
+  return value == null || !Number.isFinite(num) ? "—" : new Intl.NumberFormat(arenaHistoryLocale()).format(num);
+}
+function ArenaHistoryMark({
+  kind
+}) {
+  const paths = {
+    defense: "M12 3 19 6v5c0 4-2.7 7.1-7 9-4.3-1.9-7-5-7-9V6l7-3Z M9 12l2 2 4-4",
+    payout: "M5 8h14v11H5z M3 5h18v3H3z M9 12h6 M9 15h4",
+    breached: "m12 4 9 15H3l9-15Z M12 9v4m0 3h.01"
+  };
+  return /*#__PURE__*/React.createElement("svg", {
+    viewBox: "0 0 24 24",
+    fill: "none",
+    stroke: "currentColor",
+    strokeWidth: "1.6",
+    strokeLinecap: "round",
+    strokeLinejoin: "round",
+    "aria-hidden": "true"
+  }, /*#__PURE__*/React.createElement("path", {
+    d: paths[kind]
+  }));
+}
+function ArenaHistoryDialog({
+  kind,
+  titleKey,
+  summary,
+  children,
+  onClose
+}) {
+  const listFocus = useRef(null);
+  const titleId = "arena-history-" + kind + "-title";
+  useEffect(() => {
+    const previous = document.activeElement;
+    // Focus the scroll surface so arrow keys and PageDown work on open.
+    listFocus.current?.focus({
+      preventScroll: true
+    });
+    return () => {
+      if (previous?.isConnected) previous.focus({
+        preventScroll: true
+      });
+    };
+  }, []);
+  return /*#__PURE__*/React.createElement(window.Modal, {
+    className: "arena-history-dialog",
+    titleId: titleId,
+    closeLabel: I18N.t("CLOSE"),
+    onClose: onClose
+  }, /*#__PURE__*/React.createElement("header", {
+    className: "arena-history-head",
+    "data-kind": kind
+  }, /*#__PURE__*/React.createElement("span", {
+    className: "arena-history-mark"
+  }, /*#__PURE__*/React.createElement(ArenaHistoryMark, {
+    kind: kind
+  })), /*#__PURE__*/React.createElement("div", null, /*#__PURE__*/React.createElement("span", {
+    className: "arena-history-kicker"
+  }, I18N.t("NAV_ARENE")), /*#__PURE__*/React.createElement("h2", {
+    id: titleId
+  }, I18N.t(titleKey)))), summary, /*#__PURE__*/React.createElement("div", {
+    className: "arena-history-scroll",
+    ref: listFocus,
+    tabIndex: 0,
+    role: "region",
+    "aria-labelledby": titleId
+  }, children), /*#__PURE__*/React.createElement("footer", {
+    className: "arena-history-footer"
+  }, /*#__PURE__*/React.createElement("button", {
+    type: "button",
+    className: "button button-quiet",
+    onClick: onClose
+  }, I18N.t("CLOSE"))));
+}
+function arenaAttackDate(value) {
+  if (value == null || value === "" || value === 0) return null;
+  const date = new Date(value);
+  if (!Number.isFinite(date.getTime())) return null;
+  return {
+    iso: date.toISOString(),
+    label: new Intl.DateTimeFormat(arenaHistoryLocale(), {
+      dateStyle: "medium",
+      timeStyle: "short"
+    }).format(date)
+  };
+}
+function ArenaAttacksHistory({
+  attacks,
+  onClose
+}) {
+  const rows = Array.isArray(attacks) ? attacks : [];
+  const held = rows.filter(a => a.attacker_won === false).length;
+  const breached = rows.filter(a => a.attacker_won === true).length;
+  const summary = rows.length > 0 && /*#__PURE__*/React.createElement("div", {
+    className: "arena-history-summary"
+  }, /*#__PURE__*/React.createElement("div", {
+    "data-result": "held"
+  }, /*#__PURE__*/React.createElement("span", null, I18N.t("ARH_HELD")), /*#__PURE__*/React.createElement("strong", null, arenaHistoryNumber(held))), /*#__PURE__*/React.createElement("div", {
+    "data-result": "breached"
+  }, /*#__PURE__*/React.createElement("span", null, I18N.t("ARH_BREACHED")), /*#__PURE__*/React.createElement("strong", null, arenaHistoryNumber(breached))));
+  return /*#__PURE__*/React.createElement(ArenaHistoryDialog, {
+    kind: "defense",
+    titleKey: "AR2_ATTACKS_TITLE",
+    summary: summary,
+    onClose: onClose
+  }, !rows.length ? /*#__PURE__*/React.createElement("p", {
+    className: "arena-history-empty"
+  }, I18N.t("AR2_ATTACKS_NONE")) : /*#__PURE__*/React.createElement("ol", {
+    className: "arena-history-list",
+    "data-fa": "combats"
+  }, rows.map((a, i) => {
+    const outcome = a.attacker_won === true ? "breached" : a.attacker_won === false ? "held" : null;
+    const time = arenaAttackDate(a.created_at);
+    return /*#__PURE__*/React.createElement("li", {
+      key: (a.attacker_id || "attack") + "-" + (a.created_at || "") + "-" + i,
+      className: "arena-attack-record"
+    }, /*#__PURE__*/React.createElement("div", {
+      className: "arena-attack-heading"
+    }, /*#__PURE__*/React.createElement("div", null, /*#__PURE__*/React.createElement("strong", null, a.attacker_name || a.attacker_id || "—"), time && /*#__PURE__*/React.createElement("time", {
+      dateTime: time.iso
+    }, time.label)), outcome && /*#__PURE__*/React.createElement("span", {
+      className: "arena-history-chip",
+      "data-result": outcome
+    }, /*#__PURE__*/React.createElement(ArenaHistoryMark, {
+      kind: outcome === "held" ? "defense" : "breached"
+    }), I18N.t(outcome === "held" ? "ARH_HELD" : "ARH_BREACHED"))), Array.isArray(a.team) && a.team.length > 0 && /*#__PURE__*/React.createElement("ul", {
+      className: "arena-attack-team"
+    }, a.team.map((b, j) => b && /*#__PURE__*/React.createElement("li", {
+      key: j,
+      className: "arena-history-unit"
+    }, /*#__PURE__*/React.createElement("div", {
+      className: "arena-history-portrait"
+    }, D.ART[b.image_key] && /*#__PURE__*/React.createElement("img", {
+      loading: "lazy",
+      src: D.artFor(b),
+      alt: "",
+      onError: e => {
+        const fb = D.ART[b.image_key];
+        if (fb && !e.currentTarget.dataset.fb) {
+          e.currentTarget.dataset.fb = "1";
+          e.currentTarget.src = fb;
+        }
+      }
+    })), /*#__PURE__*/React.createElement("div", {
+      className: "arena-history-unit-info"
+    }, /*#__PURE__*/React.createElement("strong", null, D.displayName(b)), b.level != null && /*#__PURE__*/React.createElement("span", null, I18N.t("LINK_TIER"), " ", b.level), /*#__PURE__*/React.createElement("span", {
+      className: "arena-history-unit-stats"
+    }, /*#__PURE__*/React.createElement("span", null, I18N.t("MUT_STAT_ATK"), " ", /*#__PURE__*/React.createElement("b", null, D.fmtStat(D.eff(b, "atk")))), /*#__PURE__*/React.createElement("span", null, I18N.t("MUT_STAT_DEF"), " ", /*#__PURE__*/React.createElement("b", null, D.fmtStat(D.eff(b, "def"))))))))));
+  })));
+}
+function ArenaPaymentsHistory({
+  history,
+  onClose
+}) {
+  const rows = Array.isArray(history) ? history : [];
+  const total = rows.reduce((sum, h) => sum + (Number(h.reward) || 0), 0);
+  const summary = rows.length > 0 && /*#__PURE__*/React.createElement("div", {
+    className: "arena-history-summary"
+  }, /*#__PURE__*/React.createElement("div", null, /*#__PURE__*/React.createElement("span", null, I18N.t("ARH_PAYOUT_TOTAL")), /*#__PURE__*/React.createElement("strong", null, arenaHistoryNumber(total), " ", /*#__PURE__*/React.createElement("small", null, "FA"))), /*#__PURE__*/React.createElement("div", null, /*#__PURE__*/React.createElement("span", null, I18N.t("ARH_PAYOUT_COUNT")), /*#__PURE__*/React.createElement("strong", null, arenaHistoryNumber(rows.length))));
+  return /*#__PURE__*/React.createElement(ArenaHistoryDialog, {
+    kind: "payout",
+    titleKey: "AR2_HIST_TITLE",
+    summary: summary,
+    onClose: onClose
+  }, !rows.length ? /*#__PURE__*/React.createElement("p", {
+    className: "arena-history-empty"
+  }, I18N.t("AR2_HIST_NONE")) : /*#__PURE__*/React.createElement("ol", {
+    className: "arena-history-list",
+    "data-fa": "hist-prix"
+  }, rows.map((h, i) => /*#__PURE__*/React.createElement("li", {
+    key: h.season + "-" + i,
+    className: "arena-payment-record"
+  }, /*#__PURE__*/React.createElement("div", {
+    className: "arena-payment-identity"
+  }, /*#__PURE__*/React.createElement("strong", null, h.season == null ? "—" : I18N.t("AR2_SEASON", h.season)), /*#__PURE__*/React.createElement("div", null, /*#__PURE__*/React.createElement("span", null, I18N.t("AR2_RANK"), " ", arenaHistoryNumber(h.rank)), /*#__PURE__*/React.createElement("span", {
+    className: "arena-history-league",
+    style: {
+      "--league-color": AU.leagueColor(h.league)
+    }
+  }, AU.leagueLabel(h.league)))), /*#__PURE__*/React.createElement("div", {
+    className: "arena-payment-amount"
+  }, /*#__PURE__*/React.createElement("strong", null, h.reward == null ? "—" : "+" + arenaHistoryNumber(h.reward), " ", /*#__PURE__*/React.createElement("small", null, "FA")), h.locked && /*#__PURE__*/React.createElement("span", null, I18N.t("WL_LOCKED")))))));
+}
 function PrizeModal({
   prizes,
   onClaim,
@@ -1592,6 +1631,8 @@ function PrizeModal({
 }
 Object.assign(window, {
   Arene,
-  PrizeModal
+  PrizeModal,
+  ArenaAttacksHistory,
+  ArenaPaymentsHistory
 });
 })();
