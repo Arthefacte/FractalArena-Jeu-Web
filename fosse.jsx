@@ -3,7 +3,7 @@
    ============================================================ */
 const { useState, useEffect, useRef, useMemo } = React;
 const D = window.FA_DATA, I18N = window.FA_I18N;
-const { useFA, cx, fmt, presetLabel, rarityLabel, Bar, Modal, TokenIcon, TicketIcon, LpBadge } = window;
+const { useFA, cx, fmt, presetLabel, rarityLabel, Bar, Modal, TokenIcon, TicketIcon, LpBadge, CombatJournal } = window;
 const { cosmeticEnemyScale } = window.FA_COSMETIC;
 const { loopDecision } = window.FA_LOOP;
 
@@ -251,7 +251,6 @@ function Fosse() {
   const replay = useRef(null); if (!replay.current) replay.current = window.FA_REPLAY.createReplayClock();
   useEffect(() => () => replay.current.dispose(), []);
   const battleRef = useRef(null);
-  const logRef = useRef(null);
   const p1Refs = useRef([]);
   const p2Refs = useRef([]);
   const boardRef = useRef(null);
@@ -300,8 +299,7 @@ function Fosse() {
     }
   }, []);
 
-  function log(text, cls) { setLogLines((L) => [...L.slice(-120), { text, cls }]); }
-  useEffect(() => { if (logRef.current) logRef.current.scrollTop = logRef.current.scrollHeight; }, [logLines]);
+  function log(text, cls, kind, amount) { setLogLines((L) => [...L.slice(-120), { text, cls, kind, amount }]); }
 
   function stopBattle() { if (stepRef.current) { replay.current.cancel(); stepRef.current = null; } }
 
@@ -365,7 +363,7 @@ function Fosse() {
     switch (ev.t) {
       case "round":
         setRound(ev.round);
-        log("── " + I18N.t("AR_ROUND", ev.round) + " ──", "lc-yellow");
+        log(I18N.t("AR_ROUND", ev.round), "lc-yellow", "round");
         delay = baseDelay * 0.6 / spd;
         break;
       case "atk":
@@ -380,9 +378,10 @@ function Fosse() {
           J.hit(tEl, { dmg: ev.dmg, maxHp: tLive ? tLive.maxHp : 0, kind: ev.t === "sp" ? "sp" : "atk", crit: ev.crit || ev.t === "crit", entity: aEl?.closest("[data-entity]")?.dataset.entity || ev.name, boardEl: boardRef.current });
         }
         setP1Live(ev.state.p1); setP2Live(ev.state.p2);
-        const key = ev.crit ? "L_CRIT" : ev.t === "sp" ? "L_SP" : "L_ATK";
-        log(I18N.t(key, ev.name, ev.tname, ev.dmg), ev.crit ? "lc-gold" : ev.t === "sp" ? "lc-purple" : "lc-red");
-        if (ev.down) { if (J) J.ko(tEl); log(I18N.t("L_DOWN", ev.tname), "lc-yellow"); }
+        const critical = ev.crit || ev.t === "crit";
+        log(ev.name + " → " + ev.tname, critical ? "lc-gold" : ev.t === "sp" ? "lc-purple" : "lc-red",
+          critical ? "crit" : ev.t === "sp" ? "special" : "hit", -ev.dmg);
+        if (ev.down) { if (J) J.ko(tEl); log(I18N.t("L_DOWN", ev.tname), "lc-yellow", "ko"); }
         // Cadence de combat (01/12/2026) : le plancher de 550 ms par attaque, posé avec le
         // design du 29/11, allongeait un combat de Fosse à 12-18 s (contre ~3 s avant).
         // 300 ms rend le déroulé lisible sans l'étirer : ~7 s par combat, et la vitesse ×2
@@ -396,14 +395,14 @@ function Fosse() {
         break;
       }
       case "miss":
-        log(I18N.t("L_MISS", ev.name), "lc-dim");
+        log(I18N.t("L_MISS", ev.name), "lc-dim", "miss");
         delay = baseDelay * 0.6 / spd;
         break;
       case "heal": {
         const hEl = (ev.side === "p1" ? p1Refs : p2Refs).current[ev.idx];
         if (window.FA_JUICE) window.FA_JUICE.heal(hEl, { amount: ev.heal });
         setP1Live(ev.state.p1); setP2Live(ev.state.p2);
-        log(I18N.t("L_HEAL", ev.name, ev.heal), "lc-green");
+        log(ev.name, "lc-green", "heal", ev.heal);
         delay = baseDelay * 0.5 / spd;
         break;
       }
@@ -424,7 +423,7 @@ function Fosse() {
     if (!ctx) return;
     const { battle, isLoopRun, free, effTier, bet, spd } = ctx;
     const win = battle.winner === "p1";
-    log(win ? I18N.t("L_WIN") : I18N.t("L_LOSE"), win ? "lc-green" : "lc-red");
+    log(win ? I18N.t("L_WIN") : I18N.t("L_LOSE"), win ? "lc-green" : "lc-red", win ? "victory" : "defeat");
 
     const summary = actions.resolveFight({ win, free, betTier: effTier, betAmount: bet.betAmount, fromLocked: bet.fromLocked, isLoop: isLoopRun });
     // Fin du rejeu : c'est maintenant que le guide peut lire le parcours (et
@@ -543,16 +542,7 @@ function Fosse() {
         </section>
         <BoostPills />
         <PitReport g={g} />
-        </aside></div><FosseTeam2Panel /><details className="play-journal"><summary>{I18N.t('PLAY_JOURNAL')}</summary><div className="panel oct" style={{ border: "1px solid var(--line)", display: "flex", flexDirection: "column", minHeight: 260 }}>
-          <div className="flex between center arena-log-head" style={{ padding: "12px 16px", borderBottom: "1px solid var(--line)" }}>
-            <span className="h2" style={{ fontSize: 14, color: "var(--fire)" }}>{I18N.t("AR_LOG")}</span>
-            <span className="mono" style={{ fontSize: 11, color: "var(--text-dim)" }}>terminal://fractal.arena</span>
-          </div>
-          <div className="log" ref={logRef} style={{ flex: 1, maxHeight: 320 }}>
-            {logLines.length === 0 && <div className="lc-dim">&gt; {I18N.t("TEAM_HINT")}…</div>}
-            {logLines.map((l, i) => <div key={i} className={cx("log-line", l.cls)}>{l.text}</div>)}
-          </div>
-        </div></details>{result && <ResultModal data={result} onClose={() => setResult(null)} />}</div>
+        </aside></div><FosseTeam2Panel /><CombatJournal entries={logLines} />{result && <ResultModal data={result} onClose={() => setResult(null)} />}</div>
   );
 }
 

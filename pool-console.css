@@ -30,3 +30,28 @@ body .pool-console .bb-label{display:block;grid-column:2 / -1;grid-row:1;color:v
 }
 
 body[data-fond="cite"] .pool-console .bb-label{color:var(--sigil);font-weight:800}
+
+/* Le pli est le seul cadre : les jauges et les trois flux partagent ses bords. */
+.fa-pools:has(> :is(.pool-console, .fa-tape-lane)) {
+  display:grid; grid-template-columns:minmax(0,1fr); align-content:start; gap:5px;
+  min-width:0; padding:13px 16px 12px;
+  background:radial-gradient(ellipse at 12% 0%,#20312f 0,transparent 58%),linear-gradient(152deg,#101e22,#0a141a 75%);
+  border:1px solid #324341; border-top-color:#92764a; border-radius:0 0 12px 12px;
+}
+.fa-pools > .bb-ticker.pool-console {
+  padding:0; border:0; border-radius:0; background:transparent; box-shadow:none;
+}
+.fa-pools > .fa-tape-lane,.fa-pools.open > .fa-tape-lane {
+  margin:0; border-block:0; border-inline-end:0; border-radius:4px;
+  background:color-mix(in srgb,var(--feed-accent) 6%,#101b20);
+}
+.fa-pools > .pool-console > .fa-tape-pools {
+  margin:0; border-block:0; border-inline-end:0; border-radius:4px;
+  background:color-mix(in srgb,var(--feed-accent) 6%,#101b20);
+}
+.fa-pools .fa-tape-label {min-width:7ch;text-align:center}
+@media (max-width:640px), ((max-height:500px) and (orientation:landscape) and (pointer:coarse)) {
+  .fa-pools:has(> :is(.pool-console, .fa-tape-lane)):not(.open) {display:none}
+  .fa-pools.open:has(> :is(.pool-console, .fa-tape-lane)) {display:grid;padding:10px}
+  .fa-pools.open .fa-tape-pools.fa-tape-lane {display:grid}
+}

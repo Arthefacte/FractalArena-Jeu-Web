@@ -2952,3 +2952,82 @@ button > img.fa-illustrated-mark {margin-inline-end:0.22em}
   .fa-tape-lane .fa-tape-window { overflow-x: auto; scrollbar-width: thin; }
   .fa-tape-lane .fa-tape-run[aria-hidden="true"] { display: none; }
 }
+
+/* Combat journal: contextual event rail, not a terminal. */
+.combat-journal, .design-client .play-journal.combat-journal {
+  min-width: 0;
+  padding: 0;
+  overflow: hidden;
+  border: 1px solid #56707585;
+  border-radius: 12px;
+  background: linear-gradient(160deg, #1a2a32, #0d1821 48%);
+  box-shadow: inset 0 1px #aac7ca1c, 0 9px 24px #02070c29;
+}
+.combat-journal > .combat-journal-heading, .design-client .play-journal > .combat-journal-heading {
+  display: flex; align-items: center; gap: .65rem;
+  margin: 0; min-height: 46px; padding: 7px clamp(10px, 2vw, 18px);
+  color: #eaf5f3; font: 700 clamp(16px, 2vw, 19px)/1.15 Rajdhani, sans-serif;
+  background: linear-gradient(105deg, #8de0e11b, transparent 65%), #15222d;
+  letter-spacing: .03em;
+}
+.combat-journal-heading strong { min-width: 0; overflow-wrap: anywhere; }
+summary.combat-journal-heading { list-style: none; cursor: pointer; }
+summary.combat-journal-heading::-webkit-details-marker { display: none; }
+summary.combat-journal-heading:hover { background-color: #203643; }
+.combat-journal-heading:focus-visible, .combat-journal-stream:focus-visible { outline: 2px solid #a6e9e9; outline-offset: -3px; }
+.combat-journal-mark {
+  display: grid; place-items: center; flex: none; inline-size: 27px; block-size: 27px;
+  color: #a6e9e9; background: #19333b; border: 1px solid #548083; border-radius: 5px;
+  font: 700 20px/1 ui-monospace, monospace;
+}
+.combat-journal-heading > i {
+  flex: none; inline-size: 8px; block-size: 8px; margin-inline: auto 4px;
+  border-inline-end: 2px solid #a1c7c9; border-block-end: 2px solid #a1c7c9;
+  transform: rotate(45deg);
+}
+.combat-journal[open] .combat-journal-heading > i { transform: rotate(225deg); }
+.combat-journal-stream {
+  max-height: clamp(180px, 56vh, 360px);
+  overflow: auto; padding: 7px clamp(8px, 1.8vw, 16px) 10px;
+  border-top: 1px solid #56707565; scrollbar-width: thin; scrollbar-color: #4b666b #111d27;
+}
+.combat-journal-events { display: grid; gap: 4px; padding: 0; margin: 0; list-style: none; }
+.combat-journal-event {
+  --event: #9dc9ce;
+  display: grid; grid-template-columns: minmax(0, 1fr) max-content; column-gap: 8px; align-items: center;
+  min-height: 29px; padding: 4px 8px; min-width: 0;
+  background: #24404a43; border-inline-start: 2px solid color-mix(in srgb, var(--event) 52%, transparent);
+  border-radius: 4px; color: #e1eaec;
+  font: 600 13px/1.35 Rajdhani, sans-serif;
+}
+.combat-journal-event:has(.combat-journal-badge) {grid-template-columns: max-content minmax(0, 1fr) max-content;}
+.combat-journal-event[data-event="round"] {
+  display: flex; gap: 10px; align-items: center; min-height: 26px; padding: 3px 4px; margin-top: 3px;
+  border: 0; background: none; color: #e1be87; text-transform: uppercase; letter-spacing: .09em;
+}
+.combat-journal-event[data-event="round"]::after { content: ""; height: 1px; flex: 1; background: #af8d5366; }
+.combat-journal-event[data-event="hit"], .combat-journal-event[data-event="defeat"] { --event: #ffaf9e; }
+.combat-journal-event[data-event="crit"], .combat-journal-event[data-event="ko"] { --event: #ffd08b; }
+.combat-journal-event[data-event="special"] { --event: #d7bbff; }
+.combat-journal-event[data-event="heal"], .combat-journal-event[data-event="victory"] { --event: #9fe3bb; }
+.combat-journal-event[data-event="miss"] { --event: #b6c8cf; }
+.combat-journal-event[data-event="victory"], .combat-journal-event[data-event="defeat"] {
+  background: color-mix(in srgb, var(--event) 10%, #15232c);
+  color: var(--event); letter-spacing: .08em; font-weight: 800;
+}
+.combat-journal-message { min-width: 0; overflow-wrap: anywhere; }
+.combat-journal-badge, .combat-journal-amount {
+  border-radius: 3px; color: var(--event); padding: 2px 6px;
+  background: color-mix(in srgb, var(--event) 12%, #15232c);
+  font-weight: 800; white-space: nowrap;
+}
+.combat-journal-badge { font-size: 11px; }
+.combat-journal-amount { grid-column: -2 / -1; font: 700 12px/1.35 var(--font-mono); }
+.combat-journal .combat-journal-empty {
+  color: #bac9d0; margin: 0; padding: 20px 4px; text-align: center;
+  font: 600 14px/1.45 Rajdhani, sans-serif;
+}
+@media (max-width: 480px) {
+  .combat-journal-event { column-gap: 5px; padding-inline: 5px; }
+  .combat-journal-badge, .combat-journal-amount { padding-inline: 4px; }
+}

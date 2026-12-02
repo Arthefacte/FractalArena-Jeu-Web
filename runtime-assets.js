@@ -865,7 +865,7 @@ self.FA_RUNTIME_ASSETS = [
   ["/cine-awakening.js",4266,"7730d52ac6df51a8d59d","all","?v=582"],
   ["/demo-renderer.mjs",3191,"0af89031c6510a04354e","all",null],
   ["/forge-tokens.mjs",6181,"3d3387b4c18bb6e91bed","all",null],
-  ["/i18n.js",379962,"38c49ea41e949013d61d","all","?v=582"],
+  ["/i18n.js",380507,"fdee41c05b785bac339e","all","?v=582"],
   ["/opening-assembly.js",5330,"e28025c39827d7da43de","all","?v=582"],
   ["/opening-base.css",70668,"08cb37a2f60744b2ebc5","all","?v=450-protocole"],
   ["/opening-boot-splash.js",4596,"1f965138b2738e03e3dc","all","?v=589"],

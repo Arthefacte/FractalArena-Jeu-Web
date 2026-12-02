@@ -500,4 +500,46 @@ function MarqueeName({ children }) {
 function IllustratedMark({name, className = "", size = 22}) {
   return <img className={"fa-illustrated-mark " + className} data-fa-mark={name} src={"assets/quest-boost-icons/" + name + ".webp?v=601"} width={size} height={size} alt="" draggable={false} />;
 }
-Object.assign(window, { IllustratedMark, FA_Ctx, useFA, cx, fmt, presetLabel, rarityLabel, Coin, TokenIcon, TicketIcon, TicketInventory, FaText, Bar, StatGrid, CreatureCard, Modal, SectionHead, MiniStats, PostureSelect, RelicIcon, CoreIcon, LpBadge, MarqueeName, PotLigne, usePotEligibility });
+const JOURNAL_EVENT_LABELS = {
+  hit: "JOURNAL_HIT", special: "JOURNAL_SPECIAL", crit: "JOURNAL_CRIT",
+  heal: "JOURNAL_HEAL", ko: "JOURNAL_KO", miss: "JOURNAL_MISS",
+};
+
+function CombatJournal({ entries }) {
+  const scroller = useRef(null);
+  const followsLatest = useRef(true);
+  const title = I18N.t("PLAY_JOURNAL");
+  function scrollToLatest() {
+    const node = scroller.current;
+    if (node) node.scrollTop = node.scrollHeight;
+  }
+  useEffect(() => {
+    if (!entries.length) followsLatest.current = true;
+    if (followsLatest.current) scrollToLatest();
+  }, [entries]);
+  const content = <div className="combat-journal-stream" ref={scroller} role="region" aria-label={title}
+    tabIndex={entries.length ? 0 : undefined}
+    onScroll={(e) => {
+      const node = e.currentTarget;
+      followsLatest.current = node.scrollHeight - node.clientHeight - node.scrollTop < 28;
+    }}>
+    {!entries.length ? <p className="combat-journal-empty">{I18N.t("JOURNAL_EMPTY")}</p> :
+      <ol className="combat-journal-events" role="list">
+        {entries.map(({ text, cls, kind, amount }, i) => <li key={i} className={cx("combat-journal-event", cls)}
+          data-event={kind || "note"}>
+          {kind === "round" ? <strong>{text}</strong> : <>
+            {JOURNAL_EVENT_LABELS[kind] && <span className="combat-journal-badge">{I18N.t(JOURNAL_EVENT_LABELS[kind])}</span>}
+            <span className="combat-journal-message">{text}</span>
+            {Number.isFinite(amount) && <b className="combat-journal-amount">{amount < 0 ? "−" : kind === "heal" ? "+" : ""}{Math.abs(amount)}</b>}
+          </>}
+        </li>)}
+      </ol>}
+  </div>;
+  const heading = <><span className="combat-journal-mark" aria-hidden="true">≋</span><strong>{title}</strong></>;
+  return <details className="play-journal combat-journal"
+    onToggle={(e) => { if (e.currentTarget.open && followsLatest.current) scrollToLatest(); }}>
+    <summary className="combat-journal-heading">{heading}<i aria-hidden="true" /></summary>{content}
+  </details>;
+}
+
+Object.assign(window, { CombatJournal, IllustratedMark, FA_Ctx, useFA, cx, fmt, presetLabel, rarityLabel, Coin, TokenIcon, TicketIcon, TicketInventory, FaText, Bar, StatGrid, CreatureCard, Modal, SectionHead, MiniStats, PostureSelect, RelicIcon, CoreIcon, LpBadge, MarqueeName, PotLigne, usePotEligibility });
