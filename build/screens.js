@@ -4340,10 +4340,7 @@ function Wallet() {
     }
   }, I18N.t("POT_WL_DEST")), /*#__PURE__*/React.createElement(CopyAddr, {
     addr: potR.destination
-  }))), /*#__PURE__*/React.createElement("button", {
-    className: "button button-quiet",
-    onClick: () => window.dispatchEvent(new Event('fa:toggle-pools'))
-  }, I18N.t('BB_TICK_TITLE'), " \u2197"))), /*#__PURE__*/React.createElement("aside", {
+  }))))), /*#__PURE__*/React.createElement("aside", {
     className: "account-aside"
   }, /*#__PURE__*/React.createElement("section", {
     className: "card wallet-destination"

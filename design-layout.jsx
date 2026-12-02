@@ -116,7 +116,7 @@ function DesignMenu({onClose,roomUnread=0,quizReady=false}) {
  const {g,actions,citadelle}=window.useFA();
  const refine=(window.FA_LOCAL_PREVIEW||window.FA_LOCAL_CONNECTED)&&!citadelle;
  const go=v=>{actions.setView(v);onClose();};
- return <window.Modal onClose={onClose} className={refine?"citadel-menu-modal":undefined} titleId="design-menu-title" closeLabel={I.t('DS_MENU_CLOSE')}>
+ return <window.Modal onClose={onClose} className={refine?"navigation-menu-modal citadel-menu-modal":"navigation-menu-modal"} titleId="design-menu-title" closeLabel={I.t('DS_MENU_CLOSE')}>
    <header className={refine?"citadel-menu-head":undefined}>
      <div className="eyebrow">FRACTAL ARENA</div><h2 id="design-menu-title">{I.t('DS_MENU')}</h2>
    </header>
@@ -135,7 +135,7 @@ function DesignMenu({onClose,roomUnread=0,quizReady=false}) {
    </div>
    <div className="design-utilities">
      {refine&&<h3>{I.t('DS_MENU_RESOURCES')}</h3>}
-     {[['fa-open-tutorial','TUT_HELP','help'],['fa:open-quiz','QUIZ_FAB_LABEL'],['fa:toggle-pools',refine?'DS_MENU_POOLS':'BB_TICK_TITLE']].map(([event,key,icon])=><button type="button" className="button button-quiet" key={event} title={event==='fa:toggle-pools'&&refine?I.t('BB_TICK_TITLE'):undefined} onClick={()=>{onClose();window.dispatchEvent(new Event(event));}}>
+     {[['fa-open-tutorial','TUT_HELP','help'],['fa:open-quiz','QUIZ_FAB_LABEL'],['fa:toggle-pools','DS_MENU_POOLS']].map(([event,key,icon])=><button type="button" className="button button-quiet" key={event} onClick={()=>{onClose();window.dispatchEvent(new Event(event));}}>
        <span>{I.t(key)}{event==='fa:open-room'&&roomUnread>0?' ('+roomUnread+')':''}{event==='fa:open-quiz'&&quizReady?' •':''}</span><Icon name={icon}/>
      </button>)}
    </div>
@@ -156,6 +156,7 @@ function DesignHeader({fbLiq,fbPending,roomUnread,quizReady,liquidPop,lockedPop}
    <svg className="language-chevron" viewBox="0 0 12 12" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="m3 4.5 3 3 3-3"/></svg>
  </button><button className="icon-button menu-button" onClick={()=>setMenu(true)} aria-label={I.t('DS_MENU')}><Icon name="menu"/>{(roomUnread>0||quizReady)&&<i className="design-notification"/>}</button></div></header>
  <div className="context-bar"><nav className="context-nav" aria-label={I.t(group[1])}>{group[2].map(v=><NavButton key={v} view={v} current={g.view} go={actions.setView} sigil={(window.FA_LOCAL_PREVIEW||window.FA_LOCAL_CONNECTED)?v:undefined}/>)}</nav><button type="button" className="balance-summary fa-balance-deck" onClick={()=>actions.setView('wallet')}>
+   <span className="fa-balance-purpose">{I.t('DS_FINANCE')} : </span>
    <span className="fa-balance-cell" data-balance="available">
      <img src="assets/TOKEN.png" alt="" width="26" height="26"/><span className="fa-balance-label">{I.t('DS_BALANCE_AVAILABLE')}</span><b key={liquidPop?.n}>{money}</b>
    </span>
@@ -166,7 +167,6 @@ function DesignHeader({fbLiq,fbPending,roomUnread,quizReady,liquidPop,lockedPop}
    <span className="fa-balance-cell" data-balance="locked">
      <img src="assets/fa-padlock.webp" alt="" width="26" height="26"/><span className="fa-balance-label">{I.t('DS_LOCKED')}</span><b key={lockedPop?.n}>{locked}</b>
    </span>
-   <span className="fa-balance-action"><span>{I.t('NAV_WALLET')}</span><svg aria-hidden="true" viewBox="0 0 18 18" fill="none" stroke="currentColor" strokeWidth="1.6"><path d="m7 4 5 5-5 5"/></svg></span>
  </button></div>
  {menu&&<DesignMenu onClose={()=>setMenu(false)} roomUnread={roomUnread} quizReady={quizReady}/>}{lang&&<window.Modal className="masthead-language-dialog" onClose={closeLanguage} titleId="masthead-language-title" closeLabel={I.t('CLOSE')}>
   <h2 id="masthead-language-title">{I.t('ENTRY_LANGUAGE')}</h2>

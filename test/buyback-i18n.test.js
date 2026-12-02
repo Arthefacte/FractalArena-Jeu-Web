@@ -26,7 +26,7 @@ test("BB_POOL_LABEL contient un placeholder %s dans les 3 langues", () => {
 // on-chain : un joueur ne doit jamais lire « depuis le lancement » devant un
 // nombre qui vient de reculer.
 test("libellés du bandeau buyback présents en FR/EN/ZH", () => {
-  for (const k of ["BB_BOUGHT_SUB", "BB_BOUGHT_SUB_DB", "BB_TICK_TITLE", "BB_POOL_LABEL"]) {
+  for (const k of ["BB_BOUGHT_SUB", "BB_BOUGHT_SUB_DB", "DS_MENU_POOLS", "BB_POOL_LABEL"]) {
     assert.ok(T[k], `${k} manquante`);
     for (const lang of ["FR", "EN", "ZH"]) assert.ok(T[k][lang], `${k}.${lang} manquante`);
   }
@@ -51,22 +51,10 @@ test("BB_BOUGHT_SUB dit la nature (cumul) et la source (on-chain), BB_BOUGHT_SUB
   }
 });
 
-test("BB_TICK_TITLE dit les 3 poches et distingue proportion instantanée / cumul (3 langues)", () => {
-  assert.match(T.BB_TICK_TITLE.FR, /trois poches/);
-  assert.match(T.BB_TICK_TITLE.FR, /un tiers/);
-  assert.match(T.BB_TICK_TITLE.FR, /cagnotte/);
-  assert.match(T.BB_TICK_TITLE.FR, /proportion instantanée/);
-  assert.match(T.BB_TICK_TITLE.FR, /jamais un cumul/);
-  assert.match(T.BB_TICK_TITLE.EN, /three pockets/);
-  assert.match(T.BB_TICK_TITLE.EN, /one third is burned/);
-  assert.match(T.BB_TICK_TITLE.EN, /jackpot/);
-  assert.match(T.BB_TICK_TITLE.EN, /instantaneous proportion/);
-  assert.match(T.BB_TICK_TITLE.EN, /never a cumulative/);
-  assert.match(T.BB_TICK_TITLE.ZH, /三个资金池/);
-  assert.match(T.BB_TICK_TITLE.ZH, /三分之一销毁/);
-  assert.match(T.BB_TICK_TITLE.ZH, /彩池/);
-  assert.match(T.BB_TICK_TITLE.ZH, /即时比例/);
-  assert.match(T.BB_TICK_TITLE.ZH, /并非累计/);
+test("l’accès aux pools garde un libellé court dans chaque langue", () => {
+  for (const lang of ["FR", "EN", "ZH"]) {
+    assert.ok(T.DS_MENU_POOLS[lang].length < 32);
+  }
 });
 
 test("clés du modèle 3 pools présentes en FR/EN/ZH", () => {

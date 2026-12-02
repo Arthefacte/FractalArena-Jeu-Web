@@ -45,3 +45,33 @@
  .citadel-menu-modal .fa-directory section[data-sector]>button{min-height:45px}
  .design-client .citadel-menu-modal .design-utilities{grid-template-columns:repeat(2,minmax(0,1fr))}
 }
+
+/* Give the navigation labels visual weight without scaling the illustrations. */
+.design-client .navigation-menu-modal .directory h3 {
+  color:#eab787;
+  font:750 clamp(14px,1.35vw,16px)/1.2 var(--font-display,Rajdhani,system-ui,sans-serif);
+  letter-spacing:.12em;
+  overflow-wrap:anywhere;
+}
+.design-client .navigation-menu-modal .directory button[data-guide] {
+  text-align:start;
+  font:700 clamp(16px,1.8vw,22px)/1.2 var(--font-display,Rajdhani,system-ui,sans-serif);
+}
+.design-client .navigation-menu-modal .directory button[data-guide]>span:not(.fa-directory-sigil):not(.design-count) {
+  min-width:0;
+  overflow-wrap:anywhere;
+}
+.design-client .navigation-menu-modal .directory button[data-guide]:disabled {
+  color:#b9c3c4;
+  opacity:1;
+}
+.design-client .navigation-menu-modal .directory button[data-guide]:disabled .fa-directory-sigil { opacity:.48; }
+.design-client .navigation-menu-modal .directory .nav-construction-label {
+  color:#d5a77d;
+  font-size:12px;
+}
+.design-client .navigation-menu-modal .design-utilities .button {
+  font-size:14px;
+  font-weight:650;
+  line-height:1.3;
+}

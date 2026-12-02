@@ -3955,7 +3955,7 @@ function Header({ liquidPop = {n:0,delta:0}, lockedPop = {n:0,delta:0} }) {
           </button>
           <button
             className={cx("hdr-mbtn", "hdr-mcaret", poolsOpen && "on")}
-            aria-label={I18N.t("BB_TICK_TITLE")}
+            aria-label={I18N.t("DS_MENU_POOLS")}
             aria-expanded={poolsOpen}
             onClick={togglePools}
           >{poolsOpen ? "▲" : "▼"}</button>

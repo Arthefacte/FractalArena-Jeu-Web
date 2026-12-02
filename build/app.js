@@ -6755,7 +6755,7 @@ function Header({
     className: "hdr-mbadge"
   }, roomUnread > 9 ? "9+" : roomUnread)), /*#__PURE__*/React.createElement("button", {
     className: cx("hdr-mbtn", "hdr-mcaret", poolsOpen && "on"),
-    "aria-label": I18N.t("BB_TICK_TITLE"),
+    "aria-label": I18N.t("DS_MENU_POOLS"),
     "aria-expanded": poolsOpen,
     onClick: togglePools
   }, poolsOpen ? "▲" : "▼"))));
