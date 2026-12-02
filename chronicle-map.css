@@ -118,12 +118,40 @@
   .camp-brief-formation img { width:37px; }
 }
 
-.camp-own-order {min-width:0;margin:0;border:1px solid #435665;border-radius:5px;padding:7px 9px 9px;}
-.camp-own-order legend {color:#bae9ee;font-size:11px;padding:0 5px;}
-.camp-own-order ol {list-style:none;margin:0 0 7px;padding:0;display:flex;gap:7px;flex-wrap:wrap;}
-.camp-own-order li {min-width:0;overflow-wrap:anywhere;color:#dfe8ed;font-size:12px;}
-.camp-own-order li span {display:inline-block;margin-right:4px;color:#9dddE6;font-weight:bold;}
-.camp-own-order > div {display:flex;flex-wrap:wrap;gap:5px;}
+.camp-own-order {
+  min-width:0; margin:0; padding:9px 10px 11px; border:1px solid #476975; border-radius:8px;
+  background:linear-gradient(155deg,#1b333f,#111d27 70%); box-shadow:inset 0 1px #98e3e019;
+}
+.camp-own-order legend {
+  margin-inline-start:2px; padding:0 6px; color:#c7f5f2;
+  font:700 16px/1.2 var(--font-display,Rajdhani,sans-serif);
+}
+.camp-own-order-hint {margin:0 0 9px;color:#c7d7e1;font-size:12px;line-height:1.45;}
+.camp-own-order ol {
+  list-style:none; margin:0 0 8px; padding:0; display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:5px;
+}
+.camp-own-order li {
+  min-width:0; display:flex; flex-direction:column; align-items:center; gap:4px; padding:6px 3px;
+  text-align:center; border:1px solid #3b5866; border-radius:6px;
+  background:radial-gradient(ellipse at 50% 45%,#294d5a,#15262f 75%);
+}
+.camp-own-order li[data-front] {border-color:#b78a5f;background:radial-gradient(ellipse at 50% 45%,#544837,#242727 75%);}
+.camp-own-order li[data-support] {border-style:dashed;}
+.camp-own-order li img {display:block;width:44px;max-width:100%;height:44px;object-fit:contain;filter:drop-shadow(0 3px 4px #0009);}
+.camp-own-slot {color:#b9ebe8;font-size:11px;font-weight:700;overflow-wrap:anywhere;}
+.camp-own-order li[data-front] .camp-own-slot {color:#ffcb90;}
+.camp-own-order li strong {font-size:12px;line-height:1.2;color:#edf4f6;overflow-wrap:anywhere;max-width:100%;}
+.camp-own-order li small {color:#c1deea;font-size:10px;}
+.camp-own-order-actions {display:flex;flex-wrap:wrap;gap:6px;}
+.camp-own-order-actions .btn {flex:1 1 98px;min-height:36px;font-size:11px;white-space:normal;}
+.camp-own-order-actions .btn:focus-visible {outline:2px solid #9deee5;outline-offset:2px;}
+.camp-entry-summary {min-width:0;padding:8px 10px;border:1px solid #52626a;border-radius:6px;background:#14232d;}
+.camp-entry-summary>div {display:flex;align-items:center;justify-content:space-between;gap:4px 10px;flex-wrap:wrap;}
+.camp-entry-summary span,.camp-entry-summary small {color:#c5d1d9;font-size:12px;}
+.camp-entry-summary strong {color:#f6cb9d;font-size:13px;display:inline-flex;align-items:center;gap:5px;}
+.camp-entry-summary[data-free="true"] strong {color:#9ce3c8;}
+.camp-entry-summary small {display:block;margin-top:3px;font-variant-numeric:tabular-nums;}
+
 
 /* Bilan de campagne : verdict, étoiles et récompenses ne se répètent pas. */
 body .modal.camp-debrief {
