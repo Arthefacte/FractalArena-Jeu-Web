@@ -61,7 +61,7 @@ html[data-fa-local] .context-bar .context-nav button.active{
 }
 html[data-fa-local] .context-bar .context-nav button .decor-nav{width:23px;height:23px;object-fit:contain}
 .design-client .context-bar .balance-summary.fa-balance-deck {
-  --deck-line:#54737a; display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr) minmax(0,1fr) auto;
+  --deck-line:#54737a; display:grid; grid-template-columns:repeat(3,minmax(0,1fr));
   align-items:stretch; flex:0 1 auto; gap:0; min-width:0; max-width:100%; align-self:center; padding:2px; text-align:start;
   border:1px solid var(--deck-line); border-top-color:#ac8962; border-radius:4px 11px;
   background:linear-gradient(135deg,#293d43,#142831 75%); box-shadow:0 4px 13px #07141a5c;
@@ -79,16 +79,11 @@ html[data-fa-local] .context-bar .context-nav button .decor-nav{width:23px;heigh
 .fa-balance-label { grid-column:2; color:#d4e3e6; font:650 10px/1.15 var(--font-display,Rajdhani,sans-serif); }
 .design-client .context-bar .fa-balance-cell>b { grid-column:2; margin:0; color:var(--balance-ink); font:700 clamp(13px,1.3vw,16px)/1.14 var(--font-mono,monospace); font-variant-numeric:tabular-nums; overflow-wrap:anywhere; }
 .design-client .context-bar .fa-balance-cell small { grid-column:1/-1; display:block; margin-inline-start:auto; color:#b8eadc; padding:1px 4px; background:#163e40; border-radius:3px; font:650 9px/1.2 var(--font-mono,monospace); overflow-wrap:anywhere; }
-.design-client .context-bar .fa-balance-deck>.fa-balance-action { display:flex; align-items:center; justify-content:center; gap:3px; padding:0 5px; color:#e4b682; border-inline-start:1px solid #52717a99; white-space:normal; }
-.fa-balance-action>span { font:700 10px/1.2 var(--font-display,Rajdhani,sans-serif); }
-.fa-balance-action>svg { width:15px; height:15px; flex:none; }
 .design-client .context-bar .fa-balance-deck:focus-visible { outline:2px solid #aeefeb; outline-offset:2px; }
-@media(max-width:1149px) { .fa-balance-action>span { position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); white-space:nowrap; } }
 @media(max-width:850px) { .design-client .context-bar .balance-summary.fa-balance-deck { align-self:stretch; width:100%; } }
 @media(max-width:470px) {
  .design-client .context-bar .fa-balance-deck>.fa-balance-cell { gap:2px 3px; padding:4px; }
  .fa-balance-label { font-size:9px; }
- .design-client .context-bar .fa-balance-deck>.fa-balance-action { padding-inline:2px; }
 }
 html[data-fa-local] .app-shell :is(.masthead,.context-bar) button:focus-visible{outline:2px solid var(--nav-frost);outline-offset:1px}
 @media (max-width:850px){
@@ -257,3 +252,6 @@ html[data-fa-connected] .entry-wallet {display:none;}
 .design-client .masthead > .primary-nav {min-width:0;overflow-x:auto;scrollbar-width:none}
 .design-client .masthead > .primary-nav > button {flex:none}
 .design-client .masthead > .header-tools {flex:none}
+
+/* Accessible destination, no extra Wallet tile next to the three balances. */
+.balance-summary .fa-balance-purpose { position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); white-space:nowrap; }

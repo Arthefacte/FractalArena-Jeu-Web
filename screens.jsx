@@ -2250,7 +2250,7 @@ function Wallet() {
             </div>
           )}
         </div>
-      )}<button className="button button-quiet" onClick={()=>window.dispatchEvent(new Event('fa:toggle-pools'))}>{I18N.t('BB_TICK_TITLE')} ↗</button></>}</section><aside className="account-aside"><section className="card wallet-destination"><h2>{vault && <WalletSigil type="link"/>}{I18N.t('DA_WITHDRAW_DEST')}</h2><div className="panel oct" style={{ border: "1px solid var(--line)", padding: "12px 14px", marginTop: 16 }}>
+      )}</>}</section><aside className="account-aside"><section className="card wallet-destination"><h2>{vault && <WalletSigil type="link"/>}{I18N.t('DA_WITHDRAW_DEST')}</h2><div className="panel oct" style={{ border: "1px solid var(--line)", padding: "12px 14px", marginTop: 16 }}>
         <div className="flex between center" style={{ gap: 10, flexWrap: "wrap" }}>
           <span className="mono muted" style={{ fontSize: 12 }}>↑ {I18N.t("WL_WD_DEST")}</span>
           {peutRetirer

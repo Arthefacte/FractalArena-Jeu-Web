@@ -264,7 +264,7 @@ function DesignMenu({
   };
   return /*#__PURE__*/React.createElement(window.Modal, {
     onClose: onClose,
-    className: refine ? "citadel-menu-modal" : undefined,
+    className: refine ? "navigation-menu-modal citadel-menu-modal" : "navigation-menu-modal",
     titleId: "design-menu-title",
     closeLabel: I.t('DS_MENU_CLOSE')
   }, /*#__PURE__*/React.createElement("header", {
@@ -312,11 +312,10 @@ function DesignMenu({
     lang: g.lang
   }))), /*#__PURE__*/React.createElement("div", {
     className: "design-utilities"
-  }, refine && /*#__PURE__*/React.createElement("h3", null, I.t('DS_MENU_RESOURCES')), [['fa-open-tutorial', 'TUT_HELP', 'help'], ['fa:open-quiz', 'QUIZ_FAB_LABEL'], ['fa:toggle-pools', refine ? 'DS_MENU_POOLS' : 'BB_TICK_TITLE']].map(([event, key, icon]) => /*#__PURE__*/React.createElement("button", {
+  }, refine && /*#__PURE__*/React.createElement("h3", null, I.t('DS_MENU_RESOURCES')), [['fa-open-tutorial', 'TUT_HELP', 'help'], ['fa:open-quiz', 'QUIZ_FAB_LABEL'], ['fa:toggle-pools', 'DS_MENU_POOLS']].map(([event, key, icon]) => /*#__PURE__*/React.createElement("button", {
     type: "button",
     className: "button button-quiet",
     key: event,
-    title: event === 'fa:toggle-pools' && refine ? I.t('BB_TICK_TITLE') : undefined,
     onClick: () => {
       onClose();
       window.dispatchEvent(new Event(event));
@@ -462,6 +461,8 @@ function DesignHeader({
     className: "balance-summary fa-balance-deck",
     onClick: () => actions.setView('wallet')
   }, /*#__PURE__*/React.createElement("span", {
+    className: "fa-balance-purpose"
+  }, I.t('DS_FINANCE'), " : "), /*#__PURE__*/React.createElement("span", {
     className: "fa-balance-cell",
     "data-balance": "available"
   }, /*#__PURE__*/React.createElement("img", {
@@ -503,17 +504,7 @@ function DesignHeader({
     className: "fa-balance-label"
   }, I.t('DS_LOCKED')), /*#__PURE__*/React.createElement("b", {
     key: lockedPop?.n
-  }, locked)), /*#__PURE__*/React.createElement("span", {
-    className: "fa-balance-action"
-  }, /*#__PURE__*/React.createElement("span", null, I.t('NAV_WALLET')), /*#__PURE__*/React.createElement("svg", {
-    "aria-hidden": "true",
-    viewBox: "0 0 18 18",
-    fill: "none",
-    stroke: "currentColor",
-    strokeWidth: "1.6"
-  }, /*#__PURE__*/React.createElement("path", {
-    d: "m7 4 5 5-5 5"
-  }))))), menu && /*#__PURE__*/React.createElement(DesignMenu, {
+  }, locked)))), menu && /*#__PURE__*/React.createElement(DesignMenu, {
     onClose: () => setMenu(false),
     roomUnread: roomUnread,
     quizReady: quizReady
