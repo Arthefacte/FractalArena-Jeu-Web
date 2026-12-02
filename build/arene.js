@@ -1006,7 +1006,10 @@ function Arene() {
           fontSize: 11,
           color: "var(--success)"
         }
-      }, "\uD83D\uDD25 ", I18N.t("AR2_REVANCHE"))), /*#__PURE__*/React.createElement("div", {
+      }, /*#__PURE__*/React.createElement(window.IllustratedMark, {
+        name: "arena-revenge",
+        size: 18
+      }), " ", I18N.t("AR2_REVANCHE"))), /*#__PURE__*/React.createElement("div", {
         className: "arene-field-team"
       }, /*#__PURE__*/React.createElement(TeamPreview, {
         team: o.team
@@ -1015,13 +1018,19 @@ function Arene() {
         disabled: busy || !canAttack,
         title: canAttack ? undefined : I18N.t("AR2_NEED_DEFENSE_TIP"),
         onClick: () => onPickOpponent(o, true)
-      }, I18N.t("AR2_REVANCHE")) : /*#__PURE__*/React.createElement("button", {
+      }, /*#__PURE__*/React.createElement(window.IllustratedMark, {
+        name: "arena-revenge",
+        size: 20
+      }), I18N.t("AR2_REVANCHE")) : /*#__PURE__*/React.createElement("button", {
         className: "btn btn-elec sm",
         "data-guide": "arene-attack",
         disabled: busy || !canAttack,
         title: canAttack ? undefined : I18N.t("AR2_NEED_DEFENSE_TIP"),
         onClick: () => onPickOpponent(o, false)
-      }, I18N.t("AR2_ATTACK")));
+      }, /*#__PURE__*/React.createElement(window.IllustratedMark, {
+        name: "arena-attack",
+        size: 20
+      }), I18N.t("AR2_ATTACK")));
     };
     return /*#__PURE__*/React.createElement("div", {
       className: "arene-field-opponents"
@@ -1067,9 +1076,9 @@ function Arene() {
     className: "btn arene-ladder-attack",
     disabled: busy || attackLock.current || defenseLock.current || !canAttack,
     onClick: () => onPickOpponent(row, false)
-  }, /*#__PURE__*/React.createElement("span", {
-    "aria-hidden": "true"
-  }, "\u2694"), I18N.t("AR2_ATTACK")) : row.attack_block === "defense_tombee" ? /*#__PURE__*/React.createElement("span", {
+  }, /*#__PURE__*/React.createElement(window.IllustratedMark, {
+    name: "arena-attack"
+  }), I18N.t("AR2_ATTACK")) : row.attack_block === "defense_tombee" ? /*#__PURE__*/React.createElement("span", {
     className: "mono",
     style: {
       fontSize: 11,

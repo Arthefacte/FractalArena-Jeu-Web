@@ -57,7 +57,7 @@ function TourMutatorBand({ mutators }) {
   return (
     <div className="panel oct" style={{ border: "1px solid var(--line)", padding: 12 }}>
       <div className="h2" style={{ fontSize: 13, color: "var(--elec)", marginBottom: 4 }}>
-        ⚡ {I18N.t("MUT_TITLE")}
+        <window.IllustratedMark name="tour-mutator"/> {I18N.t("MUT_TITLE")}
       </div>
       <div className="mono" style={{ fontSize: 10, color: "var(--text-dim)", marginBottom: 8 }}>
         {I18N.t("MUT_HINT")}
@@ -95,7 +95,7 @@ function TourTierBand({ score, verified }) {
   const tiers = TU.tiersView(score.best_floor, score.claimed_tiers);
   return (
     <div className="panel oct" style={{ border: "1px solid var(--line)", padding: 12 }}>
-      <div className="h2" style={{ fontSize: 13, color: "var(--gold)", marginBottom: 8 }}>🏆 {I18N.t("TOUR_TIERS_TITLE")}</div>
+      <div className="h2" style={{ fontSize: 13, color: "var(--gold)", marginBottom: 8 }}><window.IllustratedMark name="tour-trophy"/> {I18N.t("TOUR_TIERS_TITLE")}</div>
       {verified === false && (
         <div className="mono" style={{ fontSize: 10, color: "var(--text-dim)", marginBottom: 6 }}>{I18N.t("TOUR_TIERS_LOCKED")}</div>
       )}
@@ -140,7 +140,7 @@ function TourLeaderboard() {
   const myShort = g.wallet ? g.wallet.slice(0, 6) + "…" + g.wallet.slice(-4) : "";
   return (
     <div className="panel oct" style={{ border: "1px solid var(--line)", padding: 12 }}>
-      <div className="h2" style={{ fontSize: 13, color: "var(--elec)", marginBottom: 8 }}>🗼 {I18N.t("TOUR_LB_TITLE")}</div>
+      <div className="h2" style={{ fontSize: 13, color: "var(--elec)", marginBottom: 8 }}><window.IllustratedMark name="tour"/> {I18N.t("TOUR_LB_TITLE")}</div>
       {/* 26/10/2026 : la ligne annonçait « jusqu'à 3 000 FA », un montant que le barème ne
           produisait pas alors (10 payés × 100 FA = 1 000 max). On affiche désormais la
           dotation RÉELLE de la semaine, servie par le serveur (towerRankPool), et la part
@@ -525,7 +525,7 @@ function Tour() {
                 {autoLog.slice().reverse().map((e, i) => (
                   <div key={autoLog.length - i} style={{ color: e.won ? "var(--success)" : "var(--alert)" }}>
                     {I18N.t(e.won ? "TOUR_AUTO_LOG_WIN" : "TOUR_AUTO_LOG_LOSS", e.floor)}
-                    {e.tiers.length > 0 && <span style={{ color: "var(--gold)" }}> 🏆</span>}
+                    {e.tiers.length > 0 && <span style={{ color: "var(--gold)" }}> <window.IllustratedMark name="tour-trophy" size={18}/></span>}
                     {e.casualties.length > 0 && <span style={{ color: "var(--text-dim)" }}> · {e.casualties.join(", ")} ☠</span>}
                   </div>
                 ))}
@@ -614,7 +614,7 @@ function Tour() {
           </div>
           {autoRecap.tiers.length > 0 && (
             <div className="mono" style={{ fontSize: 12, textAlign: "center", color: "var(--gold)", marginBottom: 8 }}>
-              🏆 {autoRecap.tiers.map((f) => I18N.t("TOUR_FLOOR", f)).join(" · ")}
+              <window.IllustratedMark name="tour-trophy"/> {autoRecap.tiers.map((f) => I18N.t("TOUR_FLOOR", f)).join(" · ")}
             </div>
           )}
           {(autoRecap.silver > 0 || autoRecap.gold > 0) && (

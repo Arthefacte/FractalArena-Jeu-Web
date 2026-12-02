@@ -585,13 +585,13 @@ function Arene() {
                       {/* Repli du 27/10/2026 : le serveur marque la carte quand la bande de puissance
                           ne rendait rien. On l'écrit (l'écart est réel), on ne l'habille pas en normal. */}
                       {o.out_of_band && <span className="mono" style={{ fontSize: 11, color: "var(--gold)" }}>{I18N.t("AR2_OUT_OF_BAND")}</span>}
-                      {canRevanche && <span className="mono" style={{ fontSize: 11, color: "var(--success)" }}>🔥 {I18N.t("AR2_REVANCHE")}</span>}
+                      {canRevanche && <span className="mono" style={{ fontSize: 11, color: "var(--success)" }}><window.IllustratedMark name="arena-revenge" size={18}/> {I18N.t("AR2_REVANCHE")}</span>}
                     </div>
                     <div className="arene-field-team"><TeamPreview team={o.team} /></div>
                   </div>
                   {canRevanche
-                    ? <button className="btn btn-success sm" disabled={busy || !canAttack} title={canAttack ? undefined : I18N.t("AR2_NEED_DEFENSE_TIP")} onClick={() => onPickOpponent(o, true)}>{I18N.t("AR2_REVANCHE")}</button>
-                    : <button className="btn btn-elec sm" data-guide="arene-attack" disabled={busy || !canAttack} title={canAttack ? undefined : I18N.t("AR2_NEED_DEFENSE_TIP")} onClick={() => onPickOpponent(o, false)}>{I18N.t("AR2_ATTACK")}</button>}
+                    ? <button className="btn btn-success sm" disabled={busy || !canAttack} title={canAttack ? undefined : I18N.t("AR2_NEED_DEFENSE_TIP")} onClick={() => onPickOpponent(o, true)}><window.IllustratedMark name="arena-revenge" size={20}/>{I18N.t("AR2_REVANCHE")}</button>
+                    : <button className="btn btn-elec sm" data-guide="arene-attack" disabled={busy || !canAttack} title={canAttack ? undefined : I18N.t("AR2_NEED_DEFENSE_TIP")} onClick={() => onPickOpponent(o, false)}><window.IllustratedMark name="arena-attack" size={20}/>{I18N.t("AR2_ATTACK")}</button>}
                 </div>
               );
             };
@@ -617,7 +617,7 @@ function Arene() {
                 <span className="mono"><span aria-hidden="true" style={{ display: "inline-block", width: 6, height: 6, borderRadius: "50%", background: AU.leagueColor(pvp.league), marginRight: 6, verticalAlign: "middle" }} />{row.rank}. {estMoi(row, g) ? "➔ " : ""}{(row.name || "").slice(0, 24)}{(row.name || "").length > 24 ? "…" : ""}</span>
                 <span className="mono" style={{ color: "var(--elec)" }}>{row.rating} · {row.wins || 0}-{row.losses || 0}</span>
                 {row.attack_block !== "toi" && (row.can_attack === true
-                  ? <button className="btn arene-ladder-attack" disabled={busy || attackLock.current || defenseLock.current || !canAttack} onClick={() => onPickOpponent(row, false)}><span aria-hidden="true">⚔</span>{I18N.t("AR2_ATTACK")}</button>
+                  ? <button className="btn arene-ladder-attack" disabled={busy || attackLock.current || defenseLock.current || !canAttack} onClick={() => onPickOpponent(row, false)}><window.IllustratedMark name="arena-attack"/>{I18N.t("AR2_ATTACK")}</button>
                   : row.attack_block === "defense_tombee"
                     ? <span className="mono" style={{ fontSize: 11, color: "var(--text-dim)" }}>{I18N.t("AR2_LADDER_DEFENSE_DOWN")}</span>
                     : row.attack_block === "plafond_couple"
