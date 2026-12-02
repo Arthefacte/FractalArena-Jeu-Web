@@ -801,6 +801,37 @@ function FusionPreviewControls() {
   }, active ? '30 × 4 = 120' : '6 × 4 = 24'));
 }
 const teamPositionKeys = ['AR2_FORMATION_FRONT', 'AR2_FORMATION_MIDDLE', 'AR2_FORMATION_BACK'];
+const ENTITY_SIGNATURE_TYPES = new Set(['HASH', 'MINING', 'LEDGER', 'BLOCK', 'NETWORK', 'GENESIS']);
+function EntitySignature({
+  entity
+}) {
+  const titleId = React.useId();
+  if (D.fusionArtKey(entity) || !ENTITY_SIGNATURE_TYPES.has(entity.type)) return null;
+  const id = 'ENTITY_SIGNATURE_' + entity.type;
+  return /*#__PURE__*/React.createElement("section", {
+    className: "entity-signature",
+    "aria-labelledby": titleId
+  }, /*#__PURE__*/React.createElement("header", {
+    className: "entity-signature-head"
+  }, /*#__PURE__*/React.createElement("span", {
+    className: "entity-signature-mark",
+    "aria-hidden": "true"
+  }, /*#__PURE__*/React.createElement("svg", {
+    viewBox: "0 0 32 32",
+    fill: "none",
+    stroke: "currentColor",
+    strokeWidth: "1.25",
+    strokeLinejoin: "round"
+  }, /*#__PURE__*/React.createElement("path", {
+    d: "M16 3 28 10v12l-12 7-12-7V10zM4 10l12 7 12-7M16 17v12M10 6.5l12 7v5l-6 3.5-6-3.5v-5l12-7"
+  }))), /*#__PURE__*/React.createElement("div", null, /*#__PURE__*/React.createElement("span", {
+    className: "entity-signature-label"
+  }, I.t('ENTITY_SIGNATURE_LABEL')), /*#__PURE__*/React.createElement("h3", {
+    id: titleId
+  }, I.t(id + '_NAME')))), /*#__PURE__*/React.createElement("p", null, I.t(id + '_BODY')), /*#__PURE__*/React.createElement("footer", {
+    className: "entity-signature-footer"
+  }, /*#__PURE__*/React.createElement("span", null, I.t('ENTITY_SIGNATURE_ONCE')), /*#__PURE__*/React.createElement("span", null, I.t('ENTITY_SIGNATURE_MODES'))));
+}
 function entityPalette(entity) {
   const fusion = D.fusionArtKey(entity);
   return {
@@ -1157,6 +1188,8 @@ function DesignTeam({
     entity: entity
   })), /*#__PURE__*/React.createElement(EntityLore, {
     key: entity.id,
+    entity: entity
+  }), /*#__PURE__*/React.createElement(EntitySignature, {
     entity: entity
   }), /*#__PURE__*/React.createElement(window.CreatureCard, {
     beast: entity,
