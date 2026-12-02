@@ -80,7 +80,7 @@ test('only authoritative signatures are rendered and localized; Fosse unchanged'
  assert.equal(sig.isSignature({type:'signature',signature:'constructor'}),false);
  assert.equal(sig.isSignature({type:'signature',signature:'miner'}),true);
  global.I18N={getLang:()=> 'ZH',t:key=>key};
- try {assert.equal(sig.name(event('ledger')),'冲销分录');}
+ try {assert.equal(sig.name(event('ledger')),'反向记录');}
  finally {delete global.I18N;}
  for (const file of ['campaign.jsx','arene-battle.jsx']) assert.match(fs.readFileSync(file,'utf8'), /FA_SIGNATURES\.start/);
  assert.doesNotMatch(fs.readFileSync('fosse.jsx','utf8'), /FA_SIGNATURES/);
