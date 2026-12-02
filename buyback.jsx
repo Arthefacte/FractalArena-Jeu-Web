@@ -190,13 +190,14 @@ function TapeBoursiere({ pools, gainsSession, fraiche, cumulOnChain }) {
   const run = (cle) => (
     <span className="fa-tape-run" aria-hidden={cle === "b" ? "true" : undefined}>
       {items.map((it, i) => (
-        <span className="fa-tape-item" key={cle + i}><FaText text={texteTape(I, it)} s={10} /></span>
+        <span className="fa-tape-item" key={cle + i}><span className="fa-tape-copy"><FaText text={texteTape(I, it)} s={10} /></span></span>
       ))}
     </span>
   );
   return (
-    <div className={"fa-tape" + (fraiche ? " fraiche" : "")}>
-      <div className="fa-tape-track">{run("a")}{run("b")}</div>
+    <div className={"fa-tape fa-tape-lane fa-tape-pools" + (fraiche ? " fraiche" : "")}>
+      <span className="fa-tape-label">{I.t("FEED_POOLS")}</span>
+      <div className="fa-tape-window" role="region" aria-label={I.t("FEED_POOLS")} tabIndex={0}><div className="fa-tape-track">{run("a")}{run("b")}</div></div>
     </div>
   );
 }
@@ -672,8 +673,9 @@ function DexBuysTicker() {
   // tournerait dans le vide.
   if (items.length === 1) {
     return (
-      <div className="dex-buys">
-        <FaText text={texte(items[0])} s={11} />
+      <div className="dex-buys fa-tape-lane">
+        <span className="fa-tape-label">{I.t("FEED_MARKET")}</span>
+        <span className="fa-tape-single"><FaText text={texte(items[0])} s={11} /></span>
       </div>
     );
   }
@@ -681,14 +683,15 @@ function DexBuysTicker() {
   const piste = (cle) => (
     <span className="fa-tape-run" aria-hidden={cle === "b" ? "true" : undefined}>
       {items.map((it, i) => (
-        <span className="fa-tape-item" key={cle + i}><FaText text={texte(it)} s={11} /></span>
+        <span className="fa-tape-item" key={cle + i}><span className="fa-tape-copy"><FaText text={texte(it)} s={11} /></span></span>
       ))}
     </span>
   );
   return (
-    <div className="dex-buys">
+    <div className="dex-buys fa-tape-lane">
+      <span className="fa-tape-label">{I.t("FEED_MARKET")}</span>
       {/* `toujours` : sur mobile ce bandeau RESTE visible (il est le contenu). */}
-      <div className="fa-tape toujours">
+      <div className="fa-tape toujours fa-tape-window" role="region" aria-label={I.t("FEED_MARKET")} tabIndex={0}>
         <div className="fa-tape-track">{piste("a")}{piste("b")}</div>
       </div>
     </div>

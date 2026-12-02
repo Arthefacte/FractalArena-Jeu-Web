@@ -451,11 +451,15 @@ function QuizTicker() {
   if (!items.length) return null;
   if (items.length === 1) {
     return /*#__PURE__*/React.createElement("div", {
-      className: "quiz-ticker"
+      className: "quiz-ticker fa-tape-lane"
+    }, /*#__PURE__*/React.createElement("span", {
+      className: "fa-tape-label"
+    }, I18N.t("FEED_DONATIONS")), /*#__PURE__*/React.createElement("span", {
+      className: "fa-tape-single"
     }, /*#__PURE__*/React.createElement(FaText, {
       text: texteDon(items[0]),
       s: 11
-    }));
+    })));
   }
   const piste = cle => /*#__PURE__*/React.createElement("span", {
     className: "fa-tape-run",
@@ -463,14 +467,21 @@ function QuizTicker() {
   }, items.map((it, i) => /*#__PURE__*/React.createElement("span", {
     className: "fa-tape-item",
     key: cle + i
+  }, /*#__PURE__*/React.createElement("span", {
+    className: "fa-tape-copy"
   }, /*#__PURE__*/React.createElement(FaText, {
     text: texteDon(it),
     s: 10
-  }))));
+  })))));
   return /*#__PURE__*/React.createElement("div", {
-    className: "quiz-ticker"
-  }, /*#__PURE__*/React.createElement("div", {
-    className: "fa-tape toujours"
+    className: "quiz-ticker fa-tape-lane"
+  }, /*#__PURE__*/React.createElement("span", {
+    className: "fa-tape-label"
+  }, I18N.t("FEED_DONATIONS")), /*#__PURE__*/React.createElement("div", {
+    className: "fa-tape toujours fa-tape-window",
+    role: "region",
+    "aria-label": I18N.t("FEED_DONATIONS"),
+    tabIndex: 0
   }, /*#__PURE__*/React.createElement("div", {
     className: "fa-tape-track"
   }, piste("a"), piste("b"))));

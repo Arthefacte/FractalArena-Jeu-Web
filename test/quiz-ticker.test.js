@@ -59,3 +59,18 @@ test("aucune barre quand la liste est vide", () => {
 test("le bandeau est monte dans l'application", () => {
   assert.match(app, /<window\.QuizTicker/);
 });
+
+test("le texte découpé par le logo FA reste dans un seul flux inline", () => {
+  const sources = [src, lire("buyback.jsx")];
+  const wrapped = /className="fa-tape-copy"><FaText/;
+  assert.ok(sources.every((code) => wrapped.test(code)));
+  assert.match(lire("styles.css"), /\.fa-tape-copy \{[^}]*white-space: pre/);
+});
+
+test("dons, pools et InSwap ont chacun un repère traduit", () => {
+  const d = lire("i18n.js");
+  for (const key of ["FEED_DONATIONS", "FEED_POOLS", "FEED_MARKET"]) {
+    const line = d.split("\n").find((row) => row.includes(key + ":"));
+    assert.ok(line && ["FR:", "EN:", "ZH:"].every((lang) => line.includes(lang)), key);
+  }
+});

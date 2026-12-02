@@ -2899,3 +2899,56 @@ body.design-client {
 /* Fractal Arena illustrated UI marks. Buttons keep their existing text and actions. */
 img.fa-illustrated-mark {display:inline-block;vertical-align:middle;object-fit:contain;flex:none;pointer-events:none}
 button > img.fa-illustrated-mark {margin-inline-end:0.22em}
+
+/* Flux d'économie : repère fixe, messages lisibles et séparés. */
+:is(.fa-tape-pools, .quiz-ticker, .dex-buys).fa-tape-lane {
+  --feed-accent: #d5bd85;
+  --feed-surface: #121b20;
+  display: grid;
+  grid-template-columns: max-content minmax(0, 1fr);
+  align-items: center;
+  min-width: 0;
+  gap: 8px;
+  padding: 3px 8px;
+  height: auto;
+  font: 500 11px/1.4 var(--font-mono);
+  color: #e4edf0;
+  background: linear-gradient(90deg, color-mix(in srgb, var(--feed-accent) 9%, var(--feed-surface)), var(--feed-surface) 55%);
+  border: 1px solid color-mix(in srgb, var(--feed-accent) 26%, #25323b);
+  border-inline-start: 2px solid var(--feed-accent);
+  border-radius: 6px;
+  opacity: 1;
+  mask-image: none;
+  -webkit-mask-image: none;
+}
+.quiz-ticker.fa-tape-lane { --feed-accent: #87dee5; margin: 3px 0; }
+.dex-buys.fa-tape-lane { --feed-accent: #ffc078; --feed-surface: #201813; }
+.fa-tape-lane .fa-tape-label {
+  padding: 2px 6px;
+  color: var(--feed-accent);
+  background: color-mix(in srgb, var(--feed-accent) 12%, transparent);
+  border-radius: 3px;
+  font-weight: 800;
+  letter-spacing: .055em;
+  text-transform: uppercase;
+}
+.fa-tape-lane .fa-tape-window {
+  min-width: 0; height: auto; margin: 0; overflow: hidden;
+  opacity: 1; mask-image: none; -webkit-mask-image: none;
+}
+.fa-tape-lane .fa-tape-window:focus-visible { outline: 1px solid var(--feed-accent); outline-offset: -1px; }
+.fa-tape-lane .fa-tape-track { animation-duration: 55s; }
+.fa-tape-lane .fa-tape-window:is(:hover, :focus-within) .fa-tape-track { animation-play-state: paused; }
+.fa-tape-lane .fa-tape-item { font: inherit; color: inherit; letter-spacing: .01em; }
+.fa-tape-lane .fa-tape-item::after { color: var(--feed-accent); opacity: .8; }
+.fa-tape-lane .fa-tape-copy { display: inline-block; white-space: pre; }
+.fa-tape-lane .fa-tape-copy > span, .fa-tape-lane .fa-tape-single > span { color: var(--feed-accent); font-weight: 800; }
+.fa-tape-lane .fa-tape-single { min-width: 0; white-space: normal; overflow-wrap: anywhere; }
+@media (max-width: 640px), ((max-height: 500px) and (orientation: landscape) and (pointer: coarse)) {
+  .fa-tape-pools.fa-tape-lane:not(.fraiche) { display: none; }
+  :is(.fa-tape-pools, .quiz-ticker, .dex-buys).fa-tape-lane { gap: 6px; padding-inline: 5px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .fa-tape-lane .fa-tape-window { overflow-x: auto; scrollbar-width: thin; }
+  .fa-tape-lane .fa-tape-run[aria-hidden="true"] { display: none; }
+}
