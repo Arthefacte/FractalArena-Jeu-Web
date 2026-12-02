@@ -2146,6 +2146,8 @@
     },
     ROOM_PLACEHOLDER: { FR: "Message au salon…", EN: "Message the room…", ZH: "发送到聊天室…" },
     ROOM_SEND: { FR: "Envoyer", EN: "Send", ZH: "发送" },
+    ROOM_UNREAD_ONE: { FR: "1 nouveau message", EN: "1 new message", ZH: "1 条新消息" },
+    ROOM_UNREAD_MANY: { FR: "%s nouveaux messages", EN: "%s new messages", ZH: "%s 条新消息" },
     ROOM_FAB_LABEL: { FR: "Ouvrir le chat des joueurs", EN: "Open players chat", ZH: "打开玩家聊天" },
     // Pli des pools depuis le tiroir « Plus » (mobile, v402) : le caret a quitté
     // le bandeau pour laisser la place au logo et au nom du jeu.

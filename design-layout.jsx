@@ -135,8 +135,8 @@ function DesignMenu({onClose,roomUnread=0,quizReady=false}) {
    </div>
    <div className="design-utilities">
      {refine&&<h3>{I.t('DS_MENU_RESOURCES')}</h3>}
-     {[['fa-open-tutorial','TUT_HELP','help'],['fa:open-quiz','QUIZ_FAB_LABEL'],['fa:toggle-pools','DS_MENU_POOLS']].map(([event,key,icon])=><button type="button" className="button button-quiet" key={event} onClick={()=>{onClose();window.dispatchEvent(new Event(event));}}>
-       <span>{I.t(key)}{event==='fa:open-room'&&roomUnread>0?' ('+roomUnread+')':''}{event==='fa:open-quiz'&&quizReady?' •':''}</span><Icon name={icon}/>
+     {[['fa-open-tutorial','TUT_HELP','help'],['fa:open-quiz','QUIZ_FAB_LABEL'],['fa:open-room','ROOM_TITLE','chat'],['fa:toggle-pools','DS_MENU_POOLS']].map(([event,key,icon])=><button type="button" className="button button-quiet" key={event} onClick={()=>{onClose();window.dispatchEvent(new Event(event));}}>
+       <span>{I.t(key)}{event==='fa:open-room'&&roomUnread>0?' · '+window.roomUnreadLabel(roomUnread):''}{event==='fa:open-quiz'&&quizReady?' •':''}</span><Icon name={icon}/>
      </button>)}
    </div>
  </window.Modal>;
@@ -144,17 +144,18 @@ function DesignMenu({onClose,roomUnread=0,quizReady=false}) {
 function DesignHeader({fbLiq,fbPending,roomUnread,quizReady,liquidPop,lockedPop}){
  const {g,actions}=window.useFA();const [menu,setMenu]=useState(false),[lang,setLang]=useState(false);const group=GROUPS.find(x=>x[2].includes(g.view))||GROUPS[0];
  const languageTrigger=useRef(null);
+ const chatLabel=roomUnread>0?I.t("ROOM_TITLE")+" : "+window.roomUnreadLabel(roomUnread):I.t("ROOM_FAB_LABEL");
  const closeLanguage=()=>{setLang(false);languageTrigger.current?.focus();};
  const money=window.fmt(g.liquid),locked=window.FA_LOCAL_PREVIEW?'—':window.fmt(g.locked);
  const fb=fbLiq?((Number(fbLiq.fb_sats)||0)/1e8).toLocaleString(g.lang==='FR'?'fr-FR':'en-US',{maximumFractionDigits:8}):'—';
  return <>{window.FA_LOCAL_PREVIEW&&<div className="review-bar"><span><i/>{I.t('NI_PREVIEW')}</span><span>{g.playerName||g.ordinalName||''}</span><button onClick={()=>window.DesignOpening.start({lang:g.lang,reducedMotion:g.options.reducedMotion,onDone:()=>{}})}>{I.t('DS_BEGIN')} <Icon/></button></div>}
  <header className="masthead"><button className="brand" onClick={()=>actions.setView('team')} aria-label="Fractal Arena"><span className="design-brand-model">{window.Emblem3D?<window.Emblem3D/>:<img src="assets/LOGO_cut.webp" alt=""/>}</span><span>FRACTAL <b>ARENA</b></span></button><nav className="primary-nav" aria-label={I.t('DS_MENU')}>{GROUPS.map(x=><button key={x[0]} className={x===group?'active':''} aria-current={x===group?'location':undefined} onClick={()=>actions.setView(x[0])}><DirectoryGlyph name={'group-'+x[0]}/><span>{I.t(x[1])}</span></button>)}</nav><div className="header-tools">
 <button className="icon-button header-utility-button" title={I.t('CHAT_FAB_LABEL')} aria-label={I.t('CHAT_FAB_LABEL')} onClick={()=>window.dispatchEvent(new Event('fa:open-chat'))}><span className="header-utility-glyph header-utility-glyph--help" aria-hidden="true"/></button>
-<button className="icon-button header-utility-button community-utility-button" title={I.t('ROOM_FAB_LABEL')} aria-label={I.t('ROOM_FAB_LABEL')} onClick={()=>window.dispatchEvent(new Event('fa:open-room'))}><span className="header-utility-glyph header-utility-glyph--chat" aria-hidden="true"/>{roomUnread>0&&<i className="design-notification"/>}</button><button ref={languageTrigger} type="button" className="language-button masthead-language" onClick={()=>setLang(true)} aria-label={I.t('ENTRY_LANGUAGE')+': '+g.lang} aria-haspopup="dialog" aria-expanded={lang}>
+<button className="icon-button header-utility-button community-utility-button" data-unread={roomUnread>0||undefined} title={chatLabel} aria-label={chatLabel} onClick={()=>window.dispatchEvent(new Event('fa:open-room'))}><span className="header-utility-glyph header-utility-glyph--chat" aria-hidden="true"/>{roomUnread>0&&<span className="room-header-unread" aria-hidden="true">{roomUnread>9?"9+":roomUnread}</span>}</button><button ref={languageTrigger} type="button" className="language-button masthead-language" onClick={()=>setLang(true)} aria-label={I.t('ENTRY_LANGUAGE')+': '+g.lang} aria-haspopup="dialog" aria-expanded={lang}>
    <svg className="language-globe" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" aria-hidden="true"><circle cx="12" cy="12" r="9"/><ellipse cx="12" cy="12" rx="4" ry="9"/><path d="M3 12h18"/></svg>
    <span className="language-current">{g.lang}</span>
    <svg className="language-chevron" viewBox="0 0 12 12" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="m3 4.5 3 3 3-3"/></svg>
- </button><button className="icon-button menu-button" onClick={()=>setMenu(true)} aria-label={I.t('DS_MENU')}><Icon name="menu"/>{(roomUnread>0||quizReady)&&<i className="design-notification"/>}</button></div></header>
+ </button><button className="icon-button menu-button" onClick={()=>setMenu(true)} aria-label={I.t('DS_MENU')}><Icon name="menu"/>{quizReady&&<i className="design-notification"/>}</button></div></header>
  <div className="context-bar"><nav className="context-nav" aria-label={I.t(group[1])}>{group[2].map(v=><NavButton key={v} view={v} current={g.view} go={actions.setView} sigil={(window.FA_LOCAL_PREVIEW||window.FA_LOCAL_CONNECTED)?v:undefined}/>)}</nav><button type="button" className="balance-summary fa-balance-deck" onClick={()=>actions.setView('wallet')}>
    <span className="fa-balance-purpose">{I.t('DS_FINANCE')} : </span>
    <span className="fa-balance-cell" data-balance="available">
