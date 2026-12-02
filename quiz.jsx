@@ -438,8 +438,9 @@ function QuizTicker() {
 
   if (items.length === 1) {
     return (
-      <div className="quiz-ticker">
-        <FaText text={texteDon(items[0])} s={11} />
+      <div className="quiz-ticker fa-tape-lane">
+        <span className="fa-tape-label">{I18N.t("FEED_DONATIONS")}</span>
+        <span className="fa-tape-single"><FaText text={texteDon(items[0])} s={11} /></span>
       </div>
     );
   }
@@ -447,15 +448,16 @@ function QuizTicker() {
   const piste = (cle) => (
     <span className="fa-tape-run" aria-hidden={cle === "b" ? "true" : undefined}>
       {items.map((it, i) => (
-        <span className="fa-tape-item" key={cle + i}><FaText text={texteDon(it)} s={10} /></span>
+        <span className="fa-tape-item" key={cle + i}><span className="fa-tape-copy"><FaText text={texteDon(it)} s={10} /></span></span>
       ))}
     </span>
   );
   return (
-    <div className="quiz-ticker">
+    <div className="quiz-ticker fa-tape-lane">
+      <span className="fa-tape-label">{I18N.t("FEED_DONATIONS")}</span>
       {/* `toujours` : contrairement à la tape boursière, celle-ci reste visible
           sur mobile — elle EST le contenu du bandeau, pas un bonus. */}
-      <div className="fa-tape toujours">
+      <div className="fa-tape toujours fa-tape-window" role="region" aria-label={I18N.t("FEED_DONATIONS")} tabIndex={0}>
         <div className="fa-tape-track">{piste("a")}{piste("b")}</div>
       </div>
     </div>

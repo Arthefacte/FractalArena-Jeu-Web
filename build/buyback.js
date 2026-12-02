@@ -250,15 +250,24 @@ function TapeBoursiere({
   }, items.map((it, i) => /*#__PURE__*/React.createElement("span", {
     className: "fa-tape-item",
     key: cle + i
+  }, /*#__PURE__*/React.createElement("span", {
+    className: "fa-tape-copy"
   }, /*#__PURE__*/React.createElement(FaText, {
     text: texteTape(I, it),
     s: 10
-  }))));
+  })))));
   return /*#__PURE__*/React.createElement("div", {
-    className: "fa-tape" + (fraiche ? " fraiche" : "")
+    className: "fa-tape fa-tape-lane fa-tape-pools" + (fraiche ? " fraiche" : "")
+  }, /*#__PURE__*/React.createElement("span", {
+    className: "fa-tape-label"
+  }, I.t("FEED_POOLS")), /*#__PURE__*/React.createElement("div", {
+    className: "fa-tape-window",
+    role: "region",
+    "aria-label": I.t("FEED_POOLS"),
+    tabIndex: 0
   }, /*#__PURE__*/React.createElement("div", {
     className: "fa-tape-track"
-  }, run("a"), run("b")));
+  }, run("a"), run("b"))));
 }
 
 // La pluie d'or d'un rachat exécuté. Spans en transform/opacity uniquement
@@ -882,11 +891,15 @@ function DexBuysTicker() {
   // tournerait dans le vide.
   if (items.length === 1) {
     return /*#__PURE__*/React.createElement("div", {
-      className: "dex-buys"
+      className: "dex-buys fa-tape-lane"
+    }, /*#__PURE__*/React.createElement("span", {
+      className: "fa-tape-label"
+    }, I.t("FEED_MARKET")), /*#__PURE__*/React.createElement("span", {
+      className: "fa-tape-single"
     }, /*#__PURE__*/React.createElement(FaText, {
       text: texte(items[0]),
       s: 11
-    }));
+    })));
   }
   const piste = cle => /*#__PURE__*/React.createElement("span", {
     className: "fa-tape-run",
@@ -894,14 +907,21 @@ function DexBuysTicker() {
   }, items.map((it, i) => /*#__PURE__*/React.createElement("span", {
     className: "fa-tape-item",
     key: cle + i
+  }, /*#__PURE__*/React.createElement("span", {
+    className: "fa-tape-copy"
   }, /*#__PURE__*/React.createElement(FaText, {
     text: texte(it),
     s: 11
-  }))));
+  })))));
   return /*#__PURE__*/React.createElement("div", {
-    className: "dex-buys"
-  }, /*#__PURE__*/React.createElement("div", {
-    className: "fa-tape toujours"
+    className: "dex-buys fa-tape-lane"
+  }, /*#__PURE__*/React.createElement("span", {
+    className: "fa-tape-label"
+  }, I.t("FEED_MARKET")), /*#__PURE__*/React.createElement("div", {
+    className: "fa-tape toujours fa-tape-window",
+    role: "region",
+    "aria-label": I.t("FEED_MARKET"),
+    tabIndex: 0
   }, /*#__PURE__*/React.createElement("div", {
     className: "fa-tape-track"
   }, piste("a"), piste("b"))));

@@ -2314,6 +2314,9 @@
     QUIZ_TICKER_TOTAL: { FR: "Les joueurs ont offert %d FA au rachat", EN: "Players have given %d FA to the buyback", ZH: "玩家已向回购池捐赠 %d FA" },
     // Bandeau des achats DEX (orange, sous celui des dons) : un joueur vient d'acheter
     // du FA sur InSwap. Le montant arrive déjà formaté (« 14 000 ») : c'est %s, pas %d.
+    FEED_POOLS: { FR: "Pools", EN: "Pools", ZH: "资金池" },
+    FEED_DONATIONS: { FR: "Dons", EN: "Donations", ZH: "捐赠" },
+    FEED_MARKET: { FR: "InSwap", EN: "InSwap", ZH: "InSwap" },
     DEX_BUYS_ONE: { FR: "%s a acheté %s FA sur InSwap", EN: "%s bought %s FA on InSwap", ZH: "%s 在 InSwap 买入了 %s FA" },
     QUIZ_SECONDS: { FR: "%d s", EN: "%d s", ZH: "%d 秒" },
     QUIZ_CLOSE: { FR: "Fermer", EN: "Close", ZH: "关闭" },
