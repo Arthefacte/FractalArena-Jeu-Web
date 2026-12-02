@@ -1,10 +1,10 @@
 {
-  "components.jsx": "55f78eb4bd64f3587a84a9e27b9194044b60468b89c48fe04bcf99cb962f41c8",
+  "components.jsx": "6666a4694f7820af95797ed5da8e44a7d924818a2fb10aeeb82af55b38dfe16a",
   "account.jsx": "e85f93cd8cf4d047dda9c3d9a8564c3a2401965085b65bac9e53eb4cf6020991",
   "cinematique.jsx": "7a4b127d403af0420a05a7a1770baf5799f57b2c985f53b0924c58f9950deae4",
   "fosse.jsx": "823ae69839b758749cf87ccd04e72a6e5ad2759cd3a1ca5a5eb99bd47d2d3458",
   "arene-battle.jsx": "87522e23aac562397ebd9aaf0264d0d805c868e11750d6b03c9a739291c2b003",
-  "arene.jsx": "3fae4dca752ca3e655b0609e267c548146507fb800e8de7faeae95cbab3c38da",
+  "arene.jsx": "7a51e38ef8147b56a494ef1c8713c530f4905d17bf4dac85e17208e984d63ace",
   "market.jsx": "2083438f2bc6b6a9bde770ea6227d117d6ebb11c578bb8449ec93d7cc3b43bba",
   "screens.jsx": "f012fe246c38d45fb548112a89250abaca078d03c2a7fff1dc435130a64f1973",
   "chat.jsx": "7a851fe2b27a68c4ccd56ba368ab5e89b09ec43b65e1425fe7b6d3c10efb3fbe",
@@ -15,8 +15,8 @@
   "tutorial.jsx": "f838e50938e7ace96ee823a011bbe9b9c6f22c6fc5e79455accb7b05f97a11be",
   "guide.jsx": "4bea0401d8bfb2ffa64d54da5e87a07aec3d83875043ea71fa9c3d609af9d9fe",
   "campaign-story.jsx": "e45a86c34f2297699d13dfd99187e7d0f65142e7b90af3b66e8f570705eb75b4",
-  "campaign.jsx": "70cc631cca3cb0709c509dbb71c3586778e9c1dfe49ced9941a8544bb2705632",
-  "tour.jsx": "ee559d2f9e40a6c79202edbe3f3e63d8b2058d52a1f4363c6de9625efeba0831",
+  "campaign.jsx": "27f4b700cdacf9c1ae5f19fea5b5cde8586b6d5f90637089e097e47a1a7fea6e",
+  "tour.jsx": "3598d43425334e2e4fd20051ceddfbcf80129ae6d0969c74c26c2604cdf0c9bb",
   "champion.jsx": "98116a27205b9165b62a9a3fc418860f1e35874b9627f9c89723899d05fe66f7",
   "expeditions.jsx": "cb24c15c3e06bce8d0f731b195073c18d9b1ab83047c3f331d846d0a9761fdf8",
   "relic-viewer.jsx": "9518de31491fa35d12fee4efccf669db5ee875ba71b9e9f25c74402df444eb22",
@@ -31,6 +31,6 @@
   "maj.jsx": "39cbd36a7ff9938a89c82173fea02b3ad4b64fff785e93f0b8940c566b9f6666",
   "interface.jsx": "abc994f27947a0704e3a8ab84db8a3d2d03dafbd8370cc2965512e5225193acd",
   "design-layout.jsx": "53f299ccfc393dab9c3192d4b5c14bb318d4cff7b9508f230ef6adfad504895e",
-  "design-progress.jsx": "bc17c20f2ff2407aa80be2c57b2e19edc580c36caad5204543d9bc41a8332fdf",
+  "design-progress.jsx": "276b972cd221f5c1e8ff731caa583e6343965579e523a86ba8b978a37da9413b",
   "app.jsx": "558140aec3ef15684ea7f6c4526cb0352819d05a4f13c411c530e3b88aeba6b3"
 }

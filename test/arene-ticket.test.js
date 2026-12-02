@@ -142,9 +142,9 @@ test("classement attaquable : bouton voyant, icône et verrou de défense conser
   const button = () => h.find((node) => node.type === "button" && node.props.className.includes("arene-ladder-attack"));
   assert.ok(button());
   assert.equal(button().props.disabled, false);
-  assert.match(textOf(button()), /⚔.*Attaquer/);
-  const icon = nodesOf(button()).find((node) => textOf(node) === "⚔");
-  assert.equal(icon.props["aria-hidden"], "true");
+  assert.equal(textOf(button()), "Attaquer");
+  const icon = nodesOf(button()).find((node) => node.props.name === "arena-attack");
+  assert.ok(icon, "illustration de l’attaque présente à côté du libellé");
   h.g.pvp.me_defense_down = true;
   await h.settle();
   assert.equal(button().props.disabled, true);

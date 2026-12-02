@@ -156,7 +156,9 @@ function TourMutatorBand({
       color: "var(--elec)",
       marginBottom: 4
     }
-  }, "\u26A1 ", I18N.t("MUT_TITLE")), /*#__PURE__*/React.createElement("div", {
+  }, /*#__PURE__*/React.createElement(window.IllustratedMark, {
+    name: "tour-mutator"
+  }), " ", I18N.t("MUT_TITLE")), /*#__PURE__*/React.createElement("div", {
     className: "mono",
     style: {
       fontSize: 10,
@@ -228,7 +230,9 @@ function TourTierBand({
       color: "var(--gold)",
       marginBottom: 8
     }
-  }, "\uD83C\uDFC6 ", I18N.t("TOUR_TIERS_TITLE")), verified === false && /*#__PURE__*/React.createElement("div", {
+  }, /*#__PURE__*/React.createElement(window.IllustratedMark, {
+    name: "tour-trophy"
+  }), " ", I18N.t("TOUR_TIERS_TITLE")), verified === false && /*#__PURE__*/React.createElement("div", {
     className: "mono",
     style: {
       fontSize: 10,
@@ -352,7 +356,9 @@ function TourLeaderboard() {
       color: "var(--elec)",
       marginBottom: 8
     }
-  }, "\uD83D\uDDFC ", I18N.t("TOUR_LB_TITLE")), /*#__PURE__*/React.createElement("div", {
+  }, /*#__PURE__*/React.createElement(window.IllustratedMark, {
+    name: "tour"
+  }), " ", I18N.t("TOUR_LB_TITLE")), /*#__PURE__*/React.createElement("div", {
     className: "mono",
     style: {
       fontSize: 11,
@@ -1074,7 +1080,10 @@ function Tour() {
     style: {
       color: "var(--gold)"
     }
-  }, " \uD83C\uDFC6"), e.casualties.length > 0 && /*#__PURE__*/React.createElement("span", {
+  }, " ", /*#__PURE__*/React.createElement(window.IllustratedMark, {
+    name: "tour-trophy",
+    size: 18
+  })), e.casualties.length > 0 && /*#__PURE__*/React.createElement("span", {
     style: {
       color: "var(--text-dim)"
     }
@@ -1271,7 +1280,9 @@ function Tour() {
       color: "var(--gold)",
       marginBottom: 8
     }
-  }, "\uD83C\uDFC6 ", autoRecap.tiers.map(f => I18N.t("TOUR_FLOOR", f)).join(" · ")), (autoRecap.silver > 0 || autoRecap.gold > 0) && /*#__PURE__*/React.createElement("div", {
+  }, /*#__PURE__*/React.createElement(window.IllustratedMark, {
+    name: "tour-trophy"
+  }), " ", autoRecap.tiers.map(f => I18N.t("TOUR_FLOOR", f)).join(" · ")), (autoRecap.silver > 0 || autoRecap.gold > 0) && /*#__PURE__*/React.createElement("div", {
     className: "mono",
     style: {
       fontSize: 12,

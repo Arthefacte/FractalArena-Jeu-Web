@@ -505,7 +505,7 @@ function CampaignCombat({ worldIndex, floorIndex, onBack, onCleared }) {
               </fieldset>}
               <PostureSelect value={posture} onChange={setPosture} disabled={playing} />
               <button className="btn btn-fire block lg" data-guide="camp-fight" disabled={playing} onClick={startFight}>
-                {isBoss ? "⚔️ " + bossName : I18N.t("CAMP_FIGHT")}
+                {isBoss ? <><window.IllustratedMark name="campaign-boss" size={25}/> {bossName}</> : I18N.t("CAMP_FIGHT")}
               </button>
             </>
           )}

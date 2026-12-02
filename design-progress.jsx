@@ -21,7 +21,9 @@ const questActivities={
  chat:['ROOM_FAB_LABEL','M3 4h18v12H9l-6 4V4Zm4 5h10m-10 3h7'],
  team:['NAV_TEAM','M12 3l8 4v10l-8 4-8-4V7l8-4Zm0 5 4 2v4l-4 2-4-2v-4l4-2Z']
 };
+const illustratedQuestActivities=new Set(['fosse','expeditions','academie','arene','tour','campaign']);
 function QuestGlyph({activity}){
+ if(illustratedQuestActivities.has(activity)) return <window.IllustratedMark name={activity} size={44}/>;
  return <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d={(questActivities[activity]||questActivities.team)[1]}/></svg>;
 }
 function DesignQuests({st,disc,showDisc,etapeCrypto,finish,setFinish,loadDisc,claiming,claimingDisc,onClaim,onClaimDisc,reset,resetW,retry}){
@@ -44,7 +46,7 @@ function DesignQuests({st,disc,showDisc,etapeCrypto,finish,setFinish,loadDisc,cl
   <aside className="progress-quest-index">
    <h2 className="section-label">{I.t('PG_OBJECTIVES')}</h2>
    <div className="quest-board-navigation">{categories.map((c,i)=><button type="button" key={c} className={'progress-quest-category '+(active===c?'active':'')} aria-pressed={active===c} onClick={()=>setCategory(c)}>
-    <span className="quest-tab-glyph"><QuestGlyph activity={c==='weekly'?'tour':c==='daily'?'fosse':'campaign'}/></span><span>{I.t(catKey[c])}</span>
+    <span className="quest-tab-glyph"><window.IllustratedMark name={c} size={26}/></span><span>{I.t(catKey[c])}</span>
     {list(c)?.length>0&&<small>{list(c).filter(resolved).length}/{list(c).length}</small>}
    </button>)}</div>
    {!preview&&st.data&&<div className="quest-streak"><span>{I.t('Q_STREAK',st.data.streak)}</span><small>{I.t('Q_BOARD_STREAK_HELP',st.data.streak_period)}</small></div>}
@@ -90,17 +92,8 @@ function DesignQuests({st,disc,showDisc,etapeCrypto,finish,setFinish,loadDisc,cl
  </div>;
 }
 
-const boostCircuits={
- xp_boost:'M19 23h8v10h-8zm13-7h8v17h-8zm13-8h8v25h-8zM16 39h40',
- lucky_strike:'M36 7c0 12 6 19 19 21-13 2-19 9-19 21 0-12-6-19-19-21 13-2 19-9 19-21ZM53 9v10m-5-5h10M17 37v10m-5-5h10',
- momentum:'M13 30h12L39 14v12h18L38 44V32H25m15-18 7 7m-8 23-7-7',
- catalyst:'M36 8 52 17v21l-16 9-16-9V17ZM20 17l16 10 16-10M36 27v20m-8-25 8-5 8 5m-29 3h-5m52 0h-5M26 43v6m20-6v6'
-};
 function BoostModule({type,hero=false}){
- return <svg className={hero?'boost-module-art':'boost-module-icon'} aria-hidden="true" viewBox="0 0 72 56" fill="none">
-  {hero&&<><path className="boost-module-case" d="M15 2h42l12 12v28L57 54H15L3 42V14Z"/><path className="boost-module-trace" d="M7 17h6m-6 6h6m-6 6h6m46-12h6m-6 6h6m-6 6h6M19 6h6m22 0h6M19 50h6m22 0h6"/><path className="boost-module-lights" d="M8 36h5m46 0h5"/></>}
-  <path className="boost-module-circuit" d={boostCircuits[type]}/>
- </svg>;
+ return <window.IllustratedMark name={type} className={hero?'boost-module-art':'boost-module-icon'} size={hero?148:36}/>;
 }
 function DesignBoosts({items,buy,arm,buyingKey,togglingKey}){
  const {g}=window.useFA(),[key,setKey]=useState(items[0].key);

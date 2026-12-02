@@ -76,3 +76,5 @@
 .fb-shop-tag img {width:20px;height:20px;object-fit:contain}
 .fb-shop-notice {color:#c8dbe7}
 @media(max-width:480px){.fb-shop-item {grid-template-columns:minmax(0,1fr);justify-items:start}}
+.boost-choice > img.boost-module-icon {width:36px;height:36px}
+.boost-module-stage > img.boost-module-art {width:min(72%,148px);height:auto;aspect-ratio:1;transform:none}

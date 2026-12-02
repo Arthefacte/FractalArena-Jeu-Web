@@ -496,4 +496,8 @@ function MarqueeName({ children }) {
 // #root reste vide et boot-splash.js n'enlève jamais l'écran de démarrage — le jeu
 // n'ouvre plus (incident du 21/09, v273). Tout composant appelé depuis un autre .jsx
 // DOIT figurer ici.
-Object.assign(window, { FA_Ctx, useFA, cx, fmt, presetLabel, rarityLabel, Coin, TokenIcon, TicketIcon, TicketInventory, FaText, Bar, StatGrid, CreatureCard, Modal, SectionHead, MiniStats, PostureSelect, RelicIcon, CoreIcon, LpBadge, MarqueeName, PotLigne, usePotEligibility });
+// Decorative art only: the adjacent text remains the accessible label.
+function IllustratedMark({name, className = "", size = 22}) {
+  return <img className={"fa-illustrated-mark " + className} data-fa-mark={name} src={"assets/quest-boost-icons/" + name + ".webp?v=601"} width={size} height={size} alt="" draggable={false} />;
+}
+Object.assign(window, { IllustratedMark, FA_Ctx, useFA, cx, fmt, presetLabel, rarityLabel, Coin, TokenIcon, TicketIcon, TicketInventory, FaText, Bar, StatGrid, CreatureCard, Modal, SectionHead, MiniStats, PostureSelect, RelicIcon, CoreIcon, LpBadge, MarqueeName, PotLigne, usePotEligibility });

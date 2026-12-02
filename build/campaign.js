@@ -820,7 +820,10 @@ function CampaignCombat({
     "data-guide": "camp-fight",
     disabled: playing,
     onClick: startFight
-  }, isBoss ? "⚔️ " + bossName : I18N.t("CAMP_FIGHT"))), !playing && /*#__PURE__*/React.createElement(window.ChampionRow, {
+  }, isBoss ? /*#__PURE__*/React.createElement(React.Fragment, null, /*#__PURE__*/React.createElement(window.IllustratedMark, {
+    name: "campaign-boss",
+    size: 25
+  }), " ", bossName) : I18N.t("CAMP_FIGHT"))), !playing && /*#__PURE__*/React.createElement(window.ChampionRow, {
     champions: g.championsList,
     activeOwner: champ ? champ.owner_id || champ.owner_wallet : null,
     myWallet: g.wallet,

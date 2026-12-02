@@ -2896,3 +2896,6 @@ body.design-client {
 }
 
 .header-tools .icon-button{position:relative}
+/* Fractal Arena illustrated UI marks. Buttons keep their existing text and actions. */
+img.fa-illustrated-mark {display:inline-block;vertical-align:middle;object-fit:contain;flex:none;pointer-events:none}
+button > img.fa-illustrated-mark {margin-inline-end:0.22em}
