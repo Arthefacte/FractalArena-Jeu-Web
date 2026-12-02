@@ -650,76 +650,8 @@ function Arene() {
         {(Array.isArray(g.pvpPrizesHistory) ? g.pvpPrizesHistory.length : 0) > 0 && (
           <span className="mono" style={{ opacity: .7 }}> · {g.pvpPrizesHistory.length}</span>
         )}
-      </button></section>}{combatsOpen && (
-      <Modal onClose={() => setCombatsOpen(false)} accent="var(--alert)">
-        <div className="card">
-          <h3 style={{ margin: "0 0 8px" }}>{I18N.t("AR2_ATTACKS_TITLE")}</h3>
-          {(!pvp.attacks || pvp.attacks.length === 0)
-            ? <div style={{ color: "var(--text-dim)", fontSize: 12 }}>{I18N.t("AR2_ATTACKS_NONE")}</div>
-            : <div data-fa="combats" style={{ maxHeight: "55vh", overflowY: "auto", WebkitOverflowScrolling: "touch" }}>
-            {pvp.attacks.map((a, i) => (
-              <div key={i} style={{ borderTop: i ? "1px solid var(--line,#1c2740)" : "none", padding: "8px 0" }}>
-                <div style={{ display: "flex", justifyContent: "space-between", fontSize: 12 }}>
-                  {/* Phase 2 : l'adresse de l'attaquant ne sort plus du serveur. On affiche son
-                      nom composé, sinon son identifiant opaque ; jamais un fragment d'adresse. */}
-                  <span style={{ fontWeight: 700 }}>{a.attacker_name || a.attacker_id || "…"}</span>
-                  <span style={{ color: a.attacker_won ? "var(--alert)" : "var(--success)" }}>
-                    {a.attacker_won ? I18N.t("AR2_ATTACKS_BEAT") : I18N.t("AR2_ATTACKS_REPELLED")}
-                  </span>
-                </div>
-                <div style={{ display: "flex", gap: 6, marginTop: 4 }}>
-                  {(a.team || []).map((b, j) => (
-                    <div key={j} style={{ flex: 1, textAlign: "center", fontSize: 10, color: "var(--text-dim)" }}>
-                      <div style={{ width: 36, height: 36, margin: "0 auto", borderRadius: 6, overflow: "hidden", background: "#0b1020" }}>
-                        {D.ART[b.image_key] ? <img src={D.artFor(b)} alt="" style={{ width: "100%", height: "100%", objectFit: "contain" }}
-                          onError={(e) => { const fb = D.ART[b.image_key]; if (fb && !e.currentTarget.dataset.fb) { e.currentTarget.dataset.fb = "1"; e.currentTarget.src = fb; } }} /> : null}
-                      </div>
-                      <div style={{ whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>{D.displayName(b)}</div>
-                      <div>{I18N.t("LINK_TIER")}{b.level} · {D.fmtStat(D.eff(b, "atk"))}/{D.fmtStat(D.eff(b, "def"))}</div>
-                    </div>
-                  ))}
-                </div>
-              </div>
-            ))}
-            </div>}
-          <button className="btn block" style={{ marginTop: 14 }} onClick={() => setCombatsOpen(false)}>
-            {I18N.t("CLOSE")}
-          </button>
-        </div>
-        </Modal>
-      )}{histOpen && (() => {
-        const hist = Array.isArray(g.pvpPrizesHistory) ? g.pvpPrizesHistory : [];
-        const totalHist = hist.reduce((s, h) => s + (h.reward || 0), 0);
-        return (
-          <Modal onClose={() => setHistOpen(false)} accent="var(--gold)">
-            <h3 style={{ margin: "0 0 10px" }}>{I18N.t("AR2_HIST_TITLE")}</h3>
-            {hist.length === 0
-              ? <div style={{ color: "var(--text-dim)", fontSize: 12 }}>{I18N.t("AR2_HIST_NONE")}</div>
-              : (
-                /* La fenêtre défile : une saison par ligne, la plus récente en haut. Le plafond
-                   de hauteur garde le bouton de fermeture accessible sur un petit écran. */
-                <div style={{ maxHeight: "55vh", overflowY: "auto", WebkitOverflowScrolling: "touch" }} data-fa="hist-prix">
-                  {hist.map((h, i) => (
-                    <div key={h.season + "-" + i} className="flex between" style={{ borderTop: i ? "1px solid var(--line,#1c2740)" : "none", padding: "8px 0", fontSize: 12, gap: 8 }}>
-                      <span className="mono" style={{ color: AU.leagueColor(h.league) }}>
-                        {I18N.t("PRIZE_SEASON_RANK", h.season, h.rank, AU.leagueLabel(h.league))}
-                      </span>
-                      <span className="mono" style={{ color: h.locked ? "var(--text-dim)" : "var(--success)", whiteSpace: "nowrap" }}>
-                        <FaText text={"+" + (h.reward || 0) + " FA" + (h.locked ? " 🔒" : "")} s={12} />
-                      </span>
-                    </div>
-                  ))}
-                </div>
-              )}
-            <div className="mono" style={{ marginTop: 10, fontSize: 11, color: "var(--text-dim)", textAlign: "right" }}>
-              <FaText text={I18N.t("AR2_HIST_TOTAL", totalHist)} s={11} />
-            </div>
-            <button className="btn block" style={{ marginTop: 14 }} onClick={() => setHistOpen(false)}>
-              {I18N.t("CLOSE")}
-            </button>
-          </Modal>
-        );
-      })()}{pick && (() => {
+      </button></section>}{combatsOpen && <ArenaAttacksHistory attacks={pvp.attacks} onClose={() => setCombatsOpen(false)} />}
+      {histOpen && <ArenaPaymentsHistory history={g.pvpPrizesHistory} onClose={() => setHistOpen(false)} />}{pick && (() => {
         const byId = (id) => g.roster.find((b) => b.id === id);
         // Affinités face à l'équipe adverse affichée — cosmétique (arene-ui.js).
         const oppTypes = (pick.oppTeam || []).map((b) => b && b.type);
@@ -824,6 +756,108 @@ function Arene() {
   );
 }
 
+function arenaHistoryLocale() {
+  return ({ FR: "fr-FR", EN: "en-GB", ZH: "zh-CN" })[I18N.getLang()] || "fr-FR";
+}
+function arenaHistoryNumber(value) {
+  const num = Number(value);
+  return value == null || !Number.isFinite(num) ? "—" : new Intl.NumberFormat(arenaHistoryLocale()).format(num);
+}
+function ArenaHistoryMark({ kind }) {
+  const paths = {
+    defense: "M12 3 19 6v5c0 4-2.7 7.1-7 9-4.3-1.9-7-5-7-9V6l7-3Z M9 12l2 2 4-4",
+    payout: "M5 8h14v11H5z M3 5h18v3H3z M9 12h6 M9 15h4",
+    breached: "m12 4 9 15H3l9-15Z M12 9v4m0 3h.01",
+  };
+  return <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d={paths[kind]} /></svg>;
+}
+function ArenaHistoryDialog({ kind, titleKey, summary, children, onClose }) {
+  const listFocus = useRef(null);
+  const titleId = "arena-history-" + kind + "-title";
+  useEffect(() => {
+    const previous = document.activeElement;
+    // Focus the scroll surface so arrow keys and PageDown work on open.
+    listFocus.current?.focus({ preventScroll: true });
+    return () => { if (previous?.isConnected) previous.focus({ preventScroll: true }); };
+  }, []);
+  return <window.Modal className="arena-history-dialog" titleId={titleId} closeLabel={I18N.t("CLOSE")} onClose={onClose}>
+    <header className="arena-history-head" data-kind={kind}>
+      <span className="arena-history-mark"><ArenaHistoryMark kind={kind} /></span>
+      <div><span className="arena-history-kicker">{I18N.t("NAV_ARENE")}</span><h2 id={titleId}>{I18N.t(titleKey)}</h2></div>
+    </header>
+    {summary}
+    <div className="arena-history-scroll" ref={listFocus} tabIndex={0} role="region" aria-labelledby={titleId}>{children}</div>
+    <footer className="arena-history-footer"><button type="button" className="button button-quiet" onClick={onClose}>{I18N.t("CLOSE")}</button></footer>
+  </window.Modal>;
+}
+function arenaAttackDate(value) {
+  if (value == null || value === "" || value === 0) return null;
+  const date = new Date(value);
+  if (!Number.isFinite(date.getTime())) return null;
+  return { iso: date.toISOString(), label: new Intl.DateTimeFormat(arenaHistoryLocale(), { dateStyle: "medium", timeStyle: "short" }).format(date) };
+}
+function ArenaAttacksHistory({ attacks, onClose }) {
+  const rows = Array.isArray(attacks) ? attacks : [];
+  const held = rows.filter(a => a.attacker_won === false).length;
+  const breached = rows.filter(a => a.attacker_won === true).length;
+  const summary = rows.length > 0 && <div className="arena-history-summary">
+    <div data-result="held"><span>{I18N.t("ARH_HELD")}</span><strong>{arenaHistoryNumber(held)}</strong></div>
+    <div data-result="breached"><span>{I18N.t("ARH_BREACHED")}</span><strong>{arenaHistoryNumber(breached)}</strong></div>
+  </div>;
+  return <ArenaHistoryDialog kind="defense" titleKey="AR2_ATTACKS_TITLE" summary={summary} onClose={onClose}>
+    {!rows.length ? <p className="arena-history-empty">{I18N.t("AR2_ATTACKS_NONE")}</p> :
+      <ol className="arena-history-list" data-fa="combats">
+        {rows.map((a, i) => {
+          const outcome = a.attacker_won === true ? "breached" : a.attacker_won === false ? "held" : null;
+          const time = arenaAttackDate(a.created_at);
+          return <li key={(a.attacker_id || "attack") + "-" + (a.created_at || "") + "-" + i} className="arena-attack-record">
+            <div className="arena-attack-heading">
+              <div><strong>{a.attacker_name || a.attacker_id || "—"}</strong>{time && <time dateTime={time.iso}>{time.label}</time>}</div>
+              {outcome && <span className="arena-history-chip" data-result={outcome}><ArenaHistoryMark kind={outcome === "held" ? "defense" : "breached"}/>{I18N.t(outcome === "held" ? "ARH_HELD" : "ARH_BREACHED")}</span>}
+            </div>
+            {Array.isArray(a.team) && a.team.length > 0 && <ul className="arena-attack-team">
+              {a.team.map((b, j) => b && <li key={j} className="arena-history-unit">
+                <div className="arena-history-portrait">{D.ART[b.image_key] && <img loading="lazy" src={D.artFor(b)} alt=""
+                  onError={(e) => { const fb = D.ART[b.image_key]; if (fb && !e.currentTarget.dataset.fb) { e.currentTarget.dataset.fb = "1"; e.currentTarget.src = fb; } }} />}</div>
+                <div className="arena-history-unit-info">
+                  <strong>{D.displayName(b)}</strong>
+                  {b.level != null && <span>{I18N.t("LINK_TIER")} {b.level}</span>}
+                  <span className="arena-history-unit-stats">
+                    <span>{I18N.t("MUT_STAT_ATK")} <b>{D.fmtStat(D.eff(b, "atk"))}</b></span>
+                    <span>{I18N.t("MUT_STAT_DEF")} <b>{D.fmtStat(D.eff(b, "def"))}</b></span>
+                  </span>
+                </div>
+              </li>)}
+            </ul>}
+          </li>;
+        })}
+      </ol>}
+  </ArenaHistoryDialog>;
+}
+function ArenaPaymentsHistory({ history, onClose }) {
+  const rows = Array.isArray(history) ? history : [];
+  const total = rows.reduce((sum, h) => sum + (Number(h.reward) || 0), 0);
+  const summary = rows.length > 0 && <div className="arena-history-summary">
+    <div><span>{I18N.t("ARH_PAYOUT_TOTAL")}</span><strong>{arenaHistoryNumber(total)} <small>FA</small></strong></div>
+    <div><span>{I18N.t("ARH_PAYOUT_COUNT")}</span><strong>{arenaHistoryNumber(rows.length)}</strong></div>
+  </div>;
+  return <ArenaHistoryDialog kind="payout" titleKey="AR2_HIST_TITLE" summary={summary} onClose={onClose}>
+    {!rows.length ? <p className="arena-history-empty">{I18N.t("AR2_HIST_NONE")}</p> :
+      <ol className="arena-history-list" data-fa="hist-prix">
+        {rows.map((h, i) => <li key={h.season + "-" + i} className="arena-payment-record">
+          <div className="arena-payment-identity">
+            <strong>{h.season == null ? "—" : I18N.t("AR2_SEASON", h.season)}</strong>
+            <div><span>{I18N.t("AR2_RANK")} {arenaHistoryNumber(h.rank)}</span><span className="arena-history-league" style={{ "--league-color": AU.leagueColor(h.league) }}>{AU.leagueLabel(h.league)}</span></div>
+          </div>
+          <div className="arena-payment-amount">
+            <strong>{h.reward == null ? "—" : "+" + arenaHistoryNumber(h.reward)} <small>FA</small></strong>
+            {h.locked && <span>{I18N.t("WL_LOCKED")}</span>}
+          </div>
+        </li>)}
+      </ol>}
+  </ArenaHistoryDialog>;
+}
+
 function PrizeModal({ prizes, onClaim, onClose }) {
   const { Modal } = window;
   const AU = window.FA_ARENE_UI;
@@ -875,4 +909,4 @@ function PrizeModal({ prizes, onClaim, onClose }) {
   );
 }
 
-Object.assign(window, { Arene, PrizeModal });
+Object.assign(window, { Arene, PrizeModal, ArenaAttacksHistory, ArenaPaymentsHistory });
