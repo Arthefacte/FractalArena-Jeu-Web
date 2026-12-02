@@ -3219,3 +3219,22 @@ Object.assign(FA_I18N_EXTENSIONS, {
  NI_TRIAL_STOP:{FR:'Quitter le combat',EN:'Leave battle',ZH:'退出战斗'},
  NI_PLAYBACK_RATE:{FR:'Lecture ×%s',EN:'Playback ×%s',ZH:'播放 ×%s'}
 });
+
+// Les capacités signatures sont innées et indépendantes des talents.
+Object.assign(FA_I18N_EXTENSIONS,{
+ ENTITY_SIGNATURE_LABEL:{FR:'Capacité signature',EN:'Signature ability',ZH:'专属能力'},
+ ENTITY_SIGNATURE_ONCE:{FR:'1 fois par combat',EN:'Once per battle',ZH:'每场战斗一次'},
+ ENTITY_SIGNATURE_MODES:{FR:'Campagne et Arène',EN:'Campaign and Arena',ZH:'战役与竞技场'},
+ ENTITY_SIGNATURE_HASH_NAME:{FR:'Paquet fantôme',EN:'Ghost Packet',ZH:'影子数据包'},
+ ENTITY_SIGNATURE_HASH_BODY:{FR:'À partir du tour 2, sa première attaque spéciale manquée inflige quand même une partie de ses dégâts habituels.',EN:'From turn 2 onward, its first missed special attack still deals part of its usual damage.',ZH:'从第 2 回合起，首次未命中的技能仍会造成部分伤害。'},
+ ENTITY_SIGNATURE_MINING_NAME:{FR:'Forage profond',EN:'Deep Drill',ZH:'深层钻探'},
+ ENTITY_SIGNATURE_MINING_BODY:{FR:'À partir du tour 2, son premier coup réussi marque la cible. Le prochain allié vise en priorité la cible marquée, sauf s’il a déjà un ennemi à achever.',EN:'From turn 2 onward, its first successful hit marks the target. The next ally prioritizes the marked target unless a vulnerable enemy can be finished off.',ZH:'从第 2 回合起，首次命中会标记目标。下一个行动的友方优先攻击标记目标，但生命值低的敌人仍优先。'},
+ ENTITY_SIGNATURE_LEDGER_NAME:{FR:'Contre-écriture',EN:'Counter-Entry',ZH:'反向记录'},
+ ENTITY_SIGNATURE_LEDGER_BODY:{FR:'Réduit d’un tour le premier bonus temporaire admissible d’un ennemi : un bonus de statistique ou d’esquive qui dure au moins deux tours.',EN:'Shortens the first eligible enemy temporary buff (a stat or dodge boost lasting at least two turns) by one turn.',ZH:'使敌方首个符合条件的临时增益少持续 1 回合。该增益须为属性或闪避加成，且至少持续 2 回合。'},
+ ENTITY_SIGNATURE_BLOCK_NAME:{FR:'Bloc scellé',EN:'Sealed Block',ZH:'封印区块'},
+ ENTITY_SIGNATURE_BLOCK_BODY:{FR:'Encaisse une partie du premier coup qui ferait passer un allié sous la moitié de ses PV, sans se mettre lui-même K.O.',EN:'Takes part of the first hit that would bring an ally below half health, without knocking itself out.',ZH:'替友方吸收首次将其生命值打到一半以下的伤害，但不会因此被击倒。'},
+ ENTITY_SIGNATURE_NETWORK_NAME:{FR:'Relais prioritaire',EN:'Priority Relay',ZH:'优先中继'},
+ ENTITY_SIGNATURE_NETWORK_BODY:{FR:'Au tour 2, échange sa place dans l’ordre d’action avec l’allié le plus lent. Cela ne donne pas d’action supplémentaire.',EN:'On turn 2, swaps its place in the action order with the slowest ally. This does not grant an extra action.',ZH:'第 2 回合，与速度最低的友方交换行动顺序，不增加行动次数。'},
+ ENTITY_SIGNATURE_GENESIS_NAME:{FR:'Point de restauration',EN:'Restore Point',ZH:'还原点'},
+ ENTITY_SIGNATURE_GENESIS_BODY:{FR:'À partir du tour 2, retire le premier malus temporaire reçu par un allié, comme la balise de Miner. Ne soigne pas et ne ranime pas.',EN:'From turn 2 onward, removes the first temporary debuff received by an ally, such as Miner’s mark. Does not heal or revive.',ZH:'从第 2 回合起，移除友方受到的首个临时减益，如 Miner 的标记。不治疗，也不复活。'}
+});

@@ -578,6 +578,19 @@ function CampaignCombat({
     }
     const ev = battle.events[ctx.i++];
     let delay = baseDelay / spd;
+    if (window.FA_SIGNATURES?.isSignature(ev)) {
+      if (ev.state) {
+        setP1Live(ev.state.p1);
+        setP2Live(ev.state.p2);
+      }
+      log(window.FA_SIGNATURES.name(ev), "lc-purple");
+      const signatureDelay = window.FA_SIGNATURES.start(boardRef.current, ev, {
+        p1: p1Refs.current,
+        p2: p2Refs.current
+      }, spd, replay.current);
+      stepRef.current = replay.current.schedule(stepBattle, Math.max(delay, signatureDelay));
+      return;
+    }
     switch (ev.t) {
       case "round":
         setRound(ev.round);

@@ -62,7 +62,11 @@ function AreneBattle({ events, p1Team, p2Team, won, delta, elo, onClose, opponen
       if (iRef.current >= evs.length) { setDone(true); if (window.FA_COMBAT_VU) window.FA_COMBAT_VU(); return; }
       const ev = evs[iRef.current++];
       let delay = 360;
-      if (ev.t === "round") { setLines((L) => [...L, "── " + I18N.t("AR_ROUND", ev.round) + " ──"]); delay = 260; }
+      if (window.FA_SIGNATURES?.isSignature(ev)) {
+        if (ev.state) { setP1Live(ev.state.p1); setP2Live(ev.state.p2); }
+        setLines((L) => [...L, window.FA_SIGNATURES.name(ev)]);
+        delay = Math.max(delay, window.FA_SIGNATURES.start(boardRef.current, ev, {p1: p1Refs.current, p2: p2Refs.current}, 1, replay.current));
+      } else if (ev.t === "round") { setLines((L) => [...L, "── " + I18N.t("AR_ROUND", ev.round) + " ──"]); delay = 260; }
       else if (ev.t === "atk" || ev.t === "sp" || ev.t === "crit") {
         if (ev.state) { setP1Live(ev.state.p1); setP2Live(ev.state.p2); }
         window.FA_COMBAT_VISUALS?.attack(boardRef.current, ev, (ev.side === "p1" ? p1Refs : p2Refs).current[ev.idx], (ev.tside === "p1" ? p1Refs : p2Refs).current[ev.tidx], 1, replay.current);

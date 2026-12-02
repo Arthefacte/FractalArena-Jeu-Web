@@ -247,6 +247,26 @@ function EntityLore({entity}){
 }
 function FusionPreviewControls(){const {g,actions}=window.useFA();const active=!!D.fusionArtKey(g.roster[0]),rank=g.roster[0]?.rank||'C';const labels={FR:['Cartes des entités','Entités','Fusions'],EN:['Entity cards','Entities','Fusions'],ZH:['实体卡牌','实体','融合']}[g.lang]||['Cartes des entités','Entités','Fusions'];return <section className="fusion-preview-controls" aria-label={labels[0]}><strong>{labels[0]}</strong><div className="tabs">{[false,true].map(value=><button type="button" key={String(value)} className={'tab '+(active===value?'is-active':'')} aria-pressed={active===value} onClick={()=>actions.setPreviewFusions(value,rank)}>{labels[value?2:1]}</button>)}</div><div className="tabs" aria-label={I.t('FG_RANK')}>{D.RANK_LIST.map(r=><button type="button" key={r} className={'tab '+(r===rank?'is-active':'')} aria-pressed={r===rank} onClick={()=>actions.setPreviewFusions(active,r)}>{r}</button>)}</div><span className="muted">{active?'30 × 4 = 120':'6 × 4 = 24'}</span></section>;}
 const teamPositionKeys = ['AR2_FORMATION_FRONT', 'AR2_FORMATION_MIDDLE', 'AR2_FORMATION_BACK'];
+const ENTITY_SIGNATURE_TYPES = new Set(['HASH','MINING','LEDGER','BLOCK','NETWORK','GENESIS']);
+function EntitySignature({entity}) {
+ const titleId = React.useId();
+ if (D.fusionArtKey(entity) || !ENTITY_SIGNATURE_TYPES.has(entity.type)) return null;
+ const id = 'ENTITY_SIGNATURE_' + entity.type;
+ return <section className="entity-signature" aria-labelledby={titleId}>
+  <header className="entity-signature-head">
+   <span className="entity-signature-mark" aria-hidden="true">
+    <svg viewBox="0 0 32 32" fill="none" stroke="currentColor" strokeWidth="1.25" strokeLinejoin="round">
+     <path d="M16 3 28 10v12l-12 7-12-7V10zM4 10l12 7 12-7M16 17v12M10 6.5l12 7v5l-6 3.5-6-3.5v-5l12-7"/>
+    </svg>
+   </span>
+   <div><span className="entity-signature-label">{I.t('ENTITY_SIGNATURE_LABEL')}</span><h3 id={titleId}>{I.t(id + '_NAME')}</h3></div>
+  </header>
+  <p>{I.t(id + '_BODY')}</p>
+  <footer className="entity-signature-footer">
+   <span>{I.t('ENTITY_SIGNATURE_ONCE')}</span><span>{I.t('ENTITY_SIGNATURE_MODES')}</span>
+  </footer>
+ </section>;
+}
 function entityPalette(entity) {
   const fusion = D.fusionArtKey(entity);
   return {
@@ -404,7 +424,7 @@ function DesignTeam({sorted,busyIds,designate,children}){
   {entity.type==='NETWORK'&&!D.fusionArtKey(entity)
    ? <img className="entity-original-portrait" src="assets/original-evolutions/network-full-body-original.webp" alt={D.displayName(entity)} width={960} height={1280} draggable={false}/>
    : <EntityImage entity={entity}/>}
- </div><div className="entity-detail-content"><span className="section-label"><EntityLabel entity={entity} codes/> · {I.t(entity.rarity)}</span><h2><EntityLabel entity={entity}/></h2><EntityLore key={entity.id} entity={entity}/><window.CreatureCard beast={entity} showXp compact/><div className="detail-links"><window.DesignRelicSlot beast={entity}/><window.DesignCoreSlot beast={entity}/><window.DesignTalentSlot beast={entity}/><button className="button button-quiet" disabled={g.championBeastId===entity.id} onClick={()=>designate(entity)}>{I.t(g.championBeastId===entity.id?'CHAMP_IS':'CHAMP_DESIGNATE')} <Icon/></button></div></div>{window.FA_LOCAL_PREVIEW === true && <section className="decor-rank-gallery"><h3>{I.t('DS_RANK_ART')}</h3><div className="decor-rank-cards">{D.RANK_LIST.map(rank=><figure key={rank} style={{'--rank-accent':D.RANK_COLORS[rank]}}><img src={D.artFor({...entity,rank})} alt={D.displayName(entity)+' · '+rank} loading="lazy" decoding="async"/><figcaption>{I.t('FG_RANK')} {rank}</figcaption></figure>)}</div></section>}</div></window.Modal>}</>;
+ </div><div className="entity-detail-content"><span className="section-label"><EntityLabel entity={entity} codes/> · {I.t(entity.rarity)}</span><h2><EntityLabel entity={entity}/></h2><EntityLore key={entity.id} entity={entity}/><EntitySignature entity={entity}/><window.CreatureCard beast={entity} showXp compact/><div className="detail-links"><window.DesignRelicSlot beast={entity}/><window.DesignCoreSlot beast={entity}/><window.DesignTalentSlot beast={entity}/><button className="button button-quiet" disabled={g.championBeastId===entity.id} onClick={()=>designate(entity)}>{I.t(g.championBeastId===entity.id?'CHAMP_IS':'CHAMP_DESIGNATE')} <Icon/></button></div></div>{window.FA_LOCAL_PREVIEW === true && <section className="decor-rank-gallery"><h3>{I.t('DS_RANK_ART')}</h3><div className="decor-rank-cards">{D.RANK_LIST.map(rank=><figure key={rank} style={{'--rank-accent':D.RANK_COLORS[rank]}}><img src={D.artFor({...entity,rank})} alt={D.displayName(entity)+' · '+rank} loading="lazy" decoding="async"/><figcaption>{I.t('FG_RANK')} {rank}</figcaption></figure>)}</div></section>}</div></window.Modal>}</>;
 }
 function DesignForgeDemo({kind,operation}){const {g}=window.useFA();const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));const UI={t:(...a)=>I.t(...a),esc,asset:p=>window.FA_ASSET_URL(p),icon:()=>'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M4 12h16m-6-6 6 6-6 6"/></svg>',entityImage:(type,cls='')=>`<img class="${esc(cls)}" src="${window.NewInterface.entityArt({type})}" alt="${esc(D.TYPE_LABEL[type])}">`};return <section className="forge-demo-banner"><div><span className="section-label">{I.t('DEMO_LABEL')}</span><h2>{I.t('DEMO_HUB')}</h2><p>{I.t('DEMO_HUB_BODY')}</p></div><button className="button button-primary" onClick={()=>window.DesignDemo.open({kind,operation:operation==="summon"?"invoke":operation==="rangs"?"fusion":operation==="fragments"?"invoke":operation},{lang:g.lang,reducedMotion:g.options.reducedMotion},UI)}>{I.t('DEMO_OPEN')} <Icon/></button></section>;}
 Object.assign(window,{DesignHeader,DesignNav,DesignTeam,DesignForgeDemo,DesignBackdrop:Backdrop,DesignIcon:Icon});

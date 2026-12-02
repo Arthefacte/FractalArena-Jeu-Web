@@ -1,0 +1,10 @@
+/* A replay-only layer; does not displace fighters or take input. */
+.fa-signature { position:absolute; inset:0; z-index:12; pointer-events:none; overflow:hidden; color:var(--signature-color); }
+.fa-signature svg { position:absolute; width:100%; height:100%; inset:0; overflow:hidden; }
+.fa-signature svg .sig-glow { filter:drop-shadow(0 0 4px currentColor); }
+.fa-signature-title { position:absolute; z-index:1; top:.75rem; left:50%; transform:translateX(-50%); max-width:76%; padding:.38em .8em; border:1px solid currentColor; line-height:1.13; text-align:center; font-size:clamp(.65rem,1.8vw,1.02rem); font-weight:800; letter-spacing:.075em; text-transform:uppercase; background:#090e18f2; box-shadow:0 0 22px #03060caa; }
+.fa-signature-order { position:absolute; z-index:1; bottom:.75rem; left:50%; transform:translateX(-50%); display:grid; gap:.3em; width:max-content; max-width:96%; padding:.45em .6em; background:#090e18ee; border:1px solid currentColor; font-size:clamp(.58rem,1.6vw,.79rem); line-height:1.2; text-align:center; }
+.fa-signature-order b { white-space:nowrap; }
+.fa-signature-order .sig-next { color:#fff; font-weight:800; text-decoration:underline; text-underline-offset:.2em; }
+@media (max-width:520px) { .fa-signature-title { top:.28rem; } .fa-signature-order { bottom:.28rem; } .fa-signature svg .sig-glow { filter:none; } }
+.fa-signature-title small { display:block; font-size:.72em; font-weight:600; letter-spacing:.045em; margin-top:.3em; }
