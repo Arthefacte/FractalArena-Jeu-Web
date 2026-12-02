@@ -487,23 +487,39 @@ function CampaignCombat({ worldIndex, floorIndex, onBack, onCleared }) {
             </>
           ) : (
             <>
-              <div className="mono" style={{ fontSize: 11, textAlign: "center", color: freeReady ? "var(--success)" : "var(--text-dim)" }}>
-                {freeReady
-                  ? I18N.t("CAMP_FREE_TODAY")
-                  : I18N.t("CAMP_FREE_NEXT", campFreeCompact((g.campaignFreeTs || 0) + 86400000 - Date.now()))}
-              </div>
               {blockFormation && <fieldset className="camp-own-order" disabled={playing}>
                 <legend>{I18N.t("CAMP_ENCOUNTER_OWN")}</legend>
+                <p className="camp-own-order-hint">{I18N.t("CAMP_ENCOUNTER_OWN_HINT")}</p>
                 <ol aria-live="polite">
-                  {selectedBeasts.map((b, i) => <li key={b.id}><span>{i + 1}</span>{D.displayName(b)}</li>)}
-                  {champ && <li><span>{CU.CHAMPION_SLOT + 1}</span>{D.displayName(champ.beast)}</li>}
+                  {[...selectedBeasts, ...(champ ? [champ.beast] : [])].map((beast, i) => {
+                    const borrowed = Boolean(champ && i === CU.CHAMPION_SLOT);
+                    const name = D.displayName(beast);
+                    return (
+                      <li key={i} data-front={i === 0 || undefined} data-support={borrowed || undefined}>
+                        <span className="camp-own-slot">{I18N.t("CAMP_ENCOUNTER_SLOT", i + 1)}</span>
+                        <img src={D.artFor(beast)} alt="" width="44" height="44" draggable="false"
+                          onError={e => { const fallback = D.ART[beast.image_key]; if (fallback && !e.currentTarget.dataset.fb) {
+                            e.currentTarget.dataset.fb = "1"; e.currentTarget.src = fallback;
+                          } }} />
+                        <strong title={name}>{name}</strong>
+                        {borrowed && <small>{I18N.t("CAMP_ENCOUNTER_OWN_SUPPORT")}</small>}
+                      </li>
+                    );
+                  })}
                 </ol>
-                <div>
+                <div className="camp-own-order-actions">
                   {[0, 1].slice(0, ownNeeded - 1).map(i => <button key={i} type="button" className="btn ghost sm"
                     onClick={() => swapPositions(i)}>{I18N.t("CAMP_ENCOUNTER_SWAP", i + 1, i + 2)}</button>)}
                 </div>
               </fieldset>}
               <PostureSelect value={posture} onChange={setPosture} disabled={playing} />
+              <div className="camp-entry-summary" data-free={freeReady}>
+                <div>
+                  <span>{I18N.t("CAMP_ENTRY_LABEL")}</span>
+                  <strong>{!freeReady && <TicketIcon s={19} />}{I18N.t(freeReady ? "CAMP_ENTRY_FREE" : "CAMP_ENTRY_SILVER")}</strong>
+                </div>
+                {!freeReady && <small>{I18N.t("CAMP_ENTRY_RESET", campFreeCompact((g.campaignFreeTs || 0) + 86400000 - Date.now()))}</small>}
+              </div>
               <button className="btn btn-fire block lg" data-guide="camp-fight" disabled={playing} onClick={startFight}>
                 {isBoss ? <><window.IllustratedMark name="campaign-boss" size={25}/> {bossName}</> : I18N.t("CAMP_FIGHT")}
               </button>

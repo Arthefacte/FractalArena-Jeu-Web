@@ -792,21 +792,41 @@ function CampaignCombat({
   }, I18N.t(champ ? "CHAMP_NEED2" : "CAMP_NEED3")), /*#__PURE__*/React.createElement("button", {
     className: "btn btn-elec block lg",
     onClick: () => actions.setView("team")
-  }, I18N.t("CAMP_GOTO_TEAM"))) : /*#__PURE__*/React.createElement(React.Fragment, null, /*#__PURE__*/React.createElement("div", {
-    className: "mono",
-    style: {
-      fontSize: 11,
-      textAlign: "center",
-      color: freeReady ? "var(--success)" : "var(--text-dim)"
-    }
-  }, freeReady ? I18N.t("CAMP_FREE_TODAY") : I18N.t("CAMP_FREE_NEXT", campFreeCompact((g.campaignFreeTs || 0) + 86400000 - Date.now()))), blockFormation && /*#__PURE__*/React.createElement("fieldset", {
+  }, I18N.t("CAMP_GOTO_TEAM"))) : /*#__PURE__*/React.createElement(React.Fragment, null, blockFormation && /*#__PURE__*/React.createElement("fieldset", {
     className: "camp-own-order",
     disabled: playing
-  }, /*#__PURE__*/React.createElement("legend", null, I18N.t("CAMP_ENCOUNTER_OWN")), /*#__PURE__*/React.createElement("ol", {
+  }, /*#__PURE__*/React.createElement("legend", null, I18N.t("CAMP_ENCOUNTER_OWN")), /*#__PURE__*/React.createElement("p", {
+    className: "camp-own-order-hint"
+  }, I18N.t("CAMP_ENCOUNTER_OWN_HINT")), /*#__PURE__*/React.createElement("ol", {
     "aria-live": "polite"
-  }, selectedBeasts.map((b, i) => /*#__PURE__*/React.createElement("li", {
-    key: b.id
-  }, /*#__PURE__*/React.createElement("span", null, i + 1), D.displayName(b))), champ && /*#__PURE__*/React.createElement("li", null, /*#__PURE__*/React.createElement("span", null, CU.CHAMPION_SLOT + 1), D.displayName(champ.beast))), /*#__PURE__*/React.createElement("div", null, [0, 1].slice(0, ownNeeded - 1).map(i => /*#__PURE__*/React.createElement("button", {
+  }, [...selectedBeasts, ...(champ ? [champ.beast] : [])].map((beast, i) => {
+    const borrowed = Boolean(champ && i === CU.CHAMPION_SLOT);
+    const name = D.displayName(beast);
+    return /*#__PURE__*/React.createElement("li", {
+      key: i,
+      "data-front": i === 0 || undefined,
+      "data-support": borrowed || undefined
+    }, /*#__PURE__*/React.createElement("span", {
+      className: "camp-own-slot"
+    }, I18N.t("CAMP_ENCOUNTER_SLOT", i + 1)), /*#__PURE__*/React.createElement("img", {
+      src: D.artFor(beast),
+      alt: "",
+      width: "44",
+      height: "44",
+      draggable: "false",
+      onError: e => {
+        const fallback = D.ART[beast.image_key];
+        if (fallback && !e.currentTarget.dataset.fb) {
+          e.currentTarget.dataset.fb = "1";
+          e.currentTarget.src = fallback;
+        }
+      }
+    }), /*#__PURE__*/React.createElement("strong", {
+      title: name
+    }, name), borrowed && /*#__PURE__*/React.createElement("small", null, I18N.t("CAMP_ENCOUNTER_OWN_SUPPORT")));
+  })), /*#__PURE__*/React.createElement("div", {
+    className: "camp-own-order-actions"
+  }, [0, 1].slice(0, ownNeeded - 1).map(i => /*#__PURE__*/React.createElement("button", {
     key: i,
     type: "button",
     className: "btn ghost sm",
@@ -815,7 +835,12 @@ function CampaignCombat({
     value: posture,
     onChange: setPosture,
     disabled: playing
-  }), /*#__PURE__*/React.createElement("button", {
+  }), /*#__PURE__*/React.createElement("div", {
+    className: "camp-entry-summary",
+    "data-free": freeReady
+  }, /*#__PURE__*/React.createElement("div", null, /*#__PURE__*/React.createElement("span", null, I18N.t("CAMP_ENTRY_LABEL")), /*#__PURE__*/React.createElement("strong", null, !freeReady && /*#__PURE__*/React.createElement(TicketIcon, {
+    s: 19
+  }), I18N.t(freeReady ? "CAMP_ENTRY_FREE" : "CAMP_ENTRY_SILVER"))), !freeReady && /*#__PURE__*/React.createElement("small", null, I18N.t("CAMP_ENTRY_RESET", campFreeCompact((g.campaignFreeTs || 0) + 86400000 - Date.now())))), /*#__PURE__*/React.createElement("button", {
     className: "btn btn-fire block lg",
     "data-guide": "camp-fight",
     disabled: playing,
