@@ -42,6 +42,24 @@ body :is(h1, .h1, .play-section-head h2, .cine-awakening-title, .opening-design-
   text-shadow: var(--metal-title-glow) !important;
 }
 .design-client .page-heading h1 { font-size: clamp(30px, 4vw, 52px); line-height: 1.35; }
+/* Renforcer la hiérarchie sans modifier les dimensions ni les textes courants. */
+.design-client {
+  --fa-nav-weight: 700;
+  --fa-heading-weight: 700;
+}
+.design-client :is(.primary-nav, .context-nav, .mobile-nav) button > span:not([aria-hidden="true"], .design-count) {
+  font-weight: var(--fa-nav-weight);
+}
+.design-client :is(h2, h3, h4, .h2, .h3, [role="heading"]),
+.design-client :is(.section-head, .play-section-head, .page-heading) :is(h2, h3, h4) {
+  font-weight: var(--fa-heading-weight);
+}
+/* Le dessin de la police Metal reste le même quand sa graisse CSS change.
+   Un trait fin de la couleur du texte renforce le glyphe sans changer sa chasse. */
+.design-client :is(h1, .h1, .play-section-head h2, .brand > span:last-child) {
+  -webkit-text-stroke: .012em currentColor;
+  paint-order: stroke fill;
+}
 /* Le titre de collection peut occuper plusieurs lignes sur les petits écrans. */
 .design-client .play-section-head h2 { line-height: 1.45; }
 .design-client .page-heading p { font-size: 16px; line-height: 1.8; }
