@@ -912,14 +912,14 @@ function ForgeRangs() {
   );
 }
 
-function RerollPreviewModal({ preview, busy, onValidate, onAgain, onKeep }) {
+function RerollPreviewModal({ preview, busy, onValidate, onAgain, onKeep, onClose = onKeep }) {
   const { Modal } = window;
   const F = window.FA_FORGE_UI;
   const rows = F.rerollDiff(preview.old_stats, preview.new_stats, preview.locks);
   const color = (dir) => dir === "up" ? "var(--success)" : dir === "down" ? "var(--alert)" : "var(--text-dim)";
   const arrow = (dir) => dir === "up" ? "▲" : dir === "down" ? "▼" : "=";
   return (
-    <Modal onClose={onKeep} accent="var(--elec)">
+    <Modal onClose={onClose} accent="var(--elec)">
       <div className="h1" style={{ fontSize: 24, color: "var(--elec)", textAlign: "center", marginBottom: 14 }}>{I18N.t("REROLL_PREVIEW_TITLE")}</div>
       <div style={{ display: "grid", gridTemplateColumns: "1fr auto auto", gap: "6px 14px", alignItems: "center", marginBottom: 12 }}>
         <span className="mono muted" style={{ fontSize: 11 }}></span>
@@ -934,11 +934,36 @@ function RerollPreviewModal({ preview, busy, onValidate, onAgain, onKeep }) {
       <div className="mono muted" style={{ fontSize: 11, marginBottom: 14 }}>{I18N.t("REROLL_REFUND_HINT")}</div>
       <div className="flex gap8" style={{ flexWrap: "wrap" }}>
         <button className="btn btn-success" disabled={busy} onClick={onValidate}>{I18N.t("REROLL_VALIDATE")}</button>
-        <button className="btn btn-elec" disabled={busy} onClick={onAgain}><FaText text={I18N.t("REROLL_AGAIN", F.withLockCost(preview.next_reroll_cost || 0, (preview.locks || []).length))} /></button>
+        {onAgain&&<button className="btn btn-elec" disabled={busy} onClick={onAgain}><FaText text={I18N.t("REROLL_AGAIN", F.withLockCost(preview.next_reroll_cost || 0, (preview.locks || []).length))} /></button>}
         <button className="btn" disabled={busy} onClick={onKeep}>{I18N.t("REROLL_KEEP_OLD")}</button>
       </div>
     </Modal>
   );
+}
+
+
+function PendingForgeReroll({ card }) {
+  const {actions,toast}=useFA(),[open,setOpen]=useState(false),[busy,setBusy]=useState(false);
+  const pending=card.pending_reroll;
+  const t=(key)=>I18N.t(key);
+  async function resolve(accept){
+    if(busy)return;
+    setBusy(true);
+    try{
+      const r=await (accept?actions.rerollConfirm(card.id):actions.rerollDiscard(card.id));
+      if(r.ok){setOpen(false);toast(accept?t("FG_REROLL_OK"):I18N.t("REROLL_KEPT_OLD",r.refunded||0),"good");}
+      else toast(I18N.localizeServerError(r.reason),"bad");
+    }finally{setBusy(false);}
+  }
+  return <section className="spec-comparison" data-spec-pending>
+    <h4>{t("FG_PENDING_TITLE")}</h4>
+    <p>{t("FG_PENDING_HINT")}</p>
+    <button type="button" className="btn btn-elec" onClick={()=>setOpen(true)}>{t("FG_PENDING_REVIEW")}</button>
+    {open&&<RerollPreviewModal
+      preview={{old_stats:card,new_stats:pending.stats,locks:pending.locks}}
+      busy={busy} onClose={()=>{if(!busy)setOpen(false);}}
+      onValidate={()=>resolve(true)} onKeep={()=>resolve(false)}/>}
+  </section>;
 }
 
 function ForgeSpecializePreview() {
@@ -1017,6 +1042,7 @@ function ForgeSpecializePreview() {
         <header className="spec-active"><img src={art(card)} alt="" width="60" height="72"/>
           <div><span className="forge-summon-kicker">{t("NI_SPEC_TITLE")}</span><h3>{D.displayName(card)}</h3><small>{rarityLabel(card.rarity)} · {t("NI_SPEC_LEVEL",fmt(card.level))}</small></div>
         </header>
+        {card.pending_reroll?.stats?<PendingForgeReroll key={card.id} card={card}/>:<>
         <div className="spec-transfer">
           <label data-side="from"><span><i aria-hidden="true">−</i> {t("NI_SPEC_FROM")}</span><select data-spec-from value={from} onChange={e=>{setFrom(e.target.value);if(e.target.value===to)setTo(from);setPoints(1);}}>
             {F.specializeStats.map(k=><option key={k} value={k}>{stat(k)}</option>)}
@@ -1037,6 +1063,7 @@ function ForgeSpecializePreview() {
           {!canPay&&<small role="status">{t("INSUFFICIENT",fmt(balance),fmt(quote.cost))}</small>}</div>
           <button type="button" className="btn rank-workshop-submit" data-spec-review disabled={!canPay||busy} onClick={()=>setReview({card,from,to,amount,quote})}>{t("NI_SPEC_REVIEW")}</button>
         </div>}
+        </>}
       </>}
       </section>
     </div>
