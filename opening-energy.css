@@ -82,15 +82,16 @@
   }
 }
 @media (max-width: 640px) {
-  .opening-pillar-energy-camera, .opening-pillar-logo-camera { --pillar-y: 808; }
+  /* Keep the matching halo and emblem above each portrait pedestal cap. */
+  .opening-pillar-energy-camera, .opening-pillar-logo-camera { --pillar-y: 802; }
   .opening-energy.opening-pillar-energy {
     left: calc(var(--pillar-x) / 941 * 100%);
     top: calc(var(--pillar-y) / 1672 * 100%);
     width: calc(var(--stand-map-width) * 280 / 941);
     height: calc(var(--stand-map-width) * 280 / 941);
   }
-  .opening-pillar-energy--left { --pillar-x: 264; }
-  .opening-pillar-energy--right { --pillar-x: 684; }
+  .opening-pillar-energy--left { --pillar-x: 261; }
+  .opening-pillar-energy--right { --pillar-x: 682; }
   .opening-pillar-logo {
     left: calc(var(--pillar-x) / 941 * 100%);
     top: calc(var(--pillar-y) / 1672 * 100%);
