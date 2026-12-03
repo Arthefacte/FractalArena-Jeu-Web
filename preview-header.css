@@ -242,7 +242,6 @@ html[data-fa-connected] .entry-wallet {display:none;}
   .design-client .masthead .brand {min-width:0;gap:5px;max-width:100%;justify-content:flex-start}
   .design-client .masthead .brand .design-brand-model {width:clamp(30px,9vw,42px);height:clamp(30px,9vw,42px);flex:none}
   .design-client .masthead .brand > span:last-child {min-width:0;font-size:clamp(12px,4vw,17px);line-height:1.04}
-  .design-client .masthead .brand > span:last-child > b {font-size:clamp(10px,2.7vw,12px);line-height:1.2}
   .design-client .masthead .header-tools {gap:clamp(4px,1.3vw,8px);min-width:0;justify-self:end}
   .design-client .masthead .header-tools :is(.header-utility-button,.menu-button) {width:44px;height:44px;min-width:44px;min-height:44px;flex:none}
   .design-client .masthead .header-tools .masthead-language {min-width:47px;gap:4px;padding-inline:5px}
@@ -260,3 +259,17 @@ html[data-fa-connected] .entry-wallet {display:none;}
 
 /* Accessible destination, no extra Wallet tile next to the three balances. */
 .balance-summary .fa-balance-purpose { position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); white-space:nowrap; }
+
+/* Match the two lines of the in-game wordmark without widening its footprint. */
+.design-client .masthead .brand > span:last-child > b {
+  font-size:inherit;
+  line-height:inherit;
+  letter-spacing:.28em;
+}
+@media (max-width:339px) {
+  .design-client .masthead .brand > span:last-child {
+    font-size:clamp(10px,3.5vw,12px);
+    letter-spacing:.02em;
+  }
+  .design-client .masthead .brand > span:last-child > b {letter-spacing:.22em}
+}
