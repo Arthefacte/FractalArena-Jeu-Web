@@ -342,16 +342,14 @@ function PitReport({
     className: "pit-report"
   }, /*#__PURE__*/React.createElement("summary", {
     className: "pit-report-summary"
-  }, /*#__PURE__*/React.createElement("svg", {
+  }, /*#__PURE__*/React.createElement("img", {
     className: "pit-report-mark",
-    viewBox: "0 0 24 24",
-    fill: "none",
-    stroke: "currentColor",
-    strokeWidth: "1.5",
-    "aria-hidden": "true"
-  }, /*#__PURE__*/React.createElement("path", {
-    d: "M12 2 21 7v10l-9 5-9-5V7zM7 16h10M8 13v-2m4 2V7m4 6V9"
-  })), /*#__PURE__*/React.createElement("span", {
+    src: "assets/nav-icons/citadel/pit-report.webp",
+    width: "32",
+    height: "32",
+    alt: "",
+    decoding: "async"
+  }), /*#__PURE__*/React.createElement("span", {
     className: "pit-report-title"
   }, t("PIT_REPORT")), /*#__PURE__*/React.createElement("span", {
     className: "pit-report-rate"
@@ -872,17 +870,14 @@ function Fosse() {
     className: "pit-deck"
   }, /*#__PURE__*/React.createElement("header", {
     className: "pit-deck-head"
-  }, /*#__PURE__*/React.createElement("span", {
+  }, /*#__PURE__*/React.createElement("img", {
     className: "pit-crest",
-    "aria-hidden": "true"
-  }, /*#__PURE__*/React.createElement("svg", {
-    viewBox: "0 0 32 32",
-    fill: "none",
-    stroke: "currentColor",
-    strokeWidth: "1.3"
-  }, /*#__PURE__*/React.createElement("path", {
-    d: "M16 2 29 9v14l-13 7L3 23V9L16 2Z M16 6l9 5v10l-9 5-9-5V11l9-5Z M11 16l5-6 5 6-5 6-5-6Z"
-  }))), /*#__PURE__*/React.createElement("div", null, /*#__PURE__*/React.createElement("h2", null, I18N.t("PIT_CONSOLE")), /*#__PURE__*/React.createElement("span", {
+    src: "assets/nav-icons/citadel/combat-post.webp",
+    width: "36",
+    height: "36",
+    alt: "",
+    decoding: "async"
+  }), /*#__PURE__*/React.createElement("div", null, /*#__PURE__*/React.createElement("h2", null, I18N.t("PIT_CONSOLE")), /*#__PURE__*/React.createElement("span", {
     className: "pit-quota",
     "data-available": g.freeFights > 0 || tutorialFirstWin
   }, g.freeFights > 0 ? I18N.t(g.freeFights === 1 ? "PIT_FREE_ONE" : "PIT_FREE_MANY", g.freeFights) : tutorialFirstWin ? I18N.t("GUIDE_FREE_RETRY") : I18N.t("AR_FREE_NEXT", fmtFreeCountdown(86400000 - Date.now() % 86400000))))), /*#__PURE__*/React.createElement("div", {

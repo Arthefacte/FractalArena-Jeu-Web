@@ -175,7 +175,7 @@ function PitReport({ g }) {
   ];
   return <details className="pit-report">
     <summary className="pit-report-summary">
-      <svg className="pit-report-mark" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" aria-hidden="true"><path d="M12 2 21 7v10l-9 5-9-5V7zM7 16h10M8 13v-2m4 2V7m4 6V9"/></svg>
+      <img className="pit-report-mark" src="assets/nav-icons/citadel/pit-report.webp" width="32" height="32" alt="" decoding="async"/>
       <span className="pit-report-title">{t("PIT_REPORT")}</span>
       <span className="pit-report-rate"><b>{winRate}</b><span>{t("PIT_REPORT_RATE")}</span></span>
       <svg className="pit-report-caret" viewBox="0 0 12 12" fill="none" stroke="currentColor" strokeWidth="1.5" aria-hidden="true"><path d="m3 4.5 3 3 3-3"/></svg>
@@ -511,7 +511,7 @@ function Fosse() {
 <aside className="play-command-column pit-console" aria-label={I18N.t("PIT_CONSOLE")}>
         <section className="pit-deck">
           <header className="pit-deck-head">
-            <span className="pit-crest" aria-hidden="true"><svg viewBox="0 0 32 32" fill="none" stroke="currentColor" strokeWidth="1.3"><path d="M16 2 29 9v14l-13 7L3 23V9L16 2Z M16 6l9 5v10l-9 5-9-5V11l9-5Z M11 16l5-6 5 6-5 6-5-6Z"/></svg></span>
+            <img className="pit-crest" src="assets/nav-icons/citadel/combat-post.webp" width="36" height="36" alt="" decoding="async"/>
             <div><h2>{I18N.t("PIT_CONSOLE")}</h2><span className="pit-quota" data-available={g.freeFights > 0 || tutorialFirstWin}>
               {g.freeFights > 0 ? I18N.t(g.freeFights === 1 ? "PIT_FREE_ONE" : "PIT_FREE_MANY", g.freeFights)
                 : tutorialFirstWin ? I18N.t("GUIDE_FREE_RETRY") : I18N.t("AR_FREE_NEXT", fmtFreeCountdown(86400000 - (Date.now() % 86400000)))}

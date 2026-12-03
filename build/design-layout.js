@@ -312,7 +312,7 @@ function DesignMenu({
     lang: g.lang
   }))), /*#__PURE__*/React.createElement("div", {
     className: "design-utilities"
-  }, refine && /*#__PURE__*/React.createElement("h3", null, I.t('DS_MENU_RESOURCES')), [['fa-open-tutorial', 'TUT_HELP', 'help'], ['fa:open-quiz', 'QUIZ_FAB_LABEL'], ['fa:open-room', 'ROOM_TITLE', 'chat'], ['fa:toggle-pools', 'DS_MENU_POOLS']].map(([event, key, icon]) => /*#__PURE__*/React.createElement("button", {
+  }, refine && /*#__PURE__*/React.createElement("h3", null, I.t('DS_MENU_RESOURCES')), [['fa:open-quiz', 'QUIZ_FAB_LABEL'], ['fa:open-room', 'ROOM_TITLE', 'chat'], ['fa:toggle-pools', 'DS_MENU_POOLS']].map(([event, key, icon]) => /*#__PURE__*/React.createElement("button", {
     type: "button",
     className: "button button-quiet",
     key: event,

@@ -135,7 +135,7 @@ function DesignMenu({onClose,roomUnread=0,quizReady=false}) {
    </div>
    <div className="design-utilities">
      {refine&&<h3>{I.t('DS_MENU_RESOURCES')}</h3>}
-     {[['fa-open-tutorial','TUT_HELP','help'],['fa:open-quiz','QUIZ_FAB_LABEL'],['fa:open-room','ROOM_TITLE','chat'],['fa:toggle-pools','DS_MENU_POOLS']].map(([event,key,icon])=><button type="button" className="button button-quiet" key={event} onClick={()=>{onClose();window.dispatchEvent(new Event(event));}}>
+     {[['fa:open-quiz','QUIZ_FAB_LABEL'],['fa:open-room','ROOM_TITLE','chat'],['fa:toggle-pools','DS_MENU_POOLS']].map(([event,key,icon])=><button type="button" className="button button-quiet" key={event} onClick={()=>{onClose();window.dispatchEvent(new Event(event));}}>
        <span>{I.t(key)}{event==='fa:open-room'&&roomUnread>0?' · '+window.roomUnreadLabel(roomUnread):''}{event==='fa:open-quiz'&&quizReady?' •':''}</span><Icon name={icon}/>
      </button>)}
    </div>
