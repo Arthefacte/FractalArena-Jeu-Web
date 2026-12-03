@@ -5996,6 +5996,16 @@ function Options() {
     on: !!g.options.reducedMotion,
     onClick: () => actions.setOption("reducedMotion", !g.options.reducedMotion)
   }))), /*#__PURE__*/React.createElement("div", {
+    className: "options-module options-tutorial"
+  }, /*#__PURE__*/React.createElement("button", {
+    type: "button",
+    className: "btn ghost",
+    style: {
+      minHeight: 44,
+      width: "100%"
+    },
+    onClick: () => window.dispatchEvent(new Event("fa-open-tutorial"))
+  }, I18N.t("TUT_HELP"))), /*#__PURE__*/React.createElement("div", {
     className: "options-exit"
   }, /*#__PURE__*/React.createElement("button", {
     className: "btn ghost",

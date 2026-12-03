@@ -3189,6 +3189,12 @@ function Options() {
           <Toggle label={I18N.t("NI_FIXED")} on={!!g.options.reducedMotion} onClick={() => actions.setOption("reducedMotion", !g.options.reducedMotion)} />
         </Row>
       </div>
+      <div className="options-module options-tutorial">
+        <button type="button" className="btn ghost" style={{ minHeight: 44, width: "100%" }}
+          onClick={() => window.dispatchEvent(new Event("fa-open-tutorial"))}>
+          {I18N.t("TUT_HELP")}
+        </button>
+      </div>
       <div className="options-exit">
         <button className="btn ghost" style={{ flex: 1 }} onClick={onDisconnectClick}>{I18N.t("OP_DISCONNECT")}</button>
       </div>
