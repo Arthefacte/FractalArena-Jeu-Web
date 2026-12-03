@@ -48,6 +48,27 @@
 .design-client .design-exp-layout .exq-beastart::before {position:absolute;content:"";inset:auto 8% 6% 8%;height:21%;border-radius:50%;background:radial-gradient(ellipse,color-mix(in srgb,var(--entity-tone) 34%,transparent),transparent 71%);pointer-events:none}
 .design-client .design-exp-layout .design-exp-settings .exq-beastart img {position:absolute;inset:0;width:100%;height:100%;object-fit:contain;object-position:center;transform:none;z-index:1;filter:drop-shadow(0 5px 5px #02080bc0)}
 .design-client .design-exp-layout .exq-beastart :is(.exq-lvl,.exq-check) {z-index:2}
+/* Le rang reste lisible même si le portrait est grisé ou la carte sélectionnée. */
+.exq-beast > .exq-rank {
+  position:absolute;z-index:3;inset:7px 7px auto auto;
+  display:grid;place-items:center;min-width:28px;height:26px;padding-inline:5px;
+  pointer-events:none;box-sizing:border-box;
+  color:var(--rank-tone);border:1px solid var(--rank-tone);
+  border-radius:3px 7px 3px 3px;
+  background:linear-gradient(145deg,color-mix(in srgb,var(--rank-tone) 22%,#091119),#091119 76%);
+  box-shadow:inset 0 1px #ffffff20,0 2px 6px #03070bba;
+  font:800 16px/1 'Chakra Petch',system-ui,sans-serif;
+}
+.exq-beast > .exq-rank[data-rank="S"] {
+  box-shadow:inset 0 0 0 2px #facc1528,0 2px 6px #03070bba;
+}
+.exq-rank-label {
+  position:absolute;width:1px;height:1px;padding:0;overflow:hidden;
+  clip-path:inset(50%);white-space:nowrap;
+}
+@media (max-width:480px) {
+  .exq-beast > .exq-rank {inset:5px 5px auto auto;min-width:23px;height:22px;font-size:14px}
+}
 .design-client .design-exp-layout .exq-beastname {font-weight:700;font-size:clamp(12px,1.35vw,17px);overflow-wrap:anywhere}
 .design-client .design-exp-layout .exq-beasttag {font-size:9px}
 .design-client .design-exp-layout .design-exp-settings .exq-durbox {
