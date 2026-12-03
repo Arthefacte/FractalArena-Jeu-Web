@@ -8,7 +8,7 @@
   <link rel="icon" href="../../assets/entities/HashByte.webp">
   <link rel="preload" as="font" type="font/woff2" href="../../assets/fonts/arthefacte-metal/arthefacte-metal-latin-basic.86a2862159b9.woff2" crossorigin>
   <link rel="preload" as="font" type="font/woff2" href="../../assets/fonts/ibm-plex-mono-latin-600-normal.woff2" crossorigin>
-  <link rel="stylesheet" href="trace.css?v=grille2">
+  <link rel="stylesheet" href="trace.css?v=depth1">
   <link rel="stylesheet" href="console.css?v=grille2">
   <link rel="stylesheet" href="palmares.css?v=1">
   <script defer src="../../data.js"></script>
@@ -31,9 +31,11 @@
       <section id="home" aria-labelledby="game-title">
         <div class="cover frame">
           <div class="visual">
-            <img id="chamber" src="assets/hbit-la-trace-original.webp" alt="Hbit, silhouette de code bleu, examine entre ses doigts un éclat de verre traversé d’une lueur ambrée." width="1672" height="941" fetchpriority="high" draggable="false">
-            <canvas id="optics" aria-hidden="true"></canvas>
-            <span id="lens-inscription" dir="auto" aria-hidden="true" hidden></span>
+            <div class="hbit-scene-plane">
+              <img id="chamber" src="assets/hbit-la-trace-original.webp" alt="Hbit, silhouette de code bleu, examine entre ses doigts un éclat de verre traversé d’une lueur ambrée." width="1672" height="941" fetchpriority="high" draggable="false">
+              <canvas id="optics" aria-hidden="true"></canvas>
+              <span id="lens-inscription" dir="auto" aria-hidden="true" hidden></span>
+            </div>
           </div>
           <div class="cover-copy">
             <p class="eyebrow"><i class="ticks" aria-hidden="true"></i>Entraînement sans fin</p>

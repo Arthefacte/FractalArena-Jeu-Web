@@ -276,3 +276,26 @@ dialog::backdrop {background:#080d13d1;backdrop-filter:blur(5px)}
   .masthead {column-gap:8px}
   #sound {padding-inline:8px;gap:6px;font-size:11px;white-space:nowrap}
 }
+
+/* La vitrine seule : affiche et viseur partagent le même plan de profondeur.
+   Le titre flotte en sens inverse, sans déplacer le texte d'introduction
+   ni les boutons. L'image d'origine couvre les quelques pixels de débattement. */
+.hbit-scene-plane { position:absolute; inset:0; }
+@media (prefers-reduced-motion: no-preference) {
+  .hbit-scene-plane {
+    inset:-10px;
+    animation:hbit-scene-depth 13s ease-in-out infinite alternate;
+  }
+  #game-title {
+    transform-origin:30% 55%;
+    animation:hbit-title-depth 13s ease-in-out infinite alternate;
+  }
+}
+@keyframes hbit-scene-depth {
+  0% { transform:translate3d(-7px, 3px, 0); }
+  100% { transform:translate3d(7px, -4px, 0); }
+}
+@keyframes hbit-title-depth {
+  0% { transform:perspective(850px) translate3d(2px, 0, 0) rotateY(-2deg); }
+  100% { transform:perspective(850px) translate3d(-3px, -3px, 0) rotateY(2deg); }
+}
