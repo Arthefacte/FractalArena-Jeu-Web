@@ -139,7 +139,7 @@ test("preview rank 2/2/3 keeps the chosen card and returns donor equipment acros
     if(rank!=="C")g.roster.push(...materials);
     assert.equal(F.execute(g,"rankFuse",[kept.id,...materials.slice(1).map(b=>b.id)],kept.id).ok,false);
     const gold=g.ticketsGold;
-    const method=rank==="A"?"gold":"silver",cost={C:10,B:30,A:4}[rank];
+    const method=rank==="A"?"gold":"silver",cost={C:100,B:30,A:4}[rank];
     const r=F.execute(g,"rankFuse",[kept.id,...materials.map(b=>b.id)],kept.id,method,cost);
     assert.equal(g.ticketsGold,gold-(rank==="A"?4:0));
     assert.equal(r.ok,true);
@@ -173,7 +173,7 @@ test("rank test stock follows the chosen rarity and cannot overwrite existing ca
 });
 
 test("rank upgrade debits only the confirmed payment and never consumes materials on refusal",()=>{
-  for(const [rank,fa,silver,n] of [["C",10000,10,1],["B",30000,30,1],["A",50000,50,2]]){
+  for(const [rank,fa,silver,n] of [["C",10000,100,1],["B",30000,30,1],["A",50000,50,2]]){
     const methods=[["fa","liquid",fa],["silver","ticketsSilver",silver]];
     if(rank==="A")methods.push(["gold","ticketsGold",4]);
     for(const [method,field,cost] of methods){
