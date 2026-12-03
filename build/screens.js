@@ -682,7 +682,7 @@ function Forge() {
     operation: current === "summon" ? "invoke" : current === "rangs" || current === "fragments" ? "fusion" : current
   }), /*#__PURE__*/React.createElement("div", {
     className: "play-forge-stations"
-  }, [["entity", "PLAY_ENTITY_STATION"], ["relic", "PLAY_RELIC_STATION"], ["core", "PLAY_CORE_STATION"]].map(([v, key], i) => /*#__PURE__*/React.createElement("button", {
+  }, [["entity", "PLAY_ENTITY_STATION"], ["relic", "PLAY_RELIC_STATION"], ["core", "PLAY_CORE_STATION"]].map(([v, key]) => /*#__PURE__*/React.createElement("button", {
     key: v,
     className: "play-station " + (station === v ? "is-active" : ""),
     "aria-pressed": station === v,
@@ -690,7 +690,7 @@ function Forge() {
       setStation(v);
       setOperation("summon");
     }
-  }, /*#__PURE__*/React.createElement("span", null, "0", i + 1), /*#__PURE__*/React.createElement("strong", null, I18N.t(key)), /*#__PURE__*/React.createElement(window.DesignIcon, null)))), /*#__PURE__*/React.createElement("section", {
+  }, /*#__PURE__*/React.createElement("strong", null, I18N.t(key)), /*#__PURE__*/React.createElement(window.DesignIcon, null)))), /*#__PURE__*/React.createElement("section", {
     className: "design-forge-operation",
     "data-station": station,
     "data-operation": current
