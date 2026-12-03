@@ -288,6 +288,7 @@ function Expeditions() {
             const isBusy = busyIds.has(b.id) || isTired;
             const selected = sel.includes(b.id);
             const tm = typeMeta(b.type);
+            const rank = D.RANK_LIST.includes(b.rank) ? b.rank : "C";
             const toggle = () => {
               if (isBusy) return;
               setSel((s) => s.includes(b.id) ? s.filter((x) => x !== b.id) : (s.length < 3 ? [...s, b.id] : s));
@@ -302,6 +303,10 @@ function Expeditions() {
                   <img src={citadelle?window.NewInterface.entityCardArt(b):window.NewInterface.entityArt(b)} alt="" draggable="false" />
                   <span className="exq-lvl exq-mono">N{b.level}</span>
                   {selected && <span className="exq-check">✓</span>}
+                </span>
+                <span className="exq-rank exq-mono" data-rank={rank} style={{ "--rank-tone": D.RANK_COLORS[rank] }}
+                  title={I18N.t("FG_RANK") + " " + rank}>
+                  <span className="exq-rank-label">{I18N.t("FG_RANK")} </span>{rank}
                 </span>
                 <span className="exq-beastname" style={{ color: isBusy ? "var(--text-dim)" : "var(--text)" }}>{D.displayName(b)}</span>
                 <span className="exq-mono exq-beasttag" style={{ color: isTired ? "var(--alert)" : isBusy ? "var(--text-dim)" : (g.selected || []).includes(b.id) ? "var(--fire)" : "var(--text-dim)" }}>

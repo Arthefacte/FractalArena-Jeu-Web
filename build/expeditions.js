@@ -488,6 +488,7 @@ function Expeditions() {
       const isBusy = busyIds.has(b.id) || isTired;
       const selected = sel.includes(b.id);
       const tm = typeMeta(b.type);
+      const rank = D.RANK_LIST.includes(b.rank) ? b.rank : "C";
       const toggle = () => {
         if (isBusy) return;
         setSel(s => s.includes(b.id) ? s.filter(x => x !== b.id) : s.length < 3 ? [...s, b.id] : s);
@@ -520,6 +521,15 @@ function Expeditions() {
       }, "N", b.level), selected && /*#__PURE__*/React.createElement("span", {
         className: "exq-check"
       }, "\u2713")), /*#__PURE__*/React.createElement("span", {
+        className: "exq-rank exq-mono",
+        "data-rank": rank,
+        style: {
+          "--rank-tone": D.RANK_COLORS[rank]
+        },
+        title: I18N.t("FG_RANK") + " " + rank
+      }, /*#__PURE__*/React.createElement("span", {
+        className: "exq-rank-label"
+      }, I18N.t("FG_RANK"), " "), rank), /*#__PURE__*/React.createElement("span", {
         className: "exq-beastname",
         style: {
           color: isBusy ? "var(--text-dim)" : "var(--text)"
