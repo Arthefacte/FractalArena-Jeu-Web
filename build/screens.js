@@ -1698,7 +1698,8 @@ function RerollPreviewModal({
   busy,
   onValidate,
   onAgain,
-  onKeep
+  onKeep,
+  onClose = onKeep
 }) {
   const {
     Modal
@@ -1708,7 +1709,7 @@ function RerollPreviewModal({
   const color = dir => dir === "up" ? "var(--success)" : dir === "down" ? "var(--alert)" : "var(--text-dim)";
   const arrow = dir => dir === "up" ? "▲" : dir === "down" ? "▼" : "=";
   return /*#__PURE__*/React.createElement(Modal, {
-    onClose: onKeep,
+    onClose: onClose,
     accent: "var(--elec)"
   }, /*#__PURE__*/React.createElement("div", {
     className: "h1",
@@ -1782,7 +1783,7 @@ function RerollPreviewModal({
     className: "btn btn-success",
     disabled: busy,
     onClick: onValidate
-  }, I18N.t("REROLL_VALIDATE")), /*#__PURE__*/React.createElement("button", {
+  }, I18N.t("REROLL_VALIDATE")), onAgain && /*#__PURE__*/React.createElement("button", {
     className: "btn btn-elec",
     disabled: busy,
     onClick: onAgain
@@ -1793,6 +1794,51 @@ function RerollPreviewModal({
     disabled: busy,
     onClick: onKeep
   }, I18N.t("REROLL_KEEP_OLD"))));
+}
+function PendingForgeReroll({
+  card
+}) {
+  const {
+      actions,
+      toast
+    } = useFA(),
+    [open, setOpen] = useState(false),
+    [busy, setBusy] = useState(false);
+  const pending = card.pending_reroll;
+  const t = key => I18N.t(key);
+  async function resolve(accept) {
+    if (busy) return;
+    setBusy(true);
+    try {
+      const r = await (accept ? actions.rerollConfirm(card.id) : actions.rerollDiscard(card.id));
+      if (r.ok) {
+        setOpen(false);
+        toast(accept ? t("FG_REROLL_OK") : I18N.t("REROLL_KEPT_OLD", r.refunded || 0), "good");
+      } else toast(I18N.localizeServerError(r.reason), "bad");
+    } finally {
+      setBusy(false);
+    }
+  }
+  return /*#__PURE__*/React.createElement("section", {
+    className: "spec-comparison",
+    "data-spec-pending": true
+  }, /*#__PURE__*/React.createElement("h4", null, t("FG_PENDING_TITLE")), /*#__PURE__*/React.createElement("p", null, t("FG_PENDING_HINT")), /*#__PURE__*/React.createElement("button", {
+    type: "button",
+    className: "btn btn-elec",
+    onClick: () => setOpen(true)
+  }, t("FG_PENDING_REVIEW")), open && /*#__PURE__*/React.createElement(RerollPreviewModal, {
+    preview: {
+      old_stats: card,
+      new_stats: pending.stats,
+      locks: pending.locks
+    },
+    busy: busy,
+    onClose: () => {
+      if (!busy) setOpen(false);
+    },
+    onValidate: () => resolve(true),
+    onKeep: () => resolve(false)
+  }));
 }
 function ForgeSpecializePreview() {
   const {
@@ -1951,7 +1997,10 @@ function ForgeSpecializePreview() {
     height: "72"
   }), /*#__PURE__*/React.createElement("div", null, /*#__PURE__*/React.createElement("span", {
     className: "forge-summon-kicker"
-  }, t("NI_SPEC_TITLE")), /*#__PURE__*/React.createElement("h3", null, D.displayName(card)), /*#__PURE__*/React.createElement("small", null, rarityLabel(card.rarity), " \xB7 ", t("NI_SPEC_LEVEL", fmt(card.level))))), /*#__PURE__*/React.createElement("div", {
+  }, t("NI_SPEC_TITLE")), /*#__PURE__*/React.createElement("h3", null, D.displayName(card)), /*#__PURE__*/React.createElement("small", null, rarityLabel(card.rarity), " \xB7 ", t("NI_SPEC_LEVEL", fmt(card.level))))), card.pending_reroll?.stats ? /*#__PURE__*/React.createElement(PendingForgeReroll, {
+    key: card.id,
+    card: card
+  }) : /*#__PURE__*/React.createElement(React.Fragment, null, /*#__PURE__*/React.createElement("div", {
     className: "spec-transfer"
   }, /*#__PURE__*/React.createElement("label", {
     "data-side": "from"
@@ -2022,7 +2071,7 @@ function ForgeSpecializePreview() {
       amount,
       quote
     })
-  }, t("NI_SPEC_REVIEW")))))), review && /*#__PURE__*/React.createElement(Modal, {
+  }, t("NI_SPEC_REVIEW"))))))), review && /*#__PURE__*/React.createElement(Modal, {
     onClose: () => {
       if (!busy) setReview(null);
     },
