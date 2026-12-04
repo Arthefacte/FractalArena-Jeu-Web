@@ -15,6 +15,8 @@
   const players = byId('ranking-players');
   const personal = byId('ranking-personal');
   const retry = byId('ranking-retry');
+  const podium = byId('tournament-podium');
+  const podiumList = byId('tournament-podium-list');
   let scope = 'weekly';
   let results = null;
   let request = null;
@@ -37,18 +39,27 @@
     const weekly = scope === 'weekly';
     const entries = results[scope];
     const own = results.personal?.[scope];
+    const winners = Array.isArray(results.lastPodium) ? results.lastPodium : [];
+    podium.hidden = !weekly || winners.length === 0;
+    podiumList.replaceChildren(...winners.map(winner => {
+      const row = document.createElement('li');
+      const name = document.createElement('bdi');
+      name.textContent = winner.name;
+      row.append(name, ' · ' + number.format(winner.reward) + t(' FA verrouillés',' locked FA',' 锁定 FA'));
+      return row;
+    }));
     if (weekly) {
       const start = new Date(results.weekStart);
       const end = new Date(Date.parse(results.weekEnd) - 1);
       period.textContent = date.formatRange(start, end) + ' · ' +
         t('Remise à zéro le lundi à 00:00 UTC.', 'Resets Mondays at 00:00 UTC.', '每周一 00:00 UTC 重置。');
     } else {
-      period.textContent = t('Meilleur score classé de chaque joueur depuis le début.',
-        'Each player’s highest ranked score to date.', '每位玩家历次排位赛的最高分。');
+      period.textContent = t('Meilleur score en tournoi de chaque joueur depuis le début.',
+        'Each player’s highest tournament score to date.', '每位玩家历次排位赛的最高分。');
     }
     status.textContent = entries.length ? '' : weekly
-      ? t('Aucun score classé cette semaine.', 'No ranked scores this week.', '本周暂无排位成绩。')
-      : t('Aucun record classé pour le moment.', 'No ranked records yet.', '暂时没有排位纪录。');
+      ? t('Aucun score de tournoi cette semaine.', 'No tournament scores this week.', '本周暂无排位成绩。')
+      : t('Aucun record de tournoi pour le moment.', 'No tournament records yet.', '暂时没有排位纪录。');
     players.replaceChildren();
     for (const entry of entries) {
       const row = players.insertRow();
@@ -83,6 +94,7 @@
     results = null;
     panel.setAttribute('aria-busy','true');
     table.hidden = true;
+    podium.hidden = true;
     retry.hidden = true;
     period.textContent = '';
     personal.textContent = '';
@@ -108,7 +120,7 @@
       if (request !== controller || !dialog.open) return;
       results = null;
       status.textContent = t('Les scores du serveur sont momentanément indisponibles.',
-        'Ranked scores are temporarily unavailable.', '暂时无法读取服务器的排位成绩。');
+        'Tournament scores are temporarily unavailable.', '暂时无法读取服务器的排位成绩。');
       retry.hidden = false;
     } finally {
       clearTimeout(timeout);

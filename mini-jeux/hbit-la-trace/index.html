@@ -14,11 +14,11 @@
   <script defer src="../../data.js"></script>
   <script defer src="../../account-ui.js"></script>
   <script defer src="../circuit-entites/parcours.js"></script>
-  <script defer src="lang.js?v=grille2"></script>
+  <script defer src="lang.js?v=tournoi2"></script>
   <script defer src="interface.js?v=circuit1"></script>
-  <script defer src="ranked.js?v=1"></script>
-  <script defer src="jeu.js?v=chrono-continu"></script>
-  <script defer src="palmares.js?v=chrono-continu"></script>
+  <script defer src="ranked.js?v=tournoi2"></script>
+  <script defer src="jeu.js?v=tournoi4"></script>
+  <script defer src="palmares.js?v=tournoi3"></script>
   <link rel="stylesheet" href="../circuit-entites/passage.css">
 </head>
 <body>
@@ -43,8 +43,9 @@
             <p class="lede">Compare les fragments au code témoin. Plus vite tu trouves l’altération, plus tu marques de points.</p>
             <div class="actions">
               <button id="start" class="primary" type="button">S’entraîner <span class="arrow" aria-hidden="true">→</span></button>
-              <button id="ranked-start" class="secondary" type="button">Partie classée</button>
+              <button id="ranked-start" class="secondary" type="button">Tournoi hebdomadaire</button>
             </div>
+            <p id="tournament-summary" class="ranking-period" hidden></p>
             <p id="ranked-note" role="status"></p>
             <button id="rules" type="button">Règles du jeu</button>
             <a id="resume-circuit" href="../circuit-entites/index.html" hidden>Reprendre le circuit →</a>
@@ -59,7 +60,7 @@
       </section>
       <section id="play" hidden aria-label="Partie de Hbit — La trace">
         <div class="play-heading">
-          <div class="game-name"><b>Hbit</b><span>La trace</span><strong hidden id="play-mode">Classée</strong></div>
+          <div class="game-name"><b>Hbit</b><span>La trace</span><strong hidden id="play-mode">Tournoi</strong></div>
           <div class="play-actions">
             <button id="quit" class="utility" type="button">Accueil</button>
           </div>
@@ -95,6 +96,17 @@
       </section>
     </main>
   </div>
+  <dialog id="tournament-enroll" aria-labelledby="tournament-title" aria-describedby="tournament-cost tournament-prizes">
+    <div class="dialog-inner">
+      <h2 id="tournament-title">Tournoi hebdomadaire</h2>
+      <p id="tournament-cost"></p>
+      <p id="tournament-prizes"></p>
+      <form method="dialog" class="actions">
+        <button class="secondary" value="cancel" autofocus>Annuler</button>
+        <button class="primary" value="enroll" id="tournament-confirm">Confirmer l’inscription</button>
+      </form>
+    </div>
+  </dialog>
   <dialog id="rulebook" aria-labelledby="rules-title">
     <div class="dialog-inner">
       <p class="eyebrow"><i class="ticks" aria-hidden="true"></i>Hbit / La trace</p>
@@ -103,7 +115,7 @@
       <div class="example"><span>Référence <b>7A-3F</b></span><span>Copie altérée <b>7A-3<mark>E</mark></b></span></div>
       <p>Chaque altération trouvée vaut 100 points, plus 3 points par seconde restante, arrondie à la seconde la plus proche. Le bonus de rapidité peut atteindre 135 points.</p>
       <p>Tu disposes de cinq vies et de 45 secondes par niveau. Chaque erreur coûte une vie. Si le temps s’écoule, tu perds une vie et tu peux retenter le niveau avec celles qui te restent.</p>
-      <p>L’entraînement et les parties classées comptent pour ton record sur cet appareil. Les classements comparent les meilleurs scores obtenus en partie classée.</p>
+      <p>Seuls les scores réalisés en tournoi comptent pour le classement du tournoi.</p>
       <p class="keys">Au clavier, parcours les fragments avec les flèches et valide avec Entrée.</p>
       <button id="close-rules" class="primary" type="button">Compris <span aria-hidden="true">↵</span></button>
     </div>
@@ -125,6 +137,10 @@
         <button id="ranking-week" type="button" role="tab" aria-controls="ranking-panel" aria-selected="true">Cette semaine</button>
         <button id="ranking-all" type="button" role="tab" aria-controls="ranking-panel" aria-selected="false" tabindex="-1">Tous les temps</button>
       </div>
+      <section id="tournament-podium" aria-labelledby="podium-title" hidden>
+        <h3 id="podium-title">Dernier podium</h3>
+        <ol id="tournament-podium-list"></ol>
+      </section>
       <section id="ranking-panel" role="tabpanel" aria-labelledby="ranking-week" tabindex="0">
         <p id="ranking-period" class="ranking-period"></p>
         <p id="ranking-status" role="status"></p>
