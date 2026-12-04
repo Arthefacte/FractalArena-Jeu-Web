@@ -29,7 +29,7 @@
       'Only tournament scores count towards the tournament leaderboard.',
       '只有锦标赛成绩才计入锦标赛排行榜。'],
     ['Au clavier, parcours les fragments avec les flèches et valide avec Entrée.','Use the arrow keys to move and Enter to select.','使用方向键选择碎片，按回车确认。'],
-    ['Compris','Got it','明白'],['Sous la loupe','Through the lens','放大镜下'],['Refermer','Close','关闭'],
+    ['Dernier podium','Last podium','上周领奖台'],['Annuler','Cancel','取消'],['Confirmer l’inscription','Confirm entry','确认报名'],['Compris','Got it','明白'],['Sous la loupe','Through the lens','放大镜下'],['Refermer','Close','关闭'],
     ['Acquisition','Acquisition','采集'],['Comparaison','Comparison','比对'],['Précision','Precision','精辨'],['Le vide','The void','空缺'],
     ['Repère le fragment qui diffère du code témoin.','Find the fragment that differs from the reference.','找出与参考代码不同的碎片。'],
     ['Un seul caractère diffère du code témoin.','Just one character differs from the reference.','只有一个字符和参考代码不同。'],

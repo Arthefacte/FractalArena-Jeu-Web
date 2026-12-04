@@ -280,6 +280,8 @@
       'Sign in to Fractal Arena to access the tournament.', '请登录 Fractal Arena 参加锦标赛。');
     if (error.message === 'run_not_found') return t('Cette partie a expiré. Les scores déjà enregistrés sont conservés.',
       'This run has expired. Scores already recorded are kept.', '本局已过期，已登记的分数仍保留。');
+    if (error.message === 'insufficient_liquid') return t('Solde de FA liquides insuffisant. Rien n’a été débité.','Not enough liquid FA. Nothing was charged.','可用 FA 不足，未扣费。');
+    if (['not_enrolled','week_changed'].includes(error.message)) return t('La semaine a changé. Inscris-toi au nouveau tournoi.','The week has changed. Join the new tournament.','赛周已更新，请报名参加新一周的锦标赛。');
     return t('Le tournoi est indisponible pour le moment. Tu peux toujours t’entraîner.',
       'The tournament is unavailable right now. You can still train.', '锦标赛暂不可用，你仍可进行训练。');
   }
@@ -340,6 +342,47 @@
     }
   }
 
+  const enrollment = byId('tournament-enroll');
+  function tournamentSummary(info) {
+    const date = new Intl.DateTimeFormat(window.HbitLanguage.lang,{dateStyle:'medium',timeStyle:'short'}).format(new Date(info.endsAt));
+    const pool = formatPoints.format(info.prizePool) + ' FA';
+    const summary = byId('tournament-summary');
+    summary.textContent = t('Dotation : ','Prize pool: ','奖池：') + pool +
+      t(' verrouillés · Fin : ',' locked · Ends: ',' 锁定 · 截止：') + date;
+    summary.hidden = false;
+  }
+  function confirmEnrollment(info) {
+    const fee = formatPoints.format(info.entryFee) + ' FA';
+    byId('tournament-cost').textContent =
+      t('Inscription pour cette semaine : ','Entry for this week: ','本周报名费用：') + fee +
+      t(' liquides, une seule fois. Ensuite, tes essais sont illimités. Ton meilleur score compte. Les gains sont verrouillés.',
+        ' in liquid funds, charged once. Then play as often as you like. Your best score counts. Prizes are locked.',
+        ' 可用余额，仅扣除一次。报名后可无限挑战，以最高分为准。奖励为锁定余额。');
+    const shares = info.split.map(value => new Intl.NumberFormat(window.HbitLanguage.lang,{style:'percent'}).format(value/100)).join(' / ');
+    const base = formatPoints.format(info.basePrize) + ' FA';
+    const pool = info.poolMode === 'plus_entries'
+      ? t('Dotation : ','Prize pool: ','奖池：') + base + t(' + les inscriptions.',' + entry fees.',' ＋报名费。')
+      : t('Dotation fixe : ','Fixed prize pool: ','固定奖池：') + base + t('.','.','。');
+    byId('tournament-prizes').textContent = pool + t(' Podium : ',' Podium: ',' 前三名：') + shares + '.';
+    enrollment.returnValue = 'cancel';
+    return new Promise(resolve => {
+      enrollment.addEventListener('close',()=>resolve(enrollment.returnValue === 'enroll'),{once:true});
+      enrollment.showModal();
+    });
+  }
+  window.HbitRanked.status(true).then(tournamentSummary,()=>{});
+
+  async function enterTournament() {
+    const info = await window.HbitRanked.status();
+    tournamentSummary(info);
+    if (!info.registered) {
+      if (!await confirmEnrollment(info)) return null;
+      const enrolled = await window.HbitRanked.enroll(info.endsAt);
+      tournamentSummary(enrolled);
+    }
+    openingId ||= crypto.randomUUID();
+    return window.HbitRanked.start(openingId);
+  }
   async function startRanked() {
     if (rankedRequest) return;
     rankedNote.replaceChildren();
@@ -347,9 +390,9 @@
     rankedStart.disabled = true;
     const fromHome = state === 'home';
     try {
-      openingId ||= crypto.randomUUID();
-      rankedRequest = window.HbitRanked.start(openingId);
+      rankedRequest = enterTournament();
       const result = await rankedRequest;
+      if (!result) return;
       openingId = null;
       clearTimeout(nextScan);
       roundRendered = false;
@@ -359,7 +402,7 @@
       showRankedRun(result);
       sound('start');
     } catch (error) {
-      if (error.message === 'run_not_found') openingId = null;
+      if (['run_not_found','week_changed','not_enrolled'].includes(error.message)) openingId = null;
       if (fromHome) {
         rankedNote.textContent = rankedError(error);
         if (error.message === 'login') {
@@ -388,7 +431,7 @@
         rankedRun = null; quit();
       } else showRankedRun(result);
     } catch (error) {
-      const expired = error.message === 'run_not_found';
+      const expired = ['run_not_found','week_changed','not_enrolled'].includes(error.message);
       showOverlay(expired ? 'reopen' : 'desync',t('Tournoi hebdomadaire','Weekly tournament','每周锦标赛'),
         rankedError(error), expired ? 'Rejouer' : t('Synchroniser','Reconnect','重新连接'));
     } finally {
