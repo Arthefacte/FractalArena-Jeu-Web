@@ -14,10 +14,10 @@
   <script defer src="../../data.js"></script>
   <script defer src="../../account-ui.js"></script>
   <script defer src="../circuit-entites/parcours.js"></script>
-  <script defer src="lang.js?v=grille2"></script>
+  <script defer src="lang.js?v=tournoi1"></script>
   <script defer src="interface.js?v=circuit1"></script>
   <script defer src="ranked.js?v=1"></script>
-  <script defer src="jeu.js?v=chrono-continu"></script>
+  <script defer src="jeu.js?v=tournoi1"></script>
   <script defer src="palmares.js?v=chrono-continu"></script>
   <link rel="stylesheet" href="../circuit-entites/passage.css">
 </head>
@@ -43,7 +43,7 @@
             <p class="lede">Compare les fragments au code témoin. Plus vite tu trouves l’altération, plus tu marques de points.</p>
             <div class="actions">
               <button id="start" class="primary" type="button">S’entraîner <span class="arrow" aria-hidden="true">→</span></button>
-              <button id="ranked-start" class="secondary" type="button">Partie classée</button>
+              <button id="ranked-start" class="secondary" type="button">Tournoi hebdomadaire</button>
             </div>
             <p id="ranked-note" role="status"></p>
             <button id="rules" type="button">Règles du jeu</button>
@@ -59,7 +59,7 @@
       </section>
       <section id="play" hidden aria-label="Partie de Hbit — La trace">
         <div class="play-heading">
-          <div class="game-name"><b>Hbit</b><span>La trace</span><strong hidden id="play-mode">Classée</strong></div>
+          <div class="game-name"><b>Hbit</b><span>La trace</span><strong hidden id="play-mode">Tournoi</strong></div>
           <div class="play-actions">
             <button id="quit" class="utility" type="button">Accueil</button>
           </div>
@@ -103,7 +103,7 @@
       <div class="example"><span>Référence <b>7A-3F</b></span><span>Copie altérée <b>7A-3<mark>E</mark></b></span></div>
       <p>Chaque altération trouvée vaut 100 points, plus 3 points par seconde restante, arrondie à la seconde la plus proche. Le bonus de rapidité peut atteindre 135 points.</p>
       <p>Tu disposes de cinq vies et de 45 secondes par niveau. Chaque erreur coûte une vie. Si le temps s’écoule, tu perds une vie et tu peux retenter le niveau avec celles qui te restent.</p>
-      <p>L’entraînement et les parties classées comptent pour ton record sur cet appareil. Les classements comparent les meilleurs scores obtenus en partie classée.</p>
+      <p>Seuls les scores réalisés en tournoi comptent pour le classement du tournoi.</p>
       <p class="keys">Au clavier, parcours les fragments avec les flèches et valide avec Entrée.</p>
       <button id="close-rules" class="primary" type="button">Compris <span aria-hidden="true">↵</span></button>
     </div>

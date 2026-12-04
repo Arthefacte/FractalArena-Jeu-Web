@@ -276,12 +276,12 @@
   }
 
   function rankedError(error) {
-    if (error.message === 'login') return t('Connecte-toi à Fractal Arena pour jouer au classement.',
-      'Sign in to Fractal Arena to play for a rank.', '请登录 Fractal Arena 参加排名。');
+    if (error.message === 'login') return t('Connecte-toi à Fractal Arena pour accéder au tournoi.',
+      'Sign in to Fractal Arena to access the tournament.', '请登录 Fractal Arena 参加锦标赛。');
     if (error.message === 'run_not_found') return t('Cette partie a expiré. Les scores déjà enregistrés sont conservés.',
       'This run has expired. Scores already recorded are kept.', '本局已过期，已登记的分数仍保留。');
-    return t('Le serveur du classement est indisponible. Ton entraînement reste accessible.',
-      'The ranking server is unavailable. Training is still available.', '排名服务暂不可用，你仍可进行训练。');
+    return t('Le tournoi est indisponible pour le moment. Tu peux toujours t’entraîner.',
+      'The tournament is unavailable right now. You can still train.', '锦标赛暂不可用，你仍可进行训练。');
   }
 
   function showRankedRun(run) {
@@ -334,7 +334,7 @@
         'One life lost. You can retry this level.', '失去一条生命，可以重试本关。'), 'Retenter le niveau');
     } else if (run.status === 'over') {
       const summary = t('Niveau atteint : ','Level reached: ','到达关卡：') + level + ' · ' +
-        formatPoints.format(points) + t(' points classés.',' ranked points.',' 排名积分。');
+        formatPoints.format(points) + t(' points en tournoi.',' tournament points.',' 锦标赛积分。');
       showOverlay('defeat', 'Signal perdu', summary, 'Rejouer');
       if (run.reason !== 'quit') sound('lose');
     }
@@ -368,7 +368,7 @@
           link.textContent = t('Ouvrir Fractal Arena','Open Fractal Arena','打开 Fractal Arena');
           rankedNote.append(' ', link);
         }
-      } else showOverlay('reopen',t('Partie classée','Ranked run','排名赛'),rankedError(error),'Rejouer');
+      } else showOverlay('reopen',t('Tournoi hebdomadaire','Weekly tournament','每周锦标赛'),rankedError(error),'Rejouer');
     } finally {
       rankedRequest = null;
       startButton.disabled = false; rankedStart.disabled = false;
@@ -389,7 +389,7 @@
       } else showRankedRun(result);
     } catch (error) {
       const expired = error.message === 'run_not_found';
-      showOverlay(expired ? 'reopen' : 'desync',t('Partie classée','Ranked run','排名赛'),
+      showOverlay(expired ? 'reopen' : 'desync',t('Tournoi hebdomadaire','Weekly tournament','每周锦标赛'),
         rankedError(error), expired ? 'Rejouer' : t('Synchroniser','Reconnect','重新连接'));
     } finally {
       rankedRequest = null;
