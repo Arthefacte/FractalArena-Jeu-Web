@@ -211,7 +211,7 @@
 }
 [data-fa-connected] .ni-combat:is([data-mode="fosse"],[data-mode="campaign"]) .ni-fighter[data-entity=Miner] { --ni-art-lift:-7.4%; }
 [data-fa-connected] .ni-combat:is([data-mode="fosse"],[data-mode="campaign"]) .ni-contact {
-  top:86.4%; left:10%; width:80%; height:9%;
+  top:calc(var(--ni-contact-y) - 4.5%); left:10%; width:80%; height:9%;
   opacity:.95; filter:blur(.8px);
   background:radial-gradient(ellipse,#04080bee 4%,#060c10bc 32%,#060b124d 58%,transparent 76%);
 }
