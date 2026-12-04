@@ -441,13 +441,28 @@ function DesignHeader({
   }, /*#__PURE__*/React.createElement("path", {
     d: "m3 4.5 3 3 3-3"
   }))), /*#__PURE__*/React.createElement("button", {
+    type: "button",
     className: "icon-button menu-button",
     onClick: () => setMenu(true),
-    "aria-label": I.t('DS_MENU')
-  }, /*#__PURE__*/React.createElement(Icon, {
-    name: "menu"
-  }), quizReady && /*#__PURE__*/React.createElement("i", {
-    className: "design-notification"
+    title: I.t('DS_MENU'),
+    "aria-label": quizReady ? I.t('DS_MENU') + ' : ' + I.t('QUIZ_FAB_LABEL') : I.t('DS_MENU'),
+    "aria-haspopup": "dialog",
+    "aria-expanded": menu,
+    "data-signal": quizReady ? 'ready' : undefined
+  }, /*#__PURE__*/React.createElement("svg", {
+    className: "masthead-menu-mark",
+    viewBox: "0 0 24 24",
+    fill: "none",
+    "aria-hidden": "true"
+  }, /*#__PURE__*/React.createElement("path", {
+    className: "masthead-menu-rail",
+    d: "M4.5 6.5h15m-15 5.5h12m-12 5.5h15"
+  }), /*#__PURE__*/React.createElement("path", {
+    className: "masthead-menu-terminal",
+    d: "M20 12h.25"
+  })), quizReady && /*#__PURE__*/React.createElement("span", {
+    className: "masthead-menu-signal",
+    "aria-hidden": "true"
   })))), /*#__PURE__*/React.createElement("div", {
     className: "context-bar"
   }, /*#__PURE__*/React.createElement("nav", {

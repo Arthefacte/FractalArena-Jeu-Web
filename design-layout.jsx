@@ -155,7 +155,15 @@ function DesignHeader({fbLiq,fbPending,roomUnread,quizReady,liquidPop,lockedPop}
    <svg className="language-globe" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" aria-hidden="true"><circle cx="12" cy="12" r="9"/><ellipse cx="12" cy="12" rx="4" ry="9"/><path d="M3 12h18"/></svg>
    <span className="language-current">{g.lang}</span>
    <svg className="language-chevron" viewBox="0 0 12 12" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="m3 4.5 3 3 3-3"/></svg>
- </button><button className="icon-button menu-button" onClick={()=>setMenu(true)} aria-label={I.t('DS_MENU')}><Icon name="menu"/>{quizReady&&<i className="design-notification"/>}</button></div></header>
+ </button><button type="button" className="icon-button menu-button" onClick={()=>setMenu(true)}
+   title={I.t('DS_MENU')} aria-label={quizReady?I.t('DS_MENU')+' : '+I.t('QUIZ_FAB_LABEL'):I.t('DS_MENU')}
+   aria-haspopup="dialog" aria-expanded={menu} data-signal={quizReady?'ready':undefined}>
+   <svg className="masthead-menu-mark" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+     <path className="masthead-menu-rail" d="M4.5 6.5h15m-15 5.5h12m-12 5.5h15"/>
+     <path className="masthead-menu-terminal" d="M20 12h.25"/>
+   </svg>
+   {quizReady&&<span className="masthead-menu-signal" aria-hidden="true"/>}
+ </button></div></header>
  <div className="context-bar"><nav className="context-nav" aria-label={I.t(group[1])}>{group[2].map(v=><NavButton key={v} view={v} current={g.view} go={actions.setView} sigil={(window.FA_LOCAL_PREVIEW||window.FA_LOCAL_CONNECTED)?v:undefined}/>)}</nav><button type="button" className="balance-summary fa-balance-deck" onClick={()=>actions.setView('wallet')}>
    <span className="fa-balance-purpose">{I.t('DS_FINANCE')} : </span>
    <span className="fa-balance-cell" data-balance="available">

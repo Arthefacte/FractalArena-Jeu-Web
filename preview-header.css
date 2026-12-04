@@ -210,7 +210,46 @@ html[data-fa-connected] .entry-wallet {display:none;}
   background:linear-gradient(145deg,#304145,#172428 74%);color:#eaf3f1;
   box-shadow:inset 0 1px #ffffff17,0 4px 12px #05090b70;
 }
-.design-client .masthead .header-tools .menu-button {width:44px;height:44px;min-width:44px;min-height:44px;flex:none}
+/* Citadelle menu: machined face, clear rails, and a distinct ready lamp. */
+.design-client .masthead .header-tools .menu-button {
+  position:relative;display:grid;place-items:center;isolation:isolate;
+  width:44px;height:44px;min-width:44px;min-height:44px;flex:none;padding:0;
+  border:1px solid #ac7955;border-radius:9px 4px 9px 4px;
+  color:#ffe4c5;background:linear-gradient(152deg,#564135 0%,#302d2b 30%,#222c2d 57%,#101a1e 100%);
+  box-shadow:inset 0 1px #ffdeb953,inset 0 -2px #030607a8,0 3px 9px #060b0dbb;
+  transition:background-color .15s,border-color .15s,box-shadow .15s,color .15s;
+}
+.design-client .masthead .header-tools .menu-button::before {
+  content:"";position:absolute;inset:3px;z-index:-1;pointer-events:none;
+  border:1px solid #0006;border-top-color:#f1d0aa33;border-radius:6px 2px 6px 2px;
+  background:linear-gradient(115deg,#ffffff06,transparent 58%,#83d6d013);
+}
+.design-client .masthead .header-tools .menu-button .masthead-menu-mark {
+  width:24px;height:24px;stroke:currentColor;stroke-width:2;
+  stroke-linecap:round;filter:drop-shadow(0 1px 1px #000b);
+}
+.masthead-menu-terminal {stroke:#99c9c6;opacity:.85}
+.design-client .masthead .header-tools .menu-button:is(:hover,[aria-expanded=true]) {
+  border-color:#efbb8f;color:#fff4e8;
+  box-shadow:inset 0 1px #ffdeb970,inset 0 -2px #0009,0 0 13px #d6956140;
+}
+.design-client .masthead .header-tools .menu-button:active {
+  box-shadow:inset 0 2px 6px #000b;
+}
+.design-client .masthead .header-tools .menu-button:focus-visible {
+  outline:2px solid #a7e4e6;outline-offset:3px;
+}
+.masthead-menu-signal {
+  position:absolute;inset:5px 5px auto auto;width:7px;height:7px;border-radius:50%;
+  border:1px solid #ffe4a3;background:#ffb868;
+  box-shadow:0 0 0 2px #2b201a,0 0 7px #ffaf6377;pointer-events:none;
+}
+@media (prefers-reduced-motion:reduce) {
+  .design-client .masthead .header-tools .menu-button {transition:none}
+}
+@media (forced-colors:active) {
+  .masthead-menu-signal {background:Highlight;border-color:Highlight;forced-color-adjust:none}
+}
 .masthead-language .language-globe {width:16px;height:16px;color:#90d9dd;flex:none}
 .masthead-language .language-current {color:inherit;font:700 11px/1 PlexMono,monospace}
 .masthead-language .language-chevron {width:11px;height:11px;color:#b1c8cc;flex:none}
