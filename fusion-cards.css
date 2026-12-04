@@ -16,8 +16,8 @@
 .design-client .entity-detail-art .entity-original-portrait{display:block;width:auto;max-width:100%;height:auto;max-height:70vh;margin-inline:auto;object-fit:contain}
 .design-client .play-member-caption strong{overflow-wrap:anywhere;min-width:0}
 /* Silhouettes normalisées : bas visible à 630/650, appui à 90 % du plateau. */
-.ni-fighter[data-entity=Fusion] .ni-fighter-art{transform:translateY(-6.923%)}
-.ni-fighter[data-entity=Fusion].p2 .ni-fighter-art{transform:translateY(-6.923%) scaleX(-1)}
+.ni-fighter[data-entity=Fusion] .ni-fighter-art{transform:translateY(var(--ni-ground-lift,-6.923%))}
+.ni-fighter[data-entity=Fusion].p2 .ni-fighter-art{transform:translateY(var(--ni-ground-lift,-6.923%)) scaleX(-1)}
 .design-client .decor-rank-cards img{object-fit:contain;aspect-ratio:3/4}
 @media(max-width:700px){.fusion-preview-controls{gap:10px}.fusion-preview-controls strong{flex-basis:100%}.design-client .has-rank-card h3{font-size:16px}.design-client .entity-detail-art .rank-card-image{max-height:52vh}}
 @media(max-width:700px){.design-client .entity-detail:has(.rank-card-image,.entity-original-portrait) .stat-row{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px 10px}.design-client .entity-detail:has(.rank-card-image,.entity-original-portrait) .stat{display:flex;flex-direction:column;align-items:flex-start;gap:5px;min-width:0}.design-client .entity-detail:has(.rank-card-image,.entity-original-portrait) .stat .k{font-size:10px}.design-client .entity-detail:has(.rank-card-image,.entity-original-portrait) .stat .v{font-size:18px}}
