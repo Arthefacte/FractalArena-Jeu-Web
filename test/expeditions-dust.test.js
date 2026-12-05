@@ -31,7 +31,7 @@ function render({ data = payload(), lang = "FR", hours = 12, verified = true,
       const index = stateIndex++;
       return [index in initialStates ? initialStates[index] : initial, () => {}];
     },
-    useEffect() {}, useRef: (current) => ({ current }),
+    useEffect() {}, useCallback: (fn) => fn, useRef: (current) => ({ current }),
     createElement: (type, props, ...children) => ({ type, props: props || {}, children }),
   };
   const win = { ...context.window, NewInterface:{entityArt:b=>D.artFor(b)}, SectionHead: "SectionHead", Bar: "Bar",

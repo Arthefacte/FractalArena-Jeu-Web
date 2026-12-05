@@ -3034,3 +3034,161 @@ summary.combat-journal-heading:hover { background-color: #203643; }
   .combat-journal-event { column-gap: 5px; padding-inline: 5px; }
   .combat-journal-badge, .combat-journal-amount { padding-inline: 4px; }
 }
+
+/* Forge · équipement : réserve, pièces et états d’affectation. */
+.forge-gear-vault {
+  --vault-border:#334b53;
+  margin-top:26px;
+  min-width:0;
+  padding:clamp(12px,2.1vw,24px);
+  border:1px solid var(--vault-border);
+  border-radius:12px;
+  background:radial-gradient(ellipse at 9% 0%,#1e353c 0%,transparent 62%),#101c22;
+  box-shadow:inset 0 1px 0 #ffffff0d,0 12px 30px #03080c49;
+}
+.forge-gear-vault-head {
+  display:flex;
+  align-items:end;
+  justify-content:space-between;
+  flex-wrap:wrap;
+  gap:12px;
+  margin:0 0 16px;
+  padding:0 0 14px;
+  border-bottom:1px solid var(--vault-border);
+}
+.forge-gear-vault-kicker {
+  display:block;
+  color:#e7bd81;
+  font-size:11px;
+  font-weight:750;
+  letter-spacing:.14em;
+  text-transform:uppercase;
+}
+.forge-gear-vault h3 {
+  display:flex;align-items:center;gap:10px;
+  margin:3px 0 0;
+  font-size:clamp(20px,3vw,26px);
+  line-height:1.15;
+  color:#f1f7f8;
+}
+.forge-gear-vault h3 > span,
+.forge-gear-vault-counts > span {
+  border:1px solid #496069;
+  border-radius:5px;
+  padding:4px 8px;
+  background:#12242b;
+  color:#c8dde3;
+  font-variant-numeric:tabular-nums;
+  font-size:12px;
+  font-weight:700;
+}
+.forge-gear-vault-counts {
+  display:flex;gap:6px;flex-wrap:wrap;
+}
+.forge-gear-vault-counts > [data-assigned="true"] {border-color:#735a43;color:#ffdaa4;background:#30261d}
+.forge-gear-vault-grid {
+  display:grid;
+  grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));
+  gap:10px;
+  margin:0;padding:0;list-style:none;
+}
+.forge-gear-vault-grid > li {min-width:0;display:grid}
+.forge-gear-vault-card {
+  --gear-rarity:#a6bbc4;
+  display:grid;
+  grid-template-columns:72px minmax(0,1fr);
+  grid-template-rows:1fr auto;
+  align-items:center;
+  gap:9px 12px;
+  width:100%;
+  min-width:0;
+  padding:11px 11px 0 13px;
+  color:#ecf5f6;
+  text-align:start;
+  font:inherit;
+  border:1px solid #41555d;
+  border-inline-start:3px solid var(--gear-rarity);
+  border-radius:8px;
+  background:linear-gradient(135deg,#22363e,#17262d 63%,#152128);
+  box-shadow:inset 0 1px 0 #ffffff0b;
+}
+.forge-gear-vault-card[data-rarity="Legendary"] {
+  background:linear-gradient(135deg,#3b3024,#222b2c 60%,#19252b);
+}
+button.forge-gear-vault-card {cursor:pointer;transition:border-color .16s,background-color .16s,box-shadow .16s}
+button.forge-gear-vault-card:hover {border-color:var(--gear-rarity);box-shadow:inset 0 0 0 1px #ffffff18}
+button.forge-gear-vault-card:focus-visible {outline:2px solid #a9ecf4;outline-offset:2px}
+.forge-gear-vault-plinth {
+  display:grid;
+  place-items:center;
+  isolation:isolate;
+  position:relative;
+  aspect-ratio:1;
+  background:radial-gradient(ellipse at 50% 67%,#49606970,transparent 71%),linear-gradient(160deg,#10202a,#111b24);
+  border:1px solid #4b6067;
+  border-radius:6px;
+  overflow:hidden;
+}
+.forge-gear-vault-plinth::before {
+  content:"";
+  position:absolute;z-index:-1;
+  inset:16% 12%;
+  background:radial-gradient(ellipse at center,color-mix(in srgb,var(--gear-rarity) 25%,transparent),transparent 74%);
+}
+.forge-gear-vault-plinth::after {
+  content:"";
+  position:absolute;z-index:-1;
+  left:15%;right:15%;bottom:14%;height:14%;
+  border:1px solid color-mix(in srgb,var(--gear-rarity) 50%,transparent);
+  border-radius:50%;
+  box-shadow:0 0 8px #00000090;
+}
+.forge-gear-vault-plinth > img {max-width:90%;height:auto}
+.forge-gear-vault-copy {display:grid;min-width:0;gap:4px}
+.forge-gear-vault-rarity {
+  width:fit-content;
+  max-width:100%;
+  border-radius:4px;
+  border:1px solid color-mix(in srgb,var(--gear-rarity) 46%,#31414a);
+  padding:2px 6px;
+  font-size:10px;
+  font-weight:800;
+  letter-spacing:.06em;
+  text-transform:uppercase;
+  color:color-mix(in srgb,var(--gear-rarity) 76%,#fff5df);
+  background:#10191ec4;
+}
+.forge-gear-vault-copy > strong {font-size:15px;line-height:1.18;color:#f1f7f8;overflow-wrap:anywhere}
+.forge-gear-vault-effect {color:#bce5ef;font-size:12px;line-height:1.35;overflow-wrap:anywhere}
+.forge-gear-vault-status {
+  min-height:32px;
+  grid-column:1/-1;
+  display:flex;
+  gap:4px 8px;
+  flex-wrap:wrap;
+  align-items:center;
+  padding:6px 0;
+  border-top:1px solid #ffffff20;
+  font-size:12px;
+  line-height:1.2;
+}
+.forge-gear-vault-status-label {
+  display:inline-flex;align-items:center;gap:6px;
+  font-weight:700;color:#bfd6dc;
+}
+.forge-gear-vault-status-label::before {
+  content:"";width:6px;height:6px;box-sizing:border-box;
+  border:1px solid currentColor;border-radius:50%;
+}
+.forge-gear-vault-status[data-assigned="true"] .forge-gear-vault-status-label {color:#ffdaa4}
+.forge-gear-vault-status[data-assigned="true"] .forge-gear-vault-status-label::before {background:currentColor}
+.forge-gear-vault-owner {font-weight:750;color:#eef6f7;min-width:0;overflow-wrap:anywhere}
+.forge-gear-vault-more {width:6px;height:6px;margin-inline-start:auto;border-top:1px solid #bce5ef;border-right:1px solid #bce5ef;transform:rotate(45deg);margin-inline-end:4px}
+.forge-gear-vault-empty {color:#c8dde3;margin:0;padding:12px 0}
+@media (max-width:480px) {
+  .forge-gear-vault-grid {grid-template-columns:1fr}
+  .forge-gear-vault-card {grid-template-columns:64px minmax(0,1fr)}
+}
+@media (prefers-reduced-motion:reduce) {
+  button.forge-gear-vault-card {transition:none}
+}

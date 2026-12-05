@@ -28,7 +28,7 @@ const APP = fs.readFileSync(path.join(__dirname, "..", "app.jsx"), "utf8");
 
 const KEYS = [
   "AR2_HELP_TITLE", "AR2_HELP_CLOSE", "AR2_HELP_SHOW", "AR2_HELP_DEFENSE",
-  "AR2_HELP_ATTACKS", "AR2_HELP_POOL", "AR2_HELP_ELO", "AR2_HELP_LADDER",
+  "AR2_HELP_ATTACKS", "AR2_HELP_PAID_REPEAT", "AR2_HELP_POOL", "AR2_HELP_ELO", "AR2_HELP_LADDER",
   // Carte servie hors bande (repli du 27/10/2026) : l'étiquette est visible par le joueur.
   "AR2_OUT_OF_BAND",
 ];
@@ -45,7 +45,7 @@ test("bandeau Arène : les clés existent dans les 3 langues, non vides", () => 
 test("bandeau Arène : mêmes paramètres dans les 3 langues", () => {
   const expected = {
     AR2_HELP_TITLE: null, AR2_HELP_CLOSE: null, AR2_HELP_SHOW: null,
-    AR2_HELP_DEFENSE: ["%d"], AR2_HELP_ATTACKS: ["%d", "%d"],
+    AR2_HELP_DEFENSE: ["%d"], AR2_HELP_ATTACKS: ["%d", "%d"], AR2_HELP_PAID_REPEAT: ["%d", "%d"],
     AR2_HELP_POOL: ["%d"], AR2_HELP_ELO: ["%d"], AR2_HELP_LADDER: ["%d"],
   };
   for (const [key, params] of Object.entries(expected)) {

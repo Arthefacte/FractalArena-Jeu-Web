@@ -102,7 +102,10 @@ function QuizToast() {
   // Le header mobile peint la pastille : il apprend l'état par événement,
   // comme le badge de non-lus du salon (fa:room-unread).
   useEffect(() => {
-    window.dispatchEvent(new CustomEvent("fa:quiz-ready", { detail: pret }));
+    const signal = () => window.dispatchEvent(new CustomEvent("fa:quiz-ready", { detail: pret }));
+    window.addEventListener("fa:quiz-ready-ask", signal);
+    signal();
+    return () => window.removeEventListener("fa:quiz-ready-ask", signal);
   }, [pret]);
 
   // Ouverture à la demande : pastille du header (fa:open-quiz) ou bulle
@@ -285,7 +288,7 @@ function QuizToast() {
         aria-label={I18N.t("QUIZ_FAB_LABEL")}
         onClick={() => { if (ouvrirRef.current) ouvrirRef.current(); }}
       >
-        <span aria-hidden="true">❓</span>
+        <img src={`assets/nav-icons/citadel/quiz-terminal.webp?v=${window.FA_ASSET_V}`} alt="" width="34" height="34" draggable={false}/>
       </button>
     ) : null;
   }

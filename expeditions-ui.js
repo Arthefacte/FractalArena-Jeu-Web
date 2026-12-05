@@ -114,8 +114,27 @@
 
   // exp = ligne de GET /expeditions/state (actives + non réclamées seulement).
   function statusOf(exp, now) {
-    if (!exp) return "free";
-    return new Date(exp.ends_at).getTime() > now ? "running" : "ready";
+    if (!exp || exp.ends_at == null) return "free";
+    var end = new Date(exp.ends_at).getTime();
+    if (!Number.isFinite(end)) return "free";
+    return end > now ? "running" : "ready";
+  }
+
+  // Les indices suivent l'horloge serveur corrigée. Une ligne incomplète
+  // ne doit ni lever une alerte, ni devenir un bouton de récupération.
+  function expeditionReturnState(expeditions, now) {
+    var ready = [], nextIn = Infinity, seen = new Set();
+    (Array.isArray(expeditions) ? expeditions : []).forEach(function (exp) {
+      if (!exp || exp.id == null || !WORLDS.some(function (w) { return w.id === exp.destination; })) return;
+      var id = String(exp.id);
+      if (seen.has(id)) return;
+      seen.add(id);
+      var status = statusOf(exp, now);
+      if (status === "ready") ready.push(exp);
+      if (status === "running") nextIn = Math.min(nextIn, new Date(exp.ends_at).getTime() - now);
+    });
+    ready.sort(function (a,b) { return new Date(a.ends_at).getTime() - new Date(b.ends_at).getTime(); });
+    return {ready:ready, nextIn:nextIn};
   }
 
   // Traduction d'un code d'erreur serveur des Expéditions (codes 1:1 avec les
@@ -177,6 +196,6 @@
     beastPower: beastPower, collectionPower: collectionPower, worldOf: worldOf,
     affinityBonus: affinityBonus, previewSuccessRate: previewSuccessRate,
     previewStartRate: previewStartRate, previewLoot: previewLoot,
-    fmtCountdown: fmtCountdown, statusOf: statusOf, errText: errText,
+    fmtCountdown: fmtCountdown, statusOf: statusOf, expeditionReturnState: expeditionReturnState, errText: errText,
   };
 })();

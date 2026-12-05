@@ -609,28 +609,42 @@ function loadState() {
 // connexion la sauvegarde arrive d'un coup, de 0 au solde réel, et sans elle le
 // joueur verrait « +38 610 » à chaque ouverture du jeu. variationSolde() tranche
 // (juice-ui.js, pure et testée).
-function useVariationSolde(valeur, actif) {
+function useVariationSolde(valeur, compte) {
   const [pop, setPop] = useState({
     n: 0,
-    delta: 0
+    delta: 0,
+    compte: null
   });
-  const prev = useRef(valeur);
-  const pret = useRef(false);
+  const prev = useRef({
+    valeur,
+    compte: null
+  });
   useEffect(() => {
-    if (!actif) {
-      prev.current = valeur;
-      pret.current = false;
-      return;
-    }
-    const v = window.FA_JUICE_UI.variationSolde(prev.current, valeur, pret.current);
-    prev.current = valeur;
-    pret.current = true;
+    const active = Boolean(compte) && Number.isFinite(valeur);
+    const initialise = active && prev.current.compte === compte;
+    const v = window.FA_JUICE_UI.variationSolde(prev.current.valeur, valeur, initialise);
+    prev.current = {
+      valeur,
+      compte: active ? compte : null
+    };
     if (v.anime) setPop(p => ({
       n: p.n + 1,
-      delta: v.delta
+      delta: v.delta,
+      compte
     }));
-  }, [valeur, actif]);
-  return pop;
+  }, [valeur, compte]);
+  useEffect(() => {
+    if (!pop.delta) return undefined;
+    const timeout = setTimeout(() => setPop(p => p.n === pop.n ? {
+      ...p,
+      delta: 0
+    } : p), 2200);
+    return () => clearTimeout(timeout);
+  }, [pop.n, pop.delta]);
+  return compte && pop.compte === compte && Number.isFinite(valeur) ? pop : {
+    n: 0,
+    delta: 0
+  };
 }
 function App() {
   const [g, setG] = useState(() => {
@@ -808,6 +822,66 @@ function App() {
     return () => window.removeEventListener("fa:token-refresh", h);
   }, []);
 
+  // HBIT tourne dans une autre fenêtre ou une iframe. Après son inscription,
+  // rafraîchir uniquement le solde liquide, sans prendre de montant au stockage.
+  useEffect(() => {
+    if (!g.wallet || !g.authToken) return undefined;
+    const key = "fa:hbit-enrolled";
+    let seen,
+      inFlight = false,
+      disposed = false;
+    const revision = () => {
+      try {
+        return localStorage.getItem(key);
+      } catch {
+        return null;
+      }
+    };
+    seen = revision();
+    const refresh = async () => {
+      const expected = revision();
+      const session = gRef.current;
+      if (disposed || document.hidden || !expected || expected === seen || inFlight || !session.wallet || !session.authToken || deviceClaimPending.current || !latestDeviceRevision()) return;
+      inFlight = true;
+      try {
+        const response = await fetch(`${API_URL}/save/${encodeURIComponent(session.wallet)}`, {
+          headers: {
+            Authorization: `Bearer ${session.authToken}`
+          },
+          cache: "no-store",
+          signal: AbortSignal.timeout(4500)
+        });
+        if (!response.ok) return;
+        const {
+          save
+        } = await response.json();
+        const rawLiquid = save?.arte_liquid;
+        const liquidBalance = rawLiquid == null || rawLiquid === "" ? NaN : Number(rawLiquid);
+        if (disposed || !Number.isSafeInteger(liquidBalance) || liquidBalance < 0 || deviceClaimPending.current || !latestDeviceRevision()) return;
+        const renewed = response.headers.get("x-fa-token-refresh");
+        seen = expected;
+        setG(st => st.wallet === session.wallet && (st.authToken === session.authToken || renewed && st.authToken === renewed) && st.liquid === session.liquid && liquidBalance !== st.liquid ? {
+          ...st,
+          liquid: liquidBalance
+        } : st);
+      } catch (_) {/* Réessai au prochain retour, sans modifier le solde en cache. */} finally {
+        inFlight = false;
+      }
+    };
+    const storage = event => {
+      if (event.key === key) void refresh();
+    };
+    window.addEventListener("storage", storage);
+    window.addEventListener("focus", refresh);
+    document.addEventListener("visibilitychange", refresh);
+    return () => {
+      disposed = true;
+      window.removeEventListener("storage", storage);
+      window.removeEventListener("focus", refresh);
+      document.removeEventListener("visibilitychange", refresh);
+    };
+  }, [g.wallet, Boolean(g.authToken)]);
+
   // #4 accent contextuel : chaque écran teinte l'UI via body[data-view] (cascade CSS pure)
   useEffect(() => {
     document.body.dataset.view = g.view || "team";
@@ -914,8 +988,9 @@ function App() {
   }, [g.wallet, g.freeFights, g.loopSilverToday, g.loopGoldToday]);
 
   // Les deux soldes du bandeau annoncent leurs mouvements de la même façon.
-  const liquidPop = useVariationSolde(g.liquid, !!g.wallet);
-  const lockedPop = useVariationSolde(g.locked, !!g.wallet);
+  const balanceAccount = g.authToken && g.uiStateLoaded && !window.FA_LOCAL_PREVIEW ? g.wallet : null;
+  const liquidPop = useVariationSolde(g.liquid, balanceAccount);
+  const lockedPop = useVariationSolde(g.locked, balanceAccount);
   // Toute BAISSE d'un solde = une dépense ou une mise perdue : le serveur a
   // crédité les pools de rachat dans la même transaction que la réponse. On
   // réveille donc le ticker (fa:buyback-refresh) au lieu de laisser le joueur
@@ -5960,11 +6035,12 @@ function App() {
       // pvpRefresh ne recharge pas le solde, donc pas de double-comptage.
       if (j && j.ok) {
         if (j.entry === "fa") {
-          const cost = gRef.current.pvp && gRef.current.pvp.fa_cost;
-          if (Number.isFinite(cost)) setG(s => ({
+          // Le reçu du serveur fait foi si le tarif a changé depuis l'ouverture de l'Arène.
+          const cost = Number.isSafeInteger(j.fa_paid) && j.fa_paid > 0 ? j.fa_paid : gRef.current.pvp && gRef.current.pvp.fa_cost;
+          if (Number.isFinite(cost)) setG(s => s.authToken !== token ? s : {
             ...s,
             liquid: Math.max(0, (s.liquid || 0) - cost)
-          }));
+          });
         } else if (j.entry === "ticket") {
           setG(s => ({
             ...s,
@@ -6588,7 +6664,7 @@ function Header({
   // « fa:fb-liquidity » émis par FbCaseModal) : le cycle de 60 s reste le filet de
   // sécurité, mais il ne doit pas être le SEUL chemin — sinon le joueur lit le solde
   // d'avant son dépôt, juste après l'avoir fait.
-  const [fbLiq, setFbLiq] = useState(null);
+  const [fbRead, setFbLiq] = useState(null);
   useEffect(() => {
     if (!g.wallet || !g.authToken) {
       setFbLiq(null);
@@ -6602,8 +6678,12 @@ function Header({
             Authorization: `Bearer ${g.authToken}`
           }
         });
+        const data = r.ok ? await r.json() : null;
         if (!vivant) return;
-        setFbLiq(r.ok ? await r.json() : null);
+        setFbLiq(data ? {
+          data,
+          wallet: g.wallet
+        } : null);
       } catch (e) {
         if (vivant) setFbLiq(null);
       }
@@ -6617,6 +6697,9 @@ function Header({
       clearInterval(id);
     };
   }, [g.wallet, g.authToken]);
+  const fbLiq = fbRead && fbRead.wallet === g.wallet ? fbRead.data : null;
+  const fbValue = fbLiq?.fb_sats == null || fbLiq.fb_sats === "" ? NaN : Number(fbLiq.fb_sats);
+  const fbPop = useVariationSolde(fbValue, g.authToken && !window.FA_LOCAL_PREVIEW ? g.wallet : null);
   // FB gagné au pot, pas ENCORE envoyé au wallet lié : état PARTAGÉ (components.jsx,
   // usePotEligibility), le même que la Fosse et le Wallet — le bandeau n'appelle donc
   // plus /wallet/fb-earned pour son compte. Ce n'est pas un solde de jeu mais un
@@ -6656,7 +6739,8 @@ function Header({
     roomUnread: roomUnread,
     quizReady: quizReady,
     liquidPop: liquidPop,
-    lockedPop: lockedPop
+    lockedPop: lockedPop,
+    fbPop: fbPop
   });
   return /*#__PURE__*/React.createElement("header", {
     className: "hdr"

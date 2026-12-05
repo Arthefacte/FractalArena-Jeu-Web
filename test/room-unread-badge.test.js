@@ -53,6 +53,6 @@ test("only a foreground view at the bottom confirms receipt; muted messages are 
 
 test("the default layout has a legible numeric badge and a named destination", () => {
   assert.match(header,/community-utility-button[^\n]*room-header-unread[^\n]*"9\+"/);
-  assert.match(header,/\['fa:open-room','ROOM_TITLE','chat'\]/);
+  assert.doesNotMatch(header.slice(header.indexOf('function DesignMenu'),header.indexOf('function DesignHeader')), /fa:open-room/);
   assert.match(css,/\.room-header-unread \{[^}]*min-width:20px;height:20px/s);
 });
