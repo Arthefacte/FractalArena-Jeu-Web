@@ -2140,7 +2140,7 @@ function BoostsPane() {
     const r = await actions.buyBoost(key);
     setBuyingKey(null);
     if (!r.ok) { toast(I18N.localizeServerError(r.reason), "bad"); return; }
-    window.FA_FORGE_PRESENTATION.play({mode:"purchase",kind:"boost",onDone:()=>toast(I18N.t("BO_BOUGHT"), "good")});
+    window.FA_FORGE_PRESENTATION.play({mode:"purchase",kind:"boost",boostKey:key,onDone:()=>toast(I18N.t("BO_BOUGHT"), "good")});
   }
   async function arm(key) {
     if (togglingKey) return;

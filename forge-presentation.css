@@ -32,3 +32,21 @@ dialog.demo-dialog.ni-forge-result {
   43%{opacity:1;transform:translate(-53%,-54px) scale(1) rotate(4deg);animation-timing-function:cubic-bezier(.52,.05,.85,.51)}
   100%{opacity:1;transform:translate(-50%,125px) scale(.68) rotate(15deg)}
 }
+
+/* Pour les boosts, la capsule sort petite de la trappe puis se pose. */
+.ni-forge-result[data-boost-release=true] .forge-boost-object{
+  width:min(52%,182px);height:min(71%,182px);object-fit:contain;display:block;
+  filter:drop-shadow(0 7px 12px #08080bbf);
+}
+.ni-forge-result[data-boost-release=true] .demo-theatre[data-phase=reveal] .demo-output{
+  animation:forge-boost-eject 1.06s cubic-bezier(.14,.66,.28,1) both;
+}
+.ni-forge-result[data-boost-release=true] .demo-theatre[data-phase=reveal] .forge-release-glow{
+  animation:forge-release-pulse .86s ease-out both;
+}
+@keyframes forge-boost-eject{
+  0%{opacity:0;transform:translateY(105px) scale(.32) rotate(-8deg)}
+  25%{opacity:1;transform:translateY(16px) scale(.83) rotate(5deg)}
+  58%{opacity:1;transform:translateY(-13px) scale(1.05) rotate(-3deg)}
+  100%{opacity:1;transform:translateY(0) scale(1) rotate(0)}
+}

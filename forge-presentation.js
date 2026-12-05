@@ -2,12 +2,31 @@
 (()=>{
  let active=null;
  const once=fn=>{let done=false;return()=>{if(!done){done=true;fn?.();}};};
+ const boostTypes = Object.freeze({
+  xp_boost:{label:'BO_XP_NAME',color:'#ffbe59'},
+  lucky_strike:{label:'BO_LUCKY_NAME',color:'#82e9f4'},
+  momentum:{label:'BO_MOM_NAME',color:'#77dce8'},
+  catalyst:{label:'BO_CAT_NAME',color:'#ffc168'},
+ });
+ function boostPresentation(key){
+  if(typeof key!=='string'||!Object.hasOwn(boostTypes,key))return null;
+  return {...boostTypes[key],image:window.FA_ASSET_URL('assets/quest-boost-icons/'+key+'.webp')};
+ }
+ function mountBoostOutput(output,asset,signal,t){
+  if(signal.aborted)return;
+  const illustration=document.createElement('img');illustration.className='forge-boost-object';
+  illustration.alt='';illustration.draggable=false;illustration.src=asset.image;
+  output.setAttribute('role','img');
+  output.setAttribute('aria-label',t(asset.label));
+  output.replaceChildren(illustration);
+ }
  function play(opts={}){
   active?.();const done=once(opts.onDone),t=key=>window.FA_I18N.t(key);
   if(matchMedia('(prefers-reduced-motion:reduce)').matches||document.documentElement.dataset.reducedMotion==='true'){done();return;}
   const sound=window.FA_SFX?.scope?.();
+  const boost=opts.kind==='boost'&&opts.success!==false?boostPresentation(opts.boostKey):null;
   const abort=new AbortController(),modal=document.createElement('dialog');let raf=0,last=0,elapsed=0,tokens,model,loaded=false,phase='loading',finished=false,openingAt=0,revealAt=0,intakeAt=null;
-  modal.className='demo-dialog ni-forge-result';modal.dataset.sealed='true';modal.dataset.cardRelease=String(opts.kind==='entity'&&!!opts.result&&opts.success!==false);modal.setAttribute('aria-label',t('NAV_FORGE'));modal.style.setProperty('--demo-color','#da9a69');
+  modal.className='demo-dialog ni-forge-result';modal.dataset.sealed='true';if(boost)modal.dataset.boostRelease='true';modal.dataset.cardRelease=String(opts.kind==='entity'&&!!opts.result&&opts.success!==false);modal.setAttribute('aria-label',t('NAV_FORGE'));modal.style.setProperty('--demo-color','#da9a69');
   modal.innerHTML='<section class="demo-theatre demo-with-forge" data-phase="loading"><div class="demo-stage">'+window.FA_FORGE_MACHINE+'<div class="forge-release-glow" aria-hidden="true"></div><div class="demo-output"></div></div><div class="demo-live" role="status"></div><div class="demo-progress"><i></i></div></section><div class="ni-forge-controls"><button type="button" class="btn" data-forge="retry" hidden></button><button type="button" class="btn btn-elec" data-forge="skip"></button></div>';
   const theatre=modal.querySelector('.demo-theatre'),output=modal.querySelector('.demo-output'),status=modal.querySelector('.demo-live'),retry=modal.querySelector('[data-forge=retry]'),skip=modal.querySelector('[data-forge=skip]');
   const doors=[...theatre.querySelectorAll('.forge-door')], progress=modal.querySelector('.demo-progress i');
@@ -57,7 +76,7 @@
   const cleanup=()=>{if(finished)return;finished=true;abort.abort();cancelAnimationFrame(raf);sound?.dispose();tokens?.dispose();model?.dispose();document.removeEventListener('visibilitychange',visibility);modal.close();modal.remove();if(active===cleanup)active=null;oldFocus?.focus?.();done();};
   active=cleanup;
   function visibility(){last=0;if(document.hidden)sound?.stop();theatre.getAnimations({subtree:true}).forEach(a=>document.hidden?a.pause():a.play());}
-  function setPhase(value){phase=value;theatre.dataset.phase=value;const reveal=value==='reveal'||value==='result';modal.dataset.sealed=String(!reveal);modal.style.setProperty('--demo-color',reveal?(opts.color||'#da9a69'):'#da9a69');output.inert=!reveal;output.setAttribute('aria-hidden',String(!reveal));status.textContent=t(value==='loading'?'DEMO_LOADING':value==='prepare'?'DEMO_BEGIN':value==='act'?'DEMO_ACT':value==='opening'?'DEMO_OPENING_DOORS':opts.success===false?'FG_FUSE_FAIL':'DEMO_REVEAL');}
+  function setPhase(value){phase=value;theatre.dataset.phase=value;const reveal=value==='reveal'||value==='result';modal.dataset.sealed=String(!reveal);modal.style.setProperty('--demo-color',reveal?(boost?.color||opts.color||'#da9a69'):'#da9a69');output.inert=!reveal;output.setAttribute('aria-hidden',String(!reveal));status.textContent=reveal&&boost?t(boost.label):t(value==='loading'?'DEMO_LOADING':value==='prepare'?'DEMO_BEGIN':value==='act'?'DEMO_ACT':value==='opening'?'DEMO_OPENING_DOORS':opts.success===false?'FG_FUSE_FAIL':'DEMO_REVEAL');}
   skip.textContent=t('DEMO_SKIP');retry.textContent=t('DEMO_RETRY');
   skip.onclick=cleanup;modal.addEventListener('cancel',e=>{e.preventDefault();cleanup();});
   document.addEventListener('visibilitychange',visibility);setPhase('loading');document.body.append(modal);modal.showModal();
@@ -97,7 +116,8 @@
   async function prepare(){retry.hidden=true;setPhase('loading');try{
    const module=await import('./forge-tokens.mjs?v='+window.FA_ASSET_V);tokens=await module.mountForgeTokens(tokenHost,window.FA_ASSET_URL('assets/jeton.glb'),abort.signal,{onToken:i=>sound?.play('forge_coin',i),onReceived:()=>sound?.play('forge_motor')});
    if(finished){tokens.dispose();return;}
-   if(opts.result&&opts.success!==false){
+   if(boost){mountBoostOutput(output,boost,abort.signal,t);}
+   else if(opts.result&&opts.success!==false){
     if(opts.kind==='relic'||opts.kind==='core'){
      const id=opts.kind==='core'?opts.result.core_id:opts.result.type;
      const assets=opts.kind==='core'?window.FA_CORE_ASSETS:window.FA_RELIC_ASSETS;
@@ -111,5 +131,5 @@
   }catch(error){if(finished)return;tokens?.dispose();model?.dispose();tokens=null;model=null;status.textContent=t('DEMO_TOKEN_ERROR');retry.hidden=false;}}
   retry.onclick=prepare;prepare();
  }
- window.FA_FORGE_PRESENTATION={play};
+ window.FA_FORGE_PRESENTATION={play,boostPresentation};
 })();
