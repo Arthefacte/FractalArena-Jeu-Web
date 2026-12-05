@@ -69,6 +69,71 @@
   let width = 0, height = 0, scale = 1, offsetX = 0, offsetY = 0;
   let pointer = null, frame = 0, inView = false, lastDraw = 0;
 
+  const sceneCaption = byId('trace-scene-caption');
+  const sceneStatus = byId('trace-scene-status');
+  const wording = window.HbitLanguage.t;
+  const foundLabel = wording('Altération repérée','Alteration detected','发现改动');
+  const travelMs = 2620;
+  const fadeMs = 660;
+  let sceneBeginning = null;
+  let sceneConsumed = false;
+  let sceneFound = false;
+
+  function stopScene() {
+    sceneBeginning = null;
+    sceneFound = false;
+    pointer = null;
+    sceneCaption.hidden = true;
+    sceneStatus.textContent = '';
+    cover.dataset.traceScene = 'settled';
+    ctx.clearRect(0, 0, width, height);
+  }
+
+  function drawScene(time, flaw) {
+    if (sceneBeginning === null || time < sceneBeginning) return null;
+    const elapsed = time - sceneBeginning;
+    if (elapsed >= travelMs + fadeMs) {
+      stopScene();
+      return null;
+    }
+    const t = Math.min(1, elapsed / travelMs);
+    if (!sceneFound && t >= .79) {
+      sceneFound = true;
+      cover.dataset.traceScene = 'revealed';
+      sceneCaption.textContent = foundLabel;
+      sceneCaption.hidden = false;
+      sceneStatus.textContent = foundLabel;
+    }
+    if (elapsed >= travelMs && cover.dataset.traceScene !== 'fading') {
+      cover.dataset.traceScene = 'fading';
+    }
+    const u = Math.max(0, Math.min(1, (t - .05) / .64));
+    const eased = u*u*(3-2*u);
+    const start = scenePoint(.803,.556);
+    const x = start.x + (flaw.x - start.x) * eased;
+    const y = start.y + (flaw.y - start.y) * eased;
+    const radius = Math.max(35, Math.min(82, width * .126)) * (.68 + .32 * eased);
+    return {t,x,y,radius};
+  }
+
+  function sceneEffects(lens, flaw) {
+    const {t,x,y,radius} = lens;
+    const amber = Math.max(0, Math.min(1, (t-.59)/.34));
+    // No beam or painted crack in the glass: the zoom shows the original pixels.
+    const glow = ctx.createRadialGradient(x,y,0,x,y,radius*1.5);
+    glow.addColorStop(0, amber > .73 ? '#ffa55650' : '#40bde842');
+    glow.addColorStop(1,'#00000000');
+    ctx.fillStyle = glow;
+    ctx.fillRect(x-radius*1.5,y-radius*1.5,radius*3,radius*3);
+    ring(x,y,radius+8,-2.8,-2.8+(1.75+2.65*amber),amber>.6?'#ffd293':'#91ebff',2.2);
+    ring(x,y,radius+8,.62,1.48+amber,'#bbeeffa0',1.8);
+    if (sceneFound) {
+      const room = sceneCaption.offsetWidth/2+12;
+      sceneCaption.style.left = `${Math.max(room,Math.min(width-room,flaw.x))}px`;
+      sceneCaption.style.top = `${Math.max(4,Math.min(height-26,flaw.y+radius+13))}px`;
+    }
+  }
+
   function scenePoint(x, y) {
     return {
       x: offsetX + chamber.naturalWidth * scale * x,
@@ -90,7 +155,7 @@
     offsetX = (width - chamber.naturalWidth * scale) * alignX / 100;
     offsetY = (height - chamber.naturalHeight * scale) * alignY / 100;
     pointer = null;
-    draw(0);
+    draw(performance.now());
   }
 
   function ring(x, y, radius, from, to, color, stroke = 1) {
@@ -102,13 +167,16 @@
   }
 
   function draw(time) {
-    if (!width || !height || !chamber.complete) return;
+    if (!width || !height || !chamber.complete || !chamber.naturalWidth) return;
     ctx.clearRect(0, 0, width, height);
     const flaw = scenePoint(.846, .452);
-    const x = pointer?.x ?? flaw.x, y = pointer?.y ?? flaw.y;
-    const radius = pointer ? Math.min(69, width * .087) : Math.max(16, Math.min(31, width * .04));
-    const turn = time * .00013;
-    if (pointer) {
+    const scene = drawScene(time, flaw);
+    const lens = scene ?? pointer;
+    if (!lens) return;
+    const x = lens?.x ?? flaw.x, y = lens?.y ?? flaw.y;
+    const radius = scene?.radius ?? (pointer ? Math.min(69, width * .087) : Math.max(16, Math.min(31, width * .04)));
+    const turn = sceneFound ? .3 : time * .00013;
+    if (lens) {
       // La loupe échantillonne le même master que l'image de fond, au point visé.
       const zoom = scale * 1.82;
       ctx.save();
@@ -120,12 +188,12 @@
       ctx.restore();
       ring(x, y, radius, 0, fullTurn, '#09141ad0', 4);
     }
-    ring(x, y, radius, 0, fullTurn, pointer ? '#a9eafd9e' : '#b2f1fb5c');
+    ring(x, y, radius, 0, fullTurn, lens ? '#a9eafd9e' : '#b2f1fb5c');
     for (let i = 0; i < 3; i++) {
       const angle = turn + i * fullTurn / 3;
       ring(x, y, radius + 3, angle, angle + .58, i === 1 ? '#f1c78fc7' : '#c4f5ffbb', 1.5);
     }
-    if (pointer) {
+    if (lens) {
       for (let i = 0; i < 32; i++) {
         const angle = i * fullTurn / 32;
         const len = i % 4 === 0 ? 5 : 2;
@@ -137,8 +205,9 @@
         ctx.stroke();
       }
     }
-    // Les reflets remontent la fracture entre les deux pointes de l'éclat.
-    for (let i = 0; i < 3; i++) {
+    if (scene) sceneEffects(scene, flaw);
+    // Reflets du viseur manuel uniquement, pas de tracé ajouté dans la scène d'accueil.
+    for (let i = 0; !scene && i < 3; i++) {
       const t = (time * .00016 + i / 3) % 1;
       const point = scenePoint(.822 + t * .057, .526 - t * .176);
       ctx.globalAlpha = .52 * Math.sin(Math.PI * t);
@@ -153,19 +222,37 @@
       draw(time);
       lastDraw = time;
     }
-    frame = requestAnimationFrame(animate);
+    if (sceneBeginning !== null) frame = requestAnimationFrame(animate);
   }
   function sync() {
     cancelAnimationFrame(frame);
-    if (!inView || document.hidden) return;
-    if (reducedMotion.matches) { pointer = null; draw(0); }
-    else frame = requestAnimationFrame(animate);
+    frame = 0;
+    if (!inView || document.hidden || byId('home').hidden) {
+      if (sceneBeginning !== null) stopScene();
+      return;
+    }
+    if (!width || !height || !chamber.complete || !chamber.naturalWidth) return;
+    if (reducedMotion.matches) {
+      sceneConsumed = true;
+      stopScene();
+      return;
+    }
+    if (!sceneConsumed) {
+      sceneConsumed = true;
+      pointer = null;
+      sceneBeginning = performance.now() + 260;
+      cover.dataset.traceScene = 'running';
+    }
+    draw(performance.now());
+    if (sceneBeginning !== null) frame = requestAnimationFrame(animate);
   }
   function pointLens(event) {
+    if (sceneBeginning !== null) return;
     const inscription = byId('lens-inscription');
     if (event.target.closest('.cover-copy')) {
       pointer = null;
       inscription.hidden = true;
+      draw(performance.now());
       return;
     }
     const rect = canvas.getBoundingClientRect();
@@ -175,7 +262,12 @@
     inscription.hidden = !near || !inscription.textContent;
     if (reducedMotion.matches) return;
     pointer = x >= 0 && x < width && y >= 0 && y < height ? { x, y } : null;
+    draw(performance.now());
   }
+  new MutationObserver(() => {
+    if (byId('home').hidden) sceneConsumed = false;
+    sync();
+  }).observe(byId('home'), {attributes:true,attributeFilter:['hidden']});
   cover.addEventListener('pointermove', event => {
     if (event.pointerType === 'mouse' || event.buttons) pointLens(event);
   });
@@ -183,9 +275,13 @@
     if (event.pointerType !== 'mouse') pointLens(event);
   });
   cover.addEventListener('pointerup', event => {
-    if (event.pointerType !== 'mouse') pointer = null;
+    if (event.pointerType !== 'mouse') { pointer = null; draw(performance.now()); }
   });
-  function leaveGlass() { pointer = null; byId('lens-inscription').hidden = true; }
+  function leaveGlass() {
+    pointer = null;
+    byId('lens-inscription').hidden = true;
+    if (sceneBeginning === null) draw(performance.now());
+  }
   cover.addEventListener('pointercancel', leaveGlass);
   cover.addEventListener('pointerleave', leaveGlass);
   new ResizeObserver(measure).observe(chamber);
@@ -195,6 +291,6 @@
   }).observe(cover);
   reducedMotion.addEventListener('change', sync);
   document.addEventListener('visibilitychange', sync);
-  if (chamber.complete) measure();
-  else chamber.addEventListener('load', measure, { once:true });
+  if (chamber.complete) { measure(); sync(); }
+  else chamber.addEventListener('load', () => { measure(); sync(); }, { once:true });
 })();
