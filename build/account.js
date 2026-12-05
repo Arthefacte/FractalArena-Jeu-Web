@@ -100,6 +100,145 @@ function SecretsGate({
     d: "M4 12h15m-6-6 6 6-6 6"
   })))));
 }
+
+// Camera frames and the QR contents stay in this document. The existing
+// recovery action is the only code path that sends a confirmed code.
+let qrDecoderPromise;
+function loadQrDecoder() {
+  if (typeof window.jsQR === "function") return Promise.resolve(window.jsQR);
+  if (!qrDecoderPromise) {
+    qrDecoderPromise = new Promise((resolve, reject) => {
+      const script = document.createElement("script");
+      script.src = "vendor/jsqr-1.4.0.js";
+      script.onload = () => typeof window.jsQR === "function" ? resolve(window.jsQR) : reject();
+      script.onerror = () => {
+        script.remove();
+        reject();
+      };
+      document.head.appendChild(script);
+    }).catch(() => {
+      qrDecoderPromise = null;
+      throw new Error("QR decoder unavailable");
+    });
+  }
+  return qrDecoderPromise;
+}
+function RecoverQrCamera({
+  onResult,
+  onStatus
+}) {
+  const videoRef = useRef(null);
+  useEffect(() => {
+    const video = videoRef.current;
+    let active = true;
+    let stream;
+    let frameTimer;
+    let deadline;
+    const stop = () => {
+      active = false;
+      clearTimeout(frameTimer);
+      clearTimeout(deadline);
+      if (stream) stream.getTracks().forEach(track => track.stop());
+      video.srcObject = null;
+    };
+    const finish = status => {
+      if (!active) return;
+      stop();
+      onResult(null, status);
+    };
+    const hide = () => {
+      if (document.hidden) finish("");
+    };
+    const leave = () => finish("");
+    document.addEventListener("visibilitychange", hide);
+    window.addEventListener("pagehide", leave);
+    const start = async () => {
+      if (!navigator.mediaDevices?.getUserMedia) {
+        finish("ACC_QR_UNAVAILABLE");
+        return;
+      }
+      try {
+        const input = await navigator.mediaDevices.getUserMedia({
+          audio: false,
+          video: {
+            facingMode: {
+              ideal: "environment"
+            },
+            width: {
+              ideal: 720
+            }
+          }
+        });
+        if (!active) {
+          input.getTracks().forEach(track => track.stop());
+          return;
+        }
+        stream = input;
+        stream.getVideoTracks().forEach(track => track.addEventListener("ended", () => finish("ACC_QR_UNAVAILABLE"), {
+          once: true
+        }));
+        video.srcObject = stream;
+        await video.play();
+        if (!active) return;
+        const decode = await loadQrDecoder();
+        if (!active) return;
+        onStatus("ACC_QR_AIM");
+        const canvas = document.createElement("canvas");
+        const ctx = canvas.getContext("2d", {
+          willReadFrequently: true
+        });
+        function frame() {
+          if (!active) return;
+          try {
+            if (video.readyState >= 2 && video.videoWidth && video.videoHeight) {
+              const scale = Math.min(1, 640 / Math.max(video.videoWidth, video.videoHeight));
+              const width = Math.max(1, Math.round(video.videoWidth * scale));
+              const height = Math.max(1, Math.round(video.videoHeight * scale));
+              if (canvas.width !== width) canvas.width = width;
+              if (canvas.height !== height) canvas.height = height;
+              ctx.drawImage(video, 0, 0, width, height);
+              const pixels = ctx.getImageData(0, 0, width, height);
+              const qr = decode(pixels.data, width, height, {
+                inversionAttempts: "dontInvert"
+              });
+              if (qr?.data) {
+                const code = window.FA_DEVICE_LINK.codeFromCamera(qr.data);
+                if (code) {
+                  stop();
+                  onResult(code, "ACC_QR_READ");
+                  return;
+                }
+                onStatus("ACC_QR_INVALID");
+              }
+            }
+          } catch (e) {
+            finish("ACC_QR_UNAVAILABLE");
+            return;
+          }
+          frameTimer = setTimeout(frame, 180);
+        }
+        frame();
+      } catch (e) {
+        finish(e?.name === "NotAllowedError" ? "ACC_QR_DENIED" : "ACC_QR_UNAVAILABLE");
+      }
+    };
+    deadline = setTimeout(() => finish("ACC_QR_TIMEOUT"), 45000);
+    start();
+    return () => {
+      stop();
+      document.removeEventListener("visibilitychange", hide);
+      window.removeEventListener("pagehide", leave);
+    };
+  }, [onResult, onStatus]);
+  return /*#__PURE__*/React.createElement("video", {
+    className: "acc-qr-video",
+    ref: videoRef,
+    autoPlay: true,
+    muted: true,
+    playsInline: true,
+    "aria-hidden": "true"
+  });
+}
 function RecoverScreen({
   onClose
 }) {
@@ -124,6 +263,19 @@ function RecoverScreen({
   // compte / liaison d'appareil) — dire lequel a été reconnu évite de faire
   // chercher au joueur une erreur de saisie qui n'existe pas.
   const [echec, setEchec] = useState(null);
+  const [scanning, setScanning] = useState(false);
+  const [qrStatus, setQrStatus] = useState("");
+  const qrButton = useRef(null);
+  const recoverButton = useRef(null);
+  const finishScan = React.useCallback((nextCode, status) => {
+    setScanning(false);
+    setQrStatus(status);
+    if (nextCode) {
+      setCode(nextCode);
+      setEchec(null);
+    }
+    requestAnimationFrame(() => (nextCode ? recoverButton.current : qrButton.current)?.focus());
+  }, []);
 
   // Quel code le joueur tient-il ? Le format tranche, comme avant : un code de
   // liaison est un code Crockford de 16 caractères (avec ou sans tirets, ou
@@ -133,7 +285,7 @@ function RecoverScreen({
   const lien = DL ? DL.codeFromInput(code) : null;
   const voie = lien ? "lien" : "recuperation";
   const submit = async () => {
-    if (busy) return;
+    if (busy || scanning) return;
     setBusy(true);
     setEchec(null);
     let r;
@@ -210,14 +362,45 @@ function RecoverScreen({
     value: code,
     autoComplete: "off",
     spellCheck: false,
+    "aria-label": I18N.t("ACC_RECOVER_PLACEHOLDER"),
+    readOnly: scanning,
     autoCapitalize: "off",
     autoCorrect: "off",
     onChange: e => {
       setCode(e.target.value);
       if (echec) setEchec(null);
+      if (qrStatus) setQrStatus("");
     },
     placeholder: I18N.t("ACC_RECOVER_PLACEHOLDER"),
     onKeyDown: e => e.key === "Enter" && submit()
+  }), /*#__PURE__*/React.createElement("button", {
+    ref: qrButton,
+    type: "button",
+    className: "btn btn-elec block acc-qr-toggle",
+    disabled: busy,
+    "aria-expanded": scanning,
+    onClick: () => {
+      if (scanning) finishScan(null, "");else {
+        setQrStatus("ACC_QR_STARTING");
+        setScanning(true);
+      }
+    }
+  }, /*#__PURE__*/React.createElement("svg", {
+    viewBox: "0 0 24 24",
+    width: "18",
+    height: "18",
+    fill: "none",
+    stroke: "currentColor",
+    strokeWidth: "1.5",
+    "aria-hidden": "true"
+  }, /*#__PURE__*/React.createElement("path", {
+    d: "M3 9V4h5m8 0h5v5M3 15v5h5m8 0h5v-5M8 10h3v3H8zm5 0h3v3h-3zm1 5h2v2h-2z"
+  })), /*#__PURE__*/React.createElement("span", null, I18N.t(scanning ? "ACC_QR_STOP" : "ACC_QR_SCAN"))), qrStatus && /*#__PURE__*/React.createElement("p", {
+    className: "acc-qr-status",
+    role: "status"
+  }, I18N.t(qrStatus)), scanning && /*#__PURE__*/React.createElement(RecoverQrCamera, {
+    onResult: finishScan,
+    onStatus: setQrStatus
   }), !!code.trim() && /*#__PURE__*/React.createElement("div", {
     className: "mono",
     style: {
@@ -237,8 +420,9 @@ function RecoverScreen({
       color: "var(--alert)"
     }
   }, I18N.t(echec.cle)), /*#__PURE__*/React.createElement("button", {
+    ref: recoverButton,
     className: "btn btn-gold block lg",
-    disabled: busy || !code.trim(),
+    disabled: busy || scanning || !code.trim(),
     onClick: submit
   }, busy ? "…" : I18N.t("ACC_RECOVER_BTN")));
 }

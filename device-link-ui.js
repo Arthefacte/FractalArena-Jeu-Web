@@ -74,6 +74,14 @@
     return m ? normalizeLinkCode(m[1]) : null;
   }
 
+  // Only game-issued URLs. This stricter camera parser does not modify
+  // manual paste semantics, open a URL, or claim a session on its own.
+  function codeFromCamera(value) {
+    if (typeof value !== "string" || value.length > 200) return null;
+    const match = /^https:\/\/fractalarena\.com\/[#?]link=([0-9A-Za-z-]{16,25})$/.exec(value.trim());
+    return match ? normalizeLinkCode(match[1]) : null;
+  }
+
   // SVG du QR — via la lib vendorisée (window.qrcode, MIT, aucun réseau).
   // Type 0 = taille auto ; correction M = suffisant pour un écran propre.
   function svgQr(text) {
@@ -88,7 +96,7 @@
     }
   }
 
-  const api = { ALPHABET, CODE_LEN, normalizeLinkCode, isLinkCode, codeFromInput, linkUrl, openDappUrl, parseLinkHash, svgQr };
+  const api = { ALPHABET, CODE_LEN, normalizeLinkCode, isLinkCode, codeFromInput, linkUrl, openDappUrl, parseLinkHash, codeFromCamera, svgQr };
   if (typeof window === "undefined") { global.window = global.window || {}; }
   window.FA_DEVICE_LINK = api;
 })();

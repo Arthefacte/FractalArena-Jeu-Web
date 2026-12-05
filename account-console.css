@@ -87,3 +87,9 @@
   height: auto;
   aspect-ratio: 1;
 }
+
+/* Scanner dans la fenêtre de récupération web */
+.acc-qr-toggle.btn { display: flex; align-items: center; justify-content: center; gap: 8px; min-height: 44px; margin-bottom: 8px; }
+.acc-qr-toggle svg { flex: 0 0 auto; }
+.acc-qr-status { font-size: 13px; line-height: 1.4; color: var(--text); margin: 0 0 8px; }
+.acc-qr-video { display: block; width: 100%; max-height: min(30dvh, 220px); object-fit: contain; background: #070d10; border: 1px solid var(--gold); border-radius: 6px; margin: 0 0 8px; }
