@@ -4115,6 +4115,7 @@ function BoostsPane() {
     window.FA_FORGE_PRESENTATION.play({
       mode: "purchase",
       kind: "boost",
+      boostKey: key,
       onDone: () => toast(I18N.t("BO_BOUGHT"), "good")
     });
   }
