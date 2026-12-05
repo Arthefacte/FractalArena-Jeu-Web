@@ -20,6 +20,34 @@
   output.setAttribute('aria-label',t(asset.label));
   output.replaceChildren(illustration);
  }
+ function makeRankCard(card,role){
+  const tile=document.createElement('div'),image=document.createElement('img'),label=document.createElement('span'),rank=document.createElement('b');
+  tile.className='forge-rank-card';tile.dataset.role=role;tile.dataset.rank=card.rank||'C';
+  image.alt='';image.draggable=false;if(card.art)image.src=window.FA_ASSET_URL(card.art);
+  label.textContent=card.name;rank.textContent=card.rank;tile.append(image,label,rank);
+  return tile;
+ }
+ function makeSacrificeTray(cards){
+  const tray=document.createElement('div');
+  tray.className='forge-rank-sacrifice';tray.setAttribute('aria-hidden','true');
+  cards.forEach((card,j)=>{
+   const slot=document.createElement('div'),heat=document.createElement('i');
+   slot.className='forge-rank-altar';
+   slot.style.setProperty('--burn-delay',j*170+'ms');
+   heat.className='forge-rank-burn-edge';
+   slot.append(makeRankCard(card,'sacrifice'),heat);
+   for(let i=0;i<8;i++){
+    const cinder=document.createElement('i');
+    cinder.className='forge-rank-cinder';
+    cinder.style.setProperty('--ember-x',((i*37)%77+10)+'%');
+    cinder.style.setProperty('--ember-drift',((i*31)%66-33)+'px');
+    cinder.style.setProperty('--ember-delay',(420+i*64)+'ms');
+    slot.append(cinder);
+   }
+   tray.append(slot);
+  });
+  return tray;
+ }
  function play(opts={}){
   active?.();const done=once(opts.onDone),t=key=>window.FA_I18N.t(key);
   if(matchMedia('(prefers-reduced-motion:reduce)').matches||document.documentElement.dataset.reducedMotion==='true'){done();return;}
@@ -47,7 +75,9 @@
    }
    plume.append(bits);theatre.querySelector('.demo-stage').append(plume);
   }
-  const inputCard=opts.mode==='rarity'&&opts.inputCard;
+  const rankScene=opts.mode==='rank'&&opts.success!==false&&opts.result&&opts.rankCards?.kept&&opts.rankCards.sacrificed?.length ? opts.rankCards : null;
+  if(rankScene)theatre.querySelector('.demo-stage').append(makeSacrificeTray(rankScene.sacrificed));
+  const inputCard=rankScene?makeRankCard(rankScene.kept,'keep'):opts.mode==='rarity'&&opts.inputCard;
   const equipmentInput=opts.mode==='equipment-upgrade'&&opts.inputItem&&opts.result&&opts.success!==false;
   let equipmentIntake,modelHost;
   if(equipmentInput){
@@ -71,12 +101,14 @@
   const INTAKE_BEAT=900, GEAR_INTAKE_START=1180, GEAR_INTAKE_BEAT=1030, MIN_FORGE_BEAT=1500;
   if(inputCard)theatre.style.setProperty('--forge-intake-beat',INTAKE_BEAT+'ms');
   if(equipmentInput)theatre.style.setProperty('--forge-gear-beat',GEAR_INTAKE_BEAT+'ms');
-  let openAfter=OPEN_AT;
+  const burnBeat=rankScene?1420+(rankScene.sacrificed.length-1)*170:0;
+  let coinsAt=0,openAfter=OPEN_AT+burnBeat;
   const oldFocus=document.activeElement;
   const cleanup=()=>{if(finished)return;finished=true;abort.abort();cancelAnimationFrame(raf);sound?.dispose();tokens?.dispose();model?.dispose();document.removeEventListener('visibilitychange',visibility);modal.close();modal.remove();if(active===cleanup)active=null;oldFocus?.focus?.();done();};
   active=cleanup;
   function visibility(){last=0;if(document.hidden)sound?.stop();theatre.getAnimations({subtree:true}).forEach(a=>document.hidden?a.pause():a.play());}
   function setPhase(value){phase=value;theatre.dataset.phase=value;const reveal=value==='reveal'||value==='result';modal.dataset.sealed=String(!reveal);modal.style.setProperty('--demo-color',reveal?(boost?.color||opts.color||'#da9a69'):'#da9a69');output.inert=!reveal;output.setAttribute('aria-hidden',String(!reveal));status.textContent=reveal&&boost?t(boost.label):t(value==='loading'?'DEMO_LOADING':value==='prepare'?'DEMO_BEGIN':value==='act'?'DEMO_ACT':value==='opening'?'DEMO_OPENING_DOORS':opts.success===false?'FG_FUSE_FAIL':'DEMO_REVEAL');}
+  function setRankStatus(key){if(rankScene)status.textContent=t(key);}
   skip.textContent=t('DEMO_SKIP');retry.textContent=t('DEMO_RETRY');
   skip.onclick=cleanup;modal.addEventListener('cancel',e=>{e.preventDefault();cleanup();});
   document.addEventListener('visibilitychange',visibility);setPhase('loading');document.body.append(modal);modal.showModal();
@@ -85,7 +117,11 @@
    const dt=last?Math.max(0,now-last):0;last=now;
    if(!document.hidden&&loaded){
     elapsed+=dt;
-    if(phase==='opening'){
+    if(phase==='sacrifice'){
+     if(elapsed>=burnBeat){
+      coinsAt=elapsed;setPhase('prepare');setRankStatus('FORGE_RANK_SCENE_TOKENS');
+     }
+    }else if(phase==='opening'){
      // The card stays sealed even if the door movement is still running after a slow frame.
      if(elapsed-openingAt>=DOOR_BEAT&&!doors.some(door=>door.getAnimations().some(anim=>anim.transitionProperty==='transform'&&anim.playState!=='finished'&&anim.playState!=='idle'))){
       revealAt=elapsed;setPhase('reveal');sound?.play(opts.success===false?'forge_fizzle':'forge_reveal',window.FA_DATA.RARITY_ORDER?.[opts.result?.rarity]);
@@ -99,16 +135,16 @@
      if(intakeAt===null&&(equipmentInput?elapsed>=GEAR_INTAKE_START:coinsReceived)){
       intakeAt=elapsed;
       if(equipmentIntake&&modelHost)equipmentIntake.append(modelHost);
-      theatre.dataset.intake='dropping';
+      theatre.dataset.intake='dropping';setRankStatus('FORGE_RANK_SCENE_INTAKE');
      }else if(intakeAt!==null&&coinsReceived&&elapsed-intakeAt>=(equipmentInput?GEAR_INTAKE_BEAT:INTAKE_BEAT)){
       if(equipmentIntake&&modelHost)output.append(modelHost);
-      theatre.dataset.intake='received';openAfter=Math.max(OPEN_AT,elapsed+MIN_FORGE_BEAT);setPhase('act');
+      theatre.dataset.intake='received';openAfter=Math.max(OPEN_AT+burnBeat,elapsed+MIN_FORGE_BEAT);setPhase('act');
      }
     }else if(elapsed>=openAfter){openingAt=elapsed;setPhase('opening');sound?.play('forge_doors');}
     else if(elapsed>=2380&&phase!=='act')setPhase('act');
     const ratio=phase==='opening'?Math.min(.81,.72+.09*((elapsed-openingAt)/DOOR_BEAT)):
      (phase==='reveal'||phase==='result')?Math.min(1,.81+.19*((elapsed-revealAt)/DISPLAY_BEAT)):Math.min(.72,.72*elapsed/openAfter);
-    tokens?.draw(elapsed/1000,phase);model?.draw(elapsed/1000,ratio,phase);
+    tokens?.draw(Math.max(0,elapsed-coinsAt)/1000,phase);model?.draw(elapsed/1000,ratio,phase);
     progress.style.transform=`scaleX(${ratio})`;
    }
    raf=requestAnimationFrame(tick);
@@ -127,7 +163,8 @@
      const renderer=await import('./demo-renderer.mjs');model=await renderer.mountModel(host,url,abort.signal);
     }else if(opts.kind!=='boost'){const img=document.createElement('img');img.className='demo-entity-image';img.alt=window.FA_DATA.displayName(opts.result);img.src=window.FA_DATA.artFor(opts.result);output.style.setProperty('--forge-polish-art','url('+JSON.stringify(img.src)+')');output.replaceChildren(img);await img.decode().catch(()=>{});}
    }
-   if(finished){model?.dispose();return;}loaded=true;last=0;setPhase('prepare');raf=requestAnimationFrame(tick);
+   if(finished){model?.dispose();return;}loaded=true;last=0;setPhase(rankScene?'sacrifice':'prepare');
+   setRankStatus('FORGE_RANK_SCENE_SACRIFICE');raf=requestAnimationFrame(tick);
   }catch(error){if(finished)return;tokens?.dispose();model?.dispose();tokens=null;model=null;status.textContent=t('DEMO_TOKEN_ERROR');retry.hidden=false;}}
   retry.onclick=prepare;prepare();
  }

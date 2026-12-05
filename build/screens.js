@@ -1232,6 +1232,19 @@ function RankFuseWarningModal({
     onClick: onConfirm
   }, busy ? "…" : I18N.t("FG_RANK_ALERT_CONFIRM"))));
 }
+
+// Snapshot the actual selection before rankFuse can refresh the roster and remove its donors.
+function rankSceneCards(kept, donors) {
+  const snapshot = b => b && {
+    art: D.artFor(b),
+    name: D.displayName(b),
+    rank: b.rank
+  };
+  return {
+    kept: snapshot(kept),
+    sacrificed: donors.map(snapshot)
+  };
+}
 function ForgeRankPreview() {
   const {
       g,
@@ -1266,6 +1279,7 @@ function ForgeRankPreview() {
     if (!ready || busy) return;
     setBusy(true);
     let r;
+    const rankCards = rankSceneCards(kept, donors);
     try {
       r = await actions.rankFuse([keptId, ...donors.map(b => b.id)], keptId, pay, payment.cost);
     } catch (_) {
@@ -1291,6 +1305,7 @@ function ForgeRankPreview() {
       mode: "rank",
       kind: "entity",
       success: true,
+      rankCards,
       result: r.beast,
       color: D.RANK_COLORS[r.newRank],
       onDone: done
@@ -1510,6 +1525,7 @@ function ForgeRangs() {
   async function doRankFuse() {
     if (busy) return;
     setBusy(true);
+    const rankCards = rankSceneCards(sel.find(b => b.id === keptId), sel.filter(b => b.id !== keptId));
     const r = await actions.rankFuse(sel.map(b => b.id), keptId);
     setBusy(false);
     if (!r.ok) {
@@ -1533,6 +1549,7 @@ function ForgeRangs() {
       window.FA_FORGE_CINE.play({
         mode: "rank",
         success: true,
+        rankCards,
         tier: r.newRank || "C",
         result: r.beast,
         kind: "entity",
