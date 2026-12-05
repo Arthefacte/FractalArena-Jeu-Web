@@ -880,41 +880,166 @@ function EntityLabel({
     className: "fusion-parent-second"
   }, codes ? secondary : D.fusionParentName(secondary)));
 }
-// Repère du plateau dans chaque détourage carré (650 px). Pour les entités
-// suspendues, le repère suit la masse du corps et se situe sous les filaments.
-const teamSpriteAnchors = {
-  BLOCK: {
-    x: 46.8,
-    y: 99.8
-  },
-  GENESIS: {
-    x: 51.3,
-    y: 99.8
-  },
-  NETWORK: {
-    x: 52,
-    y: 99.8
-  },
-  MINING: {
-    x: 46.55,
-    y: 95.64
-  },
-  HASH: {
-    x: 51.4,
-    y: 98.5,
-    hovering: true
-  },
-  LEDGER: {
-    x: 51,
-    y: 101,
-    hovering: true
-  }
+// BEGIN TEAM PEDESTAL ANCHORS (node tools/calibrate-team-socles.cjs)
+const teamPedestalAnchors = {
+  "Block.webp": [47.29, 99.92],
+  "Genesis.webp": [51.79, 99.92],
+  "HashByte.webp": [50, 94.23, 1],
+  "LEDGER.webp": [50, 96.08, 1],
+  "Miner.webp": [49.2, 98.38],
+  "Network.webp": [51.37, 99.92],
+  "fusions/block-genesis-A.webp": [50.04, 96.69],
+  "fusions/block-genesis-B.webp": [49.52, 96.69],
+  "fusions/block-genesis-C.webp": [48.28, 96.85],
+  "fusions/block-genesis-S.webp": [50.33, 96.69],
+  "fusions/block-hbit-A.webp": [48.83, 96.69],
+  "fusions/block-hbit-B.webp": [49.79, 96.69],
+  "fusions/block-hbit-C.webp": [48.83, 96.69],
+  "fusions/block-hbit-S.webp": [47.5, 96.85],
+  "fusions/block-ledger-A.webp": [48.69, 96.69],
+  "fusions/block-ledger-B.webp": [49.34, 96.85],
+  "fusions/block-ledger-C.webp": [49.73, 96.69],
+  "fusions/block-ledger-S.webp": [49.68, 96.69],
+  "fusions/block-miner-A.webp": [48.19, 96.85],
+  "fusions/block-miner-B.webp": [47.98, 96.85],
+  "fusions/block-miner-C.webp": [48.07, 96.85],
+  "fusions/block-miner-S.webp": [49.48, 96.85],
+  "fusions/block-network-A.webp": [49.91, 96.69],
+  "fusions/block-network-B.webp": [49.61, 96.69],
+  "fusions/block-network-C.webp": [50.77, 96.85],
+  "fusions/block-network-S.webp": [50.04, 96.85],
+  "fusions/genesis-block-A.webp": [49.63, 96.85],
+  "fusions/genesis-block-B.webp": [50.7, 96.69],
+  "fusions/genesis-block-C.webp": [49.91, 96.85],
+  "fusions/genesis-block-S.webp": [50.16, 96.69],
+  "fusions/genesis-hbit-A.webp": [49.87, 96.85],
+  "fusions/genesis-hbit-B.webp": [51.14, 96.85],
+  "fusions/genesis-hbit-C.webp": [49.38, 96.69],
+  "fusions/genesis-hbit-S.webp": [49.44, 96.69],
+  "fusions/genesis-ledger-A.webp": [49.67, 96.85],
+  "fusions/genesis-ledger-B.webp": [50.29, 96.85],
+  "fusions/genesis-ledger-C.webp": [49.37, 96.85],
+  "fusions/genesis-ledger-S.webp": [51.48, 96.69],
+  "fusions/genesis-miner-A.webp": [52.3, 96.85],
+  "fusions/genesis-miner-B.webp": [51.59, 96.69],
+  "fusions/genesis-miner-C.webp": [50.32, 96.85],
+  "fusions/genesis-miner-S.webp": [52.5, 96.69],
+  "fusions/genesis-network-A.webp": [49.56, 96.69],
+  "fusions/genesis-network-B.webp": [51.65, 96.85],
+  "fusions/genesis-network-C.webp": [50.53, 96.85],
+  "fusions/genesis-network-S.webp": [50.98, 96.69],
+  "fusions/hbit-block-A.webp": [44, 96.69],
+  "fusions/hbit-block-B.webp": [44, 96.69],
+  "fusions/hbit-block-C.webp": [44, 96.69],
+  "fusions/hbit-block-S.webp": [44, 96.38],
+  "fusions/hbit-genesis-A.webp": [48.76, 96.85],
+  "fusions/hbit-genesis-B.webp": [50.69, 96.85],
+  "fusions/hbit-genesis-C.webp": [47.33, 96.69],
+  "fusions/hbit-genesis-S.webp": [49.17, 96.69],
+  "fusions/hbit-ledger-A.webp": [44, 96.69],
+  "fusions/hbit-ledger-B.webp": [44, 96.69],
+  "fusions/hbit-ledger-C.webp": [44, 96.69],
+  "fusions/hbit-ledger-S.webp": [44, 96.69],
+  "fusions/hbit-miner-A.webp": [50.32, 96.69],
+  "fusions/hbit-miner-B.webp": [49.64, 96.69],
+  "fusions/hbit-miner-C.webp": [49.96, 96.69],
+  "fusions/hbit-miner-S.webp": [51.8, 96.69],
+  "fusions/hbit-network-A.webp": [54.38, 96.69],
+  "fusions/hbit-network-B.webp": [56, 96.69],
+  "fusions/hbit-network-C.webp": [56, 96.85],
+  "fusions/hbit-network-S.webp": [54.99, 96.85],
+  "fusions/ledger-block-A.webp": [50.57, 95.77],
+  "fusions/ledger-block-B.webp": [49.8, 95.31],
+  "fusions/ledger-block-C.webp": [50.16, 93.62],
+  "fusions/ledger-block-S.webp": [50.2, 95.92],
+  "fusions/ledger-genesis-A.webp": [53.21, 95.46],
+  "fusions/ledger-genesis-B.webp": [52.67, 95.31],
+  "fusions/ledger-genesis-C.webp": [51.53, 95],
+  "fusions/ledger-genesis-S.webp": [51.93, 94.69],
+  "fusions/ledger-hbit-A.webp": [49.77, 94.23],
+  "fusions/ledger-hbit-B.webp": [50.75, 95.62],
+  "fusions/ledger-hbit-C.webp": [50.12, 94.38],
+  "fusions/ledger-hbit-S.webp": [49.52, 95],
+  "fusions/ledger-miner-A.webp": [48.44, 93.92],
+  "fusions/ledger-miner-B.webp": [49.68, 93.62],
+  "fusions/ledger-miner-C.webp": [49.08, 94.54],
+  "fusions/ledger-miner-S.webp": [48.95, 94.85],
+  "fusions/ledger-network-A.webp": [49.14, 94.38],
+  "fusions/ledger-network-B.webp": [50.34, 93.62],
+  "fusions/ledger-network-C.webp": [50.53, 95.77],
+  "fusions/ledger-network-S.webp": [49.49, 95.62],
+  "fusions/miner-block-A.webp": [48.71, 96.69],
+  "fusions/miner-block-B.webp": [48.98, 96.69],
+  "fusions/miner-block-C.webp": [50.83, 96.69],
+  "fusions/miner-block-S.webp": [48, 96.69],
+  "fusions/miner-genesis-A.webp": [48.39, 96.85],
+  "fusions/miner-genesis-B.webp": [47.2, 96.85],
+  "fusions/miner-genesis-C.webp": [47.46, 96.69],
+  "fusions/miner-genesis-S.webp": [47.32, 96.85],
+  "fusions/miner-hbit-A.webp": [50, 96.85],
+  "fusions/miner-hbit-B.webp": [48.97, 96.69],
+  "fusions/miner-hbit-C.webp": [51.26, 96.69],
+  "fusions/miner-hbit-S.webp": [48.17, 96.69],
+  "fusions/miner-ledger-A.webp": [50.03, 96.69],
+  "fusions/miner-ledger-B.webp": [51.06, 96.85],
+  "fusions/miner-ledger-C.webp": [51.59, 96.69],
+  "fusions/miner-ledger-S.webp": [49, 96.69],
+  "fusions/miner-network-A.webp": [49.09, 96.69],
+  "fusions/miner-network-B.webp": [47.86, 96.85],
+  "fusions/miner-network-C.webp": [49.54, 96.69],
+  "fusions/miner-network-S.webp": [47.95, 96.69],
+  "fusions/network-block-A.webp": [50.89, 96.69],
+  "fusions/network-block-B.webp": [50.45, 96.69],
+  "fusions/network-block-C.webp": [50.62, 96.69],
+  "fusions/network-block-S.webp": [51.07, 96.69],
+  "fusions/network-genesis-A.webp": [51.46, 96.69],
+  "fusions/network-genesis-B.webp": [51.56, 96.69],
+  "fusions/network-genesis-C.webp": [50.56, 96.85],
+  "fusions/network-genesis-S.webp": [51.87, 96.85],
+  "fusions/network-hbit-A.webp": [51.33, 96.69],
+  "fusions/network-hbit-B.webp": [50.49, 96.69],
+  "fusions/network-hbit-C.webp": [51.21, 96.69],
+  "fusions/network-hbit-S.webp": [49.4, 96.69],
+  "fusions/network-ledger-A.webp": [50.4, 96.69],
+  "fusions/network-ledger-B.webp": [51.01, 96.69],
+  "fusions/network-ledger-C.webp": [49.99, 96.69],
+  "fusions/network-ledger-S.webp": [50, 96.69],
+  "fusions/network-miner-A.webp": [48.69, 96.69],
+  "fusions/network-miner-B.webp": [49.63, 96.85],
+  "fusions/network-miner-C.webp": [48.79, 96.69],
+  "fusions/network-miner-S.webp": [48.66, 96.85],
+  "miner-articulated/Miner.webp": [49.59, 97.46],
+  "original-ranks/block-A.webp": [49.27, 96.69],
+  "original-ranks/block-B.webp": [48.46, 96.85],
+  "original-ranks/block-C.webp": [49.95, 96.69],
+  "original-ranks/block-S.webp": [49.19, 96.85],
+  "original-ranks/genesis-A.webp": [49.86, 96.85],
+  "original-ranks/genesis-B.webp": [48.69, 96.69],
+  "original-ranks/genesis-C.webp": [48.17, 96.69],
+  "original-ranks/genesis-S.webp": [50.81, 96.69],
+  "original-ranks/hashbyte-A.webp": [50, 96.69, 1],
+  "original-ranks/hashbyte-B.webp": [50, 96.69, 1],
+  "original-ranks/hashbyte-C.webp": [50, 96.85, 1],
+  "original-ranks/hashbyte-S.webp": [50, 96.69, 1],
+  "original-ranks/ledger-A.webp": [50, 95, 1],
+  "original-ranks/ledger-B.webp": [50, 94.85, 1],
+  "original-ranks/ledger-C.webp": [50, 94.23, 1],
+  "original-ranks/ledger-S.webp": [50, 95.31, 1],
+  "original-ranks/miner-A.webp": [48.35, 96.85],
+  "original-ranks/miner-B.webp": [50.12, 96.85],
+  "original-ranks/miner-C.webp": [49.32, 96.69],
+  "original-ranks/miner-S.webp": [50.09, 96.69],
+  "original-ranks/network-A.webp": [51.55, 96.69],
+  "original-ranks/network-B.webp": [50.9, 96.69],
+  "original-ranks/network-C.webp": [51.51, 96.69],
+  "original-ranks/network-S.webp": [50.76, 96.69]
 };
-// La chaîne de détourage des fusions place la base visible à y=630 sur 650.
-const fusionSpriteAnchor = {
-  x: 50,
-  y: 96.92
-};
+// END TEAM PEDESTAL ANCHORS
+function teamPedestalAnchor(entity) {
+  const sprite = window.NewInterface?.entityArt?.(entity) || '';
+  // Only measure the exact cutout on the stage, not its inventory illustration.
+  return teamPedestalAnchors[sprite.replace(/^assets\/entities\//, '')] || [50, 97];
+}
 function TeamReplacementDialog({
   slot,
   current,
@@ -1065,7 +1190,7 @@ function DesignTeam({
     const name = member ? D.displayName(member) : I.t('TEAM_SLOT_FREE');
     const action = I.t(member ? 'TEAM_SLOT_REPLACE' : 'TEAM_SLOT_ADD');
     const actionLabel = [action, role, member && name].filter(Boolean).join(' · ');
-    const anchor = member && (D.fusionArtKey(member) ? fusionSpriteAnchor : teamSpriteAnchors[member.type]);
+    const anchor = member ? teamPedestalAnchor(member) : null;
     return /*#__PURE__*/React.createElement("article", _extends({
       className: "play-trio-member",
       key: key,
@@ -1075,10 +1200,10 @@ function DesignTeam({
       type: "button",
       className: "play-entity-art stage-slot",
       disabled: !member && !nextEmpty,
-      "data-hovering": anchor?.hovering,
+      "data-hovering": anchor?.[2] === 1 || undefined,
       style: anchor && {
-        '--team-anchor-x': anchor.x + '%',
-        '--team-anchor-y': anchor.y + '%'
+        '--team-anchor-x': anchor[0] + '%',
+        '--team-anchor-y': anchor[1] + '%'
       },
       onClick: () => member ? setFocus(member.id) : openReplacement(i),
       "aria-label": member ? I.t('PLAY_INSPECT') + ' ' + name : actionLabel,
