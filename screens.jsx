@@ -657,6 +657,12 @@ function RankFuseWarningModal({ warn, state, busy, onBack, onConfirm }) {
   );
 }
 
+// Snapshot the actual selection before rankFuse can refresh the roster and remove its donors.
+function rankSceneCards(kept,donors) {
+  const snapshot=b=>b&&({art:D.artFor(b),name:D.displayName(b),rank:b.rank});
+  return {kept:snapshot(kept),sacrificed:donors.map(snapshot)};
+}
+
 function ForgeRankPreview() {
   const {g,actions,toast,citadelle}=useFA(), F=window.FA_FORGE_UI;
   const [keptId,setKeptId]=useState(()=>citadelle?(g.roster.find(b=>b.type==="LEDGER"&&F.rankRecipe(b))||g.roster.find(b=>F.rankRecipe(b)))?.id:null),[donorIds,setDonorIds]=useState([]),[confirm,setConfirm]=useState(false),[busy,setBusy]=useState(false),[result,setResult]=useState(null),[pay,setPay]=useState(null);
@@ -671,12 +677,13 @@ function ForgeRankPreview() {
     if(!ready||busy)return;
     setBusy(true);
     let r;
+    const rankCards=rankSceneCards(kept,donors);
     try { r=await actions.rankFuse([keptId,...donors.map(b=>b.id)],keptId,pay,payment.cost); }
     catch (_) { r={ok:false,reason:"rarity_xp_error"}; }
     if(!r.ok){setBusy(false);toast(I18N.localizeServerError(r.reason),"bad");return;}
     setConfirm(false);setDonorIds([]);setPay(null);
     const done=()=>{setResult(r.beast);setBusy(false);if(r.equipmentDetached.length)toast(I18N.t("FG_RANK_EQUIP_BACK",r.equipmentDetached.length),"good");};
-    if(window.FA_FORGE_CINE)window.FA_FORGE_CINE.play({mode:"rank",kind:"entity",success:true,result:r.beast,color:D.RANK_COLORS[r.newRank],onDone:done});
+    if(window.FA_FORGE_CINE)window.FA_FORGE_CINE.play({mode:"rank",kind:"entity",success:true,rankCards,result:r.beast,color:D.RANK_COLORS[r.newRank],onDone:done});
     else done();
   }
   const same = recipe ? g.roster.filter(b=>F.rankCompatible(recipe,b,keptId)).length : 0;
@@ -800,6 +807,7 @@ function ForgeRangs() {
   async function doRankFuse() {
     if (busy) return;
     setBusy(true);
+    const rankCards = rankSceneCards(sel.find(b=>b.id===keptId),sel.filter(b=>b.id!==keptId));
     const r = await actions.rankFuse(sel.map((b) => b.id), keptId);
     setBusy(false);
     if (!r.ok) { toast(I18N.localizeServerError(r.reason), "bad"); return; }
@@ -818,7 +826,7 @@ function ForgeRangs() {
     };
     if (window.FA_FORGE_CINE) {
       window.FA_FORGE_CINE.play({
-        mode: "rank", success: true, tier: r.newRank || "C", result: r.beast, kind: "entity",
+        mode: "rank", success: true, rankCards, tier: r.newRank || "C", result: r.beast, kind: "entity",
         color: D.RANK_COLORS[r.newRank] || "#FACC15", onDone: showResult,
       });
     } else showResult();
