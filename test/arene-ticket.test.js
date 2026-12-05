@@ -38,7 +38,7 @@ async function mount({ ticketsSilver = 3, response = { ok: true, entry: "ticket"
     ticketsSilver, liquid: 100, uiState: { arene_help_seen: true },
     pvp: { league: "argent", rating: 1000, free_remaining: 2, fa_cost: 17,
       ladder: [{ player_id: "j-target", name: "Adversaire", can_attack: true, rank: 1, rating: 1000 }],
-      opponents: revanche ? [{ opponent_id: "j-target", name: "Adversaire", team, rating: 1000 }] : [],
+      opponents: [{ opponent_id: "j-target", name: "Adversaire", team, rating: 1000 }],
       revanches: revanche ? ["j-target"] : [],
     },
   };
@@ -112,7 +112,7 @@ async function mount({ ticketsSilver = 3, response = { ok: true, entry: "ticket"
   async function pick() {
     const button = find((node) => node.type === "button" && (revanche
       ? textOf(node) === I.t("AR2_REVANCHE")
-      : node.props.className.includes("arene-ladder-attack")));
+      : node.props["data-guide"] === "arene-attack"));
     assert.ok(button, "bouton d'attaque de l'adversaire");
     assert.equal(button.props.disabled, false);
     await button.props.onClick();
@@ -137,9 +137,9 @@ async function mount({ ticketsSilver = 3, response = { ok: true, entry: "ticket"
   return { g, I, all, find, ticket, notice, battle, choose, pick, confirm, attack, close, settle, requests, refreshes, toasts, nextResponse };
 }
 
-test("classement attaquable : bouton voyant, icône et verrou de défense conservé", async () => {
+test("carte appariée : bouton voyant, icône et verrou de défense conservé", async () => {
   const h = await mount();
-  const button = () => h.find((node) => node.type === "button" && node.props.className.includes("arene-ladder-attack"));
+  const button = () => h.find((node) => node.type === "button" && node.props["data-guide"] === "arene-attack");
   assert.ok(button());
   assert.equal(button().props.disabled, false);
   assert.equal(textOf(button()), "Attaquer");

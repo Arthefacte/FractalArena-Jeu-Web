@@ -3153,7 +3153,7 @@ function App() {
           heal_cost: cad.heal_cost, pair_limit: ladder.pair_limit ?? cad.pair_limit,
           me_defense_down: ladder.me_defense_down,
           season: season && season.ok ? season : undefined,
-          opponents: (opp.opponents || []).slice(0, 6), power: opp.power, ladder: ladder.ladder || [],
+          opponents: (opp.opponents || []).slice(0, 6), power: opp.power, ladder: ladder.ladder || [], unified: ladder.unified || null,
           refresh_free: opp.refresh_free_remaining, refresh_cost: opp.refresh_cost,
           attacks: atk.attacks || [], attacksUnseen: atk.unseen || 0,
         } }));
