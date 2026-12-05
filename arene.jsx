@@ -29,7 +29,9 @@ function AreneHelp({ pvp, onClose, initiallyOpen }) {
   const num = (v) => (v == null || !Number.isFinite(Number(v)) ? "—" : Number(v));
   const lines = [
     I18N.t("AR2_HELP_DEFENSE", num(pvp.heal_cost)),
-    I18N.t("AR2_HELP_ATTACKS", num(s.free_per_day), num(pvp.fa_cost)),
+    s.paid_repeat_human === true
+      ? I18N.t("AR2_HELP_PAID_REPEAT", num(s.free_per_day), num(pvp.fa_cost))
+      : I18N.t("AR2_HELP_ATTACKS", num(s.free_per_day), num(pvp.fa_cost)),
     I18N.t("AR2_HELP_POOL", num(pvp.refresh_cost)),
     I18N.t("AR2_HELP_ELO", num(s.elo_daily_limit)),
     I18N.t("AR2_HELP_LADDER", num(s.elo_start)),
@@ -155,7 +157,11 @@ function Arene() {
   const recoveryChecked = useRef(null);
   const seasonFlipTried = useRef(false); // anti-rafale : une seule tentative + backoff
 
-  const serverError = (code) => I18N.localizeServerError(code, { pair_limit: pvp.pair_limit });
+  const paidRepeatHuman = pvp.season?.paid_repeat_human === true;
+  const entryFaLabel = Number.isSafeInteger(pvp.fa_cost) && pvp.fa_cost > 0 ? I18N.t("AR2_FA", pvp.fa_cost) : null;
+  const serverError = (code) => code === "plafond_couple" && paidRepeatHuman && entryFaLabel
+    ? I18N.t("AR2_ERR_PAIR_LIMIT_PAID", entryFaLabel)
+    : I18N.localizeServerError(code, { pair_limit: pvp.pair_limit });
   async function loadMyDefense() {
     const request = ++defenseRequest.current;
     try {
@@ -740,9 +746,17 @@ function Arene() {
                   </div>
                 </section>
               </div>
+              {paidRepeatHuman && !pick.revanche && <div className="arene-field-entries" role="group" aria-label={I18N.t("AR2_ENTRY")}>
+                {modes.map((m) => {
+                  const active = m.available && (m.key !== "fa" || Boolean(entryFaLabel));
+                  return <button type="button" className={cx("btn sm arene-entry-mode", active && entry === m.key && "on")}
+                    data-fa={`arene-plan-entry-${m.key}`} key={m.key} disabled={!active} aria-pressed={active && entry === m.key}
+                    onClick={() => setEntry(m.key)}>{m.key === "free" ? I18N.t("AR2_FREE") : m.key === "fa" ? (entryFaLabel || "—") : `${I18N.t("AR2_TICKET")} ×${m.count}`}</button>;
+                })}
+              </div>}
               <footer className="arene-plan-footer">
                 <button type="button" className="arene-plan-cancel" onClick={() => setPick(null)}>{I18N.t("CANCEL")}</button>
-                <button type="button" className="arene-plan-launch" disabled={!ready || busy || !canAttack || (!pick.revanche && entry === "ticket" && !ticketMode.available)} onClick={() => { const ids = [...pick.ids]; const t = pick.target, rv = pick.revanche, myPosture = pick.posture || "equilibre", oppPosture = pick.oppPosture || null; setPick(null); onAttack(t, rv, ids, myPosture, oppPosture); }}>{I18N.t("AR2_ATTACK")}</button>
+                <button type="button" className="arene-plan-launch" disabled={!ready || busy || !canAttack || (!pick.revanche && ((entry === "ticket" && !ticketMode.available) || (entry === "fa" && !entryFaLabel)))} onClick={() => { const ids = [...pick.ids]; const t = pick.target, rv = pick.revanche, myPosture = pick.posture || "equilibre", oppPosture = pick.oppPosture || null; setPick(null); onAttack(t, rv, ids, myPosture, oppPosture); }}>{I18N.t("AR2_ATTACK")}{!pick.revanche && entry === "fa" && entryFaLabel && ` · ${entryFaLabel}`}</button>
               </footer>
             </div>
           </div>

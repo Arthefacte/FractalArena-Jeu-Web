@@ -3196,6 +3196,83 @@ function EquipmentSummonSync({
     }
   }, I18N.t("FG_EQUIP_SYNC_RETRY")));
 }
+function ForgeEquipmentInventory({
+  equipment,
+  roster,
+  family,
+  onInspect
+}) {
+  const titleId = React.useId();
+  const isCore = family === "core";
+  const familyKey = isCore ? "PLAY_CORE_STATION" : "PLAY_RELIC_STATION";
+  const slot = family + "_id";
+  const holderById = new Map();
+  for (const beast of roster || []) {
+    if (beast[slot] && !holderById.has(beast[slot])) holderById.set(beast[slot], beast);
+  }
+  const items = (equipment || []).filter(isCore ? D.isCoreItem : D.isRelicItem);
+  const equipped = items.filter(item => holderById.has(item.id)).length;
+  const Icon = isCore ? CoreIcon : RelicIcon;
+  const Card = onInspect ? "button" : "div";
+  return /*#__PURE__*/React.createElement("section", {
+    className: "forge-gear-vault",
+    "aria-labelledby": titleId
+  }, /*#__PURE__*/React.createElement("header", {
+    className: "forge-gear-vault-head"
+  }, /*#__PURE__*/React.createElement("div", null, /*#__PURE__*/React.createElement("span", {
+    className: "forge-gear-vault-kicker"
+  }, I18N.t(familyKey)), /*#__PURE__*/React.createElement("h3", {
+    id: titleId
+  }, I18N.t("RELIC_INVENTORY"), " ", /*#__PURE__*/React.createElement("span", null, fmt(items.length)))), items.length > 0 && /*#__PURE__*/React.createElement("div", {
+    className: "forge-gear-vault-counts"
+  }, /*#__PURE__*/React.createElement("span", {
+    "data-assigned": "true"
+  }, I18N.t("FG_VAULT_ASSIGNED", fmt(equipped))), /*#__PURE__*/React.createElement("span", null, I18N.t("FG_VAULT_AVAILABLE_COUNT", fmt(items.length - equipped))))), items.length ? /*#__PURE__*/React.createElement("ul", {
+    className: "forge-gear-vault-grid"
+  }, items.map(item => {
+    const owner = holderById.get(item.id);
+    const type = isCore ? item.core_id : item.type;
+    const name = I18N.t((isCore ? "CORE_" : "RELIC_") + type.toUpperCase());
+    const effect = isCore ? window.FA_CORE_UI.coreDesc(item, I18N.t) : D.relicStatDelta(D.relicEffect(type, item.rarity));
+    return /*#__PURE__*/React.createElement("li", {
+      key: item.id
+    }, /*#__PURE__*/React.createElement(Card, _extends({
+      className: "forge-gear-vault-card",
+      "data-rarity": item.rarity,
+      style: {
+        "--gear-rarity": D.RARITY_COLORS[item.rarity] || "#a6bbc4"
+      }
+    }, onInspect ? {
+      type: "button",
+      onClick: () => onInspect(item)
+    } : {}), /*#__PURE__*/React.createElement("span", {
+      className: "forge-gear-vault-plinth",
+      "aria-hidden": "true"
+    }, /*#__PURE__*/React.createElement(Icon, {
+      type: type,
+      rarity: item.rarity,
+      size: 62
+    })), /*#__PURE__*/React.createElement("span", {
+      className: "forge-gear-vault-copy"
+    }, /*#__PURE__*/React.createElement("span", {
+      className: "forge-gear-vault-rarity"
+    }, rarityLabel(item.rarity)), /*#__PURE__*/React.createElement("strong", null, name), /*#__PURE__*/React.createElement("span", {
+      className: "forge-gear-vault-effect"
+    }, effect)), /*#__PURE__*/React.createElement("span", {
+      className: "forge-gear-vault-status",
+      "data-assigned": Boolean(owner)
+    }, /*#__PURE__*/React.createElement("span", {
+      className: "forge-gear-vault-status-label"
+    }, I18N.t(owner ? "TEAM_LOADOUT_EQUIPPED" : "FG_VAULT_AVAILABLE")), owner && /*#__PURE__*/React.createElement("span", {
+      className: "forge-gear-vault-owner"
+    }, D.displayName(owner)), onInspect && /*#__PURE__*/React.createElement("span", {
+      className: "forge-gear-vault-more",
+      "aria-hidden": "true"
+    }))));
+  })) : /*#__PURE__*/React.createElement("p", {
+    className: "forge-gear-vault-empty"
+  }, I18N.t(isCore ? "FG_CORE_NONE" : "RELIC_NONE")));
+}
 function ForgeCoreSummon({
   last,
   onSummoned
@@ -3248,7 +3325,6 @@ function ForgeCoreSummon({
   const pct = new Intl.NumberFormat(amount.resolvedOptions().locale, {
     style: "percent"
   });
-  const inventory = (g.equipment || []).filter(D.isCoreItem);
   const coreName = inst => I18N.t("CORE_" + inst.core_id.toUpperCase());
   const coreEffect = inst => window.FA_CORE_UI.coreDesc(inst, I18N.t);
   const CV = window.CoreViewer;
@@ -3325,26 +3401,11 @@ function ForgeCoreSummon({
     alt: "",
     width: "52",
     height: "52"
-  }), /*#__PURE__*/React.createElement("strong", null, I18N.t(coreBusy ? "FG_ENTITY_SUMMON_BUSY" : "FG_CORE_CHAMBER"))))), /*#__PURE__*/React.createElement("section", {
-    className: "forge-relic-inventory forge-core-inventory",
-    "aria-label": I18N.t("FG_CORE_INVENTORY")
-  }, /*#__PURE__*/React.createElement("div", {
-    className: "forge-summon-kicker"
-  }, I18N.t("FG_CORE_INVENTORY"), " (", inventory.length, ")"), inventory.length ? /*#__PURE__*/React.createElement("div", {
-    className: "relic-fusion-inventory"
-  }, inventory.map(item => /*#__PURE__*/React.createElement("article", {
-    className: "relic-fusion-material",
-    key: item.id,
-    style: {
-      "--socket-tone": D.RARITY_COLORS[item.rarity]
-    }
-  }, /*#__PURE__*/React.createElement(CoreIcon, {
-    type: item.core_id,
-    rarity: item.rarity,
-    size: 32
-  }), /*#__PURE__*/React.createElement("span", null, /*#__PURE__*/React.createElement("b", null, coreName(item)), /*#__PURE__*/React.createElement("span", null, rarityLabel(item.rarity)), /*#__PURE__*/React.createElement("small", null, coreEffect(item)))))) : /*#__PURE__*/React.createElement("p", {
-    className: "relic-fusion-empty"
-  }, I18N.t("FG_CORE_NONE"))));
+  }), /*#__PURE__*/React.createElement("strong", null, I18N.t(coreBusy ? "FG_ENTITY_SUMMON_BUSY" : "FG_CORE_CHAMBER"))))), /*#__PURE__*/React.createElement(ForgeEquipmentInventory, {
+    equipment: g.equipment,
+    roster: g.roster,
+    family: "core"
+  }));
 }
 
 /* Forge d'équipement des CORES — miroir de ForgeEquipement (reliques) : fusion de
@@ -3922,67 +3983,12 @@ function ForgeReliques({
     className: "forge-summon-kicker"
   }, I18N.t("RELIC_FORGED")), /*#__PURE__*/React.createElement("strong", null, I18N.t("RELIC_" + crafted.type.toUpperCase())), " ", /*#__PURE__*/React.createElement("span", null, rarityLabel(crafted.rarity)), /*#__PURE__*/React.createElement("div", {
     className: "mono"
-  }, D.relicStatDelta(D.relicEffect(crafted.type, crafted.rarity))))), /*#__PURE__*/React.createElement("div", {
-    className: "forge-relic-inventory",
-    style: {
-      marginTop: 26
-    }
-  }, /*#__PURE__*/React.createElement("div", {
-    className: "eyebrow",
-    style: {
-      marginBottom: 10
-    }
-  }, "\u2726 ", I18N.t("RELIC_INVENTORY")), (g.equipment || []).filter(D.isRelicItem).length === 0 ? /*#__PURE__*/React.createElement("div", {
-    className: "mono muted",
-    style: {
-      fontSize: 13
-    }
-  }, I18N.t("RELIC_NONE")) : /*#__PURE__*/React.createElement("div", {
-    className: "grid-cards"
-  }, (g.equipment || []).filter(D.isRelicItem).map(inst => {
-    const holder = g.roster.find(b => b.relic_id === inst.id);
-    const effect = D.relicEffect(inst.type, inst.rarity);
-    return /*#__PURE__*/React.createElement("div", {
-      key: inst.id,
-      className: "panel oct",
-      onClick: () => setDetail(inst),
-      style: {
-        border: `1px solid ${D.RARITY_COLORS[inst.rarity]}`,
-        padding: 16,
-        display: "flex",
-        flexDirection: "column",
-        gap: 8,
-        cursor: "pointer"
-      }
-    }, /*#__PURE__*/React.createElement("div", {
-      className: "flex center gap8"
-    }, /*#__PURE__*/React.createElement(RelicIcon, {
-      type: inst.type,
-      rarity: inst.rarity,
-      size: 28
-    }), /*#__PURE__*/React.createElement("span", {
-      style: {
-        fontWeight: 700
-      }
-    }, I18N.t("RELIC_" + inst.type.toUpperCase()))), /*#__PURE__*/React.createElement("span", {
-      style: {
-        color: D.RARITY_COLORS[inst.rarity],
-        fontWeight: 600,
-        fontSize: 12
-      }
-    }, rarityLabel(inst.rarity)), /*#__PURE__*/React.createElement("span", {
-      className: "mono muted",
-      style: {
-        fontSize: 12
-      }
-    }, D.relicStatDelta(effect)), holder && /*#__PURE__*/React.createElement("span", {
-      className: "pill",
-      style: {
-        color: "var(--gold)",
-        fontSize: 11
-      }
-    }, "\u2694 ", D.displayName(holder)));
-  }))), detail && /*#__PURE__*/React.createElement(Modal, {
+  }, D.relicStatDelta(D.relicEffect(crafted.type, crafted.rarity))))), /*#__PURE__*/React.createElement(ForgeEquipmentInventory, {
+    equipment: g.equipment,
+    roster: g.roster,
+    family: "relic",
+    onInspect: setDetail
+  }), detail && /*#__PURE__*/React.createElement(Modal, {
     onClose: () => setDetail(null),
     accent: D.RARITY_COLORS[detail.rarity]
   }, /*#__PURE__*/React.createElement("div", {

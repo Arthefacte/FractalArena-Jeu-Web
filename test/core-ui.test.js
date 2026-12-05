@@ -45,13 +45,14 @@ test("rétro-compat : RelicSlot ne liste que des reliques", () => {
     "sans ce tri, un core (sans `type`) plante RELIC_ + type.toUpperCase()");
 });
 
-test("rétro-compat : l'inventaire de la Forge ne montre que des reliques", () => {
-  // Dernière occurrence : la grille de la Forge (les modales des slots en ont une aussi).
-  const i = SCREENS.lastIndexOf("RELIC_INVENTORY");
-  assert.ok(i > 0);
-  const b = SCREENS.slice(i, i + 1600);
-  assert.match(b, /isRelicItem/,
-    "sans ce tri, un core planterait la grille d'inventaire des reliques");
+test("Forge : inventaires séparés par famille, équipement rattaché à la bonne carte", () => {
+  const c = composant(SCREENS, "ForgeEquipmentInventory");
+  assert.match(c, /filter\(isCore \? D\.isCoreItem : D\.isRelicItem\)/);
+  assert.match(c, /const slot = family \+ "_id";/);
+  assert.match(c, /holderById\.get\(item\.id\)/);
+  assert.match(c, /items\.length - equipped/);
+  assert.match(composant(SCREENS, "ForgeReliques"), /<ForgeEquipmentInventory[^>]*family="relic"[^>]*onInspect=\{setDetail\}/);
+  assert.match(composant(SCREENS, "ForgeCoreSummon"), /<ForgeEquipmentInventory[^>]*family="core"\s*\/>/);
 });
 
 test("rétro-compat : l'onglet vente du Marché ne propose que des reliques", () => {

@@ -379,6 +379,10 @@
       if (!await confirmEnrollment(info)) return null;
       const enrolled = await window.HbitRanked.enroll(info.endsAt);
       tournamentSummary(enrolled);
+      // Aucune donnée comptable dans HBIT : invalider le bandeau Fractal Arena.
+      if (enrolled.registered) {
+        try { localStorage.setItem('fa:hbit-enrolled', String(Date.now())); } catch {}
+      }
     }
     openingId ||= crypto.randomUUID();
     return window.HbitRanked.start(openingId);

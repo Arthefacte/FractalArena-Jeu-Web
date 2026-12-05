@@ -51,11 +51,17 @@ function DirectoryGlyph({name}) {
 function NavButton({view,go,current,badge,locked,groupActive=false,groupLabel,sigil}){
  const location=current===view?'page':groupActive?'location':undefined;
  const construction=view==='histoire';
+ const isExpedition=view==='expeditions';
+ const hasReturns=isExpedition&&badge>0;
+ const name=groupLabel?I.t(groupLabel):label(view);
  return <button type="button" className={location?'active':''} aria-current={location} aria-disabled={locked||construction||undefined}
-  disabled={construction} data-construction={construction||undefined} onClick={construction?undefined:()=>go(view)} data-guide={'nav-'+view}>
-  <DirectoryGlyph name={sigil||view}/>
-  <span>{groupLabel?I.t(groupLabel):label(view)}{construction&&<small className="nav-construction-label">{I.t('DS_STORY_CONSTRUCTION')}</small>}</span>
-  {badge>0&&<span className="design-count">{badge}</span>}</button>;
+  disabled={construction} data-construction={construction||undefined} onClick={construction?undefined:()=>go(view)} data-guide={'nav-'+view}
+  aria-label={hasReturns?name+' : '+expeditionAlertText(badge):undefined} data-return-signal={hasReturns||undefined}>
+  {isExpedition?<span className="nav-expedition-sigil">
+    <DirectoryGlyph name={sigil||view}/>{hasReturns&&<b className="nav-expedition-count" aria-hidden="true">{badge}</b>}
+  </span>:<DirectoryGlyph name={sigil||view}/>}
+  <span className={isExpedition?"nav-expedition-label":undefined}>{name}{construction&&<small className="nav-construction-label">{I.t('DS_STORY_CONSTRUCTION')}</small>}</span>
+  {!isExpedition&&badge>0&&<span className="design-count">{badge}</span>}</button>;
 }
 const HBIT_TITLE = 'Hbit — La trace';
 const HBIT_PATH = 'mini-jeux/hbit-la-trace/index.html';
@@ -112,10 +118,40 @@ function HbitLauncher({lang}) {
     </dialog>, document.body)}
   </>;
 }
-function DesignMenu({onClose,roomUnread=0,quizReady=false}) {
+function useExpeditionReturns(g) {
+ const [clock,refreshClock]=useState(0);
+ const current=g.wallet&&g.authToken?g.expeditions:null;
+ const now=Date.now()+(g.expNowOffset||0);
+ const {ready,nextIn}=window.FA_EXPEDITIONS_UI.expeditionReturnState(current,now);
+ useEffect(()=>{
+   if(!Number.isFinite(nextIn)) return;
+   const refresh=()=>{if(!document.hidden)refreshClock(x=>x+1);};
+   // Une seule échéance, sans scruter le serveur. Le retour au premier plan
+   // rattrape un minuteur suspendu par le téléphone.
+   const timer=setTimeout(()=>refreshClock(x=>x+1),Math.min(2147483647,nextIn+12));
+   window.addEventListener('focus',refresh);
+   document.addEventListener('visibilitychange',refresh);
+   return ()=>{clearTimeout(timer);window.removeEventListener('focus',refresh);document.removeEventListener('visibilitychange',refresh);};
+ },[current,g.expNowOffset,clock]);
+ return ready;
+}
+function dispatchQuiz(){window.dispatchEvent(new Event('fa:open-quiz'));}
+function expeditionAlertText(count){return I.t(count===1?'ALERT_EXP_ONE':'ALERT_EXP_MANY',count);}
+function QuizSignalArt({className}){
+ return <img className={className} src={'assets/nav-icons/citadel/quiz-terminal.webp?v='+window.FA_ASSET_V} alt="" draggable={false}/>;
+}
+function DesignMenu({onClose,quizReady:initialQuiz=false}) {
  const {g,actions,citadelle}=window.useFA();
  const refine=(window.FA_LOCAL_PREVIEW||window.FA_LOCAL_CONNECTED)&&!citadelle;
  const go=v=>{actions.setView(v);onClose();};
+ const [quizReady,setQuizReady]=useState(initialQuiz);
+ const expCount=useExpeditionReturns(g).length;
+ useEffect(()=>{
+   const onReady=e=>setQuizReady(e.detail===true);
+   window.addEventListener('fa:quiz-ready',onReady);
+   window.dispatchEvent(new Event('fa:quiz-ready-ask'));
+   return ()=>window.removeEventListener('fa:quiz-ready',onReady);
+ },[]);
  return <window.Modal onClose={onClose} className={refine?"navigation-menu-modal citadel-menu-modal":"navigation-menu-modal"} titleId="design-menu-title" closeLabel={I.t('DS_MENU_CLOSE')}>
    <header className={refine?"citadel-menu-head":undefined}>
      <div className="eyebrow">FRACTAL ARENA</div><h2 id="design-menu-title">{I.t('DS_MENU')}</h2>
@@ -123,10 +159,10 @@ function DesignMenu({onClose,roomUnread=0,quizReady=false}) {
    <div className={refine?"directory fa-directory":"directory"}>
      {refine?<div className="citadel-menu-sectors">{GROUPS.map(([target,key,views])=><section key={target} data-sector={refine?target:undefined} data-current={refine&&views.includes(g.view)||undefined}>
        <h3>{refine&&<DirectoryGlyph name={"group-"+target}/>}<span>{I.t(key)}</span></h3>
-       {views.map(v=><NavButton key={v} view={v} current={g.view} go={go} sigil={refine?v:undefined}/>)}
+       {views.map(v=><NavButton key={v} view={v} current={g.view} go={go} badge={v==='expeditions'?expCount:0} sigil={refine?v:undefined}/>)}
      </section>)}</div>:GROUPS.map(([target,key,views])=><section key={target} data-sector={refine?target:undefined} data-current={refine&&views.includes(g.view)||undefined}>
        <h3>{refine&&<DirectoryGlyph name={"group-"+target}/>}<span>{I.t(key)}</span></h3>
-       {views.map(v=><NavButton key={v} view={v} current={g.view} go={go} sigil={refine?v:undefined}/>)}
+       {views.map(v=><NavButton key={v} view={v} current={g.view} go={go} badge={v==='expeditions'?expCount:0} sigil={refine?v:undefined}/>)}
      </section>)}
      <section className="entity-minigames" aria-labelledby="entity-games-heading">
        <h3 id="entity-games-heading">{refine&&<DirectoryGlyph name="games"/>}<span>{I.t('DS_ENTITY_GAMES')}</span></h3>
@@ -135,15 +171,33 @@ function DesignMenu({onClose,roomUnread=0,quizReady=false}) {
    </div>
    <div className="design-utilities">
      {refine&&<h3>{I.t('DS_MENU_RESOURCES')}</h3>}
-     {[['fa:open-quiz','QUIZ_FAB_LABEL'],['fa:open-room','ROOM_TITLE','chat'],['fa:toggle-pools','DS_MENU_POOLS']].map(([event,key,icon])=><button type="button" className="button button-quiet" key={event} onClick={()=>{onClose();window.dispatchEvent(new Event(event));}}>
-       <span>{I.t(key)}{event==='fa:open-room'&&roomUnread>0?' · '+window.roomUnreadLabel(roomUnread):''}{event==='fa:open-quiz'&&quizReady?' •':''}</span><Icon name={icon}/>
-     </button>)}
+     <button type="button" className="button button-quiet" data-menu-quiz={quizReady?'ready':'idle'} disabled={!quizReady}
+       onClick={()=>{onClose();dispatchQuiz();}}>
+       <QuizSignalArt className="menu-quiz-art"/><span><strong>{I.t('QUIZ_FAB_LABEL')}</strong><small>{I.t(quizReady?'ALERT_QUIZ_READY':'ALERT_QUIZ_IDLE')}</small></span><Icon/>
+     </button>
+     <button type="button" className="button button-quiet" onClick={()=>{onClose();window.dispatchEvent(new Event('fa:toggle-pools'));}}>
+       <span>{I.t('DS_MENU_POOLS')}</span><Icon/>
+     </button>
    </div>
  </window.Modal>;
 }
-function DesignHeader({fbLiq,fbPending,roomUnread,quizReady,liquidPop,lockedPop}){
+function formatBalanceMotion(pop, lang, currency) {
+ if (!pop?.delta) return '';
+ const locale = lang === 'FR' ? 'fr-FR' : lang === 'ZH' ? 'zh-CN' : 'en-US';
+ const isFB = currency === 'FB';
+ const delta = Math.abs(pop.delta) / (isFB ? 1e8 : 1);
+ return (pop.delta > 0 ? '+' : '−') + delta.toLocaleString(locale,{maximumFractionDigits:isFB ? 8 : 0}) + ' ' + currency;
+}
+function BalanceMotion({ pop, lang, currency }) {
+ if (!pop?.delta) return null;
+ return <span key={pop.n} className="fa-balance-motion" data-direction={pop.delta > 0 ? 'in' : 'out'} aria-hidden="true">
+  {formatBalanceMotion(pop,lang,currency)}
+ </span>;
+}
+function DesignHeader({fbLiq,fbPending,roomUnread,quizReady,liquidPop,lockedPop,fbPop}){
  const {g,actions}=window.useFA();const [menu,setMenu]=useState(false),[lang,setLang]=useState(false);const group=GROUPS.find(x=>x[2].includes(g.view))||GROUPS[0];
  const languageTrigger=useRef(null);
+ const expCount=useExpeditionReturns(g).length;
  const chatLabel=roomUnread>0?I.t("ROOM_TITLE")+" : "+window.roomUnreadLabel(roomUnread):I.t("ROOM_FAB_LABEL");
  const closeLanguage=()=>{setLang(false);languageTrigger.current?.focus();};
  const money=window.fmt(g.liquid),locked=window.FA_LOCAL_PREVIEW?'—':window.fmt(g.locked);
@@ -156,28 +210,37 @@ function DesignHeader({fbLiq,fbPending,roomUnread,quizReady,liquidPop,lockedPop}
    <span className="language-current">{g.lang}</span>
    <svg className="language-chevron" viewBox="0 0 12 12" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="m3 4.5 3 3 3-3"/></svg>
  </button><button type="button" className="icon-button menu-button" onClick={()=>setMenu(true)}
-   title={I.t('DS_MENU')} aria-label={quizReady?I.t('DS_MENU')+' : '+I.t('QUIZ_FAB_LABEL'):I.t('DS_MENU')}
+   title={[I.t('DS_MENU'),quizReady?I.t('ALERT_QUIZ_READY'):null,expCount>0?expeditionAlertText(expCount):null].filter(Boolean).join(' · ')}
+   aria-label={[I.t('DS_MENU'),quizReady?I.t('ALERT_QUIZ_READY'):null,expCount>0?expeditionAlertText(expCount):null].filter(Boolean).join(' · ')}
    aria-haspopup="dialog" aria-expanded={menu} data-signal={quizReady?'ready':undefined}>
    <svg className="masthead-menu-mark" viewBox="0 0 24 24" fill="none" aria-hidden="true">
      <path className="masthead-menu-rail" d="M4.5 6.5h15m-15 5.5h12m-12 5.5h15"/>
      <path className="masthead-menu-terminal" d="M20 12h.25"/>
    </svg>
-   {quizReady&&<span className="masthead-menu-signal" aria-hidden="true"/>}
+   {quizReady&&<span className="masthead-quiz-signal" aria-hidden="true"><QuizSignalArt className="masthead-quiz-art"/><b>{I.t('ALERT_QUIZ_SHORT')}</b></span>}
+   {expCount>0&&<span className="masthead-return-count" aria-hidden="true">{expCount}</span>}
  </button></div></header>
- <div className="context-bar"><nav className="context-nav" aria-label={I.t(group[1])}>{group[2].map(v=><NavButton key={v} view={v} current={g.view} go={actions.setView} sigil={(window.FA_LOCAL_PREVIEW||window.FA_LOCAL_CONNECTED)?v:undefined}/>)}</nav><button type="button" className="balance-summary fa-balance-deck" onClick={()=>actions.setView('wallet')}>
+ <div className="context-bar"><nav className="context-nav" aria-label={I.t(group[1])}>{group[2].map(v=><NavButton key={v} view={v} current={g.view} go={actions.setView} badge={v==='expeditions'?expCount:0} sigil={(window.FA_LOCAL_PREVIEW||window.FA_LOCAL_CONNECTED)?v:undefined}/>)}</nav><button type="button" className="balance-summary fa-balance-deck" onClick={()=>actions.setView('wallet')}>
    <span className="fa-balance-purpose">{I.t('DS_FINANCE')} : </span>
    <span className="fa-balance-cell" data-balance="available">
-     <img src="assets/TOKEN.png" alt="" width="26" height="26"/><span className="fa-balance-label">{I.t('DS_BALANCE_AVAILABLE')}</span><b key={liquidPop?.n}>{money}</b>
+     <img src="assets/TOKEN.png" alt="" width="26" height="26"/><span className="fa-balance-label">{I.t('DS_BALANCE_AVAILABLE')}</span><b>{money}</b><BalanceMotion pop={liquidPop} lang={g.lang} currency="FA"/>
    </span>
    <span className="fa-balance-cell" data-balance="fb" title={I.t('FB_CHIP_TITLE')}>
-     <img src="assets/fb-badge.webp" alt="" width="26" height="26"/><span className="fa-balance-label">FB</span><b>{fb}</b>
+     <img src="assets/fb-badge.webp" alt="" width="26" height="26"/><span className="fa-balance-label">FB</span><b>{fb}</b><BalanceMotion pop={fbPop} lang={g.lang} currency="FB"/>
      {fbPending>0&&<small title={I.t('FB_POT_PEND_TITLE')} aria-label={I.t('FB_POT_PEND_TITLE')}><span aria-hidden="true">↗</span> +{(fbPending/1e8).toLocaleString(g.lang==='FR'?'fr-FR':g.lang==='ZH'?'zh-CN':'en-US',{maximumFractionDigits:8})}</small>}
    </span>
    <span className="fa-balance-cell" data-balance="locked">
-     <img src="assets/fa-padlock.webp" alt="" width="26" height="26"/><span className="fa-balance-label">{I.t('DS_LOCKED')}</span><b key={lockedPop?.n}>{locked}</b>
+     <img src="assets/fa-padlock.webp" alt="" width="26" height="26"/><span className="fa-balance-label">{I.t('DS_LOCKED')}</span><b>{locked}</b><BalanceMotion pop={lockedPop} lang={g.lang} currency="FA"/>
    </span>
- </button></div>
- {menu&&<DesignMenu onClose={()=>setMenu(false)} roomUnread={roomUnread} quizReady={quizReady}/>}{lang&&<window.Modal className="masthead-language-dialog" onClose={closeLanguage} titleId="masthead-language-title" closeLabel={I.t('CLOSE')}>
+ </button><span className="fa-balance-live" role="status" aria-atomic="true">{[
+  liquidPop?.delta && I.t('DS_BALANCE_AVAILABLE') + ' ' + formatBalanceMotion(liquidPop,g.lang,'FA'),
+  fbPop?.delta && formatBalanceMotion(fbPop,g.lang,'FB'),
+  lockedPop?.delta && I.t('DS_LOCKED') + ' ' + formatBalanceMotion(lockedPop,g.lang,'FA'),
+ ].filter(Boolean).join(' · ')}</span></div>
+ <div role="status" aria-atomic="true" className="nav-alert-a11y">
+   {[quizReady?I.t('ALERT_QUIZ_READY'):null,expCount>0?expeditionAlertText(expCount):null].filter(Boolean).join('. ')}
+ </div>
+ {menu&&<DesignMenu onClose={()=>setMenu(false)} quizReady={quizReady}/>}{lang&&<window.Modal className="masthead-language-dialog" onClose={closeLanguage} titleId="masthead-language-title" closeLabel={I.t('CLOSE')}>
   <h2 id="masthead-language-title">{I.t('ENTRY_LANGUAGE')}</h2>
   <div className="language-options masthead-language-list">{[['FR','Français','fr'],['EN','English','en'],['ZH','中文','zh-CN']].map(([code,name,local])=>{
    const selected=g.lang===code;
@@ -194,7 +257,7 @@ function DesignNav({go,blocked,areneBadge,expReady}){
  const {g}=window.useFA();const [menu,setMenu]=useState(false);
  const shortcuts=GROUPS.filter(([view])=>['team','fosse','campaign','forge'].includes(view));
  const moreActive=!shortcuts.some(([, ,views])=>views.includes(g.view));
- return <><nav className="mobile-nav" aria-label={I.t('DS_MENU')}>{shortcuts.map(([view,key,views])=><NavButton key={view} view={view} current={g.view} groupActive={views.includes(g.view)} groupLabel={key} go={go} locked={blocked(view)} sigil={(window.FA_LOCAL_PREVIEW||window.FA_LOCAL_CONNECTED)?"group-"+view:undefined}/>)}<button className={moreActive?'active':''} aria-current={moreActive?'location':undefined} onClick={()=>setMenu(true)}><Icon name="menu"/><span>{I.t('NAV_MORE')}{areneBadge+expReady>0?' •':''}</span></button></nav>{menu&&<DesignMenu onClose={()=>setMenu(false)}/>}</>;
+ return <><nav className="mobile-nav" aria-label={I.t('DS_MENU')}>{shortcuts.map(([view,key,views])=><NavButton key={view} view={view} current={g.view} groupActive={views.includes(g.view)} groupLabel={key} go={go} locked={blocked(view)} sigil={(window.FA_LOCAL_PREVIEW||window.FA_LOCAL_CONNECTED)?"group-"+view:undefined}/>)}<button className={moreActive?'active':''} aria-current={moreActive?'location':undefined} onClick={()=>setMenu(true)}><Icon name="menu"/><span>{I.t('NAV_MORE')}{areneBadge>0&&!expReady?' •':''}{expReady>0&&<small className="nav-return-count" aria-label={expeditionAlertText(expReady)}>{expReady}</small>}</span></button></nav>{menu&&<DesignMenu onClose={()=>setMenu(false)}/>}</>;
 }
 function CitadelleShell(){
  const {g,actions}=window.useFA();const [menu,setMenu]=useState(false);

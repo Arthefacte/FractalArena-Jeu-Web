@@ -189,3 +189,15 @@ test("formatDustFB : montant localisé en FB, jusqu'au satoshi", () => {
   assert.equal(XU.formatDustFB(1, "FR"), "0,00000001");
   assert.equal(XU.formatDustFB(2500000, "EN"), "0.025");
 });
+
+test("retours à réclamer : pas de faux retour, ordre stable, prochaine alerte à l'échéance serveur",()=>{
+  const at=100000;
+  const e=(id, end, destination="blocs")=>({id,destination,ends_at:end});
+  const data=[e(2,at),e(1,at-50),e(3,at+1500),e(1,at-50),e(4,"malformé"),e(5,null),e(6,at,"inconnue")];
+  const result=XU.expeditionReturnState(data,at);
+  assert.deepEqual(result.ready.map(e=>e.id),[1,2]);
+  assert.equal(result.nextIn,1500);
+  assert.equal(XU.statusOf(data[4],at),"free");
+  assert.equal(XU.expeditionReturnState(data,at+1500).ready.length,3);
+  assert.equal(XU.expeditionReturnState(data,at+1500).nextIn,Infinity);
+});

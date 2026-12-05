@@ -6,7 +6,7 @@
 // config est un aperçu (FA_EXPEDITIONS_UI), le taux FIGÉ est
 // celui renvoyé par /start. Résolution du butin AU CLAIM.
 // ============================================================
-const { useState, useEffect, useRef } = React;
+const { useState, useEffect, useRef, useCallback } = React;
 const I18N = window.FA_I18N;
 const D = window.FA_DATA;
 const XU = window.FA_EXPEDITIONS_UI;
@@ -25,31 +25,210 @@ function typeMeta(type) {
   const w = XU.WORLDS.find((x) => x.type === type);
   return w || { color: "var(--elec)", rgb: "0,240,255" };
 }
-function fmtClock(d) {
-  try { return d.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }); }
+function fmtClock(d, locale = []) {
+  try { return d.toLocaleTimeString(locale, { hour: "2-digit", minute: "2-digit" }); }
   catch (e) { return d.getHours() + ":" + String(d.getMinutes()).padStart(2, "0"); }
 }
 function reducedMotion() {
   try { return window.matchMedia("(prefers-reduced-motion: reduce)").matches; } catch (e) { return false; }
 }
 
+// Le mouvement de la V2 se termine à 3,02 s ; le récap reste ensuite lisible.
+const SAS_DURATION = 3700;
+const SAS_DEPARTURES = Object.freeze({
+  blocs: ["#91fbf0", "111,240,229"],
+  mines: ["#ffd192", "255,192,109"],
+  registre: ["#e1b4ff", "190,118,255"],
+  reseau: ["#9ef5b9", "123,248,172"],
+  genesis: ["#ffc698", "249,149,91"],
+  coeur: ["#ffa6b5", "245,93,123"],
+});
+const sasClamp = (x) => Math.min(1, Math.max(0, x));
+function sasEase(x) { const a = sasClamp(x); return a * a * (3 - 2 * a); }
+
+function ExpeditionDeparture({ departure, worldName, sound, onDone }) {
+  const dialog = useRef(null);
+  const scene = useRef(null);
+  const gallery = useRef(null);
+  const deck = useRef(null);
+  const sill = useRef(null);
+  const destination = useRef(null);
+  const summary = useRef(null);
+  const phase = useRef(null);
+  const audio = useRef(null);
+  const canPlaySound = useRef(sound);
+  useEffect(() => {
+    canPlaySound.current = sound;
+    if (!sound) audio.current?.pause();
+  }, [sound]);
+  const world = Object.hasOwn(SAS_DEPARTURES, departure.worldId) ? departure.worldId : "blocs";
+  const [tone, rgb] = SAS_DEPARTURES[world];
+  const locale = { FR: "fr-FR", EN: "en", ZH: "zh-CN" }[I18N.getLang()];
+
+  useEffect(() => {
+    const modal = dialog.current;
+    const stage = scene.current;
+    const platform = deck.current;
+    const soundtrack = audio.current;
+    const slots = Array.from(platform.children);
+    const media = window.matchMedia("(prefers-reduced-motion: reduce)");
+    if (media.matches || typeof modal.showModal !== "function") { onDone(); return; }
+    modal.showModal();
+    let frame, timeLimit, decodeLimit, disposed = false, begun = false;
+    let travel = 0, lastPhase = "";
+    const measure = () => {
+      const h = platform.offsetHeight;
+      const edge = stage.clientHeight * .435;
+      travel = Math.max(0, platform.offsetTop + h / 2 - (edge - h * .65 * .32 - 11));
+    };
+    const observer = new ResizeObserver(measure);
+    observer.observe(stage);
+    observer.observe(platform);
+    measure();
+
+    const paint = (t) => {
+      const openness = sasEase((t - 690) / 460) * (1 - sasEase((t - 2245) / 478));
+      const descent = sasEase((t - 1440) / 790);
+      let flashes = 0;
+      slots.forEach((slot, i) => {
+        const start = 25 + i * 155;
+        const seated = sasEase((t - start) / 255);
+        const lock = Math.max(0, 1 - Math.abs(t - start - 254) / 89);
+        flashes += lock;
+        slot.style.setProperty("--entry", seated.toFixed(3));
+        slot.style.setProperty("--lock", (.73 * lock).toFixed(3));
+        slot.style.setProperty("--coupled", seated >= .997 ? "1" : "0");
+      });
+      stage.style.setProperty("--opening", (openness * 111).toFixed(2) + "%");
+      stage.style.setProperty("--rail-show", openness.toFixed(3));
+      stage.style.setProperty("--gallery-dim", (.34 + .66 * openness).toFixed(3));
+      stage.style.setProperty("--power", (.24 + .44 * openness + .24 * sasClamp(flashes)).toFixed(3));
+      stage.style.setProperty("--down", descent.toFixed(3));
+      platform.style.setProperty("--journey", (travel * descent).toFixed(2) + "px");
+      sill.current.style.opacity = (sasEase((t - 920) / 240) * (1 - sasEase((t - 2245) / 330))).toFixed(3);
+      destination.current.style.opacity = (sasEase((t - 980) / 210) * (1 - sasEase((t - 1835) / 285))).toFixed(3);
+      summary.current.style.opacity = sasEase((t - 2730) / 285).toFixed(3);
+      const key = t < 690 ? "DOCK" : t < 1440 ? "OPEN" : t < 2245 ? "DESCENT" : t < 2730 ? "CLOSE" : "SEALED";
+      if (key !== lastPhase) {
+        lastPhase = key;
+        stage.dataset.phase = key.toLowerCase();
+        phase.current.textContent = I18N.t("EXP_SAS_" + key);
+      }
+    };
+    const begin = () => {
+      if (disposed || begun) return;
+      begun = true;
+      clearTimeout(decodeLimit);
+      if (canPlaySound.current && !document.hidden) void soundtrack.play().catch(() => {});
+      const started = performance.now();
+      const step = (now) => {
+        if (disposed) return;
+        const elapsed = now - started;
+        paint(Math.min(elapsed, SAS_DURATION));
+        if (elapsed < SAS_DURATION) frame = requestAnimationFrame(step);
+        else onDone();
+      };
+      frame = requestAnimationFrame(step);
+      // A background tab can stop rAF; never leave the player behind an overlay.
+      timeLimit = setTimeout(onDone, SAS_DURATION + 200);
+    };
+    const reduce = () => { if (media.matches) onDone(); };
+    const pauseOnHide = () => { if (document.hidden) soundtrack.pause(); };
+    soundtrack.volume = .55;
+    document.addEventListener("visibilitychange", pauseOnHide);
+    media.addEventListener("change", reduce);
+    paint(0);
+    // Decode just the selected illustration. The dock opens even on a slow/broken fetch.
+    decodeLimit = setTimeout(begin, 160);
+    if (gallery.current?.decode) gallery.current.decode().then(begin, begin);
+    else begin();
+    return () => {
+      disposed = true;
+      cancelAnimationFrame(frame);
+      clearTimeout(decodeLimit);
+      clearTimeout(timeLimit);
+      media.removeEventListener("change", reduce);
+      document.removeEventListener("visibilitychange", pauseOnHide);
+      observer.disconnect();
+      soundtrack.pause();
+      if (modal.open) modal.close();
+    };
+  }, [onDone]);
+
+  return (
+    <dialog ref={dialog} className="fa-sas-overlay" aria-label={I18N.t("EXP_SAS_TITLE")}
+      onCancel={(event) => { event.preventDefault(); onDone(); }}
+      onClick={(event) => { if (event.target === event.currentTarget) onDone(); }}>
+      <div className="fa-sas-panel">
+        <section ref={scene} className="fa-sas-scene" data-world={world} style={{ "--light": tone, "--light-rgb": rgb }}>
+          <div className="fa-sas-side" /><div className="fa-sas-side fa-sas-right" />
+          <div className="fa-sas-deep" aria-hidden="true">
+            <div className="fa-sas-gallery"><img ref={gallery} src={`assets/expedition-sas/${world}.webp?v=1`} alt="" /></div>
+            <div className="fa-sas-door"><span className="fa-sas-bolts" /></div>
+            <div className="fa-sas-door fa-sas-right"><span className="fa-sas-bolts" /></div>
+          </div>
+          <div className="fa-sas-frame-bar" />
+          <div className="fa-sas-railbed" aria-hidden="true">
+            <svg className="fa-sas-rails" viewBox="0 0 1000 220" preserveAspectRatio="none">
+              <defs><linearGradient id="fa-sas-rail"><stop stopColor="#553927" /><stop offset=".51" stopColor="#f8b671" /><stop offset="1" stopColor="#221710" /></linearGradient></defs>
+              <path d="M92 218 462 5h14L243 218Zm665 0L524 5h14l370 213Z" fill="#17100b" stroke="#503c2f" />
+              <path d="M123 218 469 6m62 0 346 212M247 218 479 8m42 0 232 210" fill="none" stroke="url(#fa-sas-rail)" strokeWidth="4" />
+              <path d="M384 56h232m-271 27h310m-357 35h404m-460 43h516m-575 47h634" fill="none" stroke="#b48b6370" strokeWidth="3" />
+            </svg>
+          </div>
+          <div className="fa-sas-dock-light" />
+          <div ref={sill} className="fa-sas-deep-seuil" />
+          <div className="fa-sas-deck-window">
+            <div ref={deck} className="fa-sas-deck">
+              {departure.cards.map((b, i) => (
+                <div key={b?.id ?? i} className="fa-sas-slot">
+                  {b && <figure className="fa-sas-unit">
+                    {b.rank && <span className="fa-sas-rank">{b.rank}</span>}
+                    <img src={window.NewInterface.entityArt(b)} alt="" draggable="false"
+                      onError={(event) => {
+                        const img = event.currentTarget, fallback = D.ART[b.image_key];
+                        if (fallback && !img.dataset.fb) { img.dataset.fb = "1"; img.src = fallback; }
+                        else img.style.visibility = "hidden";
+                      }} />
+                    <figcaption>{D.displayName(b)}</figcaption>
+                  </figure>}
+                </div>
+              ))}
+            </div>
+          </div>
+          <div ref={destination} className="fa-sas-ready-note" aria-hidden="true"><span>{I18N.t("EXP_SAS_DEST")}</span><strong>{worldName}</strong></div>
+          <div ref={summary} className="fa-sas-end-card">
+            <div className="fa-sas-end-inner"><small>{worldName}</small><b>{I18N.t("EXP_SAS_EN_ROUTE")}</b>
+              <span>{I18N.t("EXP_BACK_AT", fmtClock(departure.endsAt, locale))}</span></div>
+          </div>
+          <span ref={phase} className="fa-sas-stage-chip" aria-hidden="true" />
+          <div className="fa-sas-clock" aria-hidden="true"><small>{I18N.t("EXP_SAS_ROUTE")}</small><strong>{worldName}</strong></div>
+        </section>
+        <button type="button" className="fa-sas-skip" onClick={onDone}>{I18N.t("TUT_SKIP")}</button>
+      </div>
+      <audio ref={audio} preload={sound ? "auto" : "none"} src="assets/expedition-sas/departure.mp3?v=1" />
+    </dialog>
+  );
+}
+
 function Expeditions() {
   const { g, actions, toast, citadelle } = useFA();
-  const [view, setView] = useState("dest");        // dest | config | track | loot
-  const [selWorld, setSelWorld] = useState(XU.WORLDS[0].id);
+  const initialReturn = XU.expeditionReturnState(g.expeditions, Date.now() + (g.expNowOffset || 0)).ready[0];
+  const [view, setView] = useState(initialReturn ? "track" : "dest"); // dest | config | track | loot
+  const [selWorld, setSelWorld] = useState(initialReturn?.destination || XU.WORLDS[0].id);
+  const claimLock = useRef(false);
   const [sel, setSel] = useState([]);
   const [durH, setDurH] = useState(8);            // heures, curseur 1 -> 12
   const [mode, setMode] = useState("prudente");
   const [ticket, setTicket] = useState(null);     // null | "argent" | "or"
   const [busyCall, setBusyCall] = useState(false);
-  const [fx, setFx] = useState(null);              // { worldId, rate, endsAt, ids } pendant l'animation
+  const [fx, setFx] = useState(null);              // { worldId, endsAt, cards } pendant l'animation
   const [justLaunched, setJustLaunched] = useState(null);
   const [claiming, setClaiming] = useState(false);
   const [rfx, setRfx] = useState(null);            // { worldId, ids, success } : retour du portail
   const [loot, setLoot] = useState(null);          // { success, rewards, fa_week, worldId, beastIds }
   const [confirmRecall, setConfirmRecall] = useState(false);
   const [, setTick] = useState(0);
-  const fxTimer = useRef(null);
   const fxWorldRef = useRef(null);   // monde de l'anim en cours (lu par endFx, jamais périmé)
   const flashTimer = useRef(null);   // pulse justLaunched 800 ms
   const claimTimer = useRef(null);   // burst claiming 750 ms
@@ -69,7 +248,6 @@ function Expeditions() {
   // couvert par l'effet global d'app.jsx (sinon double requête au boot).
   useEffect(() => { if (g.authToken) actions.expeditionsState(); }, []);
   useEffect(() => () => {
-    if (fxTimer.current) clearTimeout(fxTimer.current);
     if (flashTimer.current) clearTimeout(flashTimer.current);
     if (claimTimer.current) clearTimeout(claimTimer.current);
     if (rfxTimer.current) clearTimeout(rfxTimer.current);
@@ -93,6 +271,19 @@ function Expeditions() {
   const lootOrphan = view === "loot" && !loot;
   useEffect(() => { if (trackOrphan || lootOrphan) setView("dest"); }, [trackOrphan, lootOrphan]);
 
+  // ---- Lancement : serveur d'abord (taux figé), animation ensuite ----
+  const endFx = useCallback(() => {
+    // Le monde vient d'une ref (jamais périmée dans la closure du setTimeout) ;
+    // l'updater de setFx reste PUR — pas de setState imbriqué dedans.
+    const wid = fxWorldRef.current;
+    if (!wid) return;
+    fxWorldRef.current = null;
+    setFx(null);
+    setJustLaunched(wid);
+    clearTimeout(flashTimer.current);
+    flashTimer.current = setTimeout(() => setJustLaunched(null), 800);
+    setView("dest"); setSel([]);
+  }, []);
   if ((!g.wallet || !g.authToken) && !window.FA_LOCAL_PREVIEW) {
     return (
       <div className="container">
@@ -102,45 +293,38 @@ function Expeditions() {
     );
   }
 
-  // ---- Lancement : serveur d'abord (taux figé), animation ensuite ----
-  function endFx() {
-    if (fxTimer.current) { clearTimeout(fxTimer.current); fxTimer.current = null; }
-    // Le monde vient d'une ref (jamais périmée dans la closure du setTimeout) ;
-    // l'updater de setFx reste PUR — pas de setState imbriqué dedans.
-    const wid = fxWorldRef.current;
-    fxWorldRef.current = null;
-    setFx(null);
-    if (wid) {
-      setJustLaunched(wid);
-      flashTimer.current = setTimeout(() => setJustLaunched(null), 800);
-    }
-    setView("dest"); setSel([]);
-  }
   async function launch() {
-    if (busyCall || sel.length !== 3) return;
+    if (busyCall || fxWorldRef.current || sel.length !== 3) return;
     setBusyCall(true);
     let r = await actions.expeditionsStart({ destination: selWorld, beast_ids: sel, mode, duration_s: durH * 3600, ticket });
     if (!r.ok && r.reason === "retry") r = await actions.expeditionsStart({ destination: selWorld, beast_ids: sel, mode, duration_s: durH * 3600, ticket });
     setBusyCall(false);
     // reason "auth" : app.jsx a déjà affiché AUTH_EXPIRED — pas de second toast.
     if (!r.ok) { if (r.reason !== "auth") toast(expErr(r.reason), "bad"); return; }
-    if (reducedMotion()) {
+    if (reducedMotion() || g.options?.reducedMotion) {
       toast(I18N.t("EXP_STATUS_RUNNING") + " · " + r.expedition.success_rate + " %", "good");
       setView("dest"); setSel([]);
       return;
     }
     fxWorldRef.current = selWorld;
-    setFx({ worldId: selWorld, ids: sel.slice(), endsAt: new Date(r.expedition.ends_at) });
-    fxTimer.current = setTimeout(endFx, 2500);
+    setFx({ worldId: selWorld, cards: sel.map(beastById), endsAt: new Date(r.expedition.ends_at) });
   }
 
   // ---- Claim : résolution serveur puis vue butin ----
   async function claim(e) {
-    if (busyCall) return;
+    if (busyCall || claimLock.current || XU.statusOf(e, Date.now() + (g.expNowOffset || 0)) !== "ready") return;
+    claimLock.current = true;
     setBusyCall(true); setClaiming(true);
-    let r = await actions.expeditionsClaim(e.id);
-    if (!r.ok && r.reason === "retry") r = await actions.expeditionsClaim(e.id);
-    setBusyCall(false);
+    let r;
+    try {
+      r = await actions.expeditionsClaim(e.id);
+      if (!r.ok && r.reason === "retry") r = await actions.expeditionsClaim(e.id);
+    } catch (error) {
+      r = { ok: false, reason: "network" };
+    } finally {
+      claimLock.current = false;
+      setBusyCall(false);
+    }
     if (!r.ok) { setClaiming(false); if (r.reason !== "auth") toast(expErr(r.reason), "bad"); return; }
     setClaiming(false);   // le portail de retour prend le relais (même batch React : pas de trou)
     setLoot({ success: r.success, rewards: r.rewards, fa_week: r.fa_week, worldId: e.destination, beastIds: e.beast_ids || [] });
@@ -457,10 +641,14 @@ function Expeditions() {
         {WorldHead()}
         <div className="exq-trackbox">
           <div className="eyebrow" style={{ fontSize: 10, color: isReady ? "var(--fire)" : "var(--elec)" }}>{I18N.t(isReady ? "EXP_STATUS_READY" : "EXP_STATUS_RUNNING")}</div>
-          <b className="exq-mono exq-bigtime">{XU.fmtCountdown(remain)}</b>
-          <span className="exq-mono exq-dim">{I18N.t("EXP_BACK_AT", fmtClock(new Date(endsAt)))}</span>
+          {isReady ? <b className="exq-return-arrived">{I18N.t("ALERT_EXP_ONE")}</b>
+            : <b className="exq-mono exq-bigtime">{XU.fmtCountdown(remain)}</b>}
+          {!isReady && <span className="exq-mono exq-dim">{I18N.t("EXP_BACK_AT", fmtClock(new Date(endsAt)))}</span>}
           <div className="exq-prog"><div style={{ width: progPct + "%" }} /></div>
         </div>
+        {isReady && <button className="exq-launch exq-claim-primary" disabled={busyCall} onClick={() => claim(e)}>
+          {I18N.t("EXP_CLAIM")}
+        </button>}
         <div className="exq-statrow">
           <div><span className="exq-mono exq-cap">MODE</span><b style={{ color: e.mode === "risquee" ? "var(--alert)" : "var(--elec)" }}>{modeLabel(e.mode)}</b></div>
           <div><span className="exq-mono exq-cap">⏱</span><b>{durLabel(e.duration_s)}</b></div>
@@ -488,12 +676,7 @@ function Expeditions() {
             );
           })}
         </div>
-        {isReady ? (
-          <button className="exq-launch" disabled={busyCall} onClick={() => claim(e)}
-            style={{ background: "linear-gradient(180deg, #ffb64d, #f7931a)", border: "1px solid #ffd08a", color: "#180a02", boxShadow: "0 0 22px rgba(247,147,26,.5)" }}>
-            ◈ {I18N.t("EXP_CLAIM")}
-          </button>
-        ) : !confirmRecall ? (
+        {!isReady && (!confirmRecall ? (
           <button className="exq-recall" onClick={() => setConfirmRecall(true)}>{I18N.t("EXP_RECALL")}</button>
         ) : (
           <div className="exq-recallbox">
@@ -504,7 +687,7 @@ function Expeditions() {
               <button className="btn" disabled={busyCall} style={{ background: "var(--alert)", borderColor: "#ff8ba4", color: "#14030a", fontWeight: 700 }} onClick={() => doRecall(e)}>{I18N.t("EXP_RECALL_YES")}</button>
             </div>
           </div>
-        )}
+        ))}
       </div>
     );
   }
@@ -656,10 +839,7 @@ function Expeditions() {
       </span>
     );
   }
-  // La carte animée porte le VRAI visuel du joueur (artFor + cadre par rang),
-  // comme CreatureCard/CombatCard. Deux couches : le slot fait l'entrée (décalée
-  // carte par carte), la carte fait le vol (simultané). L'aller aspire, le
-  // retour recrache — seules les animations CSS changent, pas ce markup.
+  // Carte de retour du portail : conserver le vrai visuel du joueur.
   function fxCard(b, i) {
     const tm = typeMeta(b && b.type);
     return (
@@ -681,32 +861,11 @@ function Expeditions() {
     );
   }
 
-  // ============ OVERLAY DE LANCEMENT (aspiration dans le portail) ============
+  // L'aller et le retour sont deux scènes indépendantes.
   function renderFx() {
     if (!fx) return null;
     const w = XU.worldOf(fx.worldId) || XU.WORLDS[0];
-    const cards = fx.ids.map(beastById);
-    return (
-      <div className="exq-fx" onClick={endFx} role="button">
-        <div className="exq-fx-shake">
-          {[18, 78, 140, 205, 265, 325].map((deg, i) => (
-            <span key={deg} className="exq-fil" style={{ transform: `rotate(${deg}deg)` }}>
-              <span style={{ background: `linear-gradient(90deg, ${i % 2 ? "#00F0FF" : w.color}, transparent)`, animationDelay: (0.12 + i * 0.05) + "s" }} />
-            </span>
-          ))}
-          <span className="exq-fx-glow" style={{ background: `radial-gradient(circle, rgba(${w.rgb},.55), transparent 68%)` }} />
-          {[[232, w.color, "0s"], [172, "#00F0FF", ".08s"], [112, "#F7931A", ".16s"]].map(([size, col, delay]) => hexRing(size, col, delay))}
-          <div className="exq-fx-cards">{cards.map(fxCard)}</div>
-          {hexShock(w.color)}
-          <span className="exq-flash" />
-          <div className="exq-fx-center">
-            <span className="exq-stamp" style={{ textShadow: `0 0 26px ${w.color}, 0 0 60px rgba(0,0,0,.9)` }}>{wName(w).toUpperCase()}</span>
-            <span className="exq-eta exq-mono">{I18N.t("EXP_BACK_AT", fmtClock(fx.endsAt))}</span>
-          </div>
-          <span className="exq-skip exq-mono">TAP ›</span>
-        </div>
-      </div>
-    );
+    return <ExpeditionDeparture departure={fx} worldName={wName(w)} sound={g.options?.sound === true} onDone={endFx} />;
   }
 
   // ============ OVERLAY DE RETOUR (le portail recrache l'équipe) ============
@@ -731,8 +890,19 @@ function Expeditions() {
     );
   }
 
+  const returns = XU.expeditionReturnState(exps, now).ready;
+  const showReturns = returns.length > 0 && view !== "loot" && !fx;
   return (
-    <div className="design-exp-layout"><aside className="progress-destinations">{renderDest()}</aside><div className="design-exp-current">{(view==='dest'||view==='config')&&renderConfig()}{view==='track'&&renderTrack()}{view==='loot'&&renderLoot()}</div>{renderFx()}{renderReturnFx()}{claiming && (
+    <div className="design-exp-layout" data-returns={showReturns || undefined}>
+      {showReturns && <section className="exp-return-queue" aria-labelledby="exp-return-title">
+        <h2 id="exp-return-title">{I18N.t("EXP_RETURN_TITLE")} <span>{returns.length}</span></h2>
+        <div className="exp-return-list">{returns.map(e => <button key={e.id} type="button"
+          className="exp-return-entry" aria-pressed={view === "track" && selWorld === e.destination}
+          disabled={busyCall} onClick={() => {setSelWorld(e.destination);setConfirmRecall(false);setView("track");}}>
+          <strong>{wName(XU.worldOf(e.destination))}</strong><span>{I18N.t("EXP_RETURN_OPEN")} <span aria-hidden="true">›</span></span>
+        </button>)}</div>
+      </section>}
+      <aside className="progress-destinations">{renderDest()}</aside><div className="design-exp-current">{(view==='dest'||view==='config')&&renderConfig()}{view==='track'&&renderTrack()}{view==='loot'&&renderLoot()}</div>{renderFx()}{renderReturnFx()}{claiming && (
         <div className="exq-claimfx">
           <div style={{ position: "relative", display: "grid", placeItems: "center" }}>
             <span className="exq-burst" style={{ borderColor: "var(--fire)" }} />

@@ -160,6 +160,9 @@ function NavButton({
 }) {
   const location = current === view ? 'page' : groupActive ? 'location' : undefined;
   const construction = view === 'histoire';
+  const isExpedition = view === 'expeditions';
+  const hasReturns = isExpedition && badge > 0;
+  const name = groupLabel ? I.t(groupLabel) : label(view);
   return /*#__PURE__*/React.createElement("button", {
     type: "button",
     className: location ? 'active' : '',
@@ -168,12 +171,23 @@ function NavButton({
     disabled: construction,
     "data-construction": construction || undefined,
     onClick: construction ? undefined : () => go(view),
-    "data-guide": 'nav-' + view
+    "data-guide": 'nav-' + view,
+    "aria-label": hasReturns ? name + ' : ' + expeditionAlertText(badge) : undefined,
+    "data-return-signal": hasReturns || undefined
+  }, isExpedition ? /*#__PURE__*/React.createElement("span", {
+    className: "nav-expedition-sigil"
   }, /*#__PURE__*/React.createElement(DirectoryGlyph, {
     name: sigil || view
-  }), /*#__PURE__*/React.createElement("span", null, groupLabel ? I.t(groupLabel) : label(view), construction && /*#__PURE__*/React.createElement("small", {
+  }), hasReturns && /*#__PURE__*/React.createElement("b", {
+    className: "nav-expedition-count",
+    "aria-hidden": "true"
+  }, badge)) : /*#__PURE__*/React.createElement(DirectoryGlyph, {
+    name: sigil || view
+  }), /*#__PURE__*/React.createElement("span", {
+    className: isExpedition ? "nav-expedition-label" : undefined
+  }, name, construction && /*#__PURE__*/React.createElement("small", {
     className: "nav-construction-label"
-  }, I.t('DS_STORY_CONSTRUCTION'))), badge > 0 && /*#__PURE__*/React.createElement("span", {
+  }, I.t('DS_STORY_CONSTRUCTION'))), !isExpedition && badge > 0 && /*#__PURE__*/React.createElement("span", {
     className: "design-count"
   }, badge));
 }
@@ -247,10 +261,51 @@ function HbitLauncher({
     title: HBIT_TITLE
   })), document.body));
 }
+function useExpeditionReturns(g) {
+  const [clock, refreshClock] = useState(0);
+  const current = g.wallet && g.authToken ? g.expeditions : null;
+  const now = Date.now() + (g.expNowOffset || 0);
+  const {
+    ready,
+    nextIn
+  } = window.FA_EXPEDITIONS_UI.expeditionReturnState(current, now);
+  useEffect(() => {
+    if (!Number.isFinite(nextIn)) return;
+    const refresh = () => {
+      if (!document.hidden) refreshClock(x => x + 1);
+    };
+    // Une seule échéance, sans scruter le serveur. Le retour au premier plan
+    // rattrape un minuteur suspendu par le téléphone.
+    const timer = setTimeout(() => refreshClock(x => x + 1), Math.min(2147483647, nextIn + 12));
+    window.addEventListener('focus', refresh);
+    document.addEventListener('visibilitychange', refresh);
+    return () => {
+      clearTimeout(timer);
+      window.removeEventListener('focus', refresh);
+      document.removeEventListener('visibilitychange', refresh);
+    };
+  }, [current, g.expNowOffset, clock]);
+  return ready;
+}
+function dispatchQuiz() {
+  window.dispatchEvent(new Event('fa:open-quiz'));
+}
+function expeditionAlertText(count) {
+  return I.t(count === 1 ? 'ALERT_EXP_ONE' : 'ALERT_EXP_MANY', count);
+}
+function QuizSignalArt({
+  className
+}) {
+  return /*#__PURE__*/React.createElement("img", {
+    className: className,
+    src: 'assets/nav-icons/citadel/quiz-terminal.webp?v=' + window.FA_ASSET_V,
+    alt: "",
+    draggable: false
+  });
+}
 function DesignMenu({
   onClose,
-  roomUnread = 0,
-  quizReady = false
+  quizReady: initialQuiz = false
 }) {
   const {
     g,
@@ -262,6 +317,14 @@ function DesignMenu({
     actions.setView(v);
     onClose();
   };
+  const [quizReady, setQuizReady] = useState(initialQuiz);
+  const expCount = useExpeditionReturns(g).length;
+  useEffect(() => {
+    const onReady = e => setQuizReady(e.detail === true);
+    window.addEventListener('fa:quiz-ready', onReady);
+    window.dispatchEvent(new Event('fa:quiz-ready-ask'));
+    return () => window.removeEventListener('fa:quiz-ready', onReady);
+  }, []);
   return /*#__PURE__*/React.createElement(window.Modal, {
     onClose: onClose,
     className: refine ? "navigation-menu-modal citadel-menu-modal" : "navigation-menu-modal",
@@ -288,6 +351,7 @@ function DesignMenu({
     view: v,
     current: g.view,
     go: go,
+    badge: v === 'expeditions' ? expCount : 0,
     sigil: refine ? v : undefined
   }))))) : GROUPS.map(([target, key, views]) => /*#__PURE__*/React.createElement("section", {
     key: target,
@@ -300,6 +364,7 @@ function DesignMenu({
     view: v,
     current: g.view,
     go: go,
+    badge: v === 'expeditions' ? expCount : 0,
     sigil: refine ? v : undefined
   })))), /*#__PURE__*/React.createElement("section", {
     className: "entity-minigames",
@@ -312,17 +377,47 @@ function DesignMenu({
     lang: g.lang
   }))), /*#__PURE__*/React.createElement("div", {
     className: "design-utilities"
-  }, refine && /*#__PURE__*/React.createElement("h3", null, I.t('DS_MENU_RESOURCES')), [['fa:open-quiz', 'QUIZ_FAB_LABEL'], ['fa:open-room', 'ROOM_TITLE', 'chat'], ['fa:toggle-pools', 'DS_MENU_POOLS']].map(([event, key, icon]) => /*#__PURE__*/React.createElement("button", {
+  }, refine && /*#__PURE__*/React.createElement("h3", null, I.t('DS_MENU_RESOURCES')), /*#__PURE__*/React.createElement("button", {
     type: "button",
     className: "button button-quiet",
-    key: event,
+    "data-menu-quiz": quizReady ? 'ready' : 'idle',
+    disabled: !quizReady,
     onClick: () => {
       onClose();
-      window.dispatchEvent(new Event(event));
+      dispatchQuiz();
     }
-  }, /*#__PURE__*/React.createElement("span", null, I.t(key), event === 'fa:open-room' && roomUnread > 0 ? ' · ' + window.roomUnreadLabel(roomUnread) : '', event === 'fa:open-quiz' && quizReady ? ' •' : ''), /*#__PURE__*/React.createElement(Icon, {
-    name: icon
-  })))));
+  }, /*#__PURE__*/React.createElement(QuizSignalArt, {
+    className: "menu-quiz-art"
+  }), /*#__PURE__*/React.createElement("span", null, /*#__PURE__*/React.createElement("strong", null, I.t('QUIZ_FAB_LABEL')), /*#__PURE__*/React.createElement("small", null, I.t(quizReady ? 'ALERT_QUIZ_READY' : 'ALERT_QUIZ_IDLE'))), /*#__PURE__*/React.createElement(Icon, null)), /*#__PURE__*/React.createElement("button", {
+    type: "button",
+    className: "button button-quiet",
+    onClick: () => {
+      onClose();
+      window.dispatchEvent(new Event('fa:toggle-pools'));
+    }
+  }, /*#__PURE__*/React.createElement("span", null, I.t('DS_MENU_POOLS')), /*#__PURE__*/React.createElement(Icon, null))));
+}
+function formatBalanceMotion(pop, lang, currency) {
+  if (!pop?.delta) return '';
+  const locale = lang === 'FR' ? 'fr-FR' : lang === 'ZH' ? 'zh-CN' : 'en-US';
+  const isFB = currency === 'FB';
+  const delta = Math.abs(pop.delta) / (isFB ? 1e8 : 1);
+  return (pop.delta > 0 ? '+' : '−') + delta.toLocaleString(locale, {
+    maximumFractionDigits: isFB ? 8 : 0
+  }) + ' ' + currency;
+}
+function BalanceMotion({
+  pop,
+  lang,
+  currency
+}) {
+  if (!pop?.delta) return null;
+  return /*#__PURE__*/React.createElement("span", {
+    key: pop.n,
+    className: "fa-balance-motion",
+    "data-direction": pop.delta > 0 ? 'in' : 'out',
+    "aria-hidden": "true"
+  }, formatBalanceMotion(pop, lang, currency));
 }
 function DesignHeader({
   fbLiq,
@@ -330,7 +425,8 @@ function DesignHeader({
   roomUnread,
   quizReady,
   liquidPop,
-  lockedPop
+  lockedPop,
+  fbPop
 }) {
   const {
     g,
@@ -340,6 +436,7 @@ function DesignHeader({
     [lang, setLang] = useState(false);
   const group = GROUPS.find(x => x[2].includes(g.view)) || GROUPS[0];
   const languageTrigger = useRef(null);
+  const expCount = useExpeditionReturns(g).length;
   const chatLabel = roomUnread > 0 ? I.t("ROOM_TITLE") + " : " + window.roomUnreadLabel(roomUnread) : I.t("ROOM_FAB_LABEL");
   const closeLanguage = () => {
     setLang(false);
@@ -444,8 +541,8 @@ function DesignHeader({
     type: "button",
     className: "icon-button menu-button",
     onClick: () => setMenu(true),
-    title: I.t('DS_MENU'),
-    "aria-label": quizReady ? I.t('DS_MENU') + ' : ' + I.t('QUIZ_FAB_LABEL') : I.t('DS_MENU'),
+    title: [I.t('DS_MENU'), quizReady ? I.t('ALERT_QUIZ_READY') : null, expCount > 0 ? expeditionAlertText(expCount) : null].filter(Boolean).join(' · '),
+    "aria-label": [I.t('DS_MENU'), quizReady ? I.t('ALERT_QUIZ_READY') : null, expCount > 0 ? expeditionAlertText(expCount) : null].filter(Boolean).join(' · '),
     "aria-haspopup": "dialog",
     "aria-expanded": menu,
     "data-signal": quizReady ? 'ready' : undefined
@@ -461,9 +558,14 @@ function DesignHeader({
     className: "masthead-menu-terminal",
     d: "M20 12h.25"
   })), quizReady && /*#__PURE__*/React.createElement("span", {
-    className: "masthead-menu-signal",
+    className: "masthead-quiz-signal",
     "aria-hidden": "true"
-  })))), /*#__PURE__*/React.createElement("div", {
+  }, /*#__PURE__*/React.createElement(QuizSignalArt, {
+    className: "masthead-quiz-art"
+  }), /*#__PURE__*/React.createElement("b", null, I.t('ALERT_QUIZ_SHORT'))), expCount > 0 && /*#__PURE__*/React.createElement("span", {
+    className: "masthead-return-count",
+    "aria-hidden": "true"
+  }, expCount)))), /*#__PURE__*/React.createElement("div", {
     className: "context-bar"
   }, /*#__PURE__*/React.createElement("nav", {
     className: "context-nav",
@@ -473,6 +575,7 @@ function DesignHeader({
     view: v,
     current: g.view,
     go: actions.setView,
+    badge: v === 'expeditions' ? expCount : 0,
     sigil: window.FA_LOCAL_PREVIEW || window.FA_LOCAL_CONNECTED ? v : undefined
   }))), /*#__PURE__*/React.createElement("button", {
     type: "button",
@@ -490,9 +593,11 @@ function DesignHeader({
     height: "26"
   }), /*#__PURE__*/React.createElement("span", {
     className: "fa-balance-label"
-  }, I.t('DS_BALANCE_AVAILABLE')), /*#__PURE__*/React.createElement("b", {
-    key: liquidPop?.n
-  }, money)), /*#__PURE__*/React.createElement("span", {
+  }, I.t('DS_BALANCE_AVAILABLE')), /*#__PURE__*/React.createElement("b", null, money), /*#__PURE__*/React.createElement(BalanceMotion, {
+    pop: liquidPop,
+    lang: g.lang,
+    currency: "FA"
+  })), /*#__PURE__*/React.createElement("span", {
     className: "fa-balance-cell",
     "data-balance": "fb",
     title: I.t('FB_CHIP_TITLE')
@@ -503,7 +608,11 @@ function DesignHeader({
     height: "26"
   }), /*#__PURE__*/React.createElement("span", {
     className: "fa-balance-label"
-  }, "FB"), /*#__PURE__*/React.createElement("b", null, fb), fbPending > 0 && /*#__PURE__*/React.createElement("small", {
+  }, "FB"), /*#__PURE__*/React.createElement("b", null, fb), /*#__PURE__*/React.createElement(BalanceMotion, {
+    pop: fbPop,
+    lang: g.lang,
+    currency: "FB"
+  }), fbPending > 0 && /*#__PURE__*/React.createElement("small", {
     title: I.t('FB_POT_PEND_TITLE'),
     "aria-label": I.t('FB_POT_PEND_TITLE')
   }, /*#__PURE__*/React.createElement("span", {
@@ -520,11 +629,20 @@ function DesignHeader({
     height: "26"
   }), /*#__PURE__*/React.createElement("span", {
     className: "fa-balance-label"
-  }, I.t('DS_LOCKED')), /*#__PURE__*/React.createElement("b", {
-    key: lockedPop?.n
-  }, locked)))), menu && /*#__PURE__*/React.createElement(DesignMenu, {
+  }, I.t('DS_LOCKED')), /*#__PURE__*/React.createElement("b", null, locked), /*#__PURE__*/React.createElement(BalanceMotion, {
+    pop: lockedPop,
+    lang: g.lang,
+    currency: "FA"
+  }))), /*#__PURE__*/React.createElement("span", {
+    className: "fa-balance-live",
+    role: "status",
+    "aria-atomic": "true"
+  }, [liquidPop?.delta && I.t('DS_BALANCE_AVAILABLE') + ' ' + formatBalanceMotion(liquidPop, g.lang, 'FA'), fbPop?.delta && formatBalanceMotion(fbPop, g.lang, 'FB'), lockedPop?.delta && I.t('DS_LOCKED') + ' ' + formatBalanceMotion(lockedPop, g.lang, 'FA')].filter(Boolean).join(' · '))), /*#__PURE__*/React.createElement("div", {
+    role: "status",
+    "aria-atomic": "true",
+    className: "nav-alert-a11y"
+  }, [quizReady ? I.t('ALERT_QUIZ_READY') : null, expCount > 0 ? expeditionAlertText(expCount) : null].filter(Boolean).join('. ')), menu && /*#__PURE__*/React.createElement(DesignMenu, {
     onClose: () => setMenu(false),
-    roomUnread: roomUnread,
     quizReady: quizReady
   }), lang && /*#__PURE__*/React.createElement(window.Modal, {
     className: "masthead-language-dialog",
@@ -597,7 +715,10 @@ function DesignNav({
     onClick: () => setMenu(true)
   }, /*#__PURE__*/React.createElement(Icon, {
     name: "menu"
-  }), /*#__PURE__*/React.createElement("span", null, I.t('NAV_MORE'), areneBadge + expReady > 0 ? ' •' : ''))), menu && /*#__PURE__*/React.createElement(DesignMenu, {
+  }), /*#__PURE__*/React.createElement("span", null, I.t('NAV_MORE'), areneBadge > 0 && !expReady ? ' •' : '', expReady > 0 && /*#__PURE__*/React.createElement("small", {
+    className: "nav-return-count",
+    "aria-label": expeditionAlertText(expReady)
+  }, expReady)))), menu && /*#__PURE__*/React.createElement(DesignMenu, {
     onClose: () => setMenu(false)
   }));
 }

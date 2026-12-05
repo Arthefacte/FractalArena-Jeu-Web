@@ -116,9 +116,12 @@ function QuizToast() {
   // Le header mobile peint la pastille : il apprend l'état par événement,
   // comme le badge de non-lus du salon (fa:room-unread).
   useEffect(() => {
-    window.dispatchEvent(new CustomEvent("fa:quiz-ready", {
+    const signal = () => window.dispatchEvent(new CustomEvent("fa:quiz-ready", {
       detail: pret
     }));
+    window.addEventListener("fa:quiz-ready-ask", signal);
+    signal();
+    return () => window.removeEventListener("fa:quiz-ready-ask", signal);
   }, [pret]);
 
   // Ouverture à la demande : pastille du header (fa:open-quiz) ou bulle
@@ -325,9 +328,13 @@ function QuizToast() {
       onClick: () => {
         if (ouvrirRef.current) ouvrirRef.current();
       }
-    }, /*#__PURE__*/React.createElement("span", {
-      "aria-hidden": "true"
-    }, "\u2753")) : null;
+    }, /*#__PURE__*/React.createElement("img", {
+      src: `assets/nav-icons/citadel/quiz-terminal.webp?v=${window.FA_ASSET_V}`,
+      alt: "",
+      width: "34",
+      height: "34",
+      draggable: false
+    })) : null;
   }
   return /*#__PURE__*/React.createElement("div", {
     className: "quiz-toast",

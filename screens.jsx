@@ -1675,6 +1675,58 @@ function EquipmentSummonSync({ phase, retry }) {
   </div>;
 }
 
+function ForgeEquipmentInventory({ equipment, roster, family, onInspect }) {
+  const titleId = React.useId();
+  const isCore = family === "core";
+  const familyKey = isCore ? "PLAY_CORE_STATION" : "PLAY_RELIC_STATION";
+  const slot = family + "_id";
+  const holderById = new Map();
+  for (const beast of roster || []) {
+    if (beast[slot] && !holderById.has(beast[slot])) holderById.set(beast[slot], beast);
+  }
+  const items = (equipment || []).filter(isCore ? D.isCoreItem : D.isRelicItem);
+  const equipped = items.filter(item => holderById.has(item.id)).length;
+  const Icon = isCore ? CoreIcon : RelicIcon;
+  const Card = onInspect ? "button" : "div";
+  return <section className="forge-gear-vault" aria-labelledby={titleId}>
+    <header className="forge-gear-vault-head">
+      <div>
+        <span className="forge-gear-vault-kicker">{I18N.t(familyKey)}</span>
+        <h3 id={titleId}>{I18N.t("RELIC_INVENTORY")} <span>{fmt(items.length)}</span></h3>
+      </div>
+      {items.length > 0 && <div className="forge-gear-vault-counts">
+        <span data-assigned="true">{I18N.t("FG_VAULT_ASSIGNED", fmt(equipped))}</span>
+        <span>{I18N.t("FG_VAULT_AVAILABLE_COUNT", fmt(items.length - equipped))}</span>
+      </div>}
+    </header>
+    {items.length ? <ul className="forge-gear-vault-grid">
+      {items.map(item => {
+        const owner = holderById.get(item.id);
+        const type = isCore ? item.core_id : item.type;
+        const name = I18N.t((isCore ? "CORE_" : "RELIC_") + type.toUpperCase());
+        const effect = isCore ? window.FA_CORE_UI.coreDesc(item, I18N.t) : D.relicStatDelta(D.relicEffect(type, item.rarity));
+        return <li key={item.id}>
+          <Card className="forge-gear-vault-card" data-rarity={item.rarity}
+            style={{"--gear-rarity": D.RARITY_COLORS[item.rarity] || "#a6bbc4"}}
+            {...(onInspect ? {type: "button", onClick: () => onInspect(item)} : {})}>
+            <span className="forge-gear-vault-plinth" aria-hidden="true"><Icon type={type} rarity={item.rarity} size={62} /></span>
+            <span className="forge-gear-vault-copy">
+              <span className="forge-gear-vault-rarity">{rarityLabel(item.rarity)}</span>
+              <strong>{name}</strong>
+              <span className="forge-gear-vault-effect">{effect}</span>
+            </span>
+            <span className="forge-gear-vault-status" data-assigned={Boolean(owner)}>
+              <span className="forge-gear-vault-status-label">{I18N.t(owner ? "TEAM_LOADOUT_EQUIPPED" : "FG_VAULT_AVAILABLE")}</span>
+              {owner && <span className="forge-gear-vault-owner">{D.displayName(owner)}</span>}
+              {onInspect && <span className="forge-gear-vault-more" aria-hidden="true" />}
+            </span>
+          </Card>
+        </li>;
+      })}
+    </ul> : <p className="forge-gear-vault-empty">{I18N.t(isCore ? "FG_CORE_NONE" : "RELIC_NONE")}</p>}
+  </section>;
+}
+
 function ForgeCoreSummon({ last, onSummoned }) {
   const { g, actions, toast, equipSummonPhase } = useFA();
   const [coreBusy, setCoreBusy] = useState(false);
@@ -1704,7 +1756,6 @@ function ForgeCoreSummon({ last, onSummoned }) {
 
   const amount=new Intl.NumberFormat(({FR:"fr-FR",EN:"en",ZH:"zh-CN"})[I18N.getLang()]||"fr-FR");
   const pct=new Intl.NumberFormat(amount.resolvedOptions().locale,{style:"percent"});
-  const inventory=(g.equipment||[]).filter(D.isCoreItem);
   const coreName=inst=>I18N.t("CORE_"+inst.core_id.toUpperCase());
   const coreEffect=inst=>window.FA_CORE_UI.coreDesc(inst,I18N.t);
   const CV=window.CoreViewer;
@@ -1738,12 +1789,7 @@ function ForgeCoreSummon({ last, onSummoned }) {
           <strong>{I18N.t(coreBusy?"FG_ENTITY_SUMMON_BUSY":"FG_CORE_CHAMBER")}</strong></div>}
       </div>
     </div>
-    <section className="forge-relic-inventory forge-core-inventory" aria-label={I18N.t("FG_CORE_INVENTORY")}>
-      <div className="forge-summon-kicker">{I18N.t("FG_CORE_INVENTORY")} ({inventory.length})</div>
-      {inventory.length?<div className="relic-fusion-inventory">{inventory.map(item=><article className="relic-fusion-material" key={item.id} style={{"--socket-tone":D.RARITY_COLORS[item.rarity]}}>
-        <CoreIcon type={item.core_id} rarity={item.rarity} size={32}/><span><b>{coreName(item)}</b><span>{rarityLabel(item.rarity)}</span><small>{coreEffect(item)}</small></span>
-      </article>)}</div>:<p className="relic-fusion-empty">{I18N.t("FG_CORE_NONE")}</p>}
-    </section>
+    <ForgeEquipmentInventory equipment={g.equipment} roster={g.roster} family="core" />
   </>;
 
 }
@@ -2060,31 +2106,7 @@ function ForgeReliques({operation="summon"}) {
           <strong>{I18N.t("RELIC_"+crafted.type.toUpperCase())}</strong> <span>{rarityLabel(crafted.rarity)}</span>
           <div className="mono">{D.relicStatDelta(D.relicEffect(crafted.type,crafted.rarity))}</div></div>
       </div>}
-      <div className="forge-relic-inventory" style={{ marginTop: 26 }}>
-        <div className="eyebrow" style={{ marginBottom: 10 }}>✦ {I18N.t("RELIC_INVENTORY")}</div>
-        {/* `equipment` mêle reliques et cores : cette grille ne montre que les reliques. */}
-        {(g.equipment || []).filter(D.isRelicItem).length === 0 ? (
-          <div className="mono muted" style={{ fontSize: 13 }}>{I18N.t("RELIC_NONE")}</div>
-        ) : (
-          <div className="grid-cards">
-            {(g.equipment || []).filter(D.isRelicItem).map((inst) => {
-              const holder = g.roster.find((b) => b.relic_id === inst.id);
-              const effect = D.relicEffect(inst.type, inst.rarity);
-              return (
-                <div key={inst.id} className="panel oct" onClick={() => setDetail(inst)} style={{ border: `1px solid ${D.RARITY_COLORS[inst.rarity]}`, padding: 16, display: "flex", flexDirection: "column", gap: 8, cursor: "pointer" }}>
-                  <div className="flex center gap8">
-                    <RelicIcon type={inst.type} rarity={inst.rarity} size={28} />
-                    <span style={{ fontWeight: 700 }}>{I18N.t("RELIC_" + inst.type.toUpperCase())}</span>
-                  </div>
-                  <span style={{ color: D.RARITY_COLORS[inst.rarity], fontWeight: 600, fontSize: 12 }}>{rarityLabel(inst.rarity)}</span>
-                  <span className="mono muted" style={{ fontSize: 12 }}>{D.relicStatDelta(effect)}</span>
-                  {holder && <span className="pill" style={{ color: "var(--gold)", fontSize: 11 }}>⚔ {D.displayName(holder)}</span>}
-                </div>
-              );
-            })}
-          </div>
-        )}
-      </div>
+      <ForgeEquipmentInventory equipment={g.equipment} roster={g.roster} family="relic" onInspect={setDetail} />
       {detail && (
         <Modal onClose={() => setDetail(null)} accent={D.RARITY_COLORS[detail.rarity]}>
           <div style={{ textAlign: "center", padding: 8 }}>
