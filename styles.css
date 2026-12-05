@@ -2554,6 +2554,8 @@ body.opening-active{overflow:hidden}
   max-width: none;
   --team-scene-height: 48cqw;
   --team-surface-y: 36cqw;
+  /* Set the support just inside the painted upper ring, not on its back rim. */
+  --team-contact-y: calc(var(--team-surface-y) + .17cqw);
 }
 .design-team-stage .decor-team-backdrop {
   inset: 0 0 auto;
@@ -2583,7 +2585,7 @@ body.opening-active{overflow:hidden}
 }
 .design-team-stage .stage-slot > .stage-entity {
   position: absolute;
-  inset: var(--team-surface-y) auto auto var(--team-surface-x);
+  inset: calc(var(--team-contact-y) - var(--team-hover-clearance, 0cqw)) auto auto var(--team-surface-x);
   width: 85%;
   height: auto;
   max-height: none;
@@ -2598,24 +2600,25 @@ body.opening-active{overflow:hidden}
 .design-team-stage .team-ground-shadow {
   position: absolute;
   left: var(--team-surface-x);
-  top: var(--team-surface-y);
+  top: var(--team-contact-y);
   width: 49%;
   height: 1.12cqw;
   transform: translate(-50%, -50%);
   background: radial-gradient(ellipse, #090807bf 10%, #100b0799 40%, transparent 72%);
   pointer-events: none;
 }
+.design-team-stage [data-hovering="true"] { --team-hover-clearance: .40cqw; }
 .design-team-stage [data-hovering="true"] .team-ground-shadow { width: 40%; opacity: .72; }
 .design-team-stage .team-empty-marker {
   position: absolute;
   left: var(--team-surface-x);
-  top: var(--team-surface-y);
+  top: var(--team-contact-y);
   transform: translate(-50%, -100%);
 }
 /* Vue de 670 px commençant à x=58 dans le panorama mobile 780 × 1688.
    Les trois plateaux y sont à y=1087. */
 @media (max-width: 600px) {
-  .design-team-stage .play-trio { --team-scene-height: 55cqw; }
+  .design-team-stage .play-trio { --team-scene-height: 55cqw; --team-contact-y: calc(var(--team-surface-y) + .30cqw); }
   .design-team-stage .decor-team-backdrop img {
     left: -8.6567%;
     width: 116.4179%;
