@@ -69,13 +69,48 @@ function TeamPreview({ team }) {
 }
 
 
+function UnifiedArenaRanking({ ranking, opponents, canAttack, busy, onChallenge }) {
+  const available = new Map((opponents || []).filter(o => o.opponent_id && Array.isArray(o.team) && o.team.length === 3)
+    .map(o => [o.opponent_id, o]));
+  const rows = ranking?.ranking || [];
+  const me = ranking?.me;
+  return <section className="arene-field-panel arene-field-ladder arene-unified-ranking" data-fa="arene-unified-ranking">
+    <h2>{I18N.t("AR2_UNIFIED_TITLE")}</h2>
+    <p className="arene-unified-sub">{I18N.t("AR2_UNIFIED_SUB")}</p>
+    {me && <p className="arene-unified-me">{I18N.t("AR2_UNIFIED_POSITION", me.rank, me.rating)}</p>}
+    {!ranking ? <p role="status">{I18N.t("AR2_UNIFIED_UNAVAILABLE")}</p>
+      : rows.length === 0 ? <p role="status">{I18N.t("AR2_UNIFIED_EMPTY")}</p>
+      : <ol className="arene-field-ranks" aria-label={I18N.t("AR2_UNIFIED_TITLE")}>
+        {rows.map(row => {
+          const self = row.opponent_kind === "human" && row.player_id === me?.player_id;
+          const agent = row.opponent_kind === "agent";
+          const opponent = available.get(row.player_id);
+          // La ligne publique n'autorise jamais un combat. Seule la carte délivrée
+          // dans /pvp/opponents fait foi (l'équipe et le jeton serveur restent requis).
+          const matched = opponent && (agent ? opponent.opponent_kind === "agent" || opponent.agent === true
+            : opponent.opponent_kind !== "agent" && opponent.agent !== true);
+          return <li key={row.opponent_kind + ":" + row.player_id} className="arene-field-rank arene-unified-row"
+            aria-current={self ? "true" : undefined} data-opponent-kind={row.opponent_kind}>
+            <span className="arene-unified-place">#{row.rank}</span>
+            <span className="arene-unified-name"><b>{row.name}</b>
+              <span className="arene-unified-kind">{I18N.t(agent ? "AR2_AGENT_TAG" : "AR2_UNIFIED_HUMAN")}</span>
+            </span>
+            <span className="arene-unified-elo"><b>{row.rating}</b><span>Elo · {row.wins}–{row.losses}</span></span>
+            {!self && matched && <button className="btn arene-ladder-attack" disabled={busy || !canAttack}
+              onClick={() => onChallenge(opponent)}><window.IllustratedMark name="arena-attack" size={18}/>{I18N.t("AR2_ATTACK")}</button>}
+            {!self && !matched && agent && <span className="arene-unified-unavailable">{I18N.t("AR2_UNIFIED_NO_MATCH")}</span>}
+          </li>;
+        })}
+      </ol>}
+    <p className="arene-unified-sub">{I18N.t("AR2_UNIFIED_REWARDS")}</p>
+  </section>;
+}
+
 function Arene() {
 
 
   const { g, actions, toast } = useFA();
   const pvp = g.pvp || {};
-  const ladder = pvp.ladder || [];
-  const myLadderRow = ladder.find((row) => estMoi(row, g));
   const [entry, setEntry] = useState("free");
   const [busy, setBusy] = useState(false);
   const attackLock = useRef(false); // verrou synchrone anti double-clic (le state `busy` ne se met à jour qu'au re-render)
@@ -356,7 +391,7 @@ function Arene() {
 
   const [designTab,setDesignTab]=useState("opponents");
   return (
-    <div className="design-arena-content"><div className="play-arena-top"><div className="tabs">{[['opponents','PLAY_OPPONENTS'],['defense','PLAY_DEFENSE'],['history','PLAY_HISTORY']].map(([key,label])=><button key={key} className={'tab '+(designTab===key?'is-active':'')} aria-pressed={designTab===key} onClick={()=>setDesignTab(key)}>{I18N.t(label)}</button>)}</div><div className="play-arena-metrics"><div className="flex gap8 wrap">
+    <div className="design-arena-content"><div className="play-arena-top"><div className="tabs">{[['opponents','PLAY_OPPONENTS'],['ranking','AR2_LADDER'],['defense','PLAY_DEFENSE'],['history','PLAY_HISTORY']].map(([key,label])=><button key={key} className={'tab '+(designTab===key?'is-active':'')} aria-pressed={designTab===key} onClick={()=>setDesignTab(key)}>{I18N.t(label)}</button>)}</div><div className="play-arena-metrics"><div className="flex gap8 wrap">
           {myDefensePosted && <span className="pill" style={{ color: AU.leagueColor(pvp.league) }}>{AU.leagueLabel(pvp.league)}</span>}
           {myDefensePosted && <span className="pill" style={{ color: "var(--elec)" }}>ELO {pvp.rating != null ? pvp.rating : "—"}</span>}
           <span className="pill arene-field-quota">{I18N.t("AR2_QUOTA_LABEL", pvp.free_remaining ?? "—")}</span>
@@ -599,38 +634,13 @@ function Arene() {
           })()}
         </div>
 
-        {/* Classement */}
-        <div className="arene-field-panel arene-field-ladder">
-          <h2>
-            {I18N.t("AR2_LADDER")}
-            {pvp.league && <span style={{ color: AU.leagueColor(pvp.league) }}>{I18N.t("AR2_LADDER_LEAGUE", AU.leagueLabel(pvp.league))}</span>}
-          </h2>
-          {myLadderRow && pvp.league && <div className="mono" style={{ fontSize: 12, color: "var(--text-dim)", marginTop: 6 }}>
-            {I18N.t("AR2_LADDER_POSITION", myLadderRow.rank, ladder.length, AU.leagueLabel(pvp.league))}
-          </div>}
-          <div className="arene-field-ranks">
-            {ladder.map((row) => (
-              <div key={row.player_id || row.wallet} className="arene-field-rank" aria-current={estMoi(row, g) ? "true" : undefined}>
-                {/* 24 : les noms composés du serveur dépassent les 14 caractères de l'ancienne
-                    coupe (« Le Grand Arthefacte.fb » = 22) — à 14, un joueur ne se
-                    reconnaissait plus dans sa propre ligne. Ellipse si ça dépasse. */}
-                <span className="mono"><span aria-hidden="true" style={{ display: "inline-block", width: 6, height: 6, borderRadius: "50%", background: AU.leagueColor(pvp.league), marginRight: 6, verticalAlign: "middle" }} />{row.rank}. {estMoi(row, g) ? "➔ " : ""}{(row.name || "").slice(0, 24)}{(row.name || "").length > 24 ? "…" : ""}</span>
-                <span className="mono" style={{ color: "var(--elec)" }}>{row.rating} · {row.wins || 0}-{row.losses || 0}</span>
-                {row.attack_block !== "toi" && (row.can_attack === true
-                  ? <button className="btn arene-ladder-attack" disabled={busy || attackLock.current || defenseLock.current || !canAttack} onClick={() => onPickOpponent(row, false)}><window.IllustratedMark name="arena-attack"/>{I18N.t("AR2_ATTACK")}</button>
-                  : row.attack_block === "defense_tombee"
-                    ? <span className="mono" style={{ fontSize: 11, color: "var(--text-dim)" }}>{I18N.t("AR2_LADDER_DEFENSE_DOWN")}</span>
-                    : row.attack_block === "plafond_couple"
-                      ? <span className="mono" style={{ fontSize: 11, color: "var(--text-dim)" }}>{I18N.t("AR2_LADDER_PAIR_LIMIT", pvp.pair_limit ?? "—")}</span>
-                      : null)}
-              </div>
-            ))}
-          </div>
+      </div>
+      ))}{!myDefensePosted&&<button className="button button-primary" onClick={()=>setDesignTab('defense')}>{I18N.t('PLAY_SAVE_DEFENSE')} ↗</button>}</section>}{designTab==='ranking'&&<section className="play-arena-ranking">
+        <UnifiedArenaRanking ranking={pvp.unified} opponents={pvp.opponents} canAttack={canAttack}
+          busy={busy || attackLock.current || defenseLock.current} onChallenge={opponent=>onPickOpponent(opponent,false)}/>
           {pvp.season && <div className="arene-field-prizes"><FaText text={I18N.t("AR2_PRIZE", pvp.season.dotation || 0)} s={11} /></div>}
           {pvp.season && <div className="mono" style={{ fontSize: 11, color: "var(--text-dim)", marginTop: 2 }}><FaText text={I18N.t("AR2_PRIZE_FLAT")} s={11} /></div>}
-        </div>
-      </div>
-      ))}{!myDefensePosted&&<button className="button button-primary" onClick={()=>setDesignTab('defense')}>{I18N.t('PLAY_SAVE_DEFENSE')} ↗</button>}</section>}{designTab==='history'&&<section className="card"><button
+      </section>}{designTab==='history'&&<section className="card"><button
         className="btn block"
         style={{ marginTop: 14 }}
         data-fa="combats-open"

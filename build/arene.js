@@ -123,6 +123,64 @@ function TeamPreview({
     }
   }) : null)));
 }
+function UnifiedArenaRanking({
+  ranking,
+  opponents,
+  canAttack,
+  busy,
+  onChallenge
+}) {
+  const available = new Map((opponents || []).filter(o => o.opponent_id && Array.isArray(o.team) && o.team.length === 3).map(o => [o.opponent_id, o]));
+  const rows = ranking?.ranking || [];
+  const me = ranking?.me;
+  return /*#__PURE__*/React.createElement("section", {
+    className: "arene-field-panel arene-field-ladder arene-unified-ranking",
+    "data-fa": "arene-unified-ranking"
+  }, /*#__PURE__*/React.createElement("h2", null, I18N.t("AR2_UNIFIED_TITLE")), /*#__PURE__*/React.createElement("p", {
+    className: "arene-unified-sub"
+  }, I18N.t("AR2_UNIFIED_SUB")), me && /*#__PURE__*/React.createElement("p", {
+    className: "arene-unified-me"
+  }, I18N.t("AR2_UNIFIED_POSITION", me.rank, me.rating)), !ranking ? /*#__PURE__*/React.createElement("p", {
+    role: "status"
+  }, I18N.t("AR2_UNIFIED_UNAVAILABLE")) : rows.length === 0 ? /*#__PURE__*/React.createElement("p", {
+    role: "status"
+  }, I18N.t("AR2_UNIFIED_EMPTY")) : /*#__PURE__*/React.createElement("ol", {
+    className: "arene-field-ranks",
+    "aria-label": I18N.t("AR2_UNIFIED_TITLE")
+  }, rows.map(row => {
+    const self = row.opponent_kind === "human" && row.player_id === me?.player_id;
+    const agent = row.opponent_kind === "agent";
+    const opponent = available.get(row.player_id);
+    // La ligne publique n'autorise jamais un combat. Seule la carte délivrée
+    // dans /pvp/opponents fait foi (l'équipe et le jeton serveur restent requis).
+    const matched = opponent && (agent ? opponent.opponent_kind === "agent" || opponent.agent === true : opponent.opponent_kind !== "agent" && opponent.agent !== true);
+    return /*#__PURE__*/React.createElement("li", {
+      key: row.opponent_kind + ":" + row.player_id,
+      className: "arene-field-rank arene-unified-row",
+      "aria-current": self ? "true" : undefined,
+      "data-opponent-kind": row.opponent_kind
+    }, /*#__PURE__*/React.createElement("span", {
+      className: "arene-unified-place"
+    }, "#", row.rank), /*#__PURE__*/React.createElement("span", {
+      className: "arene-unified-name"
+    }, /*#__PURE__*/React.createElement("b", null, row.name), /*#__PURE__*/React.createElement("span", {
+      className: "arene-unified-kind"
+    }, I18N.t(agent ? "AR2_AGENT_TAG" : "AR2_UNIFIED_HUMAN"))), /*#__PURE__*/React.createElement("span", {
+      className: "arene-unified-elo"
+    }, /*#__PURE__*/React.createElement("b", null, row.rating), /*#__PURE__*/React.createElement("span", null, "Elo \xB7 ", row.wins, "\u2013", row.losses)), !self && matched && /*#__PURE__*/React.createElement("button", {
+      className: "btn arene-ladder-attack",
+      disabled: busy || !canAttack,
+      onClick: () => onChallenge(opponent)
+    }, /*#__PURE__*/React.createElement(window.IllustratedMark, {
+      name: "arena-attack",
+      size: 18
+    }), I18N.t("AR2_ATTACK")), !self && !matched && agent && /*#__PURE__*/React.createElement("span", {
+      className: "arene-unified-unavailable"
+    }, I18N.t("AR2_UNIFIED_NO_MATCH")));
+  })), /*#__PURE__*/React.createElement("p", {
+    className: "arene-unified-sub"
+  }, I18N.t("AR2_UNIFIED_REWARDS")));
+}
 function Arene() {
   const {
     g,
@@ -130,8 +188,6 @@ function Arene() {
     toast
   } = useFA();
   const pvp = g.pvp || {};
-  const ladder = pvp.ladder || [];
-  const myLadderRow = ladder.find(row => estMoi(row, g));
   const [entry, setEntry] = useState("free");
   const [busy, setBusy] = useState(false);
   const attackLock = useRef(false); // verrou synchrone anti double-clic (le state `busy` ne se met à jour qu'au re-render)
@@ -453,7 +509,7 @@ function Arene() {
     className: "play-arena-top"
   }, /*#__PURE__*/React.createElement("div", {
     className: "tabs"
-  }, [['opponents', 'PLAY_OPPONENTS'], ['defense', 'PLAY_DEFENSE'], ['history', 'PLAY_HISTORY']].map(([key, label]) => /*#__PURE__*/React.createElement("button", {
+  }, [['opponents', 'PLAY_OPPONENTS'], ['ranking', 'AR2_LADDER'], ['defense', 'PLAY_DEFENSE'], ['history', 'PLAY_HISTORY']].map(([key, label]) => /*#__PURE__*/React.createElement("button", {
     key: key,
     className: 'tab ' + (designTab === key ? 'is-active' : ''),
     "aria-pressed": designTab === key,
@@ -1035,62 +1091,18 @@ function Arene() {
     return /*#__PURE__*/React.createElement("div", {
       className: "arene-field-opponents"
     }, (pvp.opponents || []).slice(0, 6).map(carte));
-  })()), /*#__PURE__*/React.createElement("div", {
-    className: "arene-field-panel arene-field-ladder"
-  }, /*#__PURE__*/React.createElement("h2", null, I18N.t("AR2_LADDER"), pvp.league && /*#__PURE__*/React.createElement("span", {
-    style: {
-      color: AU.leagueColor(pvp.league)
-    }
-  }, I18N.t("AR2_LADDER_LEAGUE", AU.leagueLabel(pvp.league)))), myLadderRow && pvp.league && /*#__PURE__*/React.createElement("div", {
-    className: "mono",
-    style: {
-      fontSize: 12,
-      color: "var(--text-dim)",
-      marginTop: 6
-    }
-  }, I18N.t("AR2_LADDER_POSITION", myLadderRow.rank, ladder.length, AU.leagueLabel(pvp.league))), /*#__PURE__*/React.createElement("div", {
-    className: "arene-field-ranks"
-  }, ladder.map(row => /*#__PURE__*/React.createElement("div", {
-    key: row.player_id || row.wallet,
-    className: "arene-field-rank",
-    "aria-current": estMoi(row, g) ? "true" : undefined
-  }, /*#__PURE__*/React.createElement("span", {
-    className: "mono"
-  }, /*#__PURE__*/React.createElement("span", {
-    "aria-hidden": "true",
-    style: {
-      display: "inline-block",
-      width: 6,
-      height: 6,
-      borderRadius: "50%",
-      background: AU.leagueColor(pvp.league),
-      marginRight: 6,
-      verticalAlign: "middle"
-    }
-  }), row.rank, ". ", estMoi(row, g) ? "➔ " : "", (row.name || "").slice(0, 24), (row.name || "").length > 24 ? "…" : ""), /*#__PURE__*/React.createElement("span", {
-    className: "mono",
-    style: {
-      color: "var(--elec)"
-    }
-  }, row.rating, " \xB7 ", row.wins || 0, "-", row.losses || 0), row.attack_block !== "toi" && (row.can_attack === true ? /*#__PURE__*/React.createElement("button", {
-    className: "btn arene-ladder-attack",
-    disabled: busy || attackLock.current || defenseLock.current || !canAttack,
-    onClick: () => onPickOpponent(row, false)
-  }, /*#__PURE__*/React.createElement(window.IllustratedMark, {
-    name: "arena-attack"
-  }), I18N.t("AR2_ATTACK")) : row.attack_block === "defense_tombee" ? /*#__PURE__*/React.createElement("span", {
-    className: "mono",
-    style: {
-      fontSize: 11,
-      color: "var(--text-dim)"
-    }
-  }, I18N.t("AR2_LADDER_DEFENSE_DOWN")) : row.attack_block === "plafond_couple" ? /*#__PURE__*/React.createElement("span", {
-    className: "mono",
-    style: {
-      fontSize: 11,
-      color: "var(--text-dim)"
-    }
-  }, I18N.t("AR2_LADDER_PAIR_LIMIT", pvp.pair_limit ?? "—")) : null)))), pvp.season && /*#__PURE__*/React.createElement("div", {
+  })()))), !myDefensePosted && /*#__PURE__*/React.createElement("button", {
+    className: "button button-primary",
+    onClick: () => setDesignTab('defense')
+  }, I18N.t('PLAY_SAVE_DEFENSE'), " \u2197")), designTab === 'ranking' && /*#__PURE__*/React.createElement("section", {
+    className: "play-arena-ranking"
+  }, /*#__PURE__*/React.createElement(UnifiedArenaRanking, {
+    ranking: pvp.unified,
+    opponents: pvp.opponents,
+    canAttack: canAttack,
+    busy: busy || attackLock.current || defenseLock.current,
+    onChallenge: opponent => onPickOpponent(opponent, false)
+  }), pvp.season && /*#__PURE__*/React.createElement("div", {
     className: "arene-field-prizes"
   }, /*#__PURE__*/React.createElement(FaText, {
     text: I18N.t("AR2_PRIZE", pvp.season.dotation || 0),
@@ -1105,10 +1117,7 @@ function Arene() {
   }, /*#__PURE__*/React.createElement(FaText, {
     text: I18N.t("AR2_PRIZE_FLAT"),
     s: 11
-  }))))), !myDefensePosted && /*#__PURE__*/React.createElement("button", {
-    className: "button button-primary",
-    onClick: () => setDesignTab('defense')
-  }, I18N.t('PLAY_SAVE_DEFENSE'), " \u2197")), designTab === 'history' && /*#__PURE__*/React.createElement("section", {
+  }))), designTab === 'history' && /*#__PURE__*/React.createElement("section", {
     className: "card"
   }, /*#__PURE__*/React.createElement("button", {
     className: "btn block",

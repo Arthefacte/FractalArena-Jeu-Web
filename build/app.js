@@ -5422,6 +5422,7 @@ function App() {
             opponents: (opp.opponents || []).slice(0, 6),
             power: opp.power,
             ladder: ladder.ladder || [],
+            unified: ladder.unified || null,
             refresh_free: opp.refresh_free_remaining,
             refresh_cost: opp.refresh_cost,
             attacks: atk.attacks || [],

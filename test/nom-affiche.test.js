@@ -94,9 +94,8 @@ test("le classement d'Arène ne tronque pas « Joueur 48213 » ni les noms .fb",
   const i = ARENE.indexOf("row.name");
   assert.ok(i > 0, "ligne de classement introuvable dans arene.jsx");
   const bloc = ARENE.slice(i, i + 200);
-  const m = bloc.match(/\.slice\(\s*0\s*,\s*(\d+)\s*\)/);
-  assert.ok(m, "troncature du nom introuvable");
-  assert.ok(Number(m[1]) >= 22, `« Le Grand Arthefacte.fb » fait 22 caractères, troncature à ${m[1]}`);
+  assert.match(bloc, /^row\.name\}/, "le nom public complet est rendu");
+  assert.doesNotMatch(bloc, /row\.name[^}]*\.slice/);
 });
 
 // Décision user 2026-08-22 : l'écran Arène ne montrait que la puissance des
