@@ -82,8 +82,9 @@ function sasEase(x) {
   const a = sasClamp(x);
   return a * a * (3 - 2 * a);
 }
-function ExpeditionDeparture({
-  departure,
+function ExpeditionSas({
+  trip,
+  returning = false,
   worldName,
   sound,
   onDone
@@ -102,7 +103,7 @@ function ExpeditionDeparture({
     canPlaySound.current = sound;
     if (!sound) audio.current?.pause();
   }, [sound]);
-  const world = Object.hasOwn(SAS_DEPARTURES, departure.worldId) ? departure.worldId : "blocs";
+  const world = Object.hasOwn(SAS_DEPARTURES, trip.worldId) ? trip.worldId : "blocs";
   const [tone, rgb] = SAS_DEPARTURES[world];
   const locale = {
     FR: "fr-FR",
@@ -129,6 +130,11 @@ function ExpeditionDeparture({
     let travel = 0,
       lastPhase = "";
     const measure = () => {
+      stage.style.setProperty("--dock-card-h", Math.floor(Math.min(245, stage.clientHeight * .455)) + "px");
+      for (const slot of slots) {
+        const card = slot.firstElementChild;
+        slot.style.setProperty("--card-fit", Math.min(slot.clientWidth / 224, (slot.clientHeight - 5) / Math.max(1, card.offsetHeight)).toFixed(4));
+      }
       const h = platform.offsetHeight;
       const edge = stage.clientHeight * .435;
       travel = Math.max(0, platform.offsetTop + h / 2 - (edge - h * .65 * .32 - 11));
@@ -136,15 +142,18 @@ function ExpeditionDeparture({
     const observer = new ResizeObserver(measure);
     observer.observe(stage);
     observer.observe(platform);
+    for (const slot of slots) observer.observe(slot.firstElementChild);
     measure();
     const paint = t => {
-      const openness = sasEase((t - 690) / 460) * (1 - sasEase((t - 2245) / 478));
-      const descent = sasEase((t - 1440) / 790);
+      const closeAt = returning ? 2360 : 2245;
+      const openness = sasEase((t - (returning ? 360 : 690)) / 460) * (1 - sasEase((t - closeAt) / 478));
+      const descent = returning ? 1 - sasEase((t - 835) / 1120) : sasEase((t - 1440) / 790);
+      platform.style.setProperty("--deck-visible", returning ? sasEase((t - 760) / 255).toFixed(3) : "1");
       let flashes = 0;
       slots.forEach((slot, i) => {
-        const start = 25 + i * 155;
-        const seated = sasEase((t - start) / 255);
-        const lock = Math.max(0, 1 - Math.abs(t - start - 254) / 89);
+        const start = returning ? 1620 + i * 125 : 25 + i * 155;
+        const seated = returning ? 1 : sasEase((t - start) / 255);
+        const lock = Math.max(0, 1 - Math.abs(t - start - (returning ? 110 : 254)) / 105);
         flashes += lock;
         slot.style.setProperty("--entry", seated.toFixed(3));
         slot.style.setProperty("--lock", (.73 * lock).toFixed(3));
@@ -156,10 +165,10 @@ function ExpeditionDeparture({
       stage.style.setProperty("--power", (.24 + .44 * openness + .24 * sasClamp(flashes)).toFixed(3));
       stage.style.setProperty("--down", descent.toFixed(3));
       platform.style.setProperty("--journey", (travel * descent).toFixed(2) + "px");
-      sill.current.style.opacity = (sasEase((t - 920) / 240) * (1 - sasEase((t - 2245) / 330))).toFixed(3);
-      destination.current.style.opacity = (sasEase((t - 980) / 210) * (1 - sasEase((t - 1835) / 285))).toFixed(3);
-      summary.current.style.opacity = sasEase((t - 2730) / 285).toFixed(3);
-      const key = t < 690 ? "DOCK" : t < 1440 ? "OPEN" : t < 2245 ? "DESCENT" : t < 2730 ? "CLOSE" : "SEALED";
+      sill.current.style.opacity = (sasEase((t - (returning ? 670 : 920)) / 240) * (1 - sasEase((t - closeAt) / 330))).toFixed(3);
+      destination.current.style.opacity = returning ? "0" : (sasEase((t - 980) / 210) * (1 - sasEase((t - 1835) / 285))).toFixed(3);
+      summary.current.style.opacity = returning ? "0" : sasEase((t - 2730) / 285).toFixed(3);
+      const key = returning ? t < 360 ? "SIGNAL" : t < 835 ? "OPEN" : t < 2020 ? "ASCENT" : trip.success === false ? "RECOVERED" : "RETURNED" : t < 690 ? "DOCK" : t < 1440 ? "OPEN" : t < 2245 ? "DESCENT" : t < 2730 ? "CLOSE" : "SEALED";
       if (key !== lastPhase) {
         lastPhase = key;
         stage.dataset.phase = key.toLowerCase();
@@ -194,7 +203,8 @@ function ExpeditionDeparture({
     paint(0);
     // Decode just the selected illustration. The dock opens even on a slow/broken fetch.
     decodeLimit = setTimeout(begin, 160);
-    if (gallery.current?.decode) gallery.current.decode().then(begin, begin);else begin();
+    const images = [gallery.current, ...platform.querySelectorAll("img")].filter(Boolean);
+    Promise.allSettled(images.map(img => img.decode?.())).then(begin);
     return () => {
       disposed = true;
       cancelAnimationFrame(frame);
@@ -206,11 +216,11 @@ function ExpeditionDeparture({
       soundtrack.pause();
       if (modal.open) modal.close();
     };
-  }, [onDone]);
+  }, [onDone, returning, trip]);
   return /*#__PURE__*/React.createElement("dialog", {
     ref: dialog,
     className: "fa-sas-overlay",
-    "aria-label": I18N.t("EXP_SAS_TITLE"),
+    "aria-label": I18N.t(returning ? "EXP_SAS_RETURN_TITLE" : "EXP_SAS_TITLE"),
     onCancel: event => {
       event.preventDefault();
       onDone();
@@ -224,6 +234,7 @@ function ExpeditionDeparture({
     ref: scene,
     className: "fa-sas-scene",
     "data-world": world,
+    "data-direction": returning ? "return" : "departure",
     style: {
       "--light": tone,
       "--light-rgb": rgb
@@ -292,26 +303,17 @@ function ExpeditionDeparture({
   }, /*#__PURE__*/React.createElement("div", {
     ref: deck,
     className: "fa-sas-deck"
-  }, departure.cards.map((b, i) => /*#__PURE__*/React.createElement("div", {
-    key: b?.id ?? i,
-    className: "fa-sas-slot"
-  }, b && /*#__PURE__*/React.createElement("figure", {
-    className: "fa-sas-unit"
-  }, b.rank && /*#__PURE__*/React.createElement("span", {
-    className: "fa-sas-rank"
-  }, b.rank), /*#__PURE__*/React.createElement("img", {
-    src: window.NewInterface.entityArt(b),
-    alt: "",
-    draggable: "false",
-    onError: event => {
-      const img = event.currentTarget,
-        fallback = D.ART[b.image_key];
-      if (fallback && !img.dataset.fb) {
-        img.dataset.fb = "1";
-        img.src = fallback;
-      } else img.style.visibility = "hidden";
-    }
-  }), /*#__PURE__*/React.createElement("figcaption", null, D.displayName(b))))))), /*#__PURE__*/React.createElement("div", {
+  }, trip.cards.map(b => /*#__PURE__*/React.createElement("div", {
+    key: b.id,
+    className: "fa-sas-slot",
+    "data-entity-card": b.id
+  }, /*#__PURE__*/React.createElement("div", {
+    className: "fa-sas-card-shell"
+  }, /*#__PURE__*/React.createElement(window.CreatureCard, {
+    beast: b,
+    showXp: true,
+    result: true
+  })))))), /*#__PURE__*/React.createElement("div", {
     ref: destination,
     className: "fa-sas-ready-note",
     "aria-hidden": "true"
@@ -320,7 +322,7 @@ function ExpeditionDeparture({
     className: "fa-sas-end-card"
   }, /*#__PURE__*/React.createElement("div", {
     className: "fa-sas-end-inner"
-  }, /*#__PURE__*/React.createElement("small", null, worldName), /*#__PURE__*/React.createElement("b", null, I18N.t("EXP_SAS_EN_ROUTE")), /*#__PURE__*/React.createElement("span", null, I18N.t("EXP_BACK_AT", fmtClock(departure.endsAt, locale))))), /*#__PURE__*/React.createElement("span", {
+  }, /*#__PURE__*/React.createElement("small", null, worldName), /*#__PURE__*/React.createElement("b", null, I18N.t("EXP_SAS_EN_ROUTE")), !returning && /*#__PURE__*/React.createElement("span", null, I18N.t("EXP_BACK_AT", fmtClock(trip.endsAt, locale))))), /*#__PURE__*/React.createElement("span", {
     ref: phase,
     className: "fa-sas-stage-chip",
     "aria-hidden": "true"
@@ -363,7 +365,7 @@ function Expeditions() {
   const fxWorldRef = useRef(null); // monde de l'anim en cours (lu par endFx, jamais périmé)
   const flashTimer = useRef(null); // pulse justLaunched 800 ms
   const claimTimer = useRef(null); // burst claiming 750 ms
-  const rfxTimer = useRef(null); // overlay de retour 1,85 s
+  const endReturnFx = useCallback(() => setRfx(null), []);
 
   // Tick 1 s seulement là où un compte à rebours est VISIBLE ET VIVANT :
   // dest/track avec au moins une expédition qui court encore.
@@ -383,7 +385,6 @@ function Expeditions() {
   useEffect(() => () => {
     if (flashTimer.current) clearTimeout(flashTimer.current);
     if (claimTimer.current) clearTimeout(claimTimer.current);
-    if (rfxTimer.current) clearTimeout(rfxTimer.current);
   }, []);
   const now = Date.now() + (g.expNowOffset || 0);
   const exps = Array.isArray(g.expeditions) ? g.expeditions : [];
@@ -397,7 +398,9 @@ function Expeditions() {
   const exhausted = Array.isArray(g.expExhausted) ? g.expExhausted : [];
   const exhaustedIds = new Set(exhausted.flatMap(x => x.until > now ? x.ids : []));
   const roster = Array.isArray(g.roster) ? g.roster : [];
-  const beastById = id => roster.find(b => b && b.id === id);
+  const beastById = id => roster.find(b => b && String(b.id) === String(id));
+  // Les références du lot sont capturées avant le rafraîchissement du /save.
+  const cardsById = ids => (Array.isArray(ids) ? ids : []).map(beastById).filter(Boolean);
 
   // Une vue orpheline (expédition rappelée/réclamée ailleurs, butin absent)
   // retombe sur les destinations — via un effet, jamais en plein rendu.
@@ -438,6 +441,7 @@ function Expeditions() {
   }
   async function launch() {
     if (busyCall || fxWorldRef.current || sel.length !== 3) return;
+    const cards = cardsById(sel);
     setBusyCall(true);
     let r = await actions.expeditionsStart({
       destination: selWorld,
@@ -468,7 +472,7 @@ function Expeditions() {
     fxWorldRef.current = selWorld;
     setFx({
       worldId: selWorld,
-      cards: sel.map(beastById),
+      cards,
       endsAt: new Date(r.expedition.ends_at)
     });
   }
@@ -476,6 +480,7 @@ function Expeditions() {
   // ---- Claim : résolution serveur puis vue butin ----
   async function claim(e) {
     if (busyCall || claimLock.current || XU.statusOf(e, Date.now() + (g.expNowOffset || 0)) !== "ready") return;
+    const cards = cardsById(e.beast_ids);
     claimLock.current = true;
     setBusyCall(true);
     setClaiming(true);
@@ -507,20 +512,13 @@ function Expeditions() {
     });
     setSelWorld(e.destination);
     setView("loot");
-    // Retour : le portail recrache l'équipe PAR-DESSUS la vue butin, qui se
-    // découvre quand l'overlay fond. Miroir exact de l'aller ; en mouvement
-    // réduit on saute droit au butin (comme launch()).
-    if (!reducedMotion()) {
-      if (rfxTimer.current) clearTimeout(rfxTimer.current);
+    // Le même quai s’ouvre en sens inverse, après validation serveur seulement.
+    if (!reducedMotion() && !g.options?.reducedMotion) {
       setRfx({
         worldId: e.destination,
-        ids: e.beast_ids || [],
+        cards,
         success: r.success !== false
       });
-      rfxTimer.current = setTimeout(() => {
-        rfxTimer.current = null;
-        setRfx(null);
-      }, 1850);
     }
   }
   async function doRecall(e) {
@@ -1598,153 +1596,26 @@ function Expeditions() {
   }
 
   // ============ PORTAIL : briques partagées par l'ALLER et le RETOUR ============
-  function hexRing(size, col, delay) {
-    return /*#__PURE__*/React.createElement("span", {
-      key: size,
-      className: "exq-ring",
-      style: {
-        width: size,
-        height: size,
-        margin: `-${size / 2}px 0 0 -${size / 2}px`,
-        animationDelay: delay
-      }
-    }, /*#__PURE__*/React.createElement("span", {
-      style: {
-        position: "absolute",
-        inset: 0,
-        background: col,
-        clipPath: HEX_CLIP
-      }
-    }), /*#__PURE__*/React.createElement("span", {
-      style: {
-        position: "absolute",
-        inset: 3,
-        background: "#05070f",
-        clipPath: HEX_CLIP
-      }
-    }));
-  }
-  function hexShock(col) {
-    return /*#__PURE__*/React.createElement("span", {
-      className: "exq-shock"
-    }, /*#__PURE__*/React.createElement("span", {
-      style: {
-        position: "absolute",
-        inset: 0,
-        background: col,
-        clipPath: HEX_CLIP
-      }
-    }), /*#__PURE__*/React.createElement("span", {
-      style: {
-        position: "absolute",
-        inset: 5,
-        background: "#05070f",
-        clipPath: HEX_CLIP
-      }
-    }));
-  }
-  // Carte de retour du portail : conserver le vrai visuel du joueur.
-  function fxCard(b, i) {
-    const tm = typeMeta(b && b.type);
-    return /*#__PURE__*/React.createElement("div", {
-      key: i,
-      className: "exq-fx-slot",
-      style: {
-        animationDelay: 0.2 + i * 0.26 + "s"
-      }
-    }, /*#__PURE__*/React.createElement("div", {
-      className: "exq-fx-card",
-      style: {
-        borderColor: tm.color,
-        boxShadow: `0 0 16px rgba(${tm.rgb},.4)`,
-        "--fx-x": i - 1
-      }
-    }, /*#__PURE__*/React.createElement("span", {
-      className: "exq-streak",
-      style: {
-        background: `linear-gradient(0deg, ${tm.color}, transparent)`,
-        animationDelay: "1.3s"
-      }
-    }), b ? /*#__PURE__*/React.createElement("span", {
-      className: "exq-fx-art",
-      style: {
-        borderColor: tm.color
-      }
-    }, /*#__PURE__*/React.createElement("img", {
-      src: window.NewInterface.entityArt(b),
-      alt: "",
-      draggable: "false",
-      onError: e => {
-        const fb = D.ART[b.image_key];
-        if (fb && !e.currentTarget.dataset.fb) {
-          e.currentTarget.dataset.fb = "1";
-          e.currentTarget.src = fb;
-        }
-      }
-    })) : /*#__PURE__*/React.createElement("span", {
-      className: "exq-hex",
-      style: {
-        color: tm.color,
-        borderColor: tm.color,
-        background: `linear-gradient(150deg, rgba(${tm.rgb},.22), rgba(6,9,18,.7))`
-      }
-    }, EXP_GLYPH[b && b.type] || "✦"), /*#__PURE__*/React.createElement("span", {
-      style: {
-        fontSize: 9,
-        fontWeight: 700,
-        maxWidth: "100%",
-        overflow: "hidden",
-        textOverflow: "ellipsis",
-        whiteSpace: "nowrap",
-        padding: "0 4px"
-      }
-    }, b ? D.displayName(b) : ""), /*#__PURE__*/React.createElement("span", {
-      className: "exq-mono",
-      style: {
-        fontSize: 9,
-        color: tm.color
-      }
-    }, "NIV ", b ? b.level : "")));
-  }
-
-  // L'aller et le retour sont deux scènes indépendantes.
   function renderFx() {
     if (!fx) return null;
     const w = XU.worldOf(fx.worldId) || XU.WORLDS[0];
-    return /*#__PURE__*/React.createElement(ExpeditionDeparture, {
-      departure: fx,
+    return /*#__PURE__*/React.createElement(ExpeditionSas, {
+      trip: fx,
       worldName: wName(w),
       sound: g.options?.sound === true,
       onDone: endFx
     });
   }
-
-  // ============ OVERLAY DE RETOUR (le portail recrache l'équipe) ============
-  // Non cliquable : il dure 1,85 s et découvre la vue butin déjà montée dessous.
   function renderReturnFx() {
     if (!rfx) return null;
     const w = XU.worldOf(rfx.worldId) || XU.WORLDS[0];
-    const cards = rfx.ids.map(beastById);
-    const failed = rfx.success === false;
-    const tint = failed ? "var(--alert)" : "var(--gold)";
-    return /*#__PURE__*/React.createElement("div", {
-      className: "exq-rfx"
-    }, /*#__PURE__*/React.createElement("span", {
-      className: "exq-fx-glow",
-      style: {
-        background: `radial-gradient(circle, rgba(${w.rgb},.55), transparent 68%)`
-      }
-    }), [[232, w.color, "0s"], [172, "#00F0FF", ".08s"], [112, tint, ".16s"]].map(([size, col, delay]) => hexRing(size, col, delay)), hexShock(w.color), /*#__PURE__*/React.createElement("span", {
-      className: "exq-flash"
-    }), /*#__PURE__*/React.createElement("div", {
-      className: "exq-fx-cards"
-    }, cards.map(fxCard)), /*#__PURE__*/React.createElement("span", {
-      className: "exq-rfx-tag",
-      style: {
-        color: failed ? "var(--alert)" : "#fff",
-        textShadow: `0 0 22px ${tint}, 0 0 60px rgba(0,0,0,.9)`
-      }
-    }, (failed ? I18N.t("EXP_HARD_RETURN") : I18N.t("EXP_VICTORY")).toUpperCase()));
+    return /*#__PURE__*/React.createElement(ExpeditionSas, {
+      trip: rfx,
+      returning: true,
+      worldName: wName(w),
+      sound: g.options?.sound === true,
+      onDone: endReturnFx
+    });
   }
   const returns = XU.expeditionReturnState(exps, now).ready;
   const showReturns = returns.length > 0 && view !== "loot" && !fx;
