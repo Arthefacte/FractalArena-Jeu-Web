@@ -344,29 +344,16 @@
   /* ---- Toasts above the bottom bar ---- */
   .toast-wrap { bottom: calc(84px + env(safe-area-inset-bottom, 0)); }
 
-  /* ---- Quiz : pleine largeur au-dessus de la barre de nav ----
-     Plus de fabs empilés : juste au-dessus de la nav 5 slots.
-     Et COMPACT : la bulle prenait une bonne partie de l'écran — polices
-     et paddings resserrés, hauteur bornée avec défilement interne. */
+  /* Quiz: garde la navigation accessible et autorise les textes longs. */
   .quiz-toast {
-    left: 12px; right: 12px; width: auto;
-    bottom: calc(96px + env(safe-area-inset-bottom, 0));
-    padding: 9px 10px; font-size: 12px; line-height: 1.4;
-    max-height: 42dvh; overflow-y: auto;
+    left: 12px; right: 12px; width: auto; padding: 13px;
+    bottom: calc(86px + env(safe-area-inset-bottom, 0));
+    max-height: calc(100vh - 110px - env(safe-area-inset-bottom, 0));
+    max-height: min(70dvh, calc(100dvh - 110px - env(safe-area-inset-bottom, 0)));
   }
-  .quiz-countdown { margin: -9px -10px 8px; }
-  .quiz-q { font-size: 12px; margin-bottom: 7px; }
-  .quiz-answers { gap: 5px; }
-  .quiz-answer { padding: 6px 8px; font-size: 11.5px; }
-  .quiz-explain { gap: 6px; }
-  .quiz-why { font-size: 11.5px; }
-  .quiz-choice { padding: 7px 5px; font-size: 11.5px; }
-  /* Même raison que sur desktop : ligne pleine largeur et 34 px de haut, sinon
-     le pouce rate le lien et croit que le bouton ne fait rien. */
-  .quiz-to-lesson { padding: 9px 0; font-size: 11.5px; }
-  /* La fiche reste lisible sans manger l'écran : elle défile dans la bulle. */
-  .quiz-lesson { max-height: 34dvh; }
-  .quiz-timeout { font-size: 10px; }
+  .quiz-q { font-size: 15px; }
+  .quiz-dest { flex-wrap: wrap; }
+  .quiz-choice { flex-basis: 110px; min-height: 44px; }
 }
 
 /* Extra squeeze for very narrow phones */

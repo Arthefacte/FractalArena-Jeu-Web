@@ -294,30 +294,22 @@ function QuizToast() {
   }
 
   return (
-    <div className="quiz-toast" role="dialog" aria-live="polite">
-      {/* Le décompte : une barre qui se vide et les secondes en clair. La bulle
-          ne disparaît jamais sans que le joueur ait pu la voir venir. */}
-      <div className="quiz-countdown" aria-hidden="true">
-        <div
-          className="quiz-countdown-bar"
-          style={{ width: (restant / (QUIZ.QUIZ_TOAST_MS / 1000)) * 100 + "%" }}
-        />
-      </div>
+    <div className="quiz-toast" role="dialog" aria-labelledby="quiz-question-title">
       <div className="quiz-head">
-        {examModule && <div>
-          <div className="q-name">{examModule.title}</div>
-          {examModule.progress && <div className="muted">
+        <img className="quiz-emblem" src={"assets/nav-icons/citadel/quiz-terminal.webp?v=" + window.FA_ASSET_V} alt="" width="42" height="42" draggable={false} />
+        <div className="quiz-identity">
+          <div className="quiz-kicker">{I18N.t("QUIZ_PANEL_KICKER")}</div>
+          <div className="quiz-title">{examModule ? examModule.title : I18N.t(question.revision ? "QUIZ_PANEL_REVIEW" : "QUIZ_PANEL_TITLE")}</div>
+          {examModule && examModule.progress && <div className="quiz-exam-score">
             {I18N.t("ACADEMY_SCORE", examModule.progress.correct, examModule.exam.question_count)}
           </div>}
-        </div>}
-        {/* Révision : la bulle annonce ce qu'elle peut encore payer (le serveur
-            envoie review_left/review_reward ; absents = vieux serveur → plafond). */}
-        {question.revision
-          ? <div className="quiz-tag">{question.review_left > 0
-              ? I18N.t("QUIZ_REVIEW_PAID", question.review_reward || 5)
-              : I18N.t("QUIZ_REVIEW")}</div>
-          : <span />}
-        <div className="quiz-timer">{I18N.t("QUIZ_SECONDS", restant)}</div>
+        </div>
+        <div className={cx("quiz-clock", restant > 0 && restant <= 8 && "quiz-clock-low")}>
+          <div className="quiz-timer" role="timer">{I18N.t("QUIZ_SECONDS", restant)}</div>
+          <div className="quiz-countdown" aria-hidden="true">
+            <div className="quiz-countdown-bar" style={{ width: (restant / (QUIZ.QUIZ_TOAST_MS / 1000)) * 100 + "%" }} />
+          </div>
+        </div>
         {/* La croix n'apparaît qu'une fois l'explication lue et rien à décider.
             Tant que garder/offrir est à l'écran elle serait une troisième sortie
             valant « garder » : garder aurait deux portes, offrir une seule, et
@@ -328,20 +320,28 @@ function QuizToast() {
           </button>
         )}
       </div>
-      <div className="quiz-q">{question.q}</div>
+      {question.revision && !verdict && (
+        <div className={cx("quiz-tag", question.review_left > 0 && "quiz-tag-paid")}>
+          {question.review_left > 0
+            ? <FaText text={I18N.t("QUIZ_PANEL_REWARD", question.review_reward || 5)} s={13} />
+            : I18N.t("QUIZ_PANEL_CAP")}
+        </div>
+      )}
+      <h2 className="quiz-q" id="quiz-question-title">{question.q}</h2>
 
       {!verdict && (
         <div className="quiz-answers">
           {question.c.map((choix, i) => (
             <button key={i} className="quiz-answer" disabled={envoi} onClick={() => repondre(i)}>
-              {choix}
+              <span className="quiz-answer-key" aria-hidden="true">{String.fromCharCode(65 + i)}</span>
+              <span className="quiz-answer-text">{choix}</span>
             </button>
           ))}
         </div>
       )}
 
       {verdict && (
-        <div className="quiz-explain">
+        <div className="quiz-explain" aria-live="polite">
           <div className={cx("quiz-verdict", verdict.correct ? "ok" : "ko")}>
             {I18N.t(verdict.correct ? "QUIZ_CORRECT" : "QUIZ_WRONG")}
           </div>
