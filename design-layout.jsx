@@ -212,12 +212,12 @@ function DesignHeader({fbLiq,fbPending,roomUnread,quizReady,liquidPop,lockedPop,
  </button><button type="button" className="icon-button menu-button" onClick={()=>setMenu(true)}
    title={[I.t('DS_MENU'),quizReady?I.t('ALERT_QUIZ_READY'):null,expCount>0?expeditionAlertText(expCount):null].filter(Boolean).join(' · ')}
    aria-label={[I.t('DS_MENU'),quizReady?I.t('ALERT_QUIZ_READY'):null,expCount>0?expeditionAlertText(expCount):null].filter(Boolean).join(' · ')}
-   aria-haspopup="dialog" aria-expanded={menu} data-signal={quizReady?'ready':undefined}>
+   aria-haspopup="dialog" aria-expanded={menu}>
    <svg className="masthead-menu-mark" viewBox="0 0 24 24" fill="none" aria-hidden="true">
      <path className="masthead-menu-rail" d="M4.5 6.5h15m-15 5.5h12m-12 5.5h15"/>
      <path className="masthead-menu-terminal" d="M20 12h.25"/>
    </svg>
-   {quizReady&&<span className="masthead-quiz-signal" aria-hidden="true"><QuizSignalArt className="masthead-quiz-art"/><b>{I.t('ALERT_QUIZ_SHORT')}</b></span>}
+   {quizReady&&<span className="masthead-quiz-dot" aria-hidden="true"/>}
    {expCount>0&&<span className="masthead-return-count" aria-hidden="true">{expCount}</span>}
  </button></div></header>
  <div className="context-bar"><nav className="context-nav" aria-label={I.t(group[1])}>{group[2].map(v=><NavButton key={v} view={v} current={g.view} go={actions.setView} badge={v==='expeditions'?expCount:0} sigil={(window.FA_LOCAL_PREVIEW||window.FA_LOCAL_CONNECTED)?v:undefined}/>)}</nav><button type="button" className="balance-summary fa-balance-deck" onClick={()=>actions.setView('wallet')}>

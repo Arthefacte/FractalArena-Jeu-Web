@@ -55,6 +55,11 @@ function QuizToast() {
   const lastAskAt = useRef(0);
   const finAt = useRef(0);
 
+  const questionTitle = useRef(null);
+  useEffect(() => {
+    if (question) questionTitle.current?.focus({ preventScroll: true });
+  }, [question]);
+
   const ouvert = !!question;
   // Une bonne réponse hors révision rapporte : le joueur doit alors choisir la
   // destination des FA. Tant que ce choix est à l'écran, la bulle l'attend.
@@ -327,7 +332,7 @@ function QuizToast() {
             : I18N.t("QUIZ_PANEL_CAP")}
         </div>
       )}
-      <h2 className="quiz-q" id="quiz-question-title">{question.q}</h2>
+      <h2 className="quiz-q" id="quiz-question-title" ref={questionTitle} tabIndex={-1}>{question.q}</h2>
 
       {!verdict && (
         <div className="quiz-answers">
