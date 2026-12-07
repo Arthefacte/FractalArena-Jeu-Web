@@ -69,6 +69,12 @@ function QuizToast() {
   identity.current = g.wallet;
   const lastAskAt = useRef(0);
   const finAt = useRef(0);
+  const questionTitle = useRef(null);
+  useEffect(() => {
+    if (question) questionTitle.current?.focus({
+      preventScroll: true
+    });
+  }, [question]);
   const ouvert = !!question;
   // Une bonne réponse hors révision rapporte : le joueur doit alors choisir la
   // destination des FA. Tant que ce choix est à l'écran, la bulle l'attend.
@@ -339,8 +345,30 @@ function QuizToast() {
   return /*#__PURE__*/React.createElement("div", {
     className: "quiz-toast",
     role: "dialog",
-    "aria-live": "polite"
+    "aria-labelledby": "quiz-question-title"
   }, /*#__PURE__*/React.createElement("div", {
+    className: "quiz-head"
+  }, /*#__PURE__*/React.createElement("img", {
+    className: "quiz-emblem",
+    src: "assets/nav-icons/citadel/quiz-terminal.webp?v=" + window.FA_ASSET_V,
+    alt: "",
+    width: "42",
+    height: "42",
+    draggable: false
+  }), /*#__PURE__*/React.createElement("div", {
+    className: "quiz-identity"
+  }, /*#__PURE__*/React.createElement("div", {
+    className: "quiz-kicker"
+  }, I18N.t("QUIZ_PANEL_KICKER")), /*#__PURE__*/React.createElement("div", {
+    className: "quiz-title"
+  }, examModule ? examModule.title : I18N.t(question.revision ? "QUIZ_PANEL_REVIEW" : "QUIZ_PANEL_TITLE")), examModule && examModule.progress && /*#__PURE__*/React.createElement("div", {
+    className: "quiz-exam-score"
+  }, I18N.t("ACADEMY_SCORE", examModule.progress.correct, examModule.exam.question_count))), /*#__PURE__*/React.createElement("div", {
+    className: cx("quiz-clock", restant > 0 && restant <= 8 && "quiz-clock-low")
+  }, /*#__PURE__*/React.createElement("div", {
+    className: "quiz-timer",
+    role: "timer"
+  }, I18N.t("QUIZ_SECONDS", restant)), /*#__PURE__*/React.createElement("div", {
     className: "quiz-countdown",
     "aria-hidden": "true"
   }, /*#__PURE__*/React.createElement("div", {
@@ -348,22 +376,20 @@ function QuizToast() {
     style: {
       width: restant / (QUIZ.QUIZ_TOAST_MS / 1000) * 100 + "%"
     }
-  })), /*#__PURE__*/React.createElement("div", {
-    className: "quiz-head"
-  }, examModule && /*#__PURE__*/React.createElement("div", null, /*#__PURE__*/React.createElement("div", {
-    className: "q-name"
-  }, examModule.title), examModule.progress && /*#__PURE__*/React.createElement("div", {
-    className: "muted"
-  }, I18N.t("ACADEMY_SCORE", examModule.progress.correct, examModule.exam.question_count))), question.revision ? /*#__PURE__*/React.createElement("div", {
-    className: "quiz-tag"
-  }, question.review_left > 0 ? I18N.t("QUIZ_REVIEW_PAID", question.review_reward || 5) : I18N.t("QUIZ_REVIEW")) : /*#__PURE__*/React.createElement("span", null), /*#__PURE__*/React.createElement("div", {
-    className: "quiz-timer"
-  }, I18N.t("QUIZ_SECONDS", restant)), verdict && !choixEnAttente && /*#__PURE__*/React.createElement("button", {
+  }))), verdict && !choixEnAttente && /*#__PURE__*/React.createElement("button", {
     className: "quiz-close",
     "aria-label": I18N.t("QUIZ_CLOSE"),
     onClick: fermer
-  }, "\xD7")), /*#__PURE__*/React.createElement("div", {
-    className: "quiz-q"
+  }, "\xD7")), question.revision && !verdict && /*#__PURE__*/React.createElement("div", {
+    className: cx("quiz-tag", question.review_left > 0 && "quiz-tag-paid")
+  }, question.review_left > 0 ? /*#__PURE__*/React.createElement(FaText, {
+    text: I18N.t("QUIZ_PANEL_REWARD", question.review_reward || 5),
+    s: 13
+  }) : I18N.t("QUIZ_PANEL_CAP")), /*#__PURE__*/React.createElement("h2", {
+    className: "quiz-q",
+    id: "quiz-question-title",
+    ref: questionTitle,
+    tabIndex: -1
   }, question.q), !verdict && /*#__PURE__*/React.createElement("div", {
     className: "quiz-answers"
   }, question.c.map((choix, i) => /*#__PURE__*/React.createElement("button", {
@@ -371,8 +397,14 @@ function QuizToast() {
     className: "quiz-answer",
     disabled: envoi,
     onClick: () => repondre(i)
-  }, choix))), verdict && /*#__PURE__*/React.createElement("div", {
-    className: "quiz-explain"
+  }, /*#__PURE__*/React.createElement("span", {
+    className: "quiz-answer-key",
+    "aria-hidden": "true"
+  }, String.fromCharCode(65 + i)), /*#__PURE__*/React.createElement("span", {
+    className: "quiz-answer-text"
+  }, choix)))), verdict && /*#__PURE__*/React.createElement("div", {
+    className: "quiz-explain",
+    "aria-live": "polite"
   }, /*#__PURE__*/React.createElement("div", {
     className: cx("quiz-verdict", verdict.correct ? "ok" : "ko")
   }, I18N.t(verdict.correct ? "QUIZ_CORRECT" : "QUIZ_WRONG")), /*#__PURE__*/React.createElement("div", {

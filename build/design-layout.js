@@ -544,8 +544,7 @@ function DesignHeader({
     title: [I.t('DS_MENU'), quizReady ? I.t('ALERT_QUIZ_READY') : null, expCount > 0 ? expeditionAlertText(expCount) : null].filter(Boolean).join(' · '),
     "aria-label": [I.t('DS_MENU'), quizReady ? I.t('ALERT_QUIZ_READY') : null, expCount > 0 ? expeditionAlertText(expCount) : null].filter(Boolean).join(' · '),
     "aria-haspopup": "dialog",
-    "aria-expanded": menu,
-    "data-signal": quizReady ? 'ready' : undefined
+    "aria-expanded": menu
   }, /*#__PURE__*/React.createElement("svg", {
     className: "masthead-menu-mark",
     viewBox: "0 0 24 24",
@@ -558,11 +557,9 @@ function DesignHeader({
     className: "masthead-menu-terminal",
     d: "M20 12h.25"
   })), quizReady && /*#__PURE__*/React.createElement("span", {
-    className: "masthead-quiz-signal",
+    className: "masthead-quiz-dot",
     "aria-hidden": "true"
-  }, /*#__PURE__*/React.createElement(QuizSignalArt, {
-    className: "masthead-quiz-art"
-  }), /*#__PURE__*/React.createElement("b", null, I.t('ALERT_QUIZ_SHORT'))), expCount > 0 && /*#__PURE__*/React.createElement("span", {
+  }), expCount > 0 && /*#__PURE__*/React.createElement("span", {
     className: "masthead-return-count",
     "aria-hidden": "true"
   }, expCount)))), /*#__PURE__*/React.createElement("div", {
