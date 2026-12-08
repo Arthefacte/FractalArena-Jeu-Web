@@ -6,6 +6,8 @@
   const home = byId('home');
   const play = byId('play');
   const board = byId('board');
+  const field = board.parentElement;
+  const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
   const overlay = byId('overlay');
   const advance = byId('continue');
   const startButton = byId('start');
@@ -43,6 +45,7 @@
   let rankedRequest = null;
   let openingId = null;
   let roundRendered = false;
+  let interferenceAt = 0;
 
   function sound(kind) {
     document.dispatchEvent(new CustomEvent('trace-sound', { detail: kind }));
@@ -72,6 +75,7 @@
 
   function showOverlay(nextState, title, copy, action) {
     cancelAnimationFrame(frame);
+    clearInterference();
     state = nextState;
     board.inert = true;
     overlay.dataset.state = state;
@@ -115,8 +119,22 @@
     return false;
   }
 
+  function clearInterference() {
+    interferenceAt = 0;
+    field.removeAttribute('data-interference');
+  }
+
   function tick() {
-    if (state === 'playing' && readClock()) frame = requestAnimationFrame(tick);
+    if (state !== 'playing' || !readClock()) return;
+    if (interferenceAt && performance.now() >= interferenceAt) {
+      const elapsed = performance.now() - interferenceAt;
+      interferenceAt = 0;
+      // One faint pulse outside the grid. Its position does not depend on the answer.
+      if (elapsed < 150 && !document.hidden && !reducedMotion.matches) {
+        field.dataset.interference = Math.floor(level / 5) % 2 ? 'right' : 'left';
+      }
+    }
+    frame = requestAnimationFrame(tick);
   }
 
   function runClock() {
@@ -134,8 +152,8 @@
 
   function trainingProfile(level) {
     // Each size fits in complete rows in both orientations.
-    const count = level < 7 ? 6 : level < 15 ? 8 : level < 24 ? 9 : level < 36 ? 10 : 12;
-    const digits = 4 + [7, 14, 24, 39].filter(at => level >= at).length;
+    const count = level < 3 ? 6 : level < 7 ? 8 : level < 12 ? 9 : level < 18 ? 10 : 12;
+    const digits = 4 + [3, 7, 12, 22].filter(at => level >= at).length;
     const missing = level >= 30 && (level - 30) % 11 === 0;
     return {count, digits, missing};
   }
@@ -155,14 +173,16 @@
     if (at >= code.indexOf('-')) at++;
     const source = code[at];
     // Start with high-contrast substitutions. Similar shapes slowly become more frequent.
-    const subtleChance = .85 * Math.max(0, level - 13) / (level + 28);
+    const subtleChance = Math.min(.85, .09 * Math.max(0, level - 2));
     const contrast = ('147AF'.includes(source) ? '0235689BCDE' : '147AF').replace(closeSymbols[source], '');
     const replacement = Math.random() < subtleChance ? closeSymbols[source] : contrast[randomIndex(contrast.length)];
     return code.slice(0, at) + replacement + code.slice(at + 1);
   }
 
   function drawBoard(reference, codes) {
-    const phase = phases[codes.includes('') ? 3 : level >= 14 ? 2 : level >= 7 ? 1 : 0];
+    const precisionAt = rankedRun ? 14 : 7;
+    const comparisonAt = rankedRun ? 7 : 3;
+    const phase = phases[codes.includes('') ? 3 : level >= precisionAt ? 2 : level >= comparisonAt ? 1 : 0];
     const cells = [];
     for (const value of codes) {
       const cell = document.createElement('button');
@@ -192,6 +212,7 @@
   }
 
   function beginRound() {
+    clearInterference();
     const profile = trainingProfile(level);
     const reference = nextCode(profile.digits);
     const codes = Array(profile.count).fill(reference);
@@ -200,6 +221,9 @@
     remaining = roundSeconds * 1000;
     displayedSeconds = -1;
     runClock();
+    if (level >= 4 && (level % 5 === 4 || level % 5 === 1)) {
+      interferenceAt = deadline - remaining + (level % 5 === 4 ? 1850 : 2750);
+    }
     board.focus({ preventScroll: true });
   }
 
@@ -250,6 +274,7 @@
 
   function showHit(cell, earned, bonus) {
     cancelAnimationFrame(frame);
+    clearInterference();
     state = 'success';
     board.inert = true;
     overlay.hidden = true;
@@ -451,6 +476,7 @@
     cancelAnimationFrame(frame);
     clearTimeout(nextScan);
     state = 'home';
+    clearInterference();
     overlay.hidden = true;
     play.hidden = true;
     home.hidden = false;

@@ -59,6 +59,17 @@ button:disabled{opacity:.45;cursor:auto}
 .clock i::after{content:"";position:absolute;left:5px;top:2px;width:3px;height:4px;border-left:1px solid;border-bottom:1px solid}
 #time[data-urgent=true]{color:#ffae86}
 .field{padding:0 12px;flex:1;display:flex;background:linear-gradient(#33536922 1px,transparent 1px),linear-gradient(90deg,#33536922 1px,transparent 1px),radial-gradient(ellipse at 50% 40%,#112b3c,#0a1621);background-size:28px 28px,28px 28px,auto}
+.trace-interference{display:none;pointer-events:none;opacity:0}
+@media (prefers-reduced-motion:no-preference){
+  .field[data-interference] > .trace-interference{
+    display:block;position:absolute;top:42%;width:2px;height:26px;
+    background:#eeb575;border-radius:4px;box-shadow:0 0 6px #eeb575;
+    animation:trace-interference .68s ease-in-out;
+  }
+  .field[data-interference=left] > .trace-interference{left:1px}
+  .field[data-interference=right] > .trace-interference{right:1px;top:55%}
+}
+@keyframes trace-interference{0%,100%{opacity:0}40%{opacity:.72}}
 #board{
   --cols:3;
   display:grid; width:100%; min-height:0; align-content:center;
