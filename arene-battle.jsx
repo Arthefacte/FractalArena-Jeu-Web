@@ -47,7 +47,7 @@ function AB_PostureBadge({ posture }) {
   return <span className="pill mono" style={{ fontSize: 9, padding: "1px 6px" }}>{I18N.t("POSTURE_" + key.toUpperCase())}</span>;
 }
 
-function AreneBattle({ events, p1Team, p2Team, won, delta, elo, onClose, opponentName, playerName, duelTitle, p1Posture, p2Posture, mode = "arene", preview = false }) {
+function AreneBattle({ events, p1Team, p2Team, won, delta, elo, onClose, opponentName, playerName, duelTitle, p1Posture, p2Posture, mode = "arene", preview = false, rankChange }) {
   const boardRef=useRef(null),p1Refs=useRef([]),p2Refs=useRef([]);
   const replay = useRef(null); if (!replay.current) replay.current = window.FA_REPLAY.createReplayClock();
   const evs = Array.isArray(events) ? events : [];
@@ -123,12 +123,14 @@ function AreneBattle({ events, p1Team, p2Team, won, delta, elo, onClose, opponen
           <div style={{ textAlign: "center" }}>
             <div style={{ fontWeight: 800, fontSize: 18, color: won ? "var(--success)" : "var(--alert)" }}>
               {duelTitle ? I18N.t("NI_DUEL_WINNER",won?playerName:opponentName) : won ? I18N.t("AR2_WON") : I18N.t("AR2_LOST")}
-              {elo === false
+              {rankChange ? <span className="mono" style={{ marginLeft: 8, fontSize: 13 }}>{I18N.t("AR2_RANK_DUEL_RESULT", rankChange.from, rankChange.to)}</span> : null}
+              {!rankChange && (elo === false
                 /* Arène V2 : `elo: false` reste un état explicite du résultat serveur.
                    Il ne permet plus de déduire que l'adversaire n'a pas de défense. */
                 ? <span style={{ marginLeft: 8, fontSize: 13, color: "var(--text-dim)" }}>{I18N.t("AR2_NO_ELO")}</span>
-                : typeof delta === "number" ? <span style={{ marginLeft: 8, fontSize: 13, color: "var(--text-dim)" }}>{delta >= 0 ? "+" : ""}{delta} ELO</span> : null}
+                : typeof delta === "number" ? <span style={{ marginLeft: 8, fontSize: 13, color: "var(--text-dim)" }}>{delta >= 0 ? "+" : ""}{delta} ELO</span> : null)}
             </div>
+            {rankChange && <div className="mono" style={{marginTop: 6}}>{I18N.t("AR2_RANK_DUEL_OPPONENT", rankChange.opponent_from, rankChange.opponent_to)}</div>}
             <button className="btn ghost sm" style={{ marginTop: 10 }} onClick={onClose}>{I18N.t("AR2_CLOSE")}</button>
           </div>
         )}

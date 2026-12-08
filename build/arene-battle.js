@@ -158,7 +158,8 @@ function AreneBattle({
   p1Posture,
   p2Posture,
   mode = "arene",
-  preview = false
+  preview = false,
+  rankChange
 }) {
   const boardRef = useRef(null),
     p1Refs = useRef([]),
@@ -332,7 +333,13 @@ function AreneBattle({
       fontSize: 18,
       color: won ? "var(--success)" : "var(--alert)"
     }
-  }, duelTitle ? I18N.t("NI_DUEL_WINNER", won ? playerName : opponentName) : won ? I18N.t("AR2_WON") : I18N.t("AR2_LOST"), elo === false
+  }, duelTitle ? I18N.t("NI_DUEL_WINNER", won ? playerName : opponentName) : won ? I18N.t("AR2_WON") : I18N.t("AR2_LOST"), rankChange ? /*#__PURE__*/React.createElement("span", {
+    className: "mono",
+    style: {
+      marginLeft: 8,
+      fontSize: 13
+    }
+  }, I18N.t("AR2_RANK_DUEL_RESULT", rankChange.from, rankChange.to)) : null, !rankChange && (elo === false
   /* Arène V2 : `elo: false` reste un état explicite du résultat serveur.
      Il ne permet plus de déduire que l'adversaire n'a pas de défense. */ ? /*#__PURE__*/React.createElement("span", {
     style: {
@@ -346,7 +353,12 @@ function AreneBattle({
       fontSize: 13,
       color: "var(--text-dim)"
     }
-  }, delta >= 0 ? "+" : "", delta, " ELO") : null), /*#__PURE__*/React.createElement("button", {
+  }, delta >= 0 ? "+" : "", delta, " ELO") : null)), rankChange && /*#__PURE__*/React.createElement("div", {
+    className: "mono",
+    style: {
+      marginTop: 6
+    }
+  }, I18N.t("AR2_RANK_DUEL_OPPONENT", rankChange.opponent_from, rankChange.opponent_to)), /*#__PURE__*/React.createElement("button", {
     className: "btn ghost sm",
     style: {
       marginTop: 10

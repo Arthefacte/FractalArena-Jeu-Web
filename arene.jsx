@@ -78,7 +78,7 @@ function UnifiedArenaRanking({ ranking, opponents, canAttack, busy, onChallenge 
   const me = ranking?.me;
   return <section className="arene-field-panel arene-field-ladder arene-unified-ranking" data-fa="arene-unified-ranking">
     <h2>{I18N.t("AR2_UNIFIED_TITLE")}</h2>
-    <p className="arene-unified-sub">{I18N.t("AR2_UNIFIED_SUB")}</p>
+    <p className="arene-unified-sub">{I18N.t(ranking?.rank_duels ? "AR2_RANK_DUEL_SUB" : "AR2_UNIFIED_SUB")}</p>
     {me && <p className="arene-unified-me">{I18N.t("AR2_UNIFIED_POSITION", me.rank, me.rating)}</p>}
     {!ranking ? <p role="status">{I18N.t("AR2_UNIFIED_UNAVAILABLE")}</p>
       : rows.length === 0 ? <p role="status">{I18N.t("AR2_UNIFIED_EMPTY")}</p>
@@ -99,12 +99,12 @@ function UnifiedArenaRanking({ ranking, opponents, canAttack, busy, onChallenge 
             </span>
             <span className="arene-unified-elo"><b>{row.rating}</b><span>Elo · {row.wins}–{row.losses}</span></span>
             {!self && matched && <button className="btn arene-ladder-attack" disabled={busy || !canAttack}
-              onClick={() => onChallenge(opponent)} title={opponent.friendly ? I18N.t("AR2_FRIENDLY_INFO") : undefined}><window.IllustratedMark name="arena-attack" size={18}/>{I18N.t(opponent.friendly ? "AR2_FRIENDLY" : "AR2_ATTACK")}</button>}
-            {!self && !matched && (agent || row.rank === me?.rank - 1) && <span className="arene-unified-unavailable">{I18N.t("AR2_UNIFIED_NO_MATCH")}</span>}
+              onClick={() => onChallenge(opponent)} title={opponent.rank_duel ? I18N.t("AR2_RANK_DUEL_INFO") : opponent.friendly ? I18N.t("AR2_FRIENDLY_INFO") : undefined}><window.IllustratedMark name="arena-attack" size={18}/>{I18N.t(opponent.rank_duel ? "AR2_RANK_DUEL" : opponent.friendly ? "AR2_FRIENDLY" : "AR2_ATTACK")}</button>}
+            {!self && !matched && (ranking?.rank_duels ? row.rank < me?.rank : (agent || row.rank === me?.rank - 1)) && <span className="arene-unified-unavailable">{I18N.t("AR2_UNIFIED_NO_MATCH")}</span>}
           </li>;
         })}
       </ol>}
-    <p className="arene-unified-sub">{I18N.t("AR2_UNIFIED_REWARDS")}</p>
+    <p className="arene-unified-sub">{I18N.t(ranking?.rank_duels ? "AR2_RANK_DUEL_REWARDS" : "AR2_UNIFIED_REWARDS")}</p>
   </section>;
 }
 
@@ -139,6 +139,7 @@ function Arene() {
   // rien à voir. Ajouter ici, jamais avant.
   const [helpSeen, setHelpSeen] = useState(() => helpLsGet(HELP_SEEN_KEY, false) === true);
   const [ticketPaid, setTicketPaid] = useState(false);
+  const [rankNeedsRefresh, setRankNeedsRefresh] = useState(false);
   const helpFromAccount = useRef(false);
   const helpOpenedByPlayer = useRef(false);
   // L'état du COMPTE ne s'applique qu'une fois — sinon « Règles » se refermerait tout
@@ -156,6 +157,14 @@ function Arene() {
   const defenseLock = useRef(false);
   const recoveryChecked = useRef(null);
   const seasonFlipTried = useRef(false); // anti-rafale : une seule tentative + backoff
+
+  // An expired rank offer may require a new board, but never refresh a fight
+  // that already has a replay open. The ordinary replay-close path is unchanged.
+  useEffect(() => {
+    if (!rankNeedsRefresh || result) return;
+    setRankNeedsRefresh(false);
+    actions.pvpRefresh();
+  }, [rankNeedsRefresh, result]);
 
   const paidRepeatHuman = pvp.season?.paid_repeat_human === true;
   const entryFaLabel = Number.isSafeInteger(pvp.fa_cost) && pvp.fa_cost > 0 ? I18N.t("AR2_FA", pvp.fa_cost) : null;
@@ -345,8 +354,8 @@ function Arene() {
       // uuid → 400 wallet_invalide). Sans ce raccourci, une carte d'agent affichait
       // « Adversaire invalide. » et le combat était impossible. La posture d'un agent
       // reste inconnue : le serveur ne l'expose jamais (c'est son pari caché).
-      if (agent || o.friendly) {
-        setPick({ target: ref, revanche: false, agent, friendly: o.friendly === true, opponentName: o.name, ids: [...g.selected], oppTeam: o.team || [], posture: g.options?.posture || "equilibre", oppPosture: null });
+      if (agent || o.friendly || o.rank_duel) {
+        setPick({ target: ref, revanche: false, agent, friendly: o.friendly === true, rankDuel: o.rank_duel === true, opponentName: o.name, ids: [...g.selected], oppTeam: o.team || [], posture: g.options?.posture || "equilibre", oppPosture: null });
         return;
       }
       const r = await actions.pvpDefenseOf(ref);
@@ -364,23 +373,24 @@ function Arene() {
     }
   }
 
-  async function onAttack(target, useRevanche, attackers, myPosture, enemyPosture, friendly = false, friendlyOpponentName) {
+  async function onAttack(target, useRevanche, attackers, myPosture, enemyPosture, friendly = false, friendlyOpponentName, rankDuel = false) {
     if (attackLock.current || defenseLock.current || busy || !canAttack) return; // bloque aussi une défense tombée pendant la sélection
-    if (!friendly && !useRevanche && entry === "ticket" && !ticketMode.available) return;
+    if (!friendly && !rankDuel && !useRevanche && entry === "ticket" && !ticketMode.available) return;
     attackLock.current = true;
     setBusy(true);
     setTicketPaid(false);
     try {
       const prev = (g.pvp && typeof g.pvp.rating === "number") ? g.pvp.rating : null;
-      const r = await actions.pvpAttack(target, friendly ? "friendly" : useRevanche ? "revanche" : entry, attackers, myPosture);
+      const r = await actions.pvpAttack(target, rankDuel ? "rank" : friendly ? "friendly" : useRevanche ? "revanche" : entry, attackers, myPosture);
       if (!r || !r.ok) {
         toast(serverError((r && (r.error || r.reason)) || null), "bad");
         if (r && (r.error === "pas_de_defense" || r.error === "defense_tombee")) await loadMyDefense();
+        if (r?.error === "rank_duel_position_changed") setRankNeedsRefresh(true);
         return;
       }
       const delta = (prev != null && typeof r.rating === "number") ? r.rating - prev : null;
       const myTeam = (attackers || g.selected).map((id) => g.roster.find((b) => b.id === id)).filter(Boolean);
-      setResult({ ...r, opponent_name: r.opponent_name || (friendly ? friendlyOpponentName : undefined), delta, p1Team: myTeam, p2Team: r.enemy || [], p1Posture: myPosture || "equilibre", p2Posture: enemyPosture || null });
+      setResult({ ...r, opponent_name: r.opponent_name || ((friendly || rankDuel) ? friendlyOpponentName : undefined), delta, p1Team: myTeam, p2Team: r.enemy || [], p1Posture: myPosture || "equilibre", p2Posture: enemyPosture || null });
       // Pas de refresh PvP ici (différé au onClose du rejeu) : rafraîchir maintenant
       // mettrait à jour le pill ELO du header et le ladder pendant le combat → résultat spoilé.
     } catch (e) {
@@ -391,7 +401,9 @@ function Arene() {
     }
   }
 
-  const arenaOpponents = [...(pvp.opponents || []).slice(0, 6), ...(pvp.friendlyOpponents || []).slice(0, 2)];
+  const arenaOpponents = pvp.unified?.rank_duels
+    ? (pvp.rankOpponents || [])
+    : [...(pvp.opponents || []).slice(0, 6), ...(pvp.friendlyOpponents || []).slice(0, 2)];
   const seasonMs = pvp.season ? (Number(pvp.season.ends_at) - Date.now()) : 0;
   const modes = AU.entryModes(pvp, g);
   const ticketMode = modes.find((m) => m.key === "ticket");
@@ -557,7 +569,7 @@ function Arene() {
             </div>
           </div>
           {(!pvp.opponents || pvp.opponents.length === 0) && <div data-fa="arene-no-opponents" className="arene-field-empty">{I18N.t("AR2_NO_OPPONENTS")}</div>}
-          {(pvp.friendlyOpponents || []).length > 0 && <button className="btn sm" onClick={() => setDesignTab("ranking")}>{I18N.t("AR2_FRIENDLY")} · {I18N.t("AR2_LADDER")}</button>}
+          {(pvp.unified?.rank_duels ? (pvp.rankOpponents || []) : (pvp.friendlyOpponents || [])).length > 0 && <button className="btn sm" onClick={() => setDesignTab("ranking")}>{I18N.t(pvp.unified?.rank_duels ? "AR2_RANK_DUEL" : "AR2_FRIENDLY")} · {I18N.t("AR2_LADDER")}</button>}
           {/* Arène V2, D1 : aucun combat sans défense posée, et c'est VOULU — on se bat toujours
               contre une défense, la sienne comme celle d'en face. Mais tant que rien ne le dit,
               le joueur voit six cartes dont chaque bouton « Attaquer » est grisé : l'écran laisse
@@ -702,7 +714,7 @@ function Arene() {
           }}>
             <div className="arene-plan" role="dialog" aria-modal="true" aria-labelledby="arene-plan-title" onClick={(e) => e.stopPropagation()}>
               <header className="arene-plan-header">
-                <div><span className="arene-plan-kicker">{I18N.t("AR2_PLAN_LABEL")}</span><h2 id="arene-plan-title">{I18N.t(pick.friendly ? "AR2_FRIENDLY" : "AR2_PLAN_TITLE")}</h2>{pick.friendly && <p>{I18N.t("AR2_FRIENDLY_INFO")}</p>}</div>
+                <div><span className="arene-plan-kicker">{I18N.t("AR2_PLAN_LABEL")}</span><h2 id="arene-plan-title">{I18N.t(pick.rankDuel ? "AR2_RANK_DUEL" : pick.friendly ? "AR2_FRIENDLY" : "AR2_PLAN_TITLE")}</h2>{(pick.friendly || pick.rankDuel) && <p>{I18N.t(pick.rankDuel ? "AR2_RANK_DUEL_INFO" : "AR2_FRIENDLY_INFO")}</p>}</div>
                 <button type="button" className="arene-plan-close" onClick={() => setPick(null)} aria-label={I18N.t("CLOSE")} autoFocus>×</button>
               </header>
               <div className="arene-plan-body">
@@ -748,7 +760,7 @@ function Arene() {
                   </div>
                 </section>
               </div>
-              {paidRepeatHuman && !pick.revanche && !pick.friendly && <div className="arene-field-entries" role="group" aria-label={I18N.t("AR2_ENTRY")}>
+              {paidRepeatHuman && !pick.revanche && !pick.friendly && !pick.rankDuel && <div className="arene-field-entries" role="group" aria-label={I18N.t("AR2_ENTRY")}>
                 {modes.map((m) => {
                   const active = m.available && (m.key !== "fa" || Boolean(entryFaLabel));
                   return <button type="button" className={cx("btn sm arene-entry-mode", active && entry === m.key && "on")}
@@ -758,7 +770,7 @@ function Arene() {
               </div>}
               <footer className="arene-plan-footer">
                 <button type="button" className="arene-plan-cancel" onClick={() => setPick(null)}>{I18N.t("CANCEL")}</button>
-                <button type="button" className="arene-plan-launch" disabled={!ready || busy || !canAttack || (!pick.friendly && !pick.revanche && ((entry === "ticket" && !ticketMode.available) || (entry === "fa" && !entryFaLabel)))} onClick={() => { const ids = [...pick.ids]; const t = pick.target, rv = pick.revanche, myPosture = pick.posture || "equilibre", oppPosture = pick.oppPosture || null; setPick(null); onAttack(t, rv, ids, myPosture, oppPosture, pick.friendly, pick.opponentName); }}>{I18N.t(pick.friendly ? "AR2_FRIENDLY" : "AR2_ATTACK")}{!pick.friendly && !pick.revanche && entry === "fa" && entryFaLabel && ` · ${entryFaLabel}`}</button>
+                <button type="button" className="arene-plan-launch" disabled={!ready || busy || !canAttack || (!pick.friendly && !pick.rankDuel && !pick.revanche && ((entry === "ticket" && !ticketMode.available) || (entry === "fa" && !entryFaLabel)))} onClick={() => { const ids = [...pick.ids]; const t = pick.target, rv = pick.revanche, myPosture = pick.posture || "equilibre", oppPosture = pick.oppPosture || null; setPick(null); onAttack(t, rv, ids, myPosture, oppPosture, pick.friendly, pick.opponentName, pick.rankDuel); }}>{I18N.t(pick.rankDuel ? "AR2_RANK_DUEL" : pick.friendly ? "AR2_FRIENDLY" : "AR2_ATTACK")}{!pick.friendly && !pick.rankDuel && !pick.revanche && entry === "fa" && entryFaLabel && ` · ${entryFaLabel}`}</button>
               </footer>
             </div>
           </div>
@@ -770,6 +782,7 @@ function Arene() {
         won={result.won}
         delta={result.delta}
         elo={result.elo}
+        rankChange={result.rank_change}
         opponentName={result.opponent_name}
         p1Posture={result.p1Posture}
         p2Posture={result.p2Posture}
