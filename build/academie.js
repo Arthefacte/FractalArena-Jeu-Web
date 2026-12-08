@@ -127,6 +127,7 @@ function AcademyExam({
   onClose
 }) {
   const {
+    g,
     actions
   } = useFA();
   const total = module.exam?.question_count || module.question_count || 0;
@@ -149,6 +150,10 @@ function AcademyExam({
   // l'écran et le joueur lit ce qui bloque (session expirée, serveur muet).
   // Seul l'échec du premier chargement remplace l'écran.
   const [souci, setSouci] = useState(null); // null | "auth" | "reseau"
+  const [attente, setAttente] = useState(null);
+  const [secondes, setSecondes] = useState(0);
+  const validation = React.useRef(false);
+  const enAttente = React.useRef(null);
   const nextAction = React.useRef(null);
   const questionHeading = React.useRef(null);
   useEffect(() => {
@@ -192,19 +197,39 @@ function AcademyExam({
   useEffect(() => {
     charger();
   }, []);
-  async function repondre(i) {
-    if (envoi || verdict) return;
+  async function repondre(i, reprise = false) {
+    if (validation.current || enAttente.current || verdict || !etat.question) return;
+    validation.current = true;
     setEnvoi(true);
     setChoix(i);
     setSouci(null);
-    let r = await actions.answerQuiz(etat.question.id, i, module.id);
-    // Le jeton expiré est rejoué une fois par answerQuiz (« retry ») ; s'il
-    // revient encore, on ne boucle pas indéfiniment.
-    if (!r.ok && r.reason === "retry") r = await actions.answerQuiz(etat.question.id, i, module.id);
-    setEnvoi(false);
+    let r;
+    try {
+      r = await actions.answerQuiz(etat.question.id, i, module.id);
+      if (!r.ok && r.reason === "retry") r = await actions.answerQuiz(etat.question.id, i, module.id);
+    } catch {
+      r = {
+        ok: false,
+        reason: "network"
+      };
+    } finally {
+      validation.current = false;
+      setEnvoi(false);
+    }
     if (!r.ok || !r.data) {
-      // Session absente ou expirée : on le dit, la question reste en place.
-      setSouci(r.ok === false && r.reason === "auth" ? "auth" : "reseau");
+      if (!reprise && r.reason === "rate") {
+        const sec = Math.max(1, Math.min(60, Math.ceil(Number(r.retry_after) || 20)));
+        const pending = {
+          until: Date.now() + sec * 1000,
+          wallet: g.wallet,
+          choice: i
+        };
+        enAttente.current = pending;
+        setSecondes(sec);
+        setAttente(pending);
+        return;
+      }
+      setSouci(r.reason === "auth" ? "auth" : r.reason === "rate" ? "rate" : "reseau");
       return;
     }
     const v = r.data;
@@ -225,6 +250,26 @@ function AcademyExam({
       }]);
     }
   }
+  useEffect(() => {
+    if (!attente) return;
+    if (attente.wallet !== g.wallet) {
+      enAttente.current = null;
+      setAttente(null);
+      setChoix(null);
+      return;
+    }
+    function avancer() {
+      if (enAttente.current !== attente) return;
+      const reste = Math.max(0, Math.ceil((attente.until - Date.now()) / 1000));
+      setSecondes(reste);
+      if (reste > 0) return;
+      enAttente.current = null;
+      setAttente(null);
+      repondre(attente.choice, true);
+    }
+    const timer = setInterval(avancer, 250);
+    return () => clearInterval(timer);
+  }, [attente, g.wallet]);
   function suite() {
     if (score.posees >= total) {
       return setEtat({
@@ -315,7 +360,7 @@ function AcademyExam({
   }, q.c.map((choice, i) => /*#__PURE__*/React.createElement("button", {
     type: "button",
     key: i,
-    disabled: !!verdict || envoi,
+    disabled: !!verdict || envoi || !!attente,
     className: cx("q-row", "exam-choice", verdict && i === verdict.answer && "exam-juste", verdict && i === choix && !verdict.correct && "exam-faux"),
     onClick: () => repondre(i)
   }, /*#__PURE__*/React.createElement("span", {
@@ -329,12 +374,15 @@ function AcademyExam({
   }, "\u2713") : verdict && i === choix && !verdict.correct ? /*#__PURE__*/React.createElement("span", {
     className: "academy-choice-mark",
     "aria-label": I18N.t("ACADEMY_EXAM_WRONG")
-  }, "\xD7") : null))), souci && /*#__PURE__*/React.createElement("div", {
+  }, "\xD7") : null))), attente && /*#__PURE__*/React.createElement("div", {
+    className: "exam-souci",
+    role: "status"
+  }, /*#__PURE__*/React.createElement("p", null, I18N.t("ACADEMY_EXAM_QUEUED", secondes))), souci && /*#__PURE__*/React.createElement("div", {
     className: "exam-souci",
     role: "alert"
   }, /*#__PURE__*/React.createElement("p", {
     className: "exam-ko"
-  }, I18N.t(souci === "auth" ? "ACADEMY_CONNECT" : "ACADEMY_ERROR")), /*#__PURE__*/React.createElement("button", {
+  }, I18N.t(souci === "auth" ? "ACADEMY_CONNECT" : souci === "rate" ? "ACADEMY_EXAM_RATE" : "ACADEMY_ERROR")), /*#__PURE__*/React.createElement("button", {
     className: "btn",
     onClick: () => repondre(choix)
   }, I18N.t("ACADEMY_RETRY"))), verdict && /*#__PURE__*/React.createElement("section", {

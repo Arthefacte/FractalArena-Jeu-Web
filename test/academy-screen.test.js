@@ -39,7 +39,7 @@ function accessibleText(tree) {
 }
 
 function harness({ root = "Academie", wallet = "wallet &/一", lang = "FR", fetcher, props } = {}) {
-  let g = { wallet, lang }, tree, current, hookIndex;
+  let g = { wallet, lang }, tree, current, hookIndex, clock = Date.now();
   const instances = new Map(), listeners = new Map(), timers = new Set();
   const calls = [], toasts = [], views = [];
   const win = {
@@ -51,7 +51,7 @@ function harness({ root = "Academie", wallet = "wallet &/一", lang = "FR", fetc
     dispatchEvent(event) { for (const fn of listeners.get(event.type) || []) fn(event); },
   };
   const context = {
-    window: win, API_URL, encodeURIComponent,
+    window: win, API_URL, encodeURIComponent, Date: class extends Date { static now() { return clock; } },
     CustomEvent: class { constructor(type, init) { this.type = type; this.detail = init?.detail; } },
     setInterval(fn) { timers.add(fn); return fn; }, clearInterval(fn) { timers.delete(fn); },
     setTimeout(fn) { timers.add(fn); return fn; }, clearTimeout(fn) { timers.delete(fn); },
@@ -155,7 +155,7 @@ function harness({ root = "Academie", wallet = "wallet &/一", lang = "FR", fetc
       node.props.onClick(); render(); await settle();
     },
     dispatch(module) { win.dispatchEvent({ type: "fa:open-quiz", detail: module ? { module } : undefined }); },
-    async tick() { for (const fn of [...timers]) fn(); render(); await settle(); },
+    async tick(ms = 0) { clock += ms; for (const fn of [...timers]) fn(); render(); await settle(); },
     async identity(next) { g = { ...g, ...next }; I.setLang(g.lang); render(); await settle(); },
   };
 }
@@ -541,3 +541,38 @@ test("examen : un jeton rafraîchi est rejoué une fois, sans perdre la question
   assert.match(textOf(h.tree), /Bonne réponse/);
 });
 
+
+test("examen : une validation trop rapide garde le choix puis le renvoie une fois", async () => {
+  const h = harness({ root: "AcademyExam", props: { module: examModule(), onClose() {} } });
+  const calls = [];
+  h.actions.answerQuiz = async (...args) => {
+    calls.push(args);
+    return calls.length === 1 ? { ok: false, reason: "rate", retry_after: 3 }
+      : { ok: true, data: { correct: true, answer: 0, reward: 10 } };
+  };
+  await h.settle();
+  await h.click(h.button("A"));
+  assert.match(textOf(h.tree), /Réponse gardée. Validation automatique dans 3 s/);
+  assert.doesNotMatch(textOf(h.tree), /Académie indisponible/);
+  assert.equal(h.button("B").props.disabled,true);
+  await h.tick(2000);
+  assert.match(textOf(h.tree), /dans 1 s/);
+  assert.equal(calls.length, 1);
+  await h.tick(1000);
+  await h.tick(1000);
+  assert.deepEqual(calls, [["q1",0,"mine"],["q1",0,"mine"]]);
+  assert.match(textOf(h.tree), /Bonne réponse/);
+  assert.doesNotMatch(textOf(h.tree), /Réponse gardée/);
+});
+
+test("examen : le changement de compte annule la validation différée", async () => {
+  const h = harness({ root: "AcademyExam", props: { module: examModule(), onClose() {} } });
+  let calls = 0;
+  h.actions.answerQuiz = async () => { calls++; return { ok:false, reason:"rate", retry_after: 2 }; };
+  await h.settle();
+  await h.click(h.button("A"));
+  await h.identity({ wallet: "autre compte" });
+  await h.tick(3000);
+  assert.equal(calls,1);
+  assert.doesNotMatch(textOf(h.tree), /Réponse gardée/);
+});

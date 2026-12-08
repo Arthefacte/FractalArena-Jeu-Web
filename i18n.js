@@ -42,6 +42,8 @@
     ACADEMY_SOURCES: { FR: "Sources", EN: "Sources", ZH: "来源" },
     ACADEMY_EMPTY: { FR: "Aucun module disponible pour le moment.", EN: "No modules available yet.", ZH: "暂无可用模块。" },
     ACADEMY_ERROR: { FR: "Académie indisponible. Réessaie dans un instant.", EN: "Academy unavailable. Try again shortly.", ZH: "学院暂时不可用，请稍后重试。" },
+    ACADEMY_EXAM_QUEUED: { FR: "Réponse gardée. Validation automatique dans %d s.", EN: "Answer queued. Submitting in %d s.", ZH: "答案已保留，将在 %d 秒后自动提交。" },
+    ACADEMY_EXAM_RATE: { FR: "La validation est encore en pause. Réessaie dans un instant.", EN: "Submitting is still on cooldown. Try again shortly.", ZH: "提交仍需等待，请稍后重试。" },
     ACADEMY_NOT_FOUND: { FR: "Ce module est introuvable.", EN: "This module could not be found.", ZH: "找不到此模块。" },
     ACADEMY_LOADING: { FR: "Chargement…", EN: "Loading…", ZH: "加载中…" },
     ACADEMY_RETRY: { FR: "Réessayer", EN: "Try again", ZH: "重试" },
