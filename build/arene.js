@@ -442,6 +442,7 @@ function Arene() {
           revanche: false,
           agent,
           friendly: o.friendly === true,
+          opponentName: o.name,
           ids: [...g.selected],
           oppTeam: o.team || [],
           posture: g.options?.posture || "equilibre",
@@ -470,7 +471,7 @@ function Arene() {
       setBusy(false);
     }
   }
-  async function onAttack(target, useRevanche, attackers, myPosture, enemyPosture, friendly = false) {
+  async function onAttack(target, useRevanche, attackers, myPosture, enemyPosture, friendly = false, friendlyOpponentName) {
     if (attackLock.current || defenseLock.current || busy || !canAttack) return; // bloque aussi une défense tombée pendant la sélection
     if (!friendly && !useRevanche && entry === "ticket" && !ticketMode.available) return;
     attackLock.current = true;
@@ -488,6 +489,7 @@ function Arene() {
       const myTeam = (attackers || g.selected).map(id => g.roster.find(b => b.id === id)).filter(Boolean);
       setResult({
         ...r,
+        opponent_name: r.opponent_name || (friendly ? friendlyOpponentName : undefined),
         delta,
         p1Team: myTeam,
         p2Team: r.enemy || [],
@@ -1300,7 +1302,7 @@ function Arene() {
       }, on && /*#__PURE__*/React.createElement("span", {
         "aria-hidden": "true"
       }, "\u2713"), b.custom_name || b.name, affArrow(b));
-    })))), paidRepeatHuman && !pick.revanche && /*#__PURE__*/React.createElement("div", {
+    })))), paidRepeatHuman && !pick.revanche && !pick.friendly && /*#__PURE__*/React.createElement("div", {
       className: "arene-field-entries",
       role: "group",
       "aria-label": I18N.t("AR2_ENTRY")
@@ -1332,7 +1334,7 @@ function Arene() {
           myPosture = pick.posture || "equilibre",
           oppPosture = pick.oppPosture || null;
         setPick(null);
-        onAttack(t, rv, ids, myPosture, oppPosture, pick.friendly);
+        onAttack(t, rv, ids, myPosture, oppPosture, pick.friendly, pick.opponentName);
       }
     }, I18N.t(pick.friendly ? "AR2_FRIENDLY" : "AR2_ATTACK"), !pick.friendly && !pick.revanche && entry === "fa" && entryFaLabel && ` · ${entryFaLabel}`))));
   })(), result && /*#__PURE__*/React.createElement(AreneBattle, {
