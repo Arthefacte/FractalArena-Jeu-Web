@@ -346,7 +346,7 @@ function Arene() {
       // « Adversaire invalide. » et le combat était impossible. La posture d'un agent
       // reste inconnue : le serveur ne l'expose jamais (c'est son pari caché).
       if (agent || o.friendly) {
-        setPick({ target: ref, revanche: false, agent, friendly: o.friendly === true, ids: [...g.selected], oppTeam: o.team || [], posture: g.options?.posture || "equilibre", oppPosture: null });
+        setPick({ target: ref, revanche: false, agent, friendly: o.friendly === true, opponentName: o.name, ids: [...g.selected], oppTeam: o.team || [], posture: g.options?.posture || "equilibre", oppPosture: null });
         return;
       }
       const r = await actions.pvpDefenseOf(ref);
@@ -364,7 +364,7 @@ function Arene() {
     }
   }
 
-  async function onAttack(target, useRevanche, attackers, myPosture, enemyPosture, friendly = false) {
+  async function onAttack(target, useRevanche, attackers, myPosture, enemyPosture, friendly = false, friendlyOpponentName) {
     if (attackLock.current || defenseLock.current || busy || !canAttack) return; // bloque aussi une défense tombée pendant la sélection
     if (!friendly && !useRevanche && entry === "ticket" && !ticketMode.available) return;
     attackLock.current = true;
@@ -380,7 +380,7 @@ function Arene() {
       }
       const delta = (prev != null && typeof r.rating === "number") ? r.rating - prev : null;
       const myTeam = (attackers || g.selected).map((id) => g.roster.find((b) => b.id === id)).filter(Boolean);
-      setResult({ ...r, delta, p1Team: myTeam, p2Team: r.enemy || [], p1Posture: myPosture || "equilibre", p2Posture: enemyPosture || null });
+      setResult({ ...r, opponent_name: r.opponent_name || (friendly ? friendlyOpponentName : undefined), delta, p1Team: myTeam, p2Team: r.enemy || [], p1Posture: myPosture || "equilibre", p2Posture: enemyPosture || null });
       // Pas de refresh PvP ici (différé au onClose du rejeu) : rafraîchir maintenant
       // mettrait à jour le pill ELO du header et le ladder pendant le combat → résultat spoilé.
     } catch (e) {
@@ -748,7 +748,7 @@ function Arene() {
                   </div>
                 </section>
               </div>
-              {paidRepeatHuman && !pick.revanche && <div className="arene-field-entries" role="group" aria-label={I18N.t("AR2_ENTRY")}>
+              {paidRepeatHuman && !pick.revanche && !pick.friendly && <div className="arene-field-entries" role="group" aria-label={I18N.t("AR2_ENTRY")}>
                 {modes.map((m) => {
                   const active = m.available && (m.key !== "fa" || Boolean(entryFaLabel));
                   return <button type="button" className={cx("btn sm arene-entry-mode", active && entry === m.key && "on")}
@@ -758,7 +758,7 @@ function Arene() {
               </div>}
               <footer className="arene-plan-footer">
                 <button type="button" className="arene-plan-cancel" onClick={() => setPick(null)}>{I18N.t("CANCEL")}</button>
-                <button type="button" className="arene-plan-launch" disabled={!ready || busy || !canAttack || (!pick.friendly && !pick.revanche && ((entry === "ticket" && !ticketMode.available) || (entry === "fa" && !entryFaLabel)))} onClick={() => { const ids = [...pick.ids]; const t = pick.target, rv = pick.revanche, myPosture = pick.posture || "equilibre", oppPosture = pick.oppPosture || null; setPick(null); onAttack(t, rv, ids, myPosture, oppPosture, pick.friendly); }}>{I18N.t(pick.friendly ? "AR2_FRIENDLY" : "AR2_ATTACK")}{!pick.friendly && !pick.revanche && entry === "fa" && entryFaLabel && ` · ${entryFaLabel}`}</button>
+                <button type="button" className="arene-plan-launch" disabled={!ready || busy || !canAttack || (!pick.friendly && !pick.revanche && ((entry === "ticket" && !ticketMode.available) || (entry === "fa" && !entryFaLabel)))} onClick={() => { const ids = [...pick.ids]; const t = pick.target, rv = pick.revanche, myPosture = pick.posture || "equilibre", oppPosture = pick.oppPosture || null; setPick(null); onAttack(t, rv, ids, myPosture, oppPosture, pick.friendly, pick.opponentName); }}>{I18N.t(pick.friendly ? "AR2_FRIENDLY" : "AR2_ATTACK")}{!pick.friendly && !pick.revanche && entry === "fa" && entryFaLabel && ` · ${entryFaLabel}`}</button>
               </footer>
             </div>
           </div>
