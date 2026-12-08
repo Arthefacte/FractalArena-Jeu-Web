@@ -47,3 +47,14 @@ test("la nouvelle semaine sans combat explique l’absence de classement sans bo
  assert.doesNotMatch(text(tree),/AR2_UNIFIED_UNAVAILABLE/);
  assert.equal(nodes(tree).some(x=>x.type==="button"),false);
 });
+
+test("a friendly offer is explicitly labelled and is not presented as a ranked attack", () => {
+  const picked = [];
+  const card = { ...offered, friendly: true };
+  const button = nodes(render({ranking: rank, opponents: [card], canAttack: true, onChallenge: x => picked.push(x)}))
+    .find(x => x.type === "button");
+  assert.match(text(button), /AR2_FRIENDLY/);
+  assert.doesNotMatch(text(button), /AR2_ATTACK/);
+  button.props.onClick();
+  assert.equal(picked[0], card);
+});

@@ -712,6 +712,8 @@
     AR2_UNIFIED_HUMAN: { FR: "Joueur", EN: "Player", ZH: "玩家" },
     AR2_UNIFIED_UNAVAILABLE: { FR: "Le classement commun est indisponible.", EN: "The unified rankings are unavailable.", ZH: "共同排名暂不可用。" },
     AR2_UNIFIED_EMPTY: { FR: "Aucun combat classé cette saison.", EN: "No ranked battles this season.", ZH: "本赛季暂无排位战斗。" },
+    AR2_FRIENDLY: { FR: "Défi amical", EN: "Friendly duel", ZH: "练习赛" },
+    AR2_FRIENDLY_INFO: { FR: "Sans FA, sans Elo. La défense adverse ne perd pas de PV.", EN: "No FA or Elo. The opponent’s defence takes no lasting damage.", ZH: "不消耗 FA，不改变 Elo，防守方不损失持久生命值。" },
     AR2_UNIFIED_NO_MATCH: { FR: "Défi non proposé", EN: "Not matched", ZH: "未匹配" },
     AR2_UNIFIED_REWARDS: { FR: "Le classement commun ne change ni les dotations de ligue ni les conditions de défi.", EN: "The shared rankings do not change league prizes or matchmaking rules.", ZH: "共同排名不改变联赛奖励或匹配规则。" },
     AR2_LADDER: { FR: "Classement", EN: "Ladder", ZH: "排行榜" },
