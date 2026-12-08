@@ -556,7 +556,8 @@ function Arene() {
               ))}
             </div>
           </div>
-          {arenaOpponents.length === 0 && <div data-fa="arene-no-opponents" className="arene-field-empty">{I18N.t("AR2_NO_OPPONENTS")}</div>}
+          {(!pvp.opponents || pvp.opponents.length === 0) && <div data-fa="arene-no-opponents" className="arene-field-empty">{I18N.t("AR2_NO_OPPONENTS")}</div>}
+          {(pvp.friendlyOpponents || []).length > 0 && <button className="btn sm" onClick={() => setDesignTab("ranking")}>{I18N.t("AR2_FRIENDLY")} · {I18N.t("AR2_LADDER")}</button>}
           {/* Arène V2, D1 : aucun combat sans défense posée, et c'est VOULU — on se bat toujours
               contre une défense, la sienne comme celle d'en face. Mais tant que rien ne le dit,
               le joueur voit six cartes dont chaque bouton « Attaquer » est grisé : l'écran laisse
@@ -564,7 +565,7 @@ function Arene() {
               d'ennemis pour la bagarre »). La consigne vivait dans le bloc « Ma défense », plus
               haut, hors du regard quand on lit les adversaires. On la remet ici, et sur les
               boutons. */}
-          {!myDefensePosted && arenaOpponents.length > 0 && (
+          {!myDefensePosted && (pvp.opponents || []).length > 0 && (
             <div data-fa="arene-need-defense" className="mono"
               style={{ fontSize: 12, color: "var(--alert)", marginBottom: 10, lineHeight: 1.5 }}>
               {I18N.t("AR2_NEED_DEFENSE")}
@@ -590,7 +591,7 @@ function Arene() {
               // en accorder une. `target` reste `opponent_id` : /pvp/attack délègue tout seul
               // au chemin croisé, on n'appelle jamais /pvp/attack-agent depuis le client.
               const agent = estAgent(o);
-              const canRevanche = !o.friendly && !agent && Array.isArray(pvp.revanches) &&
+              const canRevanche = !agent && Array.isArray(pvp.revanches) &&
                 (pvp.revanches.includes(oId) || (o.opponent_id && pvp.revanches.includes(o.wallet)));
               // L'appariement se fait sur la puissance : c'est l'écart qui dit si le
               // combat est jouable, pas l'ELO (tout le monde y démarre à 1000).
@@ -626,7 +627,6 @@ function Arene() {
                       </span>
                       {/* Repli du 27/10/2026 : le serveur marque la carte quand la bande de puissance
                           ne rendait rien. On l'écrit (l'écart est réel), on ne l'habille pas en normal. */}
-                      {o.friendly && <span className="mono" style={{ fontSize: 11, color: "var(--gold)" }}>{I18N.t("AR2_FRIENDLY_INFO")}</span>}
                       {o.out_of_band && <span className="mono" style={{ fontSize: 11, color: "var(--gold)" }}>{I18N.t("AR2_OUT_OF_BAND")}</span>}
                       {canRevanche && <span className="mono" style={{ fontSize: 11, color: "var(--success)" }}><window.IllustratedMark name="arena-revenge" size={18}/> {I18N.t("AR2_REVANCHE")}</span>}
                     </div>
@@ -634,11 +634,11 @@ function Arene() {
                   </div>
                   {canRevanche
                     ? <button className="btn btn-success sm" disabled={busy || !canAttack} title={canAttack ? undefined : I18N.t("AR2_NEED_DEFENSE_TIP")} onClick={() => onPickOpponent(o, true)}><window.IllustratedMark name="arena-revenge" size={20}/>{I18N.t("AR2_REVANCHE")}</button>
-                    : <button className="btn btn-elec sm" data-guide="arene-attack" disabled={busy || !canAttack} title={canAttack ? undefined : I18N.t("AR2_NEED_DEFENSE_TIP")} onClick={() => onPickOpponent(o, false)}><window.IllustratedMark name="arena-attack" size={20}/>{I18N.t(o.friendly ? "AR2_FRIENDLY" : "AR2_ATTACK")}</button>}
+                    : <button className="btn btn-elec sm" data-guide="arene-attack" disabled={busy || !canAttack} title={canAttack ? undefined : I18N.t("AR2_NEED_DEFENSE_TIP")} onClick={() => onPickOpponent(o, false)}><window.IllustratedMark name="arena-attack" size={20}/>{I18N.t("AR2_ATTACK")}</button>}
                 </div>
               );
             };
-            return <div className="arene-field-opponents">{arenaOpponents.map(carte)}</div>;
+            return <div className="arene-field-opponents">{(pvp.opponents || []).slice(0, 6).map(carte)}</div>;
           })()}
         </div>
 
