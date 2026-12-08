@@ -310,14 +310,15 @@ function CardRoll({
 function EntityCardReadout({
   beast,
   showXp,
-  nameContent
+  nameContent,
+  hideStats
 }) {
   const rarityXpV2 = useFA()?.g?.rarityXpV2;
   const rank = beast.rank || "C",
     accent = D.RANK_COLORS[rank],
     cap = beast.rarity === "Legendary" ? D.ECON.MAX_LEVEL_CAP : D.ECON.MAX_LEVEL_UPGRADE;
   const name = D.displayName(beast),
-    xpMax = showXp ? D.xpToNext(beast, rarityXpV2) : 0;
+    xpMax = showXp && !hideStats ? D.xpToNext(beast, rarityXpV2) : 0;
   // Older packs had no origin marker. Their original template, name and
   // identifier distinguish them from Forge invocations.
   const starterSlot = {
@@ -353,7 +354,7 @@ function EntityCardReadout({
   }, "/"), " ", rarityLabel(beast.rarity))), /*#__PURE__*/React.createElement("span", {
     className: "forge-rank-seal",
     "aria-label": I18N.t("FG_RANK") + " " + rank
-  }, rank)), Number.isFinite(beast.summon_roll_pct) && /*#__PURE__*/React.createElement(CardRoll, {
+  }, rank)), !hideStats && /*#__PURE__*/React.createElement(React.Fragment, null, Number.isFinite(beast.summon_roll_pct) && /*#__PURE__*/React.createElement(CardRoll, {
     beast: beast
   }), !Number.isFinite(beast.summon_roll_pct) && (Number.isFinite(beast.starter_roll_pct) || legacyStarter) && /*#__PURE__*/React.createElement(CardRoll, {
     beast: beast,
@@ -376,7 +377,7 @@ function EntityCardReadout({
   }, /*#__PURE__*/React.createElement("span", null, "XP"), /*#__PURE__*/React.createElement("span", null, beast.xp, "/", xpMax)), /*#__PURE__*/React.createElement(Bar, {
     frac: xpMax > 0 ? beast.xp / xpMax : 0,
     kind: "xp"
-  })));
+  }))));
 }
 function CreatureCard({
   beast,
@@ -389,7 +390,8 @@ function CreatureCard({
   result,
   nameContent,
   inspect,
-  inspectLabel
+  inspectLabel,
+  hideStats
 }) {
   const rc = D.RARITY_COLORS[beast.rarity];
   const rarity = Object.hasOwn(D.RARITY_ORDER, beast.rarity) ? beast.rarity : "Common";
@@ -475,7 +477,8 @@ function CreatureCard({
   })))), /*#__PURE__*/React.createElement(EntityCardReadout, {
     beast: beast,
     showXp: showXp,
-    nameContent: nameContent
+    nameContent: nameContent,
+    hideStats: hideStats
   }), /*#__PURE__*/React.createElement("div", {
     className: "foil",
     "aria-hidden": "true"

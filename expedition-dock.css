@@ -277,6 +277,7 @@
 .fa-sas-card-shell{position:absolute;bottom:4px;left:50%;width:224px;transform:translateX(-50%) translateY(calc((1 - var(--entry)) * 105%)) scale(var(--card-fit, .4));transform-origin:50% 100%}
 .fa-sas-card-shell .card.design-entity-card{width:100%;margin:0;transform:none!important;pointer-events:none;background:#101b22;border:1px solid var(--rc,#ba9b7a);border-radius:8px;overflow:hidden}
 .fa-sas-card-shell .card.design-entity-card .art{height:150px;aspect-ratio:auto}
+.fa-sas-scene[data-direction="return"] .fa-sas-card-shell .card.design-entity-card .art{height:224px}
 .fa-sas-card-shell .card.design-entity-card .body{padding:9px 10px 11px}
 .fa-sas-card-shell .card.design-entity-card .art img{max-width:100%;max-height:100%;object-fit:contain}
 @media(max-height:500px){.fa-sas-scene .fa-sas-slot{width:min(17.1cqw,22dvh)}}

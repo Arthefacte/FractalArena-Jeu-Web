@@ -186,10 +186,10 @@ function CardRoll({ beast, starter = false }) {
 </div>;
 }
 
-function EntityCardReadout({ beast, showXp, nameContent }) {
+function EntityCardReadout({ beast, showXp, nameContent, hideStats }) {
   const rarityXpV2 = useFA()?.g?.rarityXpV2;
   const rank=beast.rank||"C", accent=D.RANK_COLORS[rank], cap=beast.rarity==="Legendary"?D.ECON.MAX_LEVEL_CAP:D.ECON.MAX_LEVEL_UPGRADE;
-  const name=D.displayName(beast), xpMax=showXp?D.xpToNext(beast, rarityXpV2):0;
+  const name=D.displayName(beast), xpMax=showXp&&!hideStats?D.xpToNext(beast, rarityXpV2):0;
   // Older packs had no origin marker. Their original template, name and
   // identifier distinguish them from Forge invocations.
   const starterSlot = {"HashByte-1":1, "Block-1":2, "Ledger-1":3}[beast.template_name];
@@ -205,26 +205,28 @@ function EntityCardReadout({ beast, showXp, nameContent }) {
         <div><h3 title={name}>{nameContent || name}</h3><p>{presetLabel(beast.preset)} <span aria-hidden="true">/</span> {rarityLabel(beast.rarity)}</p></div>
         <span className="forge-rank-seal" aria-label={I18N.t("FG_RANK")+" "+rank}>{rank}</span>
       </header>
-      {Number.isFinite(beast.summon_roll_pct) && <CardRoll beast={beast} />}
-      {!Number.isFinite(beast.summon_roll_pct) && (Number.isFinite(beast.starter_roll_pct) || legacyStarter)
-        && <CardRoll beast={beast} starter />}
-      <dl className="forge-matrix">
-        {cell("hp","M2 12h5l3-7 4 14 3-7h5")}
-        {cell("atk","M6 18 18 6m-1-2h3v3M4 16v4h4")}
-        {cell("def","M12 3 5 6v6c0 4 3 6 7 9 4-3 7-5 7-9V6z")}
-        {cell("spd","m5 6 5 6-5 6m7-12 5 6-5 6")}
-        {cell("mag","M12 3 8 12l4 9 4-9zM3 12h4m10 0h4")}
-      </dl>
-      <div className="forge-calibration-level">
-        <span>{I18N.t("TAL_TIER",beast.level)}</span>
-        <span className="forge-cap-track" aria-hidden="true"><i style={{width:(Math.min(beast.level/cap,1)*100)+"%"}} /></span>
-        <span>{beast.level}/{cap}</span>
-      </div>
-      {showXp && <div className="forge-card-xp"><div className="bar-label"><span>XP</span><span>{beast.xp}/{xpMax}</span></div><Bar frac={xpMax>0?beast.xp/xpMax:0} kind="xp" /></div>}
+      {!hideStats && <>
+        {Number.isFinite(beast.summon_roll_pct) && <CardRoll beast={beast} />}
+        {!Number.isFinite(beast.summon_roll_pct) && (Number.isFinite(beast.starter_roll_pct) || legacyStarter)
+          && <CardRoll beast={beast} starter />}
+        <dl className="forge-matrix">
+          {cell("hp","M2 12h5l3-7 4 14 3-7h5")}
+          {cell("atk","M6 18 18 6m-1-2h3v3M4 16v4h4")}
+          {cell("def","M12 3 5 6v6c0 4 3 6 7 9 4-3 7-5 7-9V6z")}
+          {cell("spd","m5 6 5 6-5 6m7-12 5 6-5 6")}
+          {cell("mag","M12 3 8 12l4 9 4-9zM3 12h4m10 0h4")}
+        </dl>
+        <div className="forge-calibration-level">
+          <span>{I18N.t("TAL_TIER",beast.level)}</span>
+          <span className="forge-cap-track" aria-hidden="true"><i style={{width:(Math.min(beast.level/cap,1)*100)+"%"}} /></span>
+          <span>{beast.level}/{cap}</span>
+        </div>
+        {showXp && <div className="forge-card-xp"><div className="bar-label"><span>XP</span><span>{beast.xp}/{xpMax}</span></div><Bar frac={xpMax>0?beast.xp/xpMax:0} kind="xp" /></div>}
+      </>}
     </section>;
 }
 
-function CreatureCard({ beast, selected, onClick, selectable, showXp, badge, compact, result, nameContent, inspect, inspectLabel }) {
+function CreatureCard({ beast, selected, onClick, selectable, showXp, badge, compact, result, nameContent, inspect, inspectLabel, hideStats }) {
   const rc = D.RARITY_COLORS[beast.rarity];
   const rarity = Object.hasOwn(D.RARITY_ORDER, beast.rarity) ? beast.rarity : "Common";
   const facets = D.RARITY_ORDER[rarity] + 1;
@@ -279,7 +281,7 @@ function CreatureCard({ beast, selected, onClick, selectable, showXp, badge, com
           {Array.from({ length: facets }, (_, i) => <i key={i} />)}
         </span>
       </div>
-      <EntityCardReadout beast={beast} showXp={showXp} nameContent={nameContent} />
+      <EntityCardReadout beast={beast} showXp={showXp} nameContent={nameContent} hideStats={hideStats} />
       <div className="foil" aria-hidden="true" />
     </div>
   );
