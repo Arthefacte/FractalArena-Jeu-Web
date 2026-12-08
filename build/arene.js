@@ -215,6 +215,7 @@ function Arene() {
   // rien à voir. Ajouter ici, jamais avant.
   const [helpSeen, setHelpSeen] = useState(() => helpLsGet(HELP_SEEN_KEY, false) === true);
   const [ticketPaid, setTicketPaid] = useState(false);
+  const [rankNeedsRefresh, setRankNeedsRefresh] = useState(false);
   const helpFromAccount = useRef(false);
   const helpOpenedByPlayer = useRef(false);
   // L'état du COMPTE ne s'applique qu'une fois — sinon « Règles » se refermerait tout
@@ -238,6 +239,13 @@ function Arene() {
   const recoveryChecked = useRef(null);
   const seasonFlipTried = useRef(false); // anti-rafale : une seule tentative + backoff
 
+  // An expired rank offer may require a new board, but never refresh a fight
+  // that already has a replay open. The ordinary replay-close path is unchanged.
+  useEffect(() => {
+    if (!rankNeedsRefresh || result) return;
+    setRankNeedsRefresh(false);
+    actions.pvpRefresh();
+  }, [rankNeedsRefresh, result]);
   const paidRepeatHuman = pvp.season?.paid_repeat_human === true;
   const entryFaLabel = Number.isSafeInteger(pvp.fa_cost) && pvp.fa_cost > 0 ? I18N.t("AR2_FA", pvp.fa_cost) : null;
   const serverError = code => code === "plafond_couple" && paidRepeatHuman && entryFaLabel ? I18N.t("AR2_ERR_PAIR_LIMIT_PAID", entryFaLabel) : I18N.localizeServerError(code, {
@@ -484,7 +492,7 @@ function Arene() {
       if (!r || !r.ok) {
         toast(serverError(r && (r.error || r.reason) || null), "bad");
         if (r && (r.error === "pas_de_defense" || r.error === "defense_tombee")) await loadMyDefense();
-        if (r?.error === "rank_duel_position_changed") await actions.pvpRefresh();
+        if (r?.error === "rank_duel_position_changed") setRankNeedsRefresh(true);
         return;
       }
       const delta = prev != null && typeof r.rating === "number" ? r.rating - prev : null;
