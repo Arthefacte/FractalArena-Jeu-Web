@@ -10,8 +10,8 @@
    sur le serveur ; sans réseau, aucun match ne peut démarrer. On ne fabrique
    donc jamais de réponse de remplacement pour l'API.
    ============================================================ */
-importScripts("sw-policy.js?v=632");
-importScripts("runtime-assets.js?v=632");
+importScripts("sw-policy.js?v=633");
+importScripts("runtime-assets.js?v=633");
 const P = self.FA_SW_POLICY;
 const STATIC_CACHE = "fa-runtime-assets-v1";
 const assets = new Map(self.FA_RUNTIME_ASSETS.map(([path,size,stamp,profile,openingQuery]) => [path,{size,stamp,openingQuery}]));

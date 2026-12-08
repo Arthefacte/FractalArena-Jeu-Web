@@ -311,8 +311,9 @@ function ExpeditionSas({
     className: "fa-sas-card-shell"
   }, /*#__PURE__*/React.createElement(window.CreatureCard, {
     beast: b,
-    showXp: true,
-    result: true
+    result: true,
+    hideStats: returning,
+    showXp: !returning
   })))))), /*#__PURE__*/React.createElement("div", {
     ref: destination,
     className: "fa-sas-ready-note",

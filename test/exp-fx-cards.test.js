@@ -8,9 +8,12 @@ const src = load("expeditions.jsx");
 const css = load("expedition-dock.css");
 const scene = src.slice(src.indexOf("function ExpeditionSas("),src.indexOf("function Expeditions("));
 const claim = src.slice(src.indexOf("async function claim("),src.indexOf("async function doRecall("));
-test("le seul sas réutilise la carte canonique avec le niveau, la rareté et le rang", () => {
+test("le sas garde la carte canonique et allège seulement le retour", () => {
   assert.match(scene,/trip\.cards\.map/);
-  assert.match(scene,/<window\.CreatureCard beast=\{b\} showXp result/);
+  assert.match(scene,/<window\.CreatureCard beast=\{b\} result hideStats=\{returning\} showXp=\{!returning\}/);
+  const card = load("components.jsx");
+  const readout = card.slice(card.indexOf("function EntityCardReadout("), card.indexOf("function CreatureCard("));
+  assert.match(readout, /forge-calibration-id[\s\S]*forge-rank-seal[\s\S]*\{!hideStats && <>[\s\S]*CardRoll[\s\S]*forge-matrix[\s\S]*forge-calibration-level[\s\S]*forge-card-xp[\s\S]*<\/>\}/);
   assert.doesNotMatch(scene,/\.entityArt\(|fa-sas-unit/);
   assert.match(load("components.jsx"),/entityCardArt\(beast\)/);
   assert.match(scene,/fmtClock\(trip\.endsAt, locale\)/);
