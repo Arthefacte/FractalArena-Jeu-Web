@@ -258,6 +258,7 @@ test("friendly route bypasses a depleted selected ticket mode without a wallet, 
   const h = await mount({ ticketsSilver: 1, response: {ok: true, elo: false, friendly: true, entry: "friendly", events: []} });
   await h.choose("ticket");
   h.g.ticketsSilver = 0;
+  h.g.pvp.season = { live: true, ends_at: Date.now() + 60000, paid_repeat_human: true };
   h.g.pvp.friendlyOpponents = [{...h.g.pvp.opponents[0], friendly: true}];
   h.g.pvp.unified = { me: { rank: 2, rating: 1000 }, ranking: [{ rank: 1, player_id: "j-target", opponent_kind: "human", name: "Rival", rating: 1023 }] };
   h.g.pvp.opponents = [];
@@ -268,6 +269,8 @@ test("friendly route bypasses a depleted selected ticket mode without a wallet, 
   assert.equal(ranking.props.opponents[0].friendly, true);
   await ranking.props.onChallenge(ranking.props.opponents[0]);
   await h.settle();
+  assert.equal(h.find(node => node.props["data-fa"] === "arene-plan-entry-fa"), undefined);
+  assert.equal(h.find(node => node.props["data-fa"] === "arene-plan-entry-ticket"), undefined);
   const confirm = h.find(node => node.props.className === "arene-plan-launch");
   assert.equal(confirm.props.disabled, false);
   assert.equal(textOf(confirm), "Défi amical");
@@ -275,6 +278,7 @@ test("friendly route bypasses a depleted selected ticket mode without a wallet, 
   await h.settle();
   assert.equal(JSON.parse(h.requests[0].opts.body).entry, "friendly");
   assert.equal(h.battle().props.elo, false);
+  assert.equal(h.battle().props.opponentName, "Adversaire");
   await h.close();
   assert.equal(h.g.liquid, 100);
   assert.equal(h.g.ticketsSilver, 0);
