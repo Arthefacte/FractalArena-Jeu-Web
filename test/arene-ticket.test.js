@@ -284,3 +284,29 @@ test("friendly route bypasses a depleted selected ticket mode without a wallet, 
   assert.equal(h.g.ticketsSilver, 0);
   assert.equal(h.notice(), undefined);
 });
+
+test("rank duel uses the real rank entry, even with no paid ticket, and passes the exact swap to the replay", async () => {
+  const h = await mount({ ticketsSilver: 1, response: {ok: true, elo: false, entry: "rank", events: [], rank_change:{from:10,to:1,opponent_from:1,opponent_to:10}} });
+  await h.choose("ticket");
+  h.g.ticketsSilver = 0;
+  h.g.pvp.season = { live: true, ends_at: Date.now() + 60000, paid_repeat_human: true };
+  h.g.pvp.rankOpponents = [{...h.g.pvp.opponents[0], rank_duel: true}];
+  h.g.pvp.unified = {rank_duels:true, me: { rank: 10, rating: 1000 }, ranking: [{ rank: 1, player_id: "j-target", opponent_kind: "human", name: "Rival", rating: 1023 }] };
+  h.g.pvp.opponents = [];
+  await h.settle();
+  h.find(node => node.props.key === "ranking").props.onClick();
+  await h.settle();
+  const ranking = h.find(node => node.type?.name === "UnifiedArenaRanking");
+  await ranking.props.onChallenge(ranking.props.opponents[0]);
+  await h.settle();
+  assert.equal(h.find(node => node.props["data-fa"] === "arene-plan-entry-fa"), undefined);
+  const confirm = h.find(node => node.props.className === "arene-plan-launch");
+  assert.equal(confirm.props.disabled, false);
+  assert.equal(textOf(confirm), "Défi de rang");
+  confirm.props.onClick();
+  await h.settle();
+  assert.equal(JSON.parse(h.requests[0].opts.body).entry, "rank");
+  assert.equal(h.battle().props.rankChange.from, 10);
+  assert.equal(h.battle().props.rankChange.to, 1);
+  assert.equal(h.g.liquid, 100);
+});
