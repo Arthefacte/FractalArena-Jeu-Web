@@ -75,7 +75,7 @@ function AcademyList({ revision, retry, select }) {
 // s'enchaînent, une par une, et une mauvaise réponse donne la bonne réponse
 // AVEC sa source — c'est ce qui distingue une leçon d'un simple score.
 function AcademyExam({ module, onClose }) {
-  const { actions } = useFA();
+  const { g, actions } = useFA();
   const total = module.exam?.question_count || module.question_count || 0;
   const [etat, setEtat] = useState({ loading: true, question: null, error: false, fin: false });
   const [verdict, setVerdict] = useState(null);
@@ -87,6 +87,10 @@ function AcademyExam({ module, onClose }) {
   // l'écran et le joueur lit ce qui bloque (session expirée, serveur muet).
   // Seul l'échec du premier chargement remplace l'écran.
   const [souci, setSouci] = useState(null);   // null | "auth" | "reseau"
+  const [attente, setAttente] = useState(null);
+  const [secondes, setSecondes] = useState(0);
+  const validation = React.useRef(false);
+  const enAttente = React.useRef(null);
   const nextAction = React.useRef(null);
   const questionHeading = React.useRef(null);
 
@@ -111,19 +115,32 @@ function AcademyExam({ module, onClose }) {
   }
   useEffect(() => { charger(); }, []);
 
-  async function repondre(i) {
-    if (envoi || verdict) return;
+  async function repondre(i, reprise = false) {
+    if (validation.current || enAttente.current || verdict || !etat.question) return;
+    validation.current = true;
     setEnvoi(true);
     setChoix(i);
     setSouci(null);
-    let r = await actions.answerQuiz(etat.question.id, i, module.id);
-    // Le jeton expiré est rejoué une fois par answerQuiz (« retry ») ; s'il
-    // revient encore, on ne boucle pas indéfiniment.
-    if (!r.ok && r.reason === "retry") r = await actions.answerQuiz(etat.question.id, i, module.id);
-    setEnvoi(false);
+    let r;
+    try {
+      r = await actions.answerQuiz(etat.question.id, i, module.id);
+      if (!r.ok && r.reason === "retry") r = await actions.answerQuiz(etat.question.id, i, module.id);
+    } catch {
+      r = { ok: false, reason: "network" };
+    } finally {
+      validation.current = false;
+      setEnvoi(false);
+    }
     if (!r.ok || !r.data) {
-      // Session absente ou expirée : on le dit, la question reste en place.
-      setSouci(r.ok === false && r.reason === "auth" ? "auth" : "reseau");
+      if (!reprise && r.reason === "rate") {
+        const sec = Math.max(1, Math.min(60, Math.ceil(Number(r.retry_after) || 20)));
+        const pending = { until: Date.now() + sec * 1000, wallet: g.wallet, choice: i };
+        enAttente.current = pending;
+        setSecondes(sec);
+        setAttente(pending);
+        return;
+      }
+      setSouci(r.reason === "auth" ? "auth" : r.reason === "rate" ? "rate" : "reseau");
       return;
     }
     const v = r.data;
@@ -144,6 +161,27 @@ function AcademyExam({ module, onClose }) {
       }]);
     }
   }
+
+  useEffect(() => {
+    if (!attente) return;
+    if (attente.wallet !== g.wallet) {
+      enAttente.current = null;
+      setAttente(null);
+      setChoix(null);
+      return;
+    }
+    function avancer() {
+      if (enAttente.current !== attente) return;
+      const reste = Math.max(0, Math.ceil((attente.until - Date.now()) / 1000));
+      setSecondes(reste);
+      if (reste > 0) return;
+      enAttente.current = null;
+      setAttente(null);
+      repondre(attente.choice, true);
+    }
+    const timer = setInterval(avancer, 250);
+    return () => clearInterval(timer);
+  }, [attente, g.wallet]);
 
   function suite() {
     if (score.posees >= total) {
@@ -198,7 +236,7 @@ function AcademyExam({ module, onClose }) {
     </header>
     <h2 className="q-name exam-q" tabIndex={-1} ref={questionHeading}>{q.q}</h2>
     <div className="academy-exam-choices">
-      {q.c.map((choice, i) => <button type="button" key={i} disabled={!!verdict || envoi}
+      {q.c.map((choice, i) => <button type="button" key={i} disabled={!!verdict || envoi || !!attente}
         className={cx("q-row", "exam-choice",
           verdict && i === verdict.answer && "exam-juste",
           verdict && i === choix && !verdict.correct && "exam-faux")}
@@ -209,8 +247,11 @@ function AcademyExam({ module, onClose }) {
           : verdict && i === choix && !verdict.correct ? <span className="academy-choice-mark" aria-label={I18N.t("ACADEMY_EXAM_WRONG")}>×</span> : null}
       </button>)}
     </div>
+    {attente && <div className="exam-souci" role="status">
+      <p>{I18N.t("ACADEMY_EXAM_QUEUED", secondes)}</p>
+    </div>}
     {souci && <div className="exam-souci" role="alert">
-      <p className="exam-ko">{I18N.t(souci === "auth" ? "ACADEMY_CONNECT" : "ACADEMY_ERROR")}</p>
+      <p className="exam-ko">{I18N.t(souci === "auth" ? "ACADEMY_CONNECT" : souci === "rate" ? "ACADEMY_EXAM_RATE" : "ACADEMY_ERROR")}</p>
       <button className="btn" onClick={() => repondre(choix)}>{I18N.t("ACADEMY_RETRY")}</button>
     </div>}
     {verdict && <section className="exam-verdict academy-exam-feedback" data-correct={verdict.correct}>
