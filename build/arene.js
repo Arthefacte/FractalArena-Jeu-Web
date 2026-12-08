@@ -973,10 +973,13 @@ function Arene() {
     s: 12
   }) : /*#__PURE__*/React.createElement(React.Fragment, null, /*#__PURE__*/React.createElement(TicketIcon, {
     s: 26
-  }), " \xD7", m.count))))), arenaOpponents.length === 0 && /*#__PURE__*/React.createElement("div", {
+  }), " \xD7", m.count))))), (!pvp.opponents || pvp.opponents.length === 0) && /*#__PURE__*/React.createElement("div", {
     "data-fa": "arene-no-opponents",
     className: "arene-field-empty"
-  }, I18N.t("AR2_NO_OPPONENTS")), !myDefensePosted && arenaOpponents.length > 0 && /*#__PURE__*/React.createElement("div", {
+  }, I18N.t("AR2_NO_OPPONENTS")), (pvp.friendlyOpponents || []).length > 0 && /*#__PURE__*/React.createElement("button", {
+    className: "btn sm",
+    onClick: () => setDesignTab("ranking")
+  }, I18N.t("AR2_FRIENDLY"), " \xB7 ", I18N.t("AR2_LADDER")), !myDefensePosted && (pvp.opponents || []).length > 0 && /*#__PURE__*/React.createElement("div", {
     "data-fa": "arene-need-defense",
     className: "mono",
     style: {
@@ -1005,7 +1008,7 @@ function Arene() {
       // en accorder une. `target` reste `opponent_id` : /pvp/attack délègue tout seul
       // au chemin croisé, on n'appelle jamais /pvp/attack-agent depuis le client.
       const agent = estAgent(o);
-      const canRevanche = !o.friendly && !agent && Array.isArray(pvp.revanches) && (pvp.revanches.includes(oId) || o.opponent_id && pvp.revanches.includes(o.wallet));
+      const canRevanche = !agent && Array.isArray(pvp.revanches) && (pvp.revanches.includes(oId) || o.opponent_id && pvp.revanches.includes(o.wallet));
       // L'appariement se fait sur la puissance : c'est l'écart qui dit si le
       // combat est jouable, pas l'ELO (tout le monde y démarre à 1000).
       // Le contrat V2 ne garantit pas `power` sur une carte : son absence ne vaut pas zéro.
@@ -1055,13 +1058,7 @@ function Arene() {
           fontSize: 12,
           color: gapColor
         }
-      }, I18N.t("AR2_POWER", powerKnown ? o.power : "—"), ecart ? ` · ${I18N.t(ecart)}` : gap !== null && gap !== 0 && ` (${gap > 0 ? "+" : "−"}${Math.abs(gap)} %)`), o.friendly && /*#__PURE__*/React.createElement("span", {
-        className: "mono",
-        style: {
-          fontSize: 11,
-          color: "var(--gold)"
-        }
-      }, I18N.t("AR2_FRIENDLY_INFO")), o.out_of_band && /*#__PURE__*/React.createElement("span", {
+      }, I18N.t("AR2_POWER", powerKnown ? o.power : "—"), ecart ? ` · ${I18N.t(ecart)}` : gap !== null && gap !== 0 && ` (${gap > 0 ? "+" : "−"}${Math.abs(gap)} %)`), o.out_of_band && /*#__PURE__*/React.createElement("span", {
         className: "mono",
         style: {
           fontSize: 11,
@@ -1097,11 +1094,11 @@ function Arene() {
       }, /*#__PURE__*/React.createElement(window.IllustratedMark, {
         name: "arena-attack",
         size: 20
-      }), I18N.t(o.friendly ? "AR2_FRIENDLY" : "AR2_ATTACK")));
+      }), I18N.t("AR2_ATTACK")));
     };
     return /*#__PURE__*/React.createElement("div", {
       className: "arene-field-opponents"
-    }, arenaOpponents.map(carte));
+    }, (pvp.opponents || []).slice(0, 6).map(carte));
   })()))), !myDefensePosted && /*#__PURE__*/React.createElement("button", {
     className: "button button-primary",
     onClick: () => setDesignTab('defense')
