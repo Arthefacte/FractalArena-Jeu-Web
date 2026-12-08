@@ -4,11 +4,12 @@
   const CACHE='fa-runtime-assets-v1';
   const key=(path,stamp)=>path+'?fa-asset='+stamp;
   const mobile=()=>!matchMedia('(min-width: 800px) and (hover: hover) and (pointer: fine)').matches;
-  async function warm(onProgress) {
+  async function warm(onProgress, { scope = 'opening' } = {}) {
     const source=window.FA_RUNTIME_ASSETS;
     if (!Array.isArray(source)||!source.length||!window.caches) throw Error('Static asset cache unavailable');
     const profile=mobile()?'mobile':'desktop';
-    const files=source.filter(f=>f[3]==='all'||f[3]===profile);
+    const files=source.filter(f=>(f[3]==='all'||f[3]===profile)&&(scope==='full'||f[5]==='opening'));
+    if (!files.length) throw Error('Static preparation group unavailable');
     const total=files.reduce((sum,f)=>sum+f[1],0);
     if (!navigator.serviceWorker) throw Error('Static asset worker unavailable');
     const cache=await caches.open(CACHE);
@@ -66,5 +67,5 @@
       });
     }
   }
-  window.FA_RUNTIME_PRELOAD={warm};
+  window.FA_RUNTIME_PRELOAD={warm, available:()=>!!navigator.serviceWorker && !!window.caches};
 })();

@@ -17,22 +17,23 @@ test('the public progress total accounts for the CSS and scripts actually loaded
   assert.ok(body.indexOf('id="fa-startup"') < body.indexOf('vendor/react.production.min.js'));
 });
 
-function simulate({preview = false, warm, hash = ''} = {}) {
+function simulate({preview = false, warm, hash = '', search = '', pending = !!warm, available = true} = {}) {
   const nodes = {
     h1: {}, output: {}, progress: {value: 0}, '[data-fa-boot-error]': {hidden: true},
-    button: {hidden: true, addEventListener() {}}
+    button: {hidden: true, addEventListener() {}}, '[data-fa-full-preload]': {hidden:true, addEventListener(type, cb) { this[type]=cb; }}
   };
   const handlers = {}, timers = [];
   const shell = {dataset:{total:2}, querySelector: s => nodes[s], remove() { this.removed = true; }};
   const document = {
-    documentElement: {}, body: {},
+    documentElement: {}, body: {}, currentScript:{hasAttribute:()=>!!warm},
+    root: pending ? {firstElementChild:{hasAttribute:()=>true}} : undefined,
     getElementById(id) { return id === 'fa-startup' ? shell : this.root; },
     addEventListener(type, cb) { handlers[type] = cb; }, removeEventListener() {}
   };
-  const window = {FA_LOCAL_PREVIEW: preview, FA_FULL_PRELOAD: !!warm, FA_RUNTIME_PRELOAD: {warm}};
+  const window = {FA_LOCAL_PREVIEW: preview, FA_RUNTIME_PRELOAD: {warm, available:()=>available}};
   let inspect;
   vm.runInNewContext(read('startup-progress.js'), {
-    window, document, navigator:{language:'fr-FR'}, location:{search:'',hash}, URLSearchParams,
+    window, document, navigator:{language:'fr-FR'}, location:{search,hash,href:'https://game.test/'+search+hash,assign(url){window.assigned=url;}}, URLSearchParams, URL,
     console:{warn(){}},
     MutationObserver: class { constructor(cb) { inspect = cb; } observe() {} disconnect() {} },
     setTimeout(cb,ms) { timers.push({cb,ms}); return timers.length; }, clearTimeout() {},
@@ -88,12 +89,14 @@ test('the startup title stays centered and does not inherit the decorative headi
   assert.match(match[1], /text-shadow:none !important/);
 });
 
-test('starts the cinematic only after every static byte has been stored', async () => {
-  let done, tick;
-  const n=simulate({warm: cb => new Promise(resolve => { tick=cb;done=resolve; })});
+test('starts the cinematic only after its required bytes have been stored', async () => {
+  let done, tick, scope;
+  const n=simulate({warm: (cb,opts) => new Promise(resolve => { tick=cb;done=resolve;scope=opts.scope; })});
   n.handlers.load({target:n.css,type:'load'});
   n.handlers.load({target:n.script,type:'load'});
   assert.equal(n.nodes.progress.value,20);
+  assert.equal(scope,'opening');
+  assert.equal(n.nodes.h1.textContent,'Préparation de la cinématique');
   tick(50,100);
   assert.equal(n.nodes.progress.value,60);
   tick(100,100);
@@ -125,4 +128,43 @@ test('an interrupted asset warm-up cannot reach 100% and displays Retry', async 
   assert.equal(n.nodes.progress.value,61);
   assert.equal(n.nodes.button.hidden,false);
   assert.equal(n.timers.some(x=>x.ms===230),false);
+});
+
+test('full preload remains a conscious choice on the existing loading screen', () => {
+  const n=simulate({warm:()=>Promise.resolve()});
+  n.inspect();
+  assert.equal(n.nodes['[data-fa-full-preload]'].hidden,false);
+  n.nodes['[data-fa-full-preload]'].click();
+  assert.equal(n.window.assigned,'https://game.test/?preload=full');
+  let scope;
+  const full=simulate({search:'?preload=full',warm:(_,opts)=>{scope=opts.scope;return Promise.resolve();}});
+  full.handlers.load({target:full.css,type:'load'});
+  full.handlers.load({target:full.script,type:'load'});
+  assert.equal(scope,'full');
+  assert.equal(full.nodes.h1.textContent,'Chargement complet du jeu');
+});
+
+test('direct access after the intro does not re-download any cinematic media', () => {
+  const n=simulate({search:'?ouvert=1',warm:()=>{throw Error('must not preload again');}});
+  n.handlers.load({target:n.css,type:'load'});
+  n.handlers.load({target:n.script,type:'load'});
+  assert.equal(n.nodes.progress.value,100);
+});
+
+test('a session that has already entered the game never waits for the intro', () => {
+  const n=simulate({pending:false,warm:()=>{throw Error('must not preload');}});
+  n.handlers.load({target:n.css,type:'load'});
+  n.handlers.load({target:n.script,type:'load'});
+  assert.equal(n.nodes.progress.value,20);
+  n.document.root={firstElementChild:{hasAttribute:()=>false}};
+  n.inspect();
+  assert.equal(n.nodes.progress.value,100);
+});
+
+test('an environment without a service worker can still reach the cinematic fallback', () => {
+  const n=simulate({available:false,warm:()=>{throw Error('unavailable');}});
+  n.handlers.load({target:n.css,type:'load'});
+  n.handlers.load({target:n.script,type:'load'});
+  assert.equal(n.nodes.progress.value,100);
+  assert.equal(n.nodes.button.hidden,true);
 });
