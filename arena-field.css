@@ -180,3 +180,154 @@
  .arene-unified-ranking .arene-unified-row {grid-template-columns:3.1ch minmax(0,1fr) auto;gap:4px 6px;padding:7px}
  .arene-unified-row > :is(button,.arene-unified-unavailable) {grid-column:2/-1;justify-self:start}
 }
+
+/* Defense command panel; confined to the defense tab (not the battle planner). */
+.design-arena-content .play-defense-stage {
+  display:block; min-width:0; min-height:0; padding:0; border:0; background:none;
+}
+.arene-defense-console {
+  --adc-ink:#eff1e8; --adc-muted:#b5c7c9; --adc-line:#3d5a63;
+  --adc-sand:#f0bb80; --adc-mint:#8be4c1; --adc-glass:#0d2028;
+  display:grid; gap:15px; min-width:0; padding:clamp(12px,2.4cqi,23px);
+  border:1px solid #597783; border-top-color:#c49b71; border-radius:5px 16px 5px 16px;
+  color:var(--adc-ink);
+  background:radial-gradient(ellipse at 2% 0%,#5d4031a0,transparent 46%),
+    radial-gradient(ellipse at 100% 52%,#21465360,transparent 60%),
+    linear-gradient(150deg,#1d2e35,#111e26 72%);
+  box-shadow:inset 0 0 0 2px #0e1e256e,0 13px 27px #020b1145;
+}
+.arene-defense-command, .arene-defense-integrity-top, .arene-defense-formation-top {
+  display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:9px 16px;
+}
+.arene-defense-heading { min-width:0; }
+.arene-defense-heading h2 {
+  margin:0; color:#fff1d9; font:800 clamp(24px,4cqi,35px)/1.07 var(--font-display,sans-serif);
+  letter-spacing:.025em; text-transform:uppercase;
+}
+.arene-defense-posted { display:grid; margin-top:7px; gap:3px; font-size:12px; color:var(--adc-muted); }
+.arene-defense-posted strong { color:#eee0cf; font-size:13px; overflow-wrap:anywhere; }
+.arene-defense-console .arene-defense-submit {
+  min-height:44px; padding:8px 14px; border:1px solid #e8ad70; border-radius:4px 10px 4px 10px;
+  background:linear-gradient(145deg,#f3c58f,#cc915a); color:#1b1815;
+  box-shadow:inset 0 1px #ffdcad,0 4px 15px #21150f55; white-space:normal;
+}
+.arene-defense-console .arene-defense-submit:not(:disabled):hover { background:#ffd3a0; }
+.arene-defense-console .arene-defense-submit:disabled { filter:saturate(.4); opacity:.52; }
+.arene-defense-integrity {
+  --adc-hp:#83dfbd; --adc-hp-dark:#337f70;
+  padding:10px 12px; border:1px solid var(--adc-line); border-left:2px solid var(--adc-hp);
+  border-radius:4px 9px; background:linear-gradient(100deg,#123438,#10252c 68%);
+}
+.arene-defense-integrity[data-state="down"] { --adc-hp:#ffb19b; --adc-hp-dark:#a85549; }
+.arene-defense-integrity-top > strong { color:var(--adc-ink); font-size:14px; }
+.arene-defense-full {
+  display:inline-flex; align-items:center; gap:6px; padding:4px 9px; border:1px solid #43796d;
+  border-radius:4px 8px; background:#0f322b; color:#b5f3d9; font-size:11px; font-weight:750;
+}
+.arene-defense-full::before { content:""; width:6px; height:6px; flex:none; border-radius:50%; background:var(--adc-mint); }
+.arene-defense-console .arene-defense-heal { min-height:36px; border-radius:4px 8px; }
+.arene-defense-meter {
+  height:8px; overflow:hidden; margin-top:8px; border:1px solid #071a22;
+  border-radius:3px; background:#071b21; box-shadow:0 1px #b8d5d421;
+}
+.arene-defense-meter > span { display:block; height:100%; transition:width .2s ease;
+  background:repeating-linear-gradient(90deg,transparent 0 20px,#112b332f 20px 21px),
+    linear-gradient(90deg,var(--adc-hp-dark),var(--adc-hp));
+}
+.arene-defense-warning { color:#ffc0ab; margin:4px 0 0; font-size:12px; line-height:1.45; }
+.arene-defense-console .combat-posture { min-width:0; margin:0; }
+.arene-defense-console .combat-posture legend,
+.arene-defense-formation-top h3 {
+  color:#f7ecdb; margin:0 0 3px; font:750 17px/1.2 var(--font-display,sans-serif);
+}
+.arene-defense-console .combat-posture-options {
+  display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:8px;
+}
+.arene-defense-console .combat-posture-tile {
+  position:relative; min-width:0; border-radius:4px 10px 4px 10px;
+  background:linear-gradient(152deg,#25404a,#122630 80%);
+}
+.arene-defense-console .combat-posture-tile[aria-pressed="true"] {
+  background:linear-gradient(145deg,#334b55,#1a3342 85%);
+}
+.arene-defense-console .combat-posture-tile[aria-pressed="true"]::after {
+  content:""; width:7px; height:7px; border-radius:50%; background:var(--plate);
+  position:absolute; inset-block-start:9px; inset-inline-end:8px; box-shadow:0 0 7px var(--plate); pointer-events:none;
+}
+.arene-defense-console .combat-posture-head { padding-inline-end:9px; }
+.arene-defense-console .combat-posture-head strong,
+.arene-defense-console .combat-posture-stats { overflow-wrap:anywhere; }
+.arene-defense-console .combat-posture-role { color:#c2d0d1; }
+.arene-defense-console .combat-posture-effect { margin-bottom:0; background:#1b3439; color:#dfebea; }
+.arene-defense-formation {
+  min-width:0; border-top:1px solid #78959b3b; padding-top:13px;
+}
+.arene-defense-formation-top { margin-bottom:9px; }
+.arene-defense-formation-top > div { min-width:0; }
+.arene-defense-formation-top p {
+  margin:3px 0 0; color:var(--adc-muted); font:500 12px/1.4 var(--font-body,sans-serif);
+}
+.arene-defense-console .arene-defense-auto {
+  min-height:40px; padding:6px 11px; border:1px solid #5b7780; border-radius:4px 9px;
+  background:#1b3139; color:#d5eff0; white-space:normal;
+}
+.arene-defense-lineup {
+  list-style:none; display:grid; grid-template-columns:repeat(3,minmax(0,1fr));
+  gap:9px; margin:0; padding:0;
+}
+.arene-defense-station {
+  --adc-slot:#dcb084; min-width:0; display:grid; grid-template-rows:1fr auto;
+  background:linear-gradient(145deg,#213841,#0d2029);
+  border:1px solid #47616b; border-top-color:var(--adc-slot); border-radius:4px 10px 4px 10px;
+}
+.arene-defense-station:nth-child(2) { --adc-slot:#8cdae3; }
+.arene-defense-station:nth-child(3) { --adc-slot:#afa9de; }
+.arene-defense-station[data-slot-active="true"] { border-color:var(--adc-slot); box-shadow:inset 0 0 0 1px var(--adc-slot); }
+.arene-defense-slot {
+  display:grid; grid-template-columns:minmax(34px,29%) minmax(0,1fr); align-items:center; gap:7px;
+  min-height:75px; width:100%; min-width:0; border:0; padding:7px; background:none;
+  color:var(--adc-ink); font:inherit; cursor:pointer; text-align:start;
+}
+.arene-defense-slot:not(:disabled):hover { background:#a7e8f213; }
+.arene-defense-portrait {
+  position:relative; display:grid; place-items:center; aspect-ratio:1; max-height:72px; min-width:0; overflow:hidden;
+  border:1px solid #7d969453; border-radius:3px 8px; color:var(--adc-slot);
+  background:radial-gradient(ellipse,#456268,#11242d);
+}
+.arene-defense-portrait img { position:absolute; inset:0; display:block; width:100%; height:100%; min-width:0; object-fit:contain; filter:drop-shadow(0 3px 3px #01070abf); }
+.arene-defense-portrait > span { font-size:22px; }
+.arene-defense-unit { display:grid; gap:4px; min-width:0; overflow-wrap:anywhere; }
+.arene-defense-position { color:var(--adc-slot); font:800 10px/1.2 var(--font-mono,monospace); letter-spacing:.08em; text-transform:uppercase; }
+.arene-defense-unit strong { font:750 14px/1.15 var(--font-display,sans-serif); }
+.arene-defense-unit small { color:#c0d0d2; font-size:11px; }
+.arene-defense-moves { display:flex; gap:1px; border-top:1px solid #47616b; }
+.arene-defense-moves button {
+  min-height:40px; min-width:40px; flex:1; border:0; background:#12242c; color:#e2eef0; font-size:16px; cursor:pointer;
+}
+.arene-defense-moves button + button { border-inline-start:1px solid #3d565f; }
+.arene-defense-moves button:disabled { color:#71878a; cursor:default; }
+.arene-defense-moves button:not(:disabled):hover { background:#294652; }
+.arene-defense-console button:focus-visible { outline:2px solid #a9eaff; outline-offset:2px; position:relative; z-index:1; }
+.arene-defense-replacements {
+  margin-top:10px; padding:11px; border:1px solid #649ba8;
+  border-radius:4px 10px; background:#112831;
+}
+.arene-defense-synergies { display:flex; flex-wrap:wrap; gap:6px; margin-top:8px; }
+.arene-defense-synergies .pill { color:#b7ebd8; background:#16342f; border-color:#50786d; overflow-wrap:anywhere; }
+@container arena-field (max-width:560px) {
+  .arene-defense-console .combat-posture-options { grid-template-columns:repeat(2,minmax(0,1fr)); }
+  .arene-defense-lineup { grid-template-columns:minmax(0,1fr); }
+  .arene-defense-station { grid-template-columns:minmax(0,1fr) auto; grid-template-rows:auto; }
+  .arene-defense-slot { grid-template-columns:48px minmax(0,1fr); min-height:62px; }
+  .arene-defense-moves { border-top:0; border-inline-start:1px solid #47616b; }
+  .arene-defense-moves button { min-width:44px; min-height:44px; padding:0; }
+}
+@container arena-field (max-width:390px) {
+  .arene-defense-console { gap:12px; }
+  .arene-defense-console .arene-defense-submit { width:100%; }
+  .arene-defense-moves { display:grid; }
+  .arene-defense-moves button + button { border-inline-start:0; border-top:1px solid #3d565f; }
+}
+@media (prefers-reduced-motion:reduce) {
+  .arene-defense-meter > span { transition:none; }
+}

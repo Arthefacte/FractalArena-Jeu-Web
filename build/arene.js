@@ -667,173 +667,120 @@ function Arene() {
     disabled: busy || rankedRoster.length < 3,
     onClick: onTakeTopThree
   }, I18N.t("AR2_TAKE_TOP_THREE")))), designTab === 'defense' && /*#__PURE__*/React.createElement("section", {
-    className: "play-defense-stage"
+    className: "play-defense-stage",
+    "aria-labelledby": "arene-defense-title"
   }, /*#__PURE__*/React.createElement("div", {
-    className: "panel oct",
-    style: {
-      border: "1px solid var(--line)",
-      padding: 14,
-      marginBottom: 14
-    }
+    className: "arene-defense-console"
+  }, /*#__PURE__*/React.createElement("header", {
+    className: "arene-defense-command"
   }, /*#__PURE__*/React.createElement("div", {
-    className: "flex between center wrap",
-    style: {
-      gap: 10
-    }
-  }, /*#__PURE__*/React.createElement("div", {
-    className: "flex center gap12"
-  }, /*#__PURE__*/React.createElement("span", {
-    className: "h2",
-    style: {
-      fontSize: 14
-    }
-  }, I18N.t("AR2_MY_DEFENSE")), /*#__PURE__*/React.createElement(TeamPreview, {
-    team: myDefensePosted ? myDefense.team : g.selected.map(id => g.roster.find(b => b.id === id)).filter(Boolean)
-  })), /*#__PURE__*/React.createElement("button", {
-    className: "btn btn-forge",
+    className: "arene-defense-heading"
+  }, /*#__PURE__*/React.createElement("h2", {
+    id: "arene-defense-title"
+  }, I18N.t("AR2_MY_DEFENSE")), myDefensePosted && /*#__PURE__*/React.createElement("div", {
+    className: "arene-defense-posted",
+    "data-fa": "arene-defense-provenance"
+  }, defensePostedDate && /*#__PURE__*/React.createElement("span", null, I18N.t("AR2_DEFENSE_POSTED_AT", defensePostedDate)), /*#__PURE__*/React.createElement("strong", null, myDefense.team.map(b => D.displayName(b)).join(" · ")), myDefense.stale && /*#__PURE__*/React.createElement("span", {
+    className: "arene-defense-warning",
+    role: "status"
+  }, I18N.t("AR2_DEFENSE_STALE")))), /*#__PURE__*/React.createElement("button", {
+    type: "button",
+    className: "btn btn-forge arene-defense-submit",
     disabled: busy || !defenseReady,
     onClick: onSetDefense
   }, I18N.t("AR2_SET_DEFENSE"))), myDefensePosted && /*#__PURE__*/React.createElement("div", {
-    "data-fa": "arene-defense-provenance",
-    style: {
-      marginTop: 10
-    }
-  }, defensePostedDate && /*#__PURE__*/React.createElement("div", {
-    className: "mono",
-    style: {
-      color: "var(--text-dim)",
-      fontSize: 11,
-      marginBottom: 6
-    }
-  }, I18N.t("AR2_DEFENSE_POSTED_AT", defensePostedDate)), /*#__PURE__*/React.createElement("div", {
-    className: "mono",
-    style: {
-      fontSize: 12,
-      lineHeight: 1.6,
-      overflowWrap: "anywhere"
-    }
-  }, myDefense.team.map(b => D.displayName(b)).join(" · ")), myDefense.stale && /*#__PURE__*/React.createElement("div", {
-    className: "mono",
-    role: "status",
-    style: {
-      color: "var(--alert)",
-      fontSize: 11,
-      marginTop: 6
-    }
-  }, I18N.t("AR2_DEFENSE_STALE"))), myDefensePosted && /*#__PURE__*/React.createElement("div", {
     "data-fa": "arene-defense-hp",
-    style: {
-      marginTop: 14
-    }
+    className: "arene-defense-integrity",
+    "data-state": defense.down ? "down" : defense.full ? "full" : "partial"
   }, /*#__PURE__*/React.createElement("div", {
-    className: "flex between center wrap",
-    style: {
-      gap: 12
-    }
-  }, /*#__PURE__*/React.createElement("span", {
+    className: "arene-defense-integrity-top"
+  }, /*#__PURE__*/React.createElement("strong", {
     className: "mono"
-  }, I18N.t("AR2_DEFENSE_HP", defense.hpKnown ? defense.hpLeft : "—", defense.hpKnown ? defense.hpMax : "—")), /*#__PURE__*/React.createElement("button", {
-    className: "btn btn-success",
+  }, I18N.t("AR2_DEFENSE_HP", defense.hpKnown ? defense.hpLeft : "—", defense.hpKnown ? defense.hpMax : "—")), defense.full ? /*#__PURE__*/React.createElement("span", {
+    className: "arene-defense-full"
+  }, I18N.t("AR2_DEFENSE_FULL")) : /*#__PURE__*/React.createElement("button", {
+    type: "button",
+    className: "btn btn-success arene-defense-heal",
     disabled: busy || !canAttack || defense.full || !healCostKnown,
     onClick: onHeal
-  }, defense.full ? I18N.t("AR2_DEFENSE_FULL") : I18N.t("AR2_HEAL", healCostKnown ? pvp.heal_cost : "—"))), /*#__PURE__*/React.createElement("div", {
+  }, I18N.t("AR2_HEAL", healCostKnown ? pvp.heal_cost : "—"))), /*#__PURE__*/React.createElement("div", {
+    className: "arene-defense-meter",
     role: "progressbar",
     "aria-label": I18N.t("AR2_MY_DEFENSE"),
     "aria-valuemin": 0,
     "aria-valuemax": defense.hpKnown ? defense.hpMax : undefined,
-    "aria-valuenow": defense.hpKnown ? defense.hpLeft : undefined,
+    "aria-valuenow": defense.hpKnown ? defense.hpLeft : undefined
+  }, /*#__PURE__*/React.createElement("span", {
     style: {
-      height: 10,
-      marginTop: 10,
-      background: "var(--line-soft)",
-      borderRadius: 5,
-      overflow: "hidden"
-    }
-  }, /*#__PURE__*/React.createElement("div", {
-    style: {
-      width: `${defense.hpPct}%`,
-      height: "100%",
-      background: defense.down ? "var(--alert)" : "var(--success)",
-      transition: "width .2s"
+      width: `${defense.hpPct}%`
     }
   })), defense.down && /*#__PURE__*/React.createElement("div", {
-    className: "mono",
-    "data-fa": "arene-defense-down",
-    style: {
-      color: "var(--alert)",
-      marginTop: 10
-    }
+    className: "arene-defense-warning",
+    "data-fa": "arene-defense-down"
   }, defense.remainingMs > 0 ? I18N.t("AR2_DEFENSE_DOWN", `${Math.floor(Math.ceil(defense.remainingMs / 1000) / 60)}:${String(Math.ceil(defense.remainingMs / 1000) % 60).padStart(2, "0")}`) : I18N.t("AR2_DEFENSE_RAISE"))), /*#__PURE__*/React.createElement("div", {
-    style: {
-      marginTop: 10
-    }
+    className: "arene-defense-postures"
   }, /*#__PURE__*/React.createElement(PostureSelect, {
     value: defPosture,
     onChange: setDefPosture,
     disabled: busy,
     defense: true
-  })), !myDefensePosted && /*#__PURE__*/React.createElement("div", {
-    className: "mono",
-    style: {
-      fontSize: 11,
-      color: "var(--alert)",
-      marginTop: 8
-    }
+  })), !myDefensePosted && /*#__PURE__*/React.createElement("p", {
+    className: "arene-defense-warning"
   }, I18N.t("AR2_DEFENSE_HINT")), (() => {
     const selTeam = g.selected.map(id => g.roster.find(b => b.id === id)).filter(Boolean);
     const syns = AU.computeSynergiesLabels(selTeam);
-    return /*#__PURE__*/React.createElement("div", {
-      className: "mono",
-      style: {
-        fontSize: 11,
-        color: "var(--text-dim)",
-        marginTop: 10
-      }
+    return /*#__PURE__*/React.createElement("section", {
+      className: "arene-defense-formation",
+      "aria-labelledby": "arene-defense-formation-title"
     }, /*#__PURE__*/React.createElement("div", {
-      className: "flex between center wrap",
-      style: {
-        gap: 8,
-        marginBottom: 8
-      }
-    }, /*#__PURE__*/React.createElement("span", null, I18N.t("AR2_FORMATION_HINT")), /*#__PURE__*/React.createElement("button", {
-      className: "btn sm",
+      className: "arene-defense-formation-top"
+    }, /*#__PURE__*/React.createElement("div", null, /*#__PURE__*/React.createElement("h3", {
+      id: "arene-defense-formation-title"
+    }, I18N.t("AR2_PLAN_FORMATION")), /*#__PURE__*/React.createElement("p", null, I18N.t("AR2_FORMATION_HINT"))), /*#__PURE__*/React.createElement("button", {
+      type: "button",
+      className: "btn sm arene-defense-auto",
       disabled: busy || rankedRoster.length < 3,
       onClick: onTakeTopThree
-    }, I18N.t("AR2_TAKE_TOP_THREE"))), formationPositions.map((pos, i) => {
+    }, I18N.t("AR2_TAKE_TOP_THREE"))), /*#__PURE__*/React.createElement("ol", {
+      className: "arene-defense-lineup"
+    }, formationPositions.map((pos, i) => {
       const b = g.selected[i] && g.roster.find(x => x.id === g.selected[i]);
-      return /*#__PURE__*/React.createElement("div", {
-        key: i,
-        className: "flex between center",
-        style: {
-          gap: 8,
-          padding: "4px 0"
-        }
+      return /*#__PURE__*/React.createElement("li", {
+        key: pos,
+        className: "arene-defense-station",
+        "data-slot-active": replacementIndex === i
       }, /*#__PURE__*/React.createElement("button", {
-        className: "btn sm",
+        type: "button",
+        className: "arene-defense-slot",
         "data-fa": "arene-defense-slot",
         "data-slot": i,
         disabled: busy,
         "aria-expanded": replacementIndex === i,
-        "aria-controls": "arene-defense-replacements",
-        onClick: () => setReplacementIndex(i),
-        style: {
-          flex: 1,
-          minWidth: 0,
-          textAlign: "left",
-          whiteSpace: "normal",
-          overflowWrap: "anywhere"
+        "aria-controls": replacementIndex !== null ? "arene-defense-replacements" : undefined,
+        onClick: () => setReplacementIndex(i)
+      }, /*#__PURE__*/React.createElement("span", {
+        className: "arene-defense-portrait",
+        "aria-hidden": "true"
+      }, b && D.ART?.[b.image_key] ? /*#__PURE__*/React.createElement("img", {
+        src: D.artFor(b),
+        alt: "",
+        draggable: "false",
+        decoding: "async",
+        onError: e => {
+          const fb = D.ART[b.image_key];
+          if (fb && !e.currentTarget.dataset.fb) {
+            e.currentTarget.dataset.fb = "1";
+            e.currentTarget.src = fb;
+          }
         }
-      }, I18N.t(pos), " : ", b ? D.displayName(b) : I18N.t("AR2_SLOT_EMPTY"), b && /*#__PURE__*/React.createElement("span", {
-        style: {
-          display: "block",
-          fontSize: 11,
-          color: "var(--text-dim)",
-          marginTop: 4
-        }
-      }, I18N.t("AR2_POWER", Math.round(AU.entityPower(b))))), /*#__PURE__*/React.createElement("span", {
-        className: "flex gap8"
+      }) : /*#__PURE__*/React.createElement("span", null, b ? "" : "+")), /*#__PURE__*/React.createElement("span", {
+        className: "arene-defense-unit"
+      }, /*#__PURE__*/React.createElement("span", {
+        className: "arene-defense-position"
+      }, I18N.t(pos)), /*#__PURE__*/React.createElement("strong", null, b ? D.displayName(b) : I18N.t("AR2_SLOT_EMPTY")), b && /*#__PURE__*/React.createElement("small", null, I18N.t("AR2_POWER", Math.round(AU.entityPower(b)))))), /*#__PURE__*/React.createElement("div", {
+        className: "arene-defense-moves"
       }, /*#__PURE__*/React.createElement("button", {
-        className: "btn xs",
+        type: "button",
         "aria-label": I18N.t("AR2_MOVE_UP", I18N.t(pos)),
         disabled: busy || !defenseReady || i === 0,
         onClick: () => {
@@ -841,7 +788,7 @@ function Arene() {
           setReplacementIndex(null);
         }
       }, "\u2191"), /*#__PURE__*/React.createElement("button", {
-        className: "btn xs",
+        type: "button",
         "aria-label": I18N.t("AR2_MOVE_DOWN", I18N.t(pos)),
         disabled: busy || !defenseReady || i === 2,
         onClick: () => {
@@ -849,15 +796,11 @@ function Arene() {
           setReplacementIndex(null);
         }
       }, "\u2193")));
-    }), replacementIndex !== null && /*#__PURE__*/React.createElement("section", {
+    })), replacementIndex !== null && /*#__PURE__*/React.createElement("section", {
       id: "arene-defense-replacements",
       "data-fa": "arene-defense-replacements",
       "aria-labelledby": "arene-replacement-title",
-      style: {
-        border: "1px solid var(--elec)",
-        padding: 12,
-        marginTop: 10
-      }
+      className: "arene-defense-replacements"
     }, /*#__PURE__*/React.createElement("div", {
       className: "flex between center wrap",
       style: {
@@ -906,16 +849,10 @@ function Arene() {
     }, I18N.t("AR2_ENTITY_STATS", b.level, rarityLabel(b.rarity), D.maxHp(b))))), replacements.length === 0 && /*#__PURE__*/React.createElement("p", {
       role: "status"
     }, I18N.t("AR2_REPLACEMENT_NONE")))), syns.length > 0 && /*#__PURE__*/React.createElement("div", {
-      style: {
-        marginTop: 6
-      }
+      className: "arene-defense-synergies"
     }, syns.map(s => /*#__PURE__*/React.createElement("span", {
       key: s.key,
-      className: "pill",
-      style: {
-        color: "var(--success)",
-        marginRight: 6
-      }
+      className: "pill"
     }, s.label, " \xB7 ", s.effect))));
   })())), designTab === 'opponents' && /*#__PURE__*/React.createElement("section", {
     className: "play-arena-match"

@@ -449,75 +449,82 @@ function Arene() {
           <button className="btn btn-elec sm" disabled={busy} onClick={() => actions.setView("team")}>{I18N.t("AR2_OPEN_TEAM")}</button>
           <button className="btn sm" disabled={busy || rankedRoster.length < 3} onClick={onTakeTopThree}>{I18N.t("AR2_TAKE_TOP_THREE")}</button>
         </div>
-      </div>}{designTab==='defense'&&<section className="play-defense-stage"><div className="panel oct" style={{ border: "1px solid var(--line)", padding: 14, marginBottom: 14 }}>
-        <div className="flex between center wrap" style={{ gap: 10 }}>
-          <div className="flex center gap12">
-            <span className="h2" style={{ fontSize: 14 }}>{I18N.t("AR2_MY_DEFENSE")}</span>
-            <TeamPreview team={myDefensePosted ? myDefense.team : g.selected.map((id) => g.roster.find((b) => b.id === id)).filter(Boolean)} />
+      </div>}{designTab==='defense'&&<section className="play-defense-stage" aria-labelledby="arene-defense-title">
+      <div className="arene-defense-console">
+        <header className="arene-defense-command">
+          <div className="arene-defense-heading">
+            <h2 id="arene-defense-title">{I18N.t("AR2_MY_DEFENSE")}</h2>
+            {myDefensePosted && <div className="arene-defense-posted" data-fa="arene-defense-provenance">
+              {defensePostedDate && <span>{I18N.t("AR2_DEFENSE_POSTED_AT", defensePostedDate)}</span>}
+              <strong>{myDefense.team.map((b) => D.displayName(b)).join(" · ")}</strong>
+              {myDefense.stale && <span className="arene-defense-warning" role="status">{I18N.t("AR2_DEFENSE_STALE")}</span>}
+            </div>}
           </div>
-          <button className="btn btn-forge" disabled={busy || !defenseReady} onClick={onSetDefense}>{I18N.t("AR2_SET_DEFENSE")}</button>
-        </div>
-        {myDefensePosted && <div data-fa="arene-defense-provenance" style={{ marginTop: 10 }}>
-          {defensePostedDate && <div className="mono" style={{ color: "var(--text-dim)", fontSize: 11, marginBottom: 6 }}>
-            {I18N.t("AR2_DEFENSE_POSTED_AT", defensePostedDate)}
-          </div>}
-          <div className="mono" style={{ fontSize: 12, lineHeight: 1.6, overflowWrap: "anywhere" }}>
-            {myDefense.team.map((b) => D.displayName(b)).join(" · ")}
+          <button type="button" className="btn btn-forge arene-defense-submit" disabled={busy || !defenseReady} onClick={onSetDefense}>{I18N.t("AR2_SET_DEFENSE")}</button>
+        </header>
+        {myDefensePosted && <div data-fa="arene-defense-hp" className="arene-defense-integrity" data-state={defense.down ? "down" : defense.full ? "full" : "partial"}>
+          <div className="arene-defense-integrity-top">
+            <strong className="mono">{I18N.t("AR2_DEFENSE_HP", defense.hpKnown ? defense.hpLeft : "—", defense.hpKnown ? defense.hpMax : "—")}</strong>
+            {defense.full ? <span className="arene-defense-full">{I18N.t("AR2_DEFENSE_FULL")}</span> :
+              <button type="button" className="btn btn-success arene-defense-heal" disabled={busy || !canAttack || defense.full || !healCostKnown} onClick={onHeal}>
+                {I18N.t("AR2_HEAL", healCostKnown ? pvp.heal_cost : "—")}
+              </button>}
           </div>
-          {myDefense.stale && <div className="mono" role="status" style={{ color: "var(--alert)", fontSize: 11, marginTop: 6 }}>
-            {I18N.t("AR2_DEFENSE_STALE")}
-          </div>}
-        </div>}
-        {myDefensePosted && <div data-fa="arene-defense-hp" style={{ marginTop: 14 }}>
-          <div className="flex between center wrap" style={{ gap: 12 }}>
-            <span className="mono">{I18N.t("AR2_DEFENSE_HP", defense.hpKnown ? defense.hpLeft : "—", defense.hpKnown ? defense.hpMax : "—")}</span>
-            <button className="btn btn-success" disabled={busy || !canAttack || defense.full || !healCostKnown} onClick={onHeal}>
-              {defense.full ? I18N.t("AR2_DEFENSE_FULL") : I18N.t("AR2_HEAL", healCostKnown ? pvp.heal_cost : "—")}
-            </button>
+          <div className="arene-defense-meter" role="progressbar" aria-label={I18N.t("AR2_MY_DEFENSE")} aria-valuemin={0} aria-valuemax={defense.hpKnown ? defense.hpMax : undefined} aria-valuenow={defense.hpKnown ? defense.hpLeft : undefined}>
+            <span style={{ width: `${defense.hpPct}%` }} />
           </div>
-          <div role="progressbar" aria-label={I18N.t("AR2_MY_DEFENSE")} aria-valuemin={0} aria-valuemax={defense.hpKnown ? defense.hpMax : undefined} aria-valuenow={defense.hpKnown ? defense.hpLeft : undefined} style={{ height: 10, marginTop: 10, background: "var(--line-soft)", borderRadius: 5, overflow: "hidden" }}>
-            <div style={{ width: `${defense.hpPct}%`, height: "100%", background: defense.down ? "var(--alert)" : "var(--success)", transition: "width .2s" }} />
-          </div>
-          {defense.down && <div className="mono" data-fa="arene-defense-down" style={{ color: "var(--alert)", marginTop: 10 }}>
+          {defense.down && <div className="arene-defense-warning" data-fa="arene-defense-down">
             {defense.remainingMs > 0
               ? I18N.t("AR2_DEFENSE_DOWN", `${Math.floor(Math.ceil(defense.remainingMs / 1000) / 60)}:${String(Math.ceil(defense.remainingMs / 1000) % 60).padStart(2, "0")}`)
               : I18N.t("AR2_DEFENSE_RAISE")}
           </div>}
         </div>}
-        <div style={{ marginTop: 10 }}>
+        <div className="arene-defense-postures">
           <PostureSelect value={defPosture} onChange={setDefPosture} disabled={busy} defense />
         </div>
         {/* Arène V2 : choisir une équipe ne suffit pas, il faut poser la défense côté serveur. */}
-        {!myDefensePosted && <div className="mono" style={{ fontSize: 11, color: "var(--alert)", marginTop: 8 }}>{I18N.t("AR2_DEFENSE_HINT")}</div>}
+        {!myDefensePosted && <p className="arene-defense-warning">{I18N.t("AR2_DEFENSE_HINT")}</p>}
         {/* Formation (Avant/Milieu/Arrière) + synergies actives */}
         {(() => {
           const selTeam = g.selected.map((id) => g.roster.find((b) => b.id === id)).filter(Boolean);
           const syns = AU.computeSynergiesLabels(selTeam);
           return (
-            <div className="mono" style={{ fontSize: 11, color: "var(--text-dim)", marginTop: 10 }}>
-              <div className="flex between center wrap" style={{ gap: 8, marginBottom: 8 }}>
-                <span>{I18N.t("AR2_FORMATION_HINT")}</span>
-                <button className="btn sm" disabled={busy || rankedRoster.length < 3} onClick={onTakeTopThree}>{I18N.t("AR2_TAKE_TOP_THREE")}</button>
+            <section className="arene-defense-formation" aria-labelledby="arene-defense-formation-title">
+              <div className="arene-defense-formation-top">
+                <div>
+                  <h3 id="arene-defense-formation-title">{I18N.t("AR2_PLAN_FORMATION")}</h3>
+                  <p>{I18N.t("AR2_FORMATION_HINT")}</p>
+                </div>
+                <button type="button" className="btn sm arene-defense-auto" disabled={busy || rankedRoster.length < 3} onClick={onTakeTopThree}>{I18N.t("AR2_TAKE_TOP_THREE")}</button>
               </div>
+              <ol className="arene-defense-lineup">
               {formationPositions.map((pos, i) => {
                 const b = g.selected[i] && g.roster.find((x) => x.id === g.selected[i]);
                 return (
-                  <div key={i} className="flex between center" style={{ gap: 8, padding: "4px 0" }}>
-                    <button className="btn sm" data-fa="arene-defense-slot" data-slot={i} disabled={busy}
-                      aria-expanded={replacementIndex === i} aria-controls="arene-defense-replacements"
-                      onClick={() => setReplacementIndex(i)} style={{ flex: 1, minWidth: 0, textAlign: "left", whiteSpace: "normal", overflowWrap: "anywhere" }}>
-                      {I18N.t(pos)} : {b ? D.displayName(b) : I18N.t("AR2_SLOT_EMPTY")}
-                      {b && <span style={{ display: "block", fontSize: 11, color: "var(--text-dim)", marginTop: 4 }}>{I18N.t("AR2_POWER", Math.round(AU.entityPower(b)))}</span>}
+                  <li key={pos} className="arene-defense-station" data-slot-active={replacementIndex === i}>
+                    <button type="button" className="arene-defense-slot" data-fa="arene-defense-slot" data-slot={i} disabled={busy}
+                      aria-expanded={replacementIndex === i} aria-controls={replacementIndex !== null ? "arene-defense-replacements" : undefined}
+                      onClick={() => setReplacementIndex(i)}>
+                      <span className="arene-defense-portrait" aria-hidden="true">
+                        {b && D.ART?.[b.image_key] ? <img src={D.artFor(b)} alt="" draggable="false" decoding="async"
+                          onError={(e) => { const fb = D.ART[b.image_key]; if (fb && !e.currentTarget.dataset.fb) { e.currentTarget.dataset.fb = "1"; e.currentTarget.src = fb; } }} /> : <span>{b ? "" : "+"}</span>}
+                      </span>
+                      <span className="arene-defense-unit">
+                        <span className="arene-defense-position">{I18N.t(pos)}</span>
+                        <strong>{b ? D.displayName(b) : I18N.t("AR2_SLOT_EMPTY")}</strong>
+                        {b && <small>{I18N.t("AR2_POWER", Math.round(AU.entityPower(b)))}</small>}
+                      </span>
                     </button>
-                    <span className="flex gap8">
-                      <button className="btn xs" aria-label={I18N.t("AR2_MOVE_UP", I18N.t(pos))} disabled={busy || !defenseReady || i === 0} onClick={() => { actions.pvpReorderDefense(i, i - 1); setReplacementIndex(null); }}>↑</button>
-                      <button className="btn xs" aria-label={I18N.t("AR2_MOVE_DOWN", I18N.t(pos))} disabled={busy || !defenseReady || i === 2} onClick={() => { actions.pvpReorderDefense(i, i + 1); setReplacementIndex(null); }}>↓</button>
-                    </span>
-                  </div>
+                    <div className="arene-defense-moves">
+                      <button type="button" aria-label={I18N.t("AR2_MOVE_UP", I18N.t(pos))} disabled={busy || !defenseReady || i === 0} onClick={() => { actions.pvpReorderDefense(i, i - 1); setReplacementIndex(null); }}>↑</button>
+                      <button type="button" aria-label={I18N.t("AR2_MOVE_DOWN", I18N.t(pos))} disabled={busy || !defenseReady || i === 2} onClick={() => { actions.pvpReorderDefense(i, i + 1); setReplacementIndex(null); }}>↓</button>
+                    </div>
+                  </li>
                 );
               })}
+              </ol>
               {replacementIndex !== null && <section id="arene-defense-replacements" data-fa="arene-defense-replacements" aria-labelledby="arene-replacement-title"
-                style={{ border: "1px solid var(--elec)", padding: 12, marginTop: 10 }}>
+                className="arene-defense-replacements">
                 <div className="flex between center wrap" style={{ gap: 8 }}>
                   <h3 id="arene-replacement-title" style={{ fontSize: 13, margin: 0 }}>{defenseReady
                     ? I18N.t("AR2_REPLACEMENT_TITLE", I18N.t(formationPositions[replacementIndex]))
@@ -535,11 +542,11 @@ function Arene() {
                 </div>
               </section>}
               {syns.length > 0 && (
-                <div style={{ marginTop: 6 }}>
-                  {syns.map((s) => <span key={s.key} className="pill" style={{ color: "var(--success)", marginRight: 6 }}>{s.label} · {s.effect}</span>)}
+                <div className="arene-defense-synergies">
+                  {syns.map((s) => <span key={s.key} className="pill">{s.label} · {s.effect}</span>)}
                 </div>
               )}
-            </div>
+            </section>
           );
         })()}
       </div></section>}{designTab==='opponents'&&<section className="play-arena-match">{pvp.me_defense_down && <div className="panel oct mono" data-fa="arene-ladder-defense-down" role="status" style={{ border: "1px solid var(--alert)", color: "var(--alert)", padding: 14, marginBottom: 14, fontSize: 12 }}>

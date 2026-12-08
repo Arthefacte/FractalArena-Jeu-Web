@@ -91,7 +91,7 @@ test("attaque et soin sont verrouillés par l'état serveur de la défense", () 
   assert.match(launch, /entry === "ticket" && !ticketMode\.available/);
   assert.match(launch, /entry === "fa" && !entryFaLabel/);
   assert.match(UI, /disabled=\{busy \|\| !canAttack \|\| defense\.full \|\| !healCostKnown\}/);
-  assert.match(UI, /defense\.full \? I18N\.t\("AR2_DEFENSE_FULL"\)/);
+  assert.match(UI, /defense\.full \? <span className="arene-defense-full">\{I18N\.t\("AR2_DEFENSE_FULL"\)\}<\/span>/);
   assert.match(UI, /role="progressbar"/);
 });
 
