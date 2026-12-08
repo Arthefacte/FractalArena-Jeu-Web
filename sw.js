@@ -10,8 +10,8 @@
    sur le serveur ; sans réseau, aucun match ne peut démarrer. On ne fabrique
    donc jamais de réponse de remplacement pour l'API.
    ============================================================ */
-importScripts("sw-policy.js?v=633");
-importScripts("runtime-assets.js?v=633");
+importScripts("sw-policy.js?v=634");
+importScripts("runtime-assets.js?v=634");
 const P = self.FA_SW_POLICY;
 const STATIC_CACHE = "fa-runtime-assets-v1";
 const assets = new Map(self.FA_RUNTIME_ASSETS.map(([path,size,stamp,profile,openingQuery]) => [path,{size,stamp,openingQuery}]));
@@ -27,11 +27,26 @@ function staticAsset(request) {
   } else if (!path.startsWith("/vendor/three-0.160.0/") && u.search !== asset.openingQuery) return null;
   return u.pathname+"?fa-asset="+asset.stamp;
 }
-async function serveStatic(request, key) {
+async function serveStatic(request, key, event) {
   let found;
   try { found=await (await caches.open(STATIC_CACHE)).match(key); } catch (e) { /* storage disabled */ }
-  if (!found) return fetch(request);
   const range=request.headers.get("Range");
+  if (!found) {
+    // Serve only exact, manifest-stamped static assets. Keep range misses
+    // and very large models on the normal network path; never store partials.
+    const u = new URL(request.url);
+    const item = assets.get(decodeURIComponent(u.pathname));
+    if (!event || range || !item || item.size>5*1024*1024) return fetch(request);
+    const stamped = new URL(key, self.location.origin).href;
+    let response;
+    try { response = await fetch(stamped, {credentials:"omit"}); } catch (e) { return fetch(request); }
+    if (!P.copiable(response)) return fetch(request);
+    const copy = response.clone();
+    event.waitUntil((async () => {
+      try { await (await caches.open(STATIC_CACHE)).put(key,copy); } catch (e) { /* request remains usable */ }
+    })());
+    return response;
+  }
   if (!range) return found;
   const match=/^bytes=(\d+)-(\d*)$/.exec(range);
   if (!match) return fetch(request);
@@ -114,7 +129,7 @@ function metsEnCache(e, req, res) {
 self.addEventListener("fetch", (e) => {
   let key;
   try { key = staticAsset(e.request); } catch (err) { /* unrecognized path */ }
-  if (key) { e.respondWith(serveStatic(e.request, key)); return; }
+  if (key) { e.respondWith(serveStatic(e.request, key, e)); return; }
   const route = P.routeFor(e.request, self.location.origin);
   if (route === "reseau-seul") return; // on ne s'interpose pas du tout
 
