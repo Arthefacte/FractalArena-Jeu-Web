@@ -58,3 +58,15 @@ test("a friendly offer is explicitly labelled and is not presented as a ranked a
   button.props.onClick();
   assert.equal(picked[0], card);
 });
+
+test("le classement propose Attaquer sur la vraie defense d un humain et d un agent", () => {
+  const picked=[];
+  const cards=[{...offered,rank_attack:true},{...offered,opponent_id:human.player_id,opponent_kind:"human",rank_attack:true}];
+  const me={rank:4,player_id:"self",opponent_kind:"human",rating:1000};
+  const tree=render({ranking:{ranking:[human,omni,me],me,rank_duels:true}, opponents:cards, realRankAttacks:true, canAttack:true, onChallenge:o=>picked.push(o)});
+  const buttons=nodes(tree).filter(x=>x.type==="button");
+  assert.equal(buttons.length,2);
+  for (const b of buttons) { assert.match(text(b),/AR2_ATTACK/); assert.doesNotMatch(text(b),/AR2_RANK_DUEL/); b.props.onClick(); }
+  assert.deepEqual(picked,[cards[1],cards[0]]);
+  assert.match(text(tree),/AR2_REAL_RANK_REWARDS/);
+});

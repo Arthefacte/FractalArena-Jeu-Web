@@ -5474,7 +5474,7 @@ function App() {
       try {
         const [cad, season, opp, ladder, atk] = await Promise.all([fetch(`${API_URL}/pvp/cadence`, {
           headers: authHeaders()
-        }).then(r => r.json()).catch(() => ({})), fetch(`${API_URL}/pvp/season`).then(r => r.json()).catch(() => ({})), fetch(`${API_URL}/pvp/opponents?friendly=1&rank_duels=1`, {
+        }).then(r => r.json()).catch(() => ({})), fetch(`${API_URL}/pvp/season`).then(r => r.json()).catch(() => ({})), fetch(`${API_URL}/pvp/opponents?friendly=1&rank_duels=1&rank_attacks=1`, {
           headers: authHeaders()
         }).then(r => r.json()).catch(() => ({})), fetch(`${API_URL}/pvp/ladder?rank_duels=1&wallet=${encodeURIComponent(w)}`).then(r => r.json()).catch(() => ({})), fetch(`${API_URL}/pvp/attacks-on-me`, {
           headers: authHeaders()
@@ -5497,6 +5497,7 @@ function App() {
             opponents: (opp.opponents || []).slice(0, 6),
             friendlyOpponents: Array.isArray(opp.friendly_opponents) ? opp.friendly_opponents.slice(0, 2) : [],
             rankOpponents: Array.isArray(opp.rank_opponents) ? opp.rank_opponents : [],
+            rankAttacks: opp.rank_attacks === true,
             power: opp.power,
             ladder: ladder.ladder || [],
             unified: ladder.unified || null,
@@ -5996,7 +5997,7 @@ function App() {
           ok: false,
           error: "session_expiree"
         };
-        const fresh = await fetch(`${API_URL}/pvp/opponents?friendly=1&rank_duels=1`, {
+        const fresh = await fetch(`${API_URL}/pvp/opponents?friendly=1&rank_duels=1&rank_attacks=1`, {
           headers: authHeaders(),
           cache: "no-store"
         });
@@ -6008,7 +6009,7 @@ function App() {
         const opponents = Array.isArray(list.opponents) ? list.opponents : null;
         const friendlyOpponents = Array.isArray(list.friendly_opponents) ? list.friendly_opponents.slice(0, 2) : [];
         const rankOpponents = Array.isArray(list.rank_opponents) ? list.rank_opponents : [];
-        const eligible = entry === "rank" ? rankOpponents : entry === "friendly" ? friendlyOpponents : opponents;
+        const eligible = entry === "rank" ? rankOpponents : entry === "friendly" ? friendlyOpponents : [...(opponents || []), ...rankOpponents.filter(o => o.rank_attack === true)];
         if (fresh.ok && list.ok && eligible && eligible.some(o => (o.opponent_id || o.player_id || o.wallet) === target)) {
           if (gRef.current.authToken !== token) return {
             ok: false,
@@ -6027,7 +6028,8 @@ function App() {
               ...st.pvp,
               opponents: opponents.slice(0, 6),
               friendlyOpponents,
-              rankOpponents
+              rankOpponents,
+              rankAttacks: list.rank_attacks === true
             }
           });
         }
