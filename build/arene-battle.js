@@ -339,7 +339,7 @@ function AreneBattle({
       marginLeft: 8,
       fontSize: 13
     }
-  }, I18N.t("AR2_RANK_DUEL_RESULT", rankChange.from, rankChange.to)) : null, !rankChange && (elo === false
+  }, I18N.t("AR2_RANK_DUEL_RESULT", rankChange.from, rankChange.to)) : null, (!rankChange || elo === true) && (elo === false
   /* Arène V2 : `elo: false` reste un état explicite du résultat serveur.
      Il ne permet plus de déduire que l'adversaire n'a pas de défense. */ ? /*#__PURE__*/React.createElement("span", {
     style: {
