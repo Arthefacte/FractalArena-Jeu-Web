@@ -192,7 +192,7 @@ function ExpeditionSas({ trip, returning = false, worldName, sound, onDone }) {
             <div ref={deck} className="fa-sas-deck">
               {trip.cards.map(b => (
                 <div key={b.id} className="fa-sas-slot" data-entity-card={b.id}>
-                  <div className="fa-sas-card-shell"><window.CreatureCard beast={b} result hideStats={returning} showXp={!returning} /></div>
+                  <div className="fa-sas-card-shell"><window.CreatureCard beast={b} result hideStats /></div>
                 </div>
               ))}
             </div>

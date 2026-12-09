@@ -312,8 +312,7 @@ function ExpeditionSas({
   }, /*#__PURE__*/React.createElement(window.CreatureCard, {
     beast: b,
     result: true,
-    hideStats: returning,
-    showXp: !returning
+    hideStats: true
   })))))), /*#__PURE__*/React.createElement("div", {
     ref: destination,
     className: "fa-sas-ready-note",

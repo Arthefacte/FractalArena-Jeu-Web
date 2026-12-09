@@ -8,9 +8,9 @@ const src = load("expeditions.jsx");
 const css = load("expedition-dock.css");
 const scene = src.slice(src.indexOf("function ExpeditionSas("),src.indexOf("function Expeditions("));
 const claim = src.slice(src.indexOf("async function claim("),src.indexOf("async function doRecall("));
-test("le sas garde la carte canonique et allège seulement le retour", () => {
+test("le sas garde la carte canonique et retire les stats au départ comme au retour", () => {
   assert.match(scene,/trip\.cards\.map/);
-  assert.match(scene,/<window\.CreatureCard beast=\{b\} result hideStats=\{returning\} showXp=\{!returning\}/);
+  assert.match(scene,/<window\.CreatureCard beast=\{b\} result hideStats \/>/);
   const card = load("components.jsx");
   const readout = card.slice(card.indexOf("function EntityCardReadout("), card.indexOf("function CreatureCard("));
   assert.match(readout, /forge-calibration-id[\s\S]*forge-rank-seal[\s\S]*\{!hideStats && <>[\s\S]*CardRoll[\s\S]*forge-matrix[\s\S]*forge-calibration-level[\s\S]*forge-card-xp[\s\S]*<\/>\}/);
