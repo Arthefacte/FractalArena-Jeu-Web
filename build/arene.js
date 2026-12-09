@@ -126,6 +126,7 @@ function TeamPreview({
 function UnifiedArenaRanking({
   ranking,
   opponents,
+  realRankAttacks,
   canAttack,
   busy,
   onChallenge
@@ -138,7 +139,7 @@ function UnifiedArenaRanking({
     "data-fa": "arene-unified-ranking"
   }, /*#__PURE__*/React.createElement("h2", null, I18N.t("AR2_UNIFIED_TITLE")), /*#__PURE__*/React.createElement("p", {
     className: "arene-unified-sub"
-  }, I18N.t(ranking?.rank_duels ? ranking.rank_by_elo ? "AR2_RANK_ELO_SUB" : "AR2_RANK_DUEL_SUB" : "AR2_UNIFIED_SUB")), me && /*#__PURE__*/React.createElement("p", {
+  }, I18N.t(realRankAttacks ? "AR2_REAL_RANK_SUB" : ranking?.rank_duels ? ranking.rank_by_elo ? "AR2_RANK_ELO_SUB" : "AR2_RANK_DUEL_SUB" : "AR2_UNIFIED_SUB")), me && /*#__PURE__*/React.createElement("p", {
     className: "arene-unified-me"
   }, I18N.t("AR2_UNIFIED_POSITION", me.rank, me.rating)), !ranking ? /*#__PURE__*/React.createElement("p", {
     role: "status"
@@ -177,10 +178,10 @@ function UnifiedArenaRanking({
       size: 18
     }), I18N.t(opponent.rank_duel ? "AR2_RANK_DUEL" : opponent.friendly ? "AR2_FRIENDLY" : "AR2_ATTACK")), !self && !matched && (ranking?.rank_duels ? row.rank < me?.rank : agent || row.rank === me?.rank - 1) && /*#__PURE__*/React.createElement("span", {
       className: "arene-unified-unavailable"
-    }, I18N.t("AR2_UNIFIED_NO_MATCH")));
+    }, I18N.t(realRankAttacks ? "AR2_REAL_RANK_UNAVAILABLE" : "AR2_UNIFIED_NO_MATCH")));
   })), /*#__PURE__*/React.createElement("p", {
     className: "arene-unified-sub"
-  }, I18N.t(ranking?.rank_duels ? ranking.rank_by_elo ? "AR2_RANK_ELO_REWARDS" : "AR2_RANK_DUEL_REWARDS" : "AR2_UNIFIED_REWARDS")));
+  }, I18N.t(realRankAttacks ? "AR2_REAL_RANK_REWARDS" : ranking?.rank_duels ? ranking.rank_by_elo ? "AR2_RANK_ELO_REWARDS" : "AR2_RANK_DUEL_REWARDS" : "AR2_UNIFIED_REWARDS")));
 }
 function Arene() {
   const {
@@ -248,7 +249,7 @@ function Arene() {
   }, [rankNeedsRefresh, result]);
   const paidRepeatHuman = pvp.season?.paid_repeat_human === true;
   const entryFaLabel = Number.isSafeInteger(pvp.fa_cost) && pvp.fa_cost > 0 ? I18N.t("AR2_FA", pvp.fa_cost) : null;
-  const serverError = code => code === "plafond_couple" && paidRepeatHuman && entryFaLabel ? I18N.t("AR2_ERR_PAIR_LIMIT_PAID", entryFaLabel) : I18N.localizeServerError(code, {
+  const serverError = code => (code === "plafond_couple" && paidRepeatHuman || code === "cooldown_couple" && pvp.rankAttacks) && entryFaLabel ? I18N.t("AR2_ERR_PAIR_LIMIT_PAID", entryFaLabel) : I18N.localizeServerError(code, {
     pair_limit: pvp.pair_limit
   });
   async function loadMyDefense() {
@@ -444,13 +445,14 @@ function Arene() {
       // uuid → 400 wallet_invalide). Sans ce raccourci, une carte d'agent affichait
       // « Adversaire invalide. » et le combat était impossible. La posture d'un agent
       // reste inconnue : le serveur ne l'expose jamais (c'est son pari caché).
-      if (agent || o.friendly || o.rank_duel) {
+      if (agent || o.friendly || o.rank_duel || o.rank_attack) {
         setPick({
           target: ref,
           revanche: false,
           agent,
           friendly: o.friendly === true,
           rankDuel: o.rank_duel === true,
+          rankAttack: o.rank_attack === true,
           opponentName: o.name,
           ids: [...g.selected],
           oppTeam: o.team || [],
@@ -516,6 +518,9 @@ function Arene() {
     }
   }
   const arenaOpponents = pvp.unified?.rank_duels ? pvp.rankOpponents || [] : [...(pvp.opponents || []).slice(0, 6), ...(pvp.friendlyOpponents || []).slice(0, 2)];
+  const higherOpponents = (pvp.rankOpponents || []).filter(o => o.rank_attack === true);
+  const rankById = new Map((pvp.unified?.ranking || []).map(o => [o.player_id, o.rank]));
+  const listOpponents = [...new Map([...higherOpponents.sort((a, b) => (rankById.get(a.opponent_id) ?? Infinity) - (rankById.get(b.opponent_id) ?? Infinity)), ...(pvp.opponents || []).filter(o => !higherOpponents.some(h => h.opponent_id === o.opponent_id))].map(o => [o.opponent_id || o.wallet, o])).values()].slice(0, 6);
   const seasonMs = pvp.season ? Number(pvp.season.ends_at) - Date.now() : 0;
   const modes = AU.entryModes(pvp, g);
   const ticketMode = modes.find(m => m.key === "ticket");
@@ -922,13 +927,16 @@ function Arene() {
     s: 12
   }) : /*#__PURE__*/React.createElement(React.Fragment, null, /*#__PURE__*/React.createElement(TicketIcon, {
     s: 26
-  }), " \xD7", m.count))))), (!pvp.opponents || pvp.opponents.length === 0) && /*#__PURE__*/React.createElement("div", {
+  }), " \xD7", m.count))))), listOpponents.length === 0 && /*#__PURE__*/React.createElement("div", {
     "data-fa": "arene-no-opponents",
     className: "arene-field-empty"
-  }, I18N.t("AR2_NO_OPPONENTS")), (pvp.unified?.rank_duels ? pvp.rankOpponents || [] : pvp.friendlyOpponents || []).length > 0 && /*#__PURE__*/React.createElement("button", {
+  }, I18N.t("AR2_NO_OPPONENTS")), pvp.rankAttacks ? higherOpponents.length > 0 && /*#__PURE__*/React.createElement("button", {
     className: "btn sm",
     onClick: () => setDesignTab("ranking")
-  }, I18N.t(pvp.unified?.rank_duels ? "AR2_RANK_DUEL" : "AR2_FRIENDLY"), " \xB7 ", I18N.t("AR2_LADDER")), !myDefensePosted && (pvp.opponents || []).length > 0 && /*#__PURE__*/React.createElement("div", {
+  }, I18N.t("AR2_REAL_RANK_MORE")) : (pvp.unified?.rank_duels ? pvp.rankOpponents || [] : pvp.friendlyOpponents || []).length > 0 && /*#__PURE__*/React.createElement("button", {
+    className: "btn sm",
+    onClick: () => setDesignTab("ranking")
+  }, I18N.t(pvp.unified?.rank_duels ? "AR2_RANK_DUEL" : "AR2_FRIENDLY"), " \xB7 ", I18N.t("AR2_LADDER")), !myDefensePosted && listOpponents.length > 0 && /*#__PURE__*/React.createElement("div", {
     "data-fa": "arene-need-defense",
     className: "mono",
     style: {
@@ -957,7 +965,7 @@ function Arene() {
       // en accorder une. `target` reste `opponent_id` : /pvp/attack délègue tout seul
       // au chemin croisé, on n'appelle jamais /pvp/attack-agent depuis le client.
       const agent = estAgent(o);
-      const canRevanche = !agent && Array.isArray(pvp.revanches) && (pvp.revanches.includes(oId) || o.opponent_id && pvp.revanches.includes(o.wallet));
+      const canRevanche = !agent && Array.isArray(pvp.revanches) && !o.rank_attack && (pvp.revanches.includes(oId) || o.opponent_id && pvp.revanches.includes(o.wallet));
       // L'appariement se fait sur la puissance : c'est l'écart qui dit si le
       // combat est jouable, pas l'ELO (tout le monde y démarre à 1000).
       // Le contrat V2 ne garantit pas `power` sur une carte : son absence ne vaut pas zéro.
@@ -979,7 +987,7 @@ function Arene() {
         }
       }, /*#__PURE__*/React.createElement("div", {
         className: "arene-field-name"
-      }, o.name || oId), /*#__PURE__*/React.createElement("div", {
+      }, o.rank_attack && rankById.has(oId) ? "#" + rankById.get(oId) + " · " : "", o.name || oId), /*#__PURE__*/React.createElement("div", {
         className: "arene-field-tags"
       }, agent && /*#__PURE__*/React.createElement("span", {
         className: "pill mono",
@@ -1047,7 +1055,7 @@ function Arene() {
     };
     return /*#__PURE__*/React.createElement("div", {
       className: "arene-field-opponents"
-    }, (pvp.opponents || []).slice(0, 6).map(carte));
+    }, listOpponents.map(carte));
   })()))), !myDefensePosted && /*#__PURE__*/React.createElement("button", {
     className: "button button-primary",
     onClick: () => setDesignTab('defense')
@@ -1056,6 +1064,7 @@ function Arene() {
   }, /*#__PURE__*/React.createElement(UnifiedArenaRanking, {
     ranking: pvp.unified,
     opponents: arenaOpponents,
+    realRankAttacks: pvp.rankAttacks,
     canAttack: canAttack,
     busy: busy || attackLock.current || defenseLock.current,
     onChallenge: opponent => onPickOpponent(opponent, false)
@@ -1249,7 +1258,7 @@ function Arene() {
       }, on && /*#__PURE__*/React.createElement("span", {
         "aria-hidden": "true"
       }, "\u2713"), b.custom_name || b.name, affArrow(b));
-    })))), paidRepeatHuman && !pick.revanche && !pick.friendly && !pick.rankDuel && /*#__PURE__*/React.createElement("div", {
+    })))), (paidRepeatHuman || pick.rankAttack) && !pick.revanche && !pick.friendly && !pick.rankDuel && /*#__PURE__*/React.createElement("div", {
       className: "arene-field-entries",
       role: "group",
       "aria-label": I18N.t("AR2_ENTRY")

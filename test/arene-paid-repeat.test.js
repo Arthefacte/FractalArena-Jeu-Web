@@ -39,8 +39,26 @@ test("attaque payante : refus sans impact, et succès tardif sans toucher un aut
   assert.equal(switched.gRef.current.liquid, 300);
 });
 test("le plan de combat affiche le prix du serveur et laisse le joueur choisir avant de payer", () => {
-  assert.match(arena,/paidRepeatHuman && !pick\.revanche/);
+  assert.match(arena,/\(paidRepeatHuman \|\| pick\.rankAttack\) && !pick\.revanche/);
   assert.match(arena,/arene-plan-entry-/);
   assert.match(arena,/onClick=\{\(\) => setEntry\(m\.key\)\}/);
   assert.match(arena,/entry === "fa" && entryFaLabel && ` · \$\{entryFaLabel\}`/);
+});
+
+test("une autorisation perimee renouvelle la vraie attaque depuis le classement sans changer de cible", async () => {
+  const calls = [];
+  let count = 0;
+  const gRef = { current: {authToken: "test", liquid: 77} };
+  const fetch = async (url,args) => {
+    calls.push({url,args});
+    if (url.includes("/pvp/opponents")) return {ok:true,status:200,json:async()=>({ok:true,opponents:[],rank_opponents:[{opponent_id:"rival",rank_attack:true}]})};
+    if (count++ === 0) return {ok:false,status:403,json:async()=>({ok:false,error:"cible_non_autorisee"})};
+    return {ok:true,status:200,json:async()=>({ok:true,entry:"fa",fa_paid:10,hp_left:23})};
+  };
+  const api = vm.runInNewContext("({"+source+"})",{gRef,setG:f=>{gRef.current=f(gRef.current)},API_URL:"https://fake.example",fetch});
+  assert.equal((await api.pvpAttack("rival","fa")).hp_left,23);
+  assert.equal(calls.length,3);
+  assert.match(calls[1].url,/rank_attacks=1/);
+  assert.deepEqual(JSON.parse(calls[0].args.body),JSON.parse(calls[2].args.body));
+  assert.equal(gRef.current.liquid,67);
 });

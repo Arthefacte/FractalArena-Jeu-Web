@@ -20,7 +20,8 @@ test("Arène V2 : les cartes n'ont plus de branche pour un adversaire implicite"
 test("Arène V2 : une liste unique limite le rendu à six cartes", () => {
   assert.doesNotMatch(ARENE, /AR2_GROUP_/);
   assert.doesNotMatch(I18N, /AR2_GROUP_/);
-  assert.match(ARENE, /\(pvp\.opponents \|\| \[\]\)\.slice\(0,\s*6\)\.map\(carte\)/);
+  assert.match(ARENE, /\.values\(\)\]\.slice\(0,\s*6\)/);
+  assert.match(ARENE, /listOpponents\.map\(carte\)/);
 });
 
 test("l'écart de puissance saturé reste nommé via le helper testé", () => {

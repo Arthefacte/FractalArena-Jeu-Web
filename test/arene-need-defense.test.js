@@ -26,7 +26,7 @@ test("le panneau des adversaires dit POURQUOI les boutons sont grisés", () => {
   // Elle est conditionnée à l'absence de défense posée, et seulement s'il y a des cartes.
   const avant = SRC.slice(Math.max(0, i - 400), i);
   assert.match(avant, /!myDefensePosted/);
-  assert.match(avant, /\(pvp\.opponents \|\| \[\]\)\.length > 0/);
+  assert.match(avant, /listOpponents\.length > 0/);
   const apres = SRC.slice(i, i + 300);
   assert.match(apres, /I18N\.t\("AR2_NEED_DEFENSE"\)/);
 });

@@ -4,7 +4,7 @@
   "cinematique.jsx": "7a4b127d403af0420a05a7a1770baf5799f57b2c985f53b0924c58f9950deae4",
   "fosse.jsx": "a1e9a8838c38e05fd22317d0df8928aae22d3987d2c152fd935713eebe04f0a2",
   "arene-battle.jsx": "ce9c107f5b6643fb57229699cea9fbd7bd6eaed2137b72d637e2f9aa82b9c39a",
-  "arene.jsx": "df6ff38bf6925cbe68a9cbfd489576a4b8cfcd138f0bd51849065c53eb9416a9",
+  "arene.jsx": "e3cbb2f036738d972ab9a5ef7aed2617cde32c944a07f1d9f6a46380bc2c21e0",
   "market.jsx": "2083438f2bc6b6a9bde770ea6227d117d6ebb11c578bb8449ec93d7cc3b43bba",
   "screens.jsx": "c978a76868552f9c81f9626901523041969f6ad268d757aa134a9dc2d5b6bf30",
   "chat.jsx": "7a851fe2b27a68c4ccd56ba368ab5e89b09ec43b65e1425fe7b6d3c10efb3fbe",
@@ -32,5 +32,5 @@
   "interface.jsx": "5935e2ce24acca65a25e707c5c4f27042e4dbeedee6d8d9d230ddf62d55272b2",
   "design-layout.jsx": "a00f268d678283373115dd77cbd2f1ef692a6a706dec9034737a098c9ddcf762",
   "design-progress.jsx": "276b972cd221f5c1e8ff731caa583e6343965579e523a86ba8b978a37da9413b",
-  "app.jsx": "50a81c22ad9427657e0a3919089de818c7f42fa71e83ad9db875ef8b2ad8aa8f"
+  "app.jsx": "0e48ffaa7cb8d208c6f7ec4979ca24a12397010b55f1ab9302f0aad708146356"
 }
