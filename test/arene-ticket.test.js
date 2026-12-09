@@ -285,13 +285,13 @@ test("friendly route bypasses a depleted selected ticket mode without a wallet, 
   assert.equal(h.notice(), undefined);
 });
 
-test("rank duel uses the real rank entry, even with no paid ticket, and passes the exact swap to the replay", async () => {
-  const h = await mount({ ticketsSilver: 1, response: {ok: true, elo: false, entry: "rank", events: [], rank_change:{from:10,to:1,opponent_from:1,opponent_to:10}} });
+test("rank duel uses the real rank entry, even with no paid ticket, and passes the actual position and exact Elo delta to the replay", async () => {
+  const h = await mount({ ticketsSilver: 1, response: {ok: true, elo: true, elo_delta: 17, rating: 1017, entry: "rank", events: [], rank_change:{from:10,to:7,opponent_from:1,opponent_to:2}} });
   await h.choose("ticket");
   h.g.ticketsSilver = 0;
   h.g.pvp.season = { live: true, ends_at: Date.now() + 60000, paid_repeat_human: true };
   h.g.pvp.rankOpponents = [{...h.g.pvp.opponents[0], rank_duel: true}];
-  h.g.pvp.unified = {rank_duels:true, me: { rank: 10, rating: 1000 }, ranking: [{ rank: 1, player_id: "j-target", opponent_kind: "human", name: "Rival", rating: 1023 }] };
+  h.g.pvp.unified = {rank_duels:true, rank_by_elo:true, me: { rank: 10, rating: 1000 }, ranking: [{ rank: 1, player_id: "j-target", opponent_kind: "human", name: "Rival", rating: 1023 }] };
   h.g.pvp.opponents = [];
   await h.settle();
   h.find(node => node.props.key === "ranking").props.onClick();
@@ -307,6 +307,7 @@ test("rank duel uses the real rank entry, even with no paid ticket, and passes t
   await h.settle();
   assert.equal(JSON.parse(h.requests[0].opts.body).entry, "rank");
   assert.equal(h.battle().props.rankChange.from, 10);
-  assert.equal(h.battle().props.rankChange.to, 1);
+  assert.equal(h.battle().props.rankChange.to, 7);
+  assert.equal(h.battle().props.delta, 17);
   assert.equal(h.g.liquid, 100);
 });

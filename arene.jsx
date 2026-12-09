@@ -78,7 +78,7 @@ function UnifiedArenaRanking({ ranking, opponents, canAttack, busy, onChallenge 
   const me = ranking?.me;
   return <section className="arene-field-panel arene-field-ladder arene-unified-ranking" data-fa="arene-unified-ranking">
     <h2>{I18N.t("AR2_UNIFIED_TITLE")}</h2>
-    <p className="arene-unified-sub">{I18N.t(ranking?.rank_duels ? "AR2_RANK_DUEL_SUB" : "AR2_UNIFIED_SUB")}</p>
+    <p className="arene-unified-sub">{I18N.t(ranking?.rank_duels ? (ranking.rank_by_elo ? "AR2_RANK_ELO_SUB" : "AR2_RANK_DUEL_SUB") : "AR2_UNIFIED_SUB")}</p>
     {me && <p className="arene-unified-me">{I18N.t("AR2_UNIFIED_POSITION", me.rank, me.rating)}</p>}
     {!ranking ? <p role="status">{I18N.t("AR2_UNIFIED_UNAVAILABLE")}</p>
       : rows.length === 0 ? <p role="status">{I18N.t("AR2_UNIFIED_EMPTY")}</p>
@@ -99,12 +99,12 @@ function UnifiedArenaRanking({ ranking, opponents, canAttack, busy, onChallenge 
             </span>
             <span className="arene-unified-elo"><b>{row.rating}</b><span>Elo · {row.wins}–{row.losses}</span></span>
             {!self && matched && <button className="btn arene-ladder-attack" disabled={busy || !canAttack}
-              onClick={() => onChallenge(opponent)} title={opponent.rank_duel ? I18N.t("AR2_RANK_DUEL_INFO") : opponent.friendly ? I18N.t("AR2_FRIENDLY_INFO") : undefined}><window.IllustratedMark name="arena-attack" size={18}/>{I18N.t(opponent.rank_duel ? "AR2_RANK_DUEL" : opponent.friendly ? "AR2_FRIENDLY" : "AR2_ATTACK")}</button>}
+              onClick={() => onChallenge(opponent)} title={opponent.rank_duel ? I18N.t(ranking?.rank_by_elo ? "AR2_RANK_ELO_INFO" : "AR2_RANK_DUEL_INFO") : opponent.friendly ? I18N.t("AR2_FRIENDLY_INFO") : undefined}><window.IllustratedMark name="arena-attack" size={18}/>{I18N.t(opponent.rank_duel ? "AR2_RANK_DUEL" : opponent.friendly ? "AR2_FRIENDLY" : "AR2_ATTACK")}</button>}
             {!self && !matched && (ranking?.rank_duels ? row.rank < me?.rank : (agent || row.rank === me?.rank - 1)) && <span className="arene-unified-unavailable">{I18N.t("AR2_UNIFIED_NO_MATCH")}</span>}
           </li>;
         })}
       </ol>}
-    <p className="arene-unified-sub">{I18N.t(ranking?.rank_duels ? "AR2_RANK_DUEL_REWARDS" : "AR2_UNIFIED_REWARDS")}</p>
+    <p className="arene-unified-sub">{I18N.t(ranking?.rank_duels ? (ranking.rank_by_elo ? "AR2_RANK_ELO_REWARDS" : "AR2_RANK_DUEL_REWARDS") : "AR2_UNIFIED_REWARDS")}</p>
   </section>;
 }
 
@@ -388,7 +388,7 @@ function Arene() {
         if (r?.error === "rank_duel_position_changed") setRankNeedsRefresh(true);
         return;
       }
-      const delta = (prev != null && typeof r.rating === "number") ? r.rating - prev : null;
+      const delta = Number.isSafeInteger(r.elo_delta) ? r.elo_delta : (prev != null && typeof r.rating === "number") ? r.rating - prev : null;
       const myTeam = (attackers || g.selected).map((id) => g.roster.find((b) => b.id === id)).filter(Boolean);
       setResult({ ...r, opponent_name: r.opponent_name || ((friendly || rankDuel) ? friendlyOpponentName : undefined), delta, p1Team: myTeam, p2Team: r.enemy || [], p1Posture: myPosture || "equilibre", p2Posture: enemyPosture || null });
       // Pas de refresh PvP ici (différé au onClose du rejeu) : rafraîchir maintenant
@@ -721,7 +721,7 @@ function Arene() {
           }}>
             <div className="arene-plan" role="dialog" aria-modal="true" aria-labelledby="arene-plan-title" onClick={(e) => e.stopPropagation()}>
               <header className="arene-plan-header">
-                <div><span className="arene-plan-kicker">{I18N.t("AR2_PLAN_LABEL")}</span><h2 id="arene-plan-title">{I18N.t(pick.rankDuel ? "AR2_RANK_DUEL" : pick.friendly ? "AR2_FRIENDLY" : "AR2_PLAN_TITLE")}</h2>{(pick.friendly || pick.rankDuel) && <p>{I18N.t(pick.rankDuel ? "AR2_RANK_DUEL_INFO" : "AR2_FRIENDLY_INFO")}</p>}</div>
+                <div><span className="arene-plan-kicker">{I18N.t("AR2_PLAN_LABEL")}</span><h2 id="arene-plan-title">{I18N.t(pick.rankDuel ? "AR2_RANK_DUEL" : pick.friendly ? "AR2_FRIENDLY" : "AR2_PLAN_TITLE")}</h2>{(pick.friendly || pick.rankDuel) && <p>{I18N.t(pick.rankDuel ? (pvp.unified?.rank_by_elo ? "AR2_RANK_ELO_INFO" : "AR2_RANK_DUEL_INFO") : "AR2_FRIENDLY_INFO")}</p>}</div>
                 <button type="button" className="arene-plan-close" onClick={() => setPick(null)} aria-label={I18N.t("CLOSE")} autoFocus>×</button>
               </header>
               <div className="arene-plan-body">

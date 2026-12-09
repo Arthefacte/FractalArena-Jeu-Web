@@ -138,7 +138,7 @@ function UnifiedArenaRanking({
     "data-fa": "arene-unified-ranking"
   }, /*#__PURE__*/React.createElement("h2", null, I18N.t("AR2_UNIFIED_TITLE")), /*#__PURE__*/React.createElement("p", {
     className: "arene-unified-sub"
-  }, I18N.t(ranking?.rank_duels ? "AR2_RANK_DUEL_SUB" : "AR2_UNIFIED_SUB")), me && /*#__PURE__*/React.createElement("p", {
+  }, I18N.t(ranking?.rank_duels ? ranking.rank_by_elo ? "AR2_RANK_ELO_SUB" : "AR2_RANK_DUEL_SUB" : "AR2_UNIFIED_SUB")), me && /*#__PURE__*/React.createElement("p", {
     className: "arene-unified-me"
   }, I18N.t("AR2_UNIFIED_POSITION", me.rank, me.rating)), !ranking ? /*#__PURE__*/React.createElement("p", {
     role: "status"
@@ -171,7 +171,7 @@ function UnifiedArenaRanking({
       className: "btn arene-ladder-attack",
       disabled: busy || !canAttack,
       onClick: () => onChallenge(opponent),
-      title: opponent.rank_duel ? I18N.t("AR2_RANK_DUEL_INFO") : opponent.friendly ? I18N.t("AR2_FRIENDLY_INFO") : undefined
+      title: opponent.rank_duel ? I18N.t(ranking?.rank_by_elo ? "AR2_RANK_ELO_INFO" : "AR2_RANK_DUEL_INFO") : opponent.friendly ? I18N.t("AR2_FRIENDLY_INFO") : undefined
     }, /*#__PURE__*/React.createElement(window.IllustratedMark, {
       name: "arena-attack",
       size: 18
@@ -180,7 +180,7 @@ function UnifiedArenaRanking({
     }, I18N.t("AR2_UNIFIED_NO_MATCH")));
   })), /*#__PURE__*/React.createElement("p", {
     className: "arene-unified-sub"
-  }, I18N.t(ranking?.rank_duels ? "AR2_RANK_DUEL_REWARDS" : "AR2_UNIFIED_REWARDS")));
+  }, I18N.t(ranking?.rank_duels ? ranking.rank_by_elo ? "AR2_RANK_ELO_REWARDS" : "AR2_RANK_DUEL_REWARDS" : "AR2_UNIFIED_REWARDS")));
 }
 function Arene() {
   const {
@@ -495,7 +495,7 @@ function Arene() {
         if (r?.error === "rank_duel_position_changed") setRankNeedsRefresh(true);
         return;
       }
-      const delta = prev != null && typeof r.rating === "number" ? r.rating - prev : null;
+      const delta = Number.isSafeInteger(r.elo_delta) ? r.elo_delta : prev != null && typeof r.rating === "number" ? r.rating - prev : null;
       const myTeam = (attackers || g.selected).map(id => g.roster.find(b => b.id === id)).filter(Boolean);
       setResult({
         ...r,
@@ -1173,7 +1173,7 @@ function Arene() {
       className: "arene-plan-kicker"
     }, I18N.t("AR2_PLAN_LABEL")), /*#__PURE__*/React.createElement("h2", {
       id: "arene-plan-title"
-    }, I18N.t(pick.rankDuel ? "AR2_RANK_DUEL" : pick.friendly ? "AR2_FRIENDLY" : "AR2_PLAN_TITLE")), (pick.friendly || pick.rankDuel) && /*#__PURE__*/React.createElement("p", null, I18N.t(pick.rankDuel ? "AR2_RANK_DUEL_INFO" : "AR2_FRIENDLY_INFO"))), /*#__PURE__*/React.createElement("button", {
+    }, I18N.t(pick.rankDuel ? "AR2_RANK_DUEL" : pick.friendly ? "AR2_FRIENDLY" : "AR2_PLAN_TITLE")), (pick.friendly || pick.rankDuel) && /*#__PURE__*/React.createElement("p", null, I18N.t(pick.rankDuel ? pvp.unified?.rank_by_elo ? "AR2_RANK_ELO_INFO" : "AR2_RANK_DUEL_INFO" : "AR2_FRIENDLY_INFO"))), /*#__PURE__*/React.createElement("button", {
       type: "button",
       className: "arene-plan-close",
       onClick: () => setPick(null),

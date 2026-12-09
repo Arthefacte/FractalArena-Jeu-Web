@@ -124,7 +124,7 @@ function AreneBattle({ events, p1Team, p2Team, won, delta, elo, onClose, opponen
             <div style={{ fontWeight: 800, fontSize: 18, color: won ? "var(--success)" : "var(--alert)" }}>
               {duelTitle ? I18N.t("NI_DUEL_WINNER",won?playerName:opponentName) : won ? I18N.t("AR2_WON") : I18N.t("AR2_LOST")}
               {rankChange ? <span className="mono" style={{ marginLeft: 8, fontSize: 13 }}>{I18N.t("AR2_RANK_DUEL_RESULT", rankChange.from, rankChange.to)}</span> : null}
-              {!rankChange && (elo === false
+              {(!rankChange || elo === true) && (elo === false
                 /* Arène V2 : `elo: false` reste un état explicite du résultat serveur.
                    Il ne permet plus de déduire que l'adversaire n'a pas de défense. */
                 ? <span style={{ marginLeft: 8, fontSize: 13, color: "var(--text-dim)" }}>{I18N.t("AR2_NO_ELO")}</span>
