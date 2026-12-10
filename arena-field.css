@@ -168,16 +168,24 @@
 .play-arena-ranking .arene-field-prizes {margin-top:12px}
 .arene-unified-ranking .arene-unified-sub {color:#b4c9d0;margin:6px 0;font:500 13px/1.5 Plex,"DejaVu Sans",Arial,sans-serif}
 .arene-unified-me {margin:9px 0;color:#a6f1e7;font:650 13px/1.4 "JetBrains Mono","DejaVu Sans Mono",monospace}
-.arene-unified-ranking .arene-field-ranks {padding:0;list-style:none}
-.arene-unified-ranking .arene-unified-row {display:grid;grid-template-columns:3.1ch minmax(0,1fr) minmax(6ch,auto) auto;gap:6px 10px;padding:8px 10px}
+.arene-unified-ranking .arene-field-ranks {
+  --ranking-columns:minmax(4ch,max-content) minmax(0,1fr) minmax(6ch,auto) auto;
+  grid-template-columns:var(--ranking-columns);column-gap:10px;padding:0;list-style:none;
+}
+.arene-unified-ranking .arene-unified-row {
+  display:grid;grid-column:1/-1;grid-template-columns:var(--ranking-columns);grid-template-columns:subgrid;
+  column-gap:inherit;row-gap:6px;padding:8px 10px;
+}
 .arene-unified-place,.arene-unified-elo {color:#adddf0;font:700 13px/1.25 "JetBrains Mono","DejaVu Sans Mono",monospace;text-align:end}
+.arene-unified-place {white-space:nowrap;font-variant-numeric:tabular-nums}
 .arene-unified-elo span {display:block;color:#a5bcc6;font-size:10px}
 .arene-unified-name {display:flex;align-items:center;gap:4px 8px;flex-wrap:wrap;font:700 13px/1.35 Plex,"DejaVu Sans",Arial,sans-serif}
 .arene-unified-kind,.arene-unified-unavailable {font:600 10px/1.25 "JetBrains Mono","DejaVu Sans Mono",monospace;color:#c0d0d5}
 .arene-unified-kind {border:1px solid #536e79;padding:2px 4px;border-radius:4px}
 [data-opponent-kind=agent] .arene-unified-kind {color:#daf4ff;border-color:#76adc7;background:#1f3a49}
 @media (max-width:480px) {
- .arene-unified-ranking .arene-unified-row {grid-template-columns:3.1ch minmax(0,1fr) auto;gap:4px 6px;padding:7px}
+ .arene-unified-ranking .arene-field-ranks {--ranking-columns:minmax(4ch,max-content) minmax(0,1fr) auto;column-gap:6px}
+ .arene-unified-ranking .arene-unified-row {row-gap:4px;padding:7px}
  .arene-unified-row > :is(button,.arene-unified-unavailable) {grid-column:2/-1;justify-self:start}
 }
 
