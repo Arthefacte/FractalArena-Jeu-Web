@@ -2199,6 +2199,11 @@ function WalletSigil({ type }) {
   return <svg className="wallet-sigil" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="square" strokeLinejoin="round" aria-hidden="true"><path d={walletSigils[type]}/></svg>;
 }
 
+function formatFbBalance(sats) {
+  const fb = Number(sats || 0) / 1e8;
+  return fb.toFixed(fb > 0 && fb < 0.0001 ? 8 : 4);
+}
+
 function Wallet() {
  const [ledgerTab,setLedgerTab]=useState("movements");
 
@@ -2216,7 +2221,6 @@ function Wallet() {
   // badge réel du jeu et son solde. Même source que le chip du header : GET /fb par le serveur,
   // rien d'écrit à la main. Le solde n'apparaît que si le serveur répond.
   const [fbInfo, setFbInfo] = useState(null);
-  const fbTexte = (sats) => (Number(sats || 0) / 1e8).toFixed(4) + " FB";
   useEffect(() => {
     if (!g.wallet || !g.authToken) { setFbInfo(null); return undefined; }
     let vivant = true;
@@ -2268,7 +2272,7 @@ function Wallet() {
     <div className={"account-wallet"+(vault?" wallet-vault":"")}><div className="account-toolrow">{vault && <h2 className="wallet-vault-heading"><span className="wallet-emblem" aria-hidden="true"><img src="assets/nav-icons/citadel/wallet.webp?v=503" alt="" width="40" height="40" draggable={false}/></span><strong>{I18N.t("DA_VAULT")}</strong></h2>}<span className="account-status"><i/>{I18N.t(window.FA_LOCAL_PREVIEW?'DA_ACCOUNT_UNLOADED':'DA_FINANCE_EYEBROW')}</span><div className="flex gap16" style={{ marginTop: 18 }}>
         <button className="btn btn-elec lg" style={{ flex: 1 }} onClick={() => setModal("deposit")}>{vault?<WalletSigil type="deposit"/>:"↓"} {I18N.t("WL_DEPOSIT")}</button>
         <button className="btn btn-gold lg" style={{ flex: 1 }} onClick={() => setModal("withdraw")}>{vault?<WalletSigil type="withdraw"/>:"↑"} {I18N.t("WL_WITHDRAW")}</button>
-      </div></div><div className="account-balances">{[['liquid','WL_LIQUID','DA_LIQUID_DESC',g.liquid],['locked','WL_LOCKED','DA_LOCKED_DESC',g.locked],['bitcoin','FB_CASE','DA_FB_DESC',fbInfo?.fb_sats != null?fbTexte(fbInfo.fb_sats).split(" ")[0]:null]].map(([tone,label,desc,value])=><article className={'card account-balance account-balance-'+tone} key={tone}><div className="section-label"><img className="account-balance-coin" src={window.FA_ASSET_URL('assets/'+(tone==='bitcoin'?'fb-badge':tone==='locked'?'fa-padlock':'fa-badge')+'.webp')} alt=""/>{I18N.t(label)}</div><div className="account-amount" data-unavailable={window.FA_LOCAL_PREVIEW || value == null ? "" : undefined}><strong>{window.FA_LOCAL_PREVIEW || value == null ? '—' : tone==='bitcoin'?value:fmt(value)}</strong>{' '}<span>{tone==='bitcoin'?'FB':'FA'}</span></div><p>{I18N.t(desc)}</p>{tone==='bitcoin'&&<button className="button button-quiet" onClick={()=>setModal('fb')}>{I18N.t('FB_CASE_OPEN')} ↗</button>}</article>)}</div><div className="account-ledger-layout"><section className="card account-ledger"><div className="tabs">{[['movements','DA_MOVEMENTS'],['economy','DA_ECONOMY']].map(([key,label])=><button key={key} className={'tab '+(ledgerTab===key?'active':'')} aria-pressed={ledgerTab===key} onClick={()=>setLedgerTab(key)}>{vault && <WalletSigil type={key==="movements"?"history":"economy"}/>} {I18N.t(label)}</button>)}</div>{ledgerTab==='movements'?<><HistoryModal key={g.wallet || "no-wallet"} inline vault={vault}/><button className="btn block" style={{ marginTop: 10 }} onClick={() => setModal("history")}>
+      </div></div><div className="account-balances">{[['liquid','WL_LIQUID','DA_LIQUID_DESC',g.liquid],['locked','WL_LOCKED','DA_LOCKED_DESC',g.locked],['bitcoin','FB_CASE','DA_FB_DESC',fbInfo?.fb_sats != null?formatFbBalance(fbInfo.fb_sats):null]].map(([tone,label,desc,value])=><article className={'card account-balance account-balance-'+tone} key={tone}><div className="section-label"><img className="account-balance-coin" src={window.FA_ASSET_URL('assets/'+(tone==='bitcoin'?'fb-badge':tone==='locked'?'fa-padlock':'fa-badge')+'.webp')} alt=""/>{I18N.t(label)}</div><div className="account-amount" data-unavailable={window.FA_LOCAL_PREVIEW || value == null ? "" : undefined}><strong>{window.FA_LOCAL_PREVIEW || value == null ? '—' : tone==='bitcoin'?value:fmt(value)}</strong>{' '}<span>{tone==='bitcoin'?'FB':'FA'}</span></div><p>{I18N.t(desc)}</p>{tone==='bitcoin'&&<button className="button button-quiet" onClick={()=>setModal('fb')}>{I18N.t('FB_CASE_OPEN')} ↗</button>}</article>)}</div><div className="account-ledger-layout"><section className="card account-ledger"><div className="tabs">{[['movements','DA_MOVEMENTS'],['economy','DA_ECONOMY']].map(([key,label])=><button key={key} className={'tab '+(ledgerTab===key?'active':'')} aria-pressed={ledgerTab===key} onClick={()=>setLedgerTab(key)}>{vault && <WalletSigil type={key==="movements"?"history":"economy"}/>} {I18N.t(label)}</button>)}</div>{ledgerTab==='movements'?<><HistoryModal key={g.wallet || "no-wallet"} inline vault={vault}/><button className="btn block" style={{ marginTop: 10 }} onClick={() => setModal("history")}>
         {vault ? <WalletSigil type="history"/> : "🧾"} {I18N.t(vault?"DA_VIEW_HISTORY":"WL_HISTORY")}
       </button></>:<><h2>{I18N.t('DA_ECONOMY')}</h2><p>{I18N.t('DA_ECONOMY_BODY')}</p>{potR && (
         <div className="panel oct" style={{ border: "1px solid var(--line)", padding: "14px 16px", marginTop: 16 }}>
@@ -2485,7 +2489,7 @@ function FbShopPanel() {
     <div className="fb-shop-panel">
       <div className="eyebrow" style={{ color: "var(--gold)" }}>{I18N.t("FB_CASE")}</div>
       {localCatalog ? <p className="fb-shop-notice">{I18N.t("FB_SHOP_LOCAL_VIEW")}</p> : <>
-      {info && <div className="h2" style={{ margin: "4px 0 10px" }}>{I18N.t("FB_CASE_TITLE", fb(info.fb_sats))}</div>}
+      {info && <div className="h2" style={{ margin: "4px 0 10px" }}>{I18N.t("FB_CASE_TITLE", formatFbBalance(info.fb_sats) + " FB")}</div>}
       <div className="panel oct" style={{ border: "1px solid var(--line)", padding: "12px 14px", marginBottom: 14 }}>
         <div className="muted mono" style={{ fontSize: 12, lineHeight: 1.5 }}>{I18N.t("SH_FB_INFO")}</div>
         <button className="btn btn-elec block lg" style={{ marginTop: 12 }} onClick={() => actions.setView("wallet")}>
@@ -2539,39 +2543,54 @@ function DepositModal({ onClose, initialAsset = null }) {
   const [asset, setAsset] = useState(initialAsset);
   const [txid, setTxid] = useState("");
   const [busy, setBusy] = useState(false);
+  const [belowMinimum, setBelowMinimum] = useState(null);
   const isFB = asset === "fb";
   // Adresse de dépôt FA : wallet en réception seule, reversé à la main (inchangé).
   const FA_DEPOSIT_ADDRESS = "bc1qhgnfujw5f6r0hct45vmrrwuyrkh4u8npjn0p4s";
-  // Adresse de dépôt FB : elle vient du SERVEUR (`GET /fb` → `deposit_address`) et de nulle
-  // part ailleurs. Elle était codée en dur ici jusqu'au 12/11/2026 : le jour où le wallet de
-  // réception change, le client enverrait les joueurs vers une adresse morte et tous les
-  // dépôts tomberaient en `wrong_recipient`. Sans réponse du serveur : rien plutôt que faux.
-  const [fbPool, setFbPool] = useState(undefined);
-  // Rechargée à l'ouverture de la porte FB (et au montage si elle est déjà choisie) :
-  // aucune adresse n'est écrite en dur, et l'échec réseau laisse `null` → envoi bloqué.
-  async function chargerAdresseFB() {
-    if (!g.wallet || !g.authToken) { setFbPool(null); return; }
-    setFbPool(undefined);
-    try {
-      const r = await fetch(`${API_URL}/fb?wallet=${encodeURIComponent(g.wallet)}`, { headers: { Authorization: `Bearer ${g.authToken}` } });
-      const d = r.ok ? await r.json() : null;
-      setFbPool((d && d.deposit_address) || null);
-    } catch (e) { setFbPool(null); }
+  const [fbState, setFbState] = useState(undefined);
+  useEffect(() => {
+    if (!isFB) return;
+    if (!g.wallet || !g.authToken) { setFbState(null); return; }
+    let active = true;
+    setFbState(undefined);
+    async function loadFbState() {
+      try {
+        const r = await fetch(`${API_URL}/fb?wallet=${encodeURIComponent(g.wallet)}`, { headers: { Authorization: `Bearer ${g.authToken}` } });
+        const data = r.ok ? await r.json() : null;
+        if (active) setFbState(data);
+      } catch (e) { if (active) setFbState(null); }
+    }
+    loadFbState();
+    return () => { active = false; };
+  }, [isFB, g.wallet, g.authToken]);
+  function readMinimum(value) {
+    if (typeof value !== "number" && (typeof value !== "string" || !/^[0-9]+$/.test(value))) return null;
+    const sats = Number(value);
+    return Number.isSafeInteger(sats) && sats > 0 ? sats : null;
   }
-  useEffect(() => { if (isFB) chargerAdresseFB(); }, [isFB]);
-  const pool = isFB ? fbPool : FA_DEPOSIT_ADDRESS;
+  function formatMinimum(key, sats) {
+    const locale = ({ FR: "fr-FR", EN: "en", ZH: "zh-CN" })[I18N.getLang()];
+    const fb = (sats / 1e8).toLocaleString(locale, { maximumFractionDigits: 8 });
+    return I18N.t(key, fb, sats.toLocaleString(locale));
+  }
+  const minimum = readMinimum(fbState?.deposit_min_sats);
+  const pool = isFB ? fbState?.deposit_address : FA_DEPOSIT_ADDRESS;
+  // Le minimum est nécessaire avant de proposer un envoi manuel. Un TXID
+  // existant peut toujours être vérifié si le serveur a fourni l'adresse.
+  const address = isFB && !minimum ? null : pool;
   const tx = txid.trim().toLowerCase();
   const validTxid = /^[0-9a-f]{64}$/.test(tx);
   function chooseAsset(next) {
     if (busy || asset === next) return;
     setAsset(next);
     setTxid("");
-    if (next === "fb") chargerAdresseFB();
+    setBelowMinimum(null);
   }
   async function go() {
     if (busy || !asset || !pool) return;
     if (!validTxid) { toast(I18N.t("WL_DEP_TXID_INVALID"), "bad"); return; }
     setBusy(true);
+    setBelowMinimum(null);
     try {
       const endpoint = isFB ? "/verify-deposit/fb" : "/verify-deposit";
       const resp = await fetch(`${API_URL}${endpoint}`, {
@@ -2586,7 +2605,9 @@ function DepositModal({ onClose, initialAsset = null }) {
           window.dispatchEvent(new Event("fa:fb-liquidity"));
           onClose();
         } else if (data.status === "below_minimum") {
-          toast(I18N.t("FB_DEP_MIN", data.minimum_sats), "bad");
+          const sats = readMinimum(data.minimum_sats);
+          setFbState((current) => current && { ...current, deposit_min_sats: sats });
+          setBelowMinimum({ txid: tx, sats });
         } else {
           const messages = {
             already_used: "WL_DEP_ALREADY_USED",
@@ -2638,18 +2659,29 @@ function DepositModal({ onClose, initialAsset = null }) {
       </div>
       {asset && <section className="wallet-transfer-body" data-asset={asset}>
         <p className="wallet-transfer-copy">{isFB ? I18N.t("FB_DEP_INFO") : I18N.t("WL_DEP_INFO")}</p>
+        {isFB && minimum && <p className="wallet-transfer-note">{formatMinimum("FB_DEP_LIMIT", minimum)}</p>}
         <p className="wallet-transfer-note">{isFB ? I18N.t("FB_DEP_CONFIRMS") : I18N.t("WL_DEP_CONFIRMS")}</p>
         <div className="wallet-transfer-receipt">
           <div className="wallet-transfer-receipt-head">
             <strong>{isFB ? I18N.t("FB_DEP_ADDRESS") : I18N.t("WL_REWARD_POOL")}</strong>
-            {pool ? <CopyAddr addr={pool} /> : null}
+            {address && <CopyAddr addr={address} />}
           </div>
-          {pool ? <code>{pool}</code> : <p role="status">{I18N.t(fbPool === undefined ? "WL_FB_ADDRESS_LOADING" : "WL_FB_ADDRESS_UNAVAILABLE")}</p>}
+          {address ? <code>{address}</code> : (
+            <p role="status">{I18N.t(fbState === undefined ? "WL_FB_ADDRESS_LOADING"
+              : pool ? "FB_DEP_MIN_UNAVAILABLE" : "WL_FB_ADDRESS_UNAVAILABLE")}</p>
+          )}
         </div>
         <div className="wallet-transfer-input">
           <label htmlFor="wallet-deposit-txid">{I18N.t("WL_DEP_TXID")}</label>
-          <input id="wallet-deposit-txid" className="field" disabled={busy || !pool} aria-label={I18N.t("WL_DEP_TXID")} value={txid} onChange={(e) => setTxid(e.target.value)} placeholder={I18N.t("WL_DEP_TXID_PH")} spellCheck={false} autoComplete="off" />
+          <input id="wallet-deposit-txid" className="field" disabled={busy || !pool} aria-label={I18N.t("WL_DEP_TXID")} value={txid} onChange={(e) => { setTxid(e.target.value); setBelowMinimum(null); }} placeholder={I18N.t("WL_DEP_TXID_PH")} spellCheck={false} autoComplete="off" />
         </div>
+        {isFB && belowMinimum && (
+          <div className="wallet-transfer-receipt" role="alert">
+            {belowMinimum.sats && <strong>{formatMinimum("FB_DEP_MIN", belowMinimum.sats)}</strong>}
+            <p>{I18N.t("FB_DEP_BELOW_MINIMUM")}</p>
+            <CopyAddr addr={belowMinimum.txid} />
+          </div>
+        )}
         <button className="btn wallet-transfer-submit" disabled={busy || !pool || !validTxid} onClick={go}>{busy ? I18N.t("WL_DEP_DETECT") : I18N.t("WL_DEP_SEND")}</button>
       </section>}
     </Modal>

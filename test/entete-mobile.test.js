@@ -14,6 +14,8 @@ const test = require("node:test");
 const assert = require("node:assert");
 const fs = require("node:fs");
 const path = require("node:path");
+const vm = require("node:vm");
+const Babel = require("@babel/standalone");
 
 const lire = (f) => fs.readFileSync(path.join(__dirname, "..", f), "utf8");
 const APP = lire("app.jsx");
@@ -83,3 +85,49 @@ test("le bundle committé porte le composant", () => {
   assert.match(BUNDLE, /chip-amount-wrap/,
     "build/app.js ne porte pas .chip-amount-wrap — le bundle est en retard sur app.jsx");
 });
+
+function elements(tree) {
+  if (Array.isArray(tree)) return tree.flatMap(elements);
+  return tree && typeof tree === "object" ? [tree, ...elements(tree.children)] : [];
+}
+
+for (const [file, source] of [["app.jsx", APP], ["build/app.js", BUNDLE]]) {
+  test(`${file} : le badge FB de secours conserve le petit solde et la bulle exacte`, () => {
+    const start = source.indexOf("function fbFmt(");
+    const end = source.indexOf("function useGuideLock(", start);
+    assert.ok(start >= 0 && end > start);
+    const excerpt = source.slice(start, end);
+    const code = file.endsWith(".jsx")
+      ? Babel.transform(excerpt, { presets: ["react"], sourceType: "script" }).code : excerpt;
+    for (const [fb_sats, compact, exact] of [
+      [855, "0.00000855", "0.00000855"],
+      [1, "0.00000001", "0.00000001"],
+      [0, "0", "0"],
+      [1234550000000, "12,3 k", "12345.5000"],
+    ]) {
+      const context = {
+        window: { NewGroups: "NewGroups" },
+        React: { createElement: (type, props, ...children) => ({ type, props, children }) },
+        useFA: () => ({ g: { wallet: "test-wallet" } }),
+        useState: (initial) => [initial ?? { wallet: "test-wallet", data: { fb_sats } }, () => {}],
+        useEffect() {},
+        useVariationSolde() {},
+        usePotEligibility() {},
+        fmt: String, cx: (...classes) => classes.filter(Boolean).join(" "),
+        I18N: { t: (key) => key }, LangSwitch: "LangSwitch", ChipDelta: "ChipDelta",
+      };
+      const header = vm.runInNewContext(code + "\nHeader({})", context);
+      const fb = elements(header).find((node) => node.props?.className === "chip fb");
+      const chip = elements(fb).find((node) => node.type === context.ChipAmount);
+      assert.ok(chip);
+      let open = false;
+      context.useState = () => [open, (update) => { open = update(open); }];
+      const amount = elements(chip.type(chip.props)).find((node) => node.props?.className === "chip-amount");
+      assert.equal(amount.children.join(""), compact, `${fb_sats} sats dans le badge`);
+      assert.equal(amount.props["aria-label"], exact);
+      amount.props.onClick({ stopPropagation() {} });
+      const tooltip = elements(chip.type(chip.props)).find((node) => node.props?.role === "tooltip");
+      assert.equal(tooltip.children.join(""), exact);
+    }
+  });
+}

@@ -400,7 +400,7 @@
     ACC_RECOVER_KIND_LINK: { FR: "Code de liaison reconnu — usage unique, valable quelques minutes.", EN: "Link code recognised — single use, valid a few minutes.", ZH: "已识别为连接代码——仅限一次，几分钟内有效。" },
     ACC_RECOVER_KIND_RECOVERY: { FR: "Traité comme un code de récupération (celui de ton compte). Un code de liaison fait 16 caractères, celui-ci en fait davantage.", EN: "Treated as a recovery code (your account's). A link code is 16 characters — this one is longer.", ZH: "按恢复码处理（你账号的恢复码）。连接代码为 16 个字符，此代码更长。" },
 
-    ACC_LOCKED_BANNER: { FR: "Tes gains sont verrouillés : dépensables en jeu, pas encore retirables.", EN: "Your earnings are locked: spendable in game, not yet withdrawable.", ZH: "你的收益已锁定：可在游戏中使用，但暂不可提现。" },
+    ACC_LOCKED_BANNER: { FR: "Tes gains en attente de vérification sont utilisables en jeu et deviennent retirables après vérification.", EN: "Earnings pending verification can be used in the game and become withdrawable after verification.", ZH: "待验证收益可在游戏中使用，通过验证后即可提现。" },
     ACC_LOCKED_HOW: { FR: "Comment débloquer", EN: "How to unlock", ZH: "如何解锁" },
     ACC_LOCKED_CLOSE: { FR: "Plus tard", EN: "Later", ZH: "稍后" },
     ACC_HOWTO_TITLE: { FR: "Débloquer tes gains", EN: "Unlock your earnings", ZH: "解锁你的收益" },
@@ -409,8 +409,8 @@
     // réclamer renvoyait le joueur chercher du Fractal Bitcoin ailleurs alors que
     // le jeu lui en envoie justement pour amorcer ce portefeuille.
     ACC_HOWTO_2: { FR: "2. Rien à y déposer : un portefeuille tout neuf et vide convient.", EN: "2. Nothing to deposit: a brand-new, empty wallet is fine.", ZH: "2. 无需充值：全新的空钱包即可。" },
-    ACC_HOWTO_3: { FR: "3. Reviens ici et lie-le à ton compte : tes gains en attente sont libérés d'un coup, et tes retraits partiront vers ce portefeuille.", EN: "3. Come back here and link it to your account: your pending earnings are released at once, and your withdrawals will go to that wallet.", ZH: "3. 回到此处将其绑定到账号：待解锁收益一次性释放，此后提现将发往该钱包。" },
-    ACC_HOWTO_CAP: { FR: "Aucun dépôt obligatoire, aucun plafond. Le solde verrouillé normal du jeu (quêtes, campagne, connexion, combats gratuits) reste verrouillé, comme pour tout le monde.", EN: "No deposit required, no cap. The game's normal locked balance (quests, campaign, daily login, free fights) stays locked, as it does for everyone.", ZH: "无需充值，也无上限。游戏本身的锁定余额（任务、战役、每日登录、免费战斗）仍保持锁定，对所有玩家一视同仁。" },
+    ACC_HOWTO_3: { FR: "3. Reviens ici et lie-le à ton compte. Tes retraits seront envoyés vers ce portefeuille.", EN: "3. Come back here and link it to your account. Withdrawals will go to this wallet.", ZH: "3. 回到此处将其绑定到账号。提现将发往该钱包。" },
+    ACC_HOWTO_CAP: { FR: "Seuls les gains en attente de vérification sont libérés. Le solde habituel des quêtes, de la campagne, des connexions et des combats gratuits reste verrouillé. Il est utilisable en jeu et ne peut pas être retiré.", EN: "Only earnings pending verification are unlocked. The regular balance from quests, campaign, daily login and free fights stays locked. It can be used in the game and cannot be withdrawn.", ZH: "仅解锁待验证收益。任务、战役、每日登录和免费战斗的常规余额保持锁定，可在游戏中使用，但无法提现。" },
     ACC_LINK_BTN: { FR: "Lier mon portefeuille UniSat", EN: "Link my UniSat wallet", ZH: "绑定我的 UniSat 钱包" },
     // Confirmation avant liaison. Le joueur doit LIRE l'adresse : le jeu prend le
     // compte actif d'UniSat, qui n'est pas toujours celui qu'il croit (incident
@@ -419,7 +419,7 @@
     ACC_LINK_CONFIRM: { FR: "Vérifie l'adresse avant de lier. C'est définitif : un compte ne peut lier qu'un seul portefeuille, et tous tes retraits partiront là-bas.", EN: "Check the address before linking. This is permanent: an account can link only one wallet, and all your withdrawals will go there.", ZH: "绑定前请核对地址。此操作不可撤销：一个账号只能绑定一个钱包，你的所有提现都将发往该地址。" },
     ACC_LINK_CONFIRM_BTN: { FR: "Oui, lier cette adresse", EN: "Yes, link this address", ZH: "确认绑定该地址" },
     ACC_LINK_CANCEL: { FR: "Annuler", EN: "Cancel", ZH: "取消" },
-    ACC_LINK_OK: { FR: "Portefeuille lié ✓ Tes gains sont libérés et tes retraits partiront là-bas.", EN: "Wallet linked ✓ Your earnings are released and withdrawals will go there.", ZH: "钱包已绑定 ✓ 收益已释放，提现将发往该地址。" },
+    ACC_LINK_OK: { FR: "Portefeuille lié. Tes retraits seront envoyés vers ce portefeuille. Seuls les gains en attente de vérification sont libérés. Le solde verrouillé habituel reste utilisable en jeu et ne peut pas être retiré.", EN: "Wallet linked. Withdrawals will go to this wallet. Only earnings pending verification are unlocked. The regular locked balance can be used in the game and cannot be withdrawn.", ZH: "钱包已绑定，提现将发往该钱包。仅解锁待验证收益。常规锁定余额可在游戏中使用，但无法提现。" },
     ACC_LINK_NO_UNISAT: { FR: "Aucun wallet UniSat détecté : utilise l'extension sur ordinateur, ou ouvre le jeu dans l'app UniSat Mobile.", EN: "No UniSat wallet detected: use the extension on desktop, or open the game inside the UniSat Mobile app.", ZH: "未检测到 UniSat 钱包：请在电脑上使用扩展，或在 UniSat 移动端应用内打开游戏。" },
     // Depuis le 2026-08-18 (flux openDapp validé), mobile n'est plus une impasse :
     // le navigateur intégré de l'app UniSat sait signer. Mais c'est un contexte
@@ -474,8 +474,10 @@
     ACC_LINK_REJECTED: { FR: "Liaison annulée.", EN: "Linking cancelled.", ZH: "绑定已取消。" },
     ACC_LINK_FAIL: { FR: "La liaison n'a pas abouti. Réessaie dans un moment.", EN: "Linking could not be completed. Try again shortly.", ZH: "绑定未能完成，请稍后再试。" },
     ACC_VERIFY_BTN: { FR: "Vérifier mon activité on-chain", EN: "Check my on-chain activity", ZH: "检查我的链上活动" },
-    ACC_VERIFY_OK: { FR: "Compte vérifié ✓ Tes prochains gains arrivent en liquide.", EN: "Account verified ✓ Your next earnings will be liquid.", ZH: "账号已验证 ✓ 后续收益将为可用余额。" },
-    ACC_VERIFY_NONE: { FR: "Aucune activité on-chain détectée sur ton adresse pour l'instant.", EN: "No on-chain activity detected on your address yet.", ZH: "暂未检测到你的地址有链上活动。" },
+    ACC_VERIFY_HOWTO_WALLET: { FR: "Ton portefeuille UniSat est déjà connecté. La connexion seule ne vérifie pas ton activité on-chain.", EN: "Your UniSat wallet is already connected. Connecting alone does not verify your on-chain activity.", ZH: "你的 UniSat 钱包已连接。仅连接钱包无法验证链上活动。" },
+    ACC_VERIFY_HOWTO_BALANCE: { FR: "Garde un petit solde de FB confirmé dans ce portefeuille, sur le réseau Fractal Bitcoin, puis vérifie ton activité ci-dessous. Aucun dépôt dans le jeu n'est nécessaire pour cette vérification.", EN: "Keep a small confirmed FB balance in this wallet on the Fractal Bitcoin network, then check your activity below. No deposit into the game is needed for this check.", ZH: "请在 Fractal Bitcoin 网络上用此钱包保留少量已确认的 FB 余额，然后在下方检查链上活动。此验证无需向游戏充值。" },
+    ACC_VERIFY_OK: { FR: "Compte vérifié. Seuls les gains en attente de vérification sont libérés. Le solde verrouillé habituel reste utilisable en jeu et ne peut pas être retiré.", EN: "Account verified. Only earnings pending verification are unlocked. The regular locked balance can be used in the game and cannot be withdrawn.", ZH: "账号已验证。仅解锁待验证收益。常规锁定余额可在游戏中使用，但无法提现。" },
+    ACC_VERIFY_NONE: { FR: "Aucun solde FB confirmé n'a été détecté dans ton portefeuille UniSat sur Fractal Bitcoin. Réessaie quand ton solde est confirmé.", EN: "No confirmed FB balance was found in your UniSat wallet on Fractal Bitcoin. Try again once your balance is confirmed.", ZH: "在 Fractal Bitcoin 网络上未检测到你的 UniSat 钱包有已确认的 FB 余额。余额确认后请重试。" },
     ACC_VERIFY_ERR: { FR: "La vérification n'a pas abouti. Réessaie dans un moment.", EN: "The check could not be completed. Try again shortly.", ZH: "验证未能完成，请稍后再试。" },
 
     ACC_DISCONNECT_CONFIRM_TITLE: { FR: "Déconnecter ce compte ?", EN: "Disconnect this account?", ZH: "断开此账号？" },
@@ -523,7 +525,7 @@
     DISC_TXID_BTN: { FR: "Valider", EN: "Submit", ZH: "提交" },
     DISC_TXID_BAD: { FR: "Ce n'est pas le bon identifiant. Vérifie dans UniSat la transaction que tu viens de recevoir.", EN: "That's not the right ID. Check in UniSat the transaction you just received.", ZH: "ID 不正确。请在 UniSat 中核对你刚收到的交易。" },
     DISC_TXID_NONE: { FR: "La transaction n'est pas encore partie. Réessaie dans quelques minutes.", EN: "The transaction hasn't been sent yet. Try again in a few minutes.", ZH: "交易尚未发出，请几分钟后再试。" },
-    DISC_TXID_OK: { FR: "Parfait ✓ Tes gains sont débloqués et ton airdrop est en route.", EN: "Perfect ✓ Your earnings are unlocked and your airdrop is on its way.", ZH: "完成 ✓ 收益已解锁，空投正在发放。" },
+    DISC_TXID_OK: { FR: "TXID du parcours Découverte validé.", EN: "Discovery TXID verified.", ZH: "探索任务的 TXID 已验证。" },
     // Fin du parcours : la fenêtre s'ouvre d'elle-même à la sixième étape, et le
     // bouton la rappelle en permanence (le bandeau, lui, est fermable 24 h).
     DISC_FINISH_TITLE: { FR: "Bien joué — le jeu, tu l'as en main", EN: "Well played — you've got the game down", ZH: "干得漂亮——游戏你已经上手了" },
@@ -1238,9 +1240,12 @@
     FB_CASE_INFO: { FR: "Le FB (Fractal Bitcoin) déposé depuis ton Wallet se dépense dans la boutique et ne se convertit jamais en FA. Les dépôts s'additionnent.", EN: "FB (Fractal Bitcoin) deposited from your Wallet is spent in the shop and is never converted into FA. Deposits add up.", ZH: "从钱包充值的 FB（Fractal Bitcoin）仅可在商店消费，不会兑换为 FA。多次充值会累加。" },
     FB_DEP_ADDRESS: { FR: "Adresse de dépôt FB", EN: "FB deposit address", ZH: "FB 充值地址" },
     FB_DEP_UNAVAILABLE: { FR: "dépôt momentanément indisponible", EN: "deposit temporarily unavailable", ZH: "充值暂时不可用" },
-    FB_DEP_INFO: { FR: "Envoie du FB natif depuis ton wallet lié à l'adresse ci-dessous. Minimum : 100 000 sats (0,001 FB).", EN: "Send native FB from your linked wallet to the address below. Minimum: 100,000 sats (0.001 FB).", ZH: "从你绑定的钱包向下方地址发送原生 FB。最低充值：100,000 sats（0.001 FB）。" },
+    FB_DEP_INFO: { FR: "Un dépôt charge le solde FB du jeu. Il ne vérifie pas ton portefeuille. Utilise le portefeuille associé à ton compte sur le réseau Fractal Bitcoin.", EN: "A deposit adds to your in-game FB balance. It does not verify your wallet. Use the wallet associated with your account on the Fractal Bitcoin network.", ZH: "充值用于增加游戏内的 FB 余额，不会验证你的钱包。请使用与账号关联的钱包，并选择 Fractal Bitcoin 网络。" },
     FB_DEP_CONFIRMS: { FR: "Attends 3 confirmations on-chain avant de coller le TXID de ton envoi de FB.", EN: "Wait for 3 on-chain confirmations before pasting the TXID of your FB transfer.", ZH: "请等待 3 个链上确认后，再粘贴 FB 转账的 TXID。" },
-    FB_DEP_MIN: { FR: "Dépôt FB trop petit — minimum : %s sats", EN: "FB deposit too small — minimum: %s sats", ZH: "FB 充值金额过低 — 最低：%s sats" },
+    FB_DEP_LIMIT: { FR: "Minimum à faire parvenir en un seul transfert, hors frais réseau : %s FB (%s sats).", EN: "Minimum that must arrive in one transfer, excluding network fees: %s FB (%s sats).", ZH: "单笔转账的最低到账金额（不含网络手续费）：%s FB（%s sats）。" },
+    FB_DEP_MIN: { FR: "Montant reçu sous le minimum de %s FB (%s sats).", EN: "The amount received is below the minimum of %s FB (%s sats).", ZH: "到账金额低于最低要求 %s FB（%s sats）。" },
+    FB_DEP_MIN_UNAVAILABLE: { FR: "Minimum indisponible. N’envoie pas de FB pour l’instant.", EN: "Deposit minimum unavailable. Do not send FB for now.", ZH: "暂时无法获取最低充值金额，请勿发送 FB。" },
+    FB_DEP_BELOW_MINIMUM: { FR: "Le virement on-chain n’est pas annulé. N’envoie pas de complément pour cette même transaction. Contacte le support avec le TXID ci-dessous.", EN: "The on-chain transfer is not reversed. Do not send a top-up for the same transaction. Contact support with the TXID below.", ZH: "链上转账不会被撤销。请勿为同一笔交易补转。请提供 TXID 并联系支持。" },
     FB_DEP_OK: { FR: "FB crédité — +%s sats. Nouveau solde : %s sats", EN: "FB credited — +%s sats. New balance: %s sats", ZH: "FB 已到账 — +%s sats。新余额：%s sats" },
     FB_DEP_SENDER_MISMATCH: { FR: "L'expéditeur ne correspond pas au wallet lié à ton compte. Envoie le FB depuis ce wallet.", EN: "The sender does not match the wallet linked to your account. Send FB from that wallet.", ZH: "发送方与你账户绑定的钱包不一致。请从该钱包发送 FB。" },
     FB_DEP_TX_PENDING: { FR: "Transaction FB en attente — attends son inclusion dans un bloc, puis 3 confirmations.", EN: "FB transaction pending — wait for it to be included in a block, then for 3 confirmations.", ZH: "FB 交易待处理 — 请等待交易被打包入区块，并获得 3 个确认。" },

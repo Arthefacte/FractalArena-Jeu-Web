@@ -6546,11 +6546,11 @@ function DeviceLinkClaimGate() {
   }, I18N.t("DEVLINK_CLAIM_BTN")));
 }
 
-// Solde FB (sats) → unités FB affichées : le FB est du Fractal Bitcoin natif,
-// 8 décimales. 4 décimales dès que c'est lisible, sinon 6 — jamais « 0.00000000 ».
+// Les plus petits soldes positifs demandent jusqu'à huit décimales.
 function fbFmt(sats) {
   const v = (Number(sats) || 0) / 1e8;
   if (v === 0) return "0";
+  if (v > 0 && v < 0.0001) return v.toFixed(8);
   return v >= 0.01 ? v.toFixed(4) : v.toFixed(6);
 }
 
@@ -6571,18 +6571,22 @@ function abbr(n) {
   if (v >= 1e4) return s(v / 1e3) + " k";
   return fmt(v);
 }
+function fbCompact(sats) {
+  const fb = (Number(sats) || 0) / 1e8;
+  return fb > 0 && fb < 1 ? fbFmt(sats) : abbr(Math.round(fb));
+}
 
 // Montant d'un chip : compact par défaut, EXACT au clic (retour haptique/visuel
 // par une bulle au-dessus du bandeau, refermée au tap ailleurs ou après 3 s).
 // Pas de `title` en seul canal : sur téléphone, un title ne s'ouvre pas.
 function ChipAmount({
   value,
-  format
+  format = fmt,
+  compactFormat = abbr
 }) {
   const [open, setOpen] = useState(false);
-  const f = format || fmt;
-  const exact = f(value);
-  const compact = abbr(value);
+  const exact = format(value);
+  const compact = compactFormat(value);
   useEffect(() => {
     if (!open) return undefined;
     const fermer = () => setOpen(false);
@@ -6801,8 +6805,9 @@ function Header({
     src: "assets/fb-badge.webp",
     alt: ""
   }), /*#__PURE__*/React.createElement(ChipAmount, {
-    value: Math.round((Number(fbLiq.fb_sats) || 0) / 1e8),
-    format: fbFmt
+    value: fbValue,
+    format: fbFmt,
+    compactFormat: fbCompact
   }), fbEnAttente > 0 && /*#__PURE__*/React.createElement("span", {
     className: "chip-lbl",
     title: I18N.t("FB_POT_PEND_TITLE"),
