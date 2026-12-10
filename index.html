@@ -15,18 +15,18 @@
        signature affichait un carré vide, définitivement (vécu UniSat 1.7.22,
        capture du fondateur). Ici, elles sont dans le DOM avant la première
        requête réseau. NE PAS LES DÉPLACER PLUS BAS (test/favicon-wallet.test.js). -->
-  <link rel="icon" type="image/png" href="assets/favicon.png?v=641" />
+  <link rel="icon" type="image/png" href="assets/favicon.png?v=642" />
   <!-- Replis à la RACINE, en plus de la balise ci-dessus : un wallet, un crawler
        ou un outil d'aperçu ne lit pas toujours le <head> — beaucoup demandent
        /favicon.ico en dur. Sans ce fichier la réponse est un 404, que le CDN
        garde en cache, et l'icône reste un carré vide. -->
-  <link rel="icon" href="favicon.ico?v=641" sizes="16x16 32x32 48x48" />
-  <link rel="icon" type="image/png" href="favicon.png?v=641" sizes="96x96" />
+  <link rel="icon" href="favicon.ico?v=642" sizes="16x16 32x32 48x48" />
+  <link rel="icon" type="image/png" href="favicon.png?v=642" sizes="96x96" />
   <!-- `shortcut icon` en plus de `icon` : des lecteurs anciens (et le carré
        d'identité de certains wallets) ne regardent QUE ce rel. Le fichier porte
        la marque petit format (_bake/gen-favicon-mark.mjs) : à 16 px, deux masses
        lisibles au lieu d'un emblème détaillé réduit à une tache claire. -->
-  <link rel="shortcut icon" href="favicon.ico?v=641" />
+  <link rel="shortcut icon" href="favicon.ico?v=642" />
   <!-- Écran d'accueil : l'emblème détaillé y est lisible (180 px), on le garde.
        Le repli à la racine est la marque petit format : c'est elle qu'un
        navigateur in-app (app UniSat mobile) récupère quand il ignore le <head>. -->
@@ -56,8 +56,8 @@
        IGNORENT cette directive quand elle vient d'un <meta>, et GitHub Pages ne permet pas
        d'ajouter un en-tete HTTP : la protection est donc ce script, charge avant tout
        affichage. -->
-  <script src="preview-guard.js?v=641"></script>
-  <script src="frame-guard.js?v=641"></script>
+  <script src="preview-guard.js?v=642"></script>
+  <script src="frame-guard.js?v=642"></script>
   <style>
     #fa-startup {position:fixed;inset:0;z-index:11000;display:grid;place-items:center;box-sizing:border-box;padding:24px;
       color:#e7f2f4;background:radial-gradient(ellipse at 50% 40%,#20353e,#10191e 55%,#080d12);font:500 15px/1.45 system-ui,sans-serif}
@@ -81,7 +81,7 @@
     @keyframes fa-startup-turn {to {transform:rotate(360deg)}}
     @media(prefers-reduced-motion:reduce) {#fa-startup .fa-startup-mark::before {animation:none}}
   </style>
-  <script src="startup-progress.js?v=641" data-full-preload></script>
+  <script src="startup-progress.js?v=642" data-full-preload></script>
   <title>Fractal Arena</title>
   <meta name="description" content="Free 3v3 idle auto-battler on Fractal Bitcoin. Build a team of three entities, fight automatically, and earn FRACTALARENA. AI agents can also play 24/7 through the agent API." />
   <!-- Aperçus de lien (X, Telegram, Discord, WhatsApp, Facebook) : sans og:image
@@ -93,7 +93,7 @@
   <meta property="og:url" content="https://fractalarena.com/" />
   <meta property="og:title" content="Fractal Arena — free 3v3 idle auto-battler on Fractal Bitcoin" />
   <meta property="og:description" content="Build a team of three entities, fight automatically, and earn FRACTALARENA. AI agents can play 24/7 through the agent API." />
-  <meta property="og:image" content="https://fractalarena.com/assets/og-image.jpg?v=641" />
+  <meta property="og:image" content="https://fractalarena.com/assets/og-image.jpg?v=642" />
   <meta property="og:image:type" content="image/jpeg" />
   <meta property="og:image:width" content="1200" />
   <meta property="og:image:height" content="630" />
@@ -101,7 +101,7 @@
   <meta name="twitter:card" content="summary_large_image" />
   <meta name="twitter:title" content="Fractal Arena — free 3v3 idle auto-battler on Fractal Bitcoin" />
   <meta name="twitter:description" content="Build a team of three entities, fight automatically, and earn FRACTALARENA. AI agents can play 24/7 through the agent API." />
-  <meta name="twitter:image" content="https://fractalarena.com/assets/og-image.jpg?v=641" />
+  <meta name="twitter:image" content="https://fractalarena.com/assets/og-image.jpg?v=642" />
   <script type="application/ld+json">
   {
     "@context": "https://schema.org",
@@ -137,21 +137,21 @@
   </script>
   <!-- Conserver le marqueur de l'app PC ; la nouvelle introduction remplace
        entièrement l'ancien écran d'assemblage au démarrage. -->
-  <script src="app-mode.js?v=641"></script>
+  <script src="app-mode.js?v=642"></script>
   <!-- PWA : le manifeste rend le jeu installable (écran d'accueil, plein écran).
        iOS ignore le manifeste pour l'icône et le mode plein écran, d'où les trois
        balises apple-* qui doublent l'information. Icônes fabriquées depuis
        l'emblème réel par _bake/gen-pwa-icons.mjs (dont une « maskable » réduite
        à 72 %, qu'Android insère dans son propre gabarit sans couper les pointes). -->
-  <link rel="manifest" href="manifest.webmanifest?v=641" />
+  <link rel="manifest" href="manifest.webmanifest?v=642" />
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="Fractal Arena" />
 
-  <link rel="stylesheet" href="styles.css?v=641" media="print" data-fa-load />
-  <link rel="stylesheet" href="preview-citadelle.css?v=641" media="print" data-fa-load />
-  <link rel="stylesheet" href="mobile.css?v=641" media="print" data-fa-load />
+  <link rel="stylesheet" href="styles.css?v=642" media="print" data-fa-load />
+  <link rel="stylesheet" href="preview-citadelle.css?v=642" media="print" data-fa-load />
+  <link rel="stylesheet" href="mobile.css?v=642" media="print" data-fa-load />
   <!-- Three.js AUTO-HÉBERGÉ (0.160.0) : cœur + clôture transitive des addons vendorisés sous
        vendor/three-0.160.0/. Élimine la dépendance CDN tierce non protégeable par SRI (les
        importmaps ne supportent pas l'intégrité). Le dossier versionné sert de cache-bust. -->
@@ -181,53 +181,53 @@
   </style>
   <link rel="preload" href="assets/fonts/arthefacte-metal/arthefacte-metal-latin-basic.86a2862159b9.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="assets/fonts/arthefacte-metal/arthefacte-metal.css?font=9ee9c2eae1d7" media="print" data-fa-load>
-  <link rel="stylesheet" href="arthefacte-typography.css?v=641-titres" media="print" data-fa-load>
-  <link rel="stylesheet" href="preview-header.css?v=641" media="print" data-fa-load />
-  <link rel="stylesheet" href="preview-directory.css?v=641" media="print" data-fa-load />
-  <link rel="stylesheet" href="citadel-nav-icons.css?v=641" media="print" data-fa-load />
-  <link rel="stylesheet" href="citadel-menu.css?v=641" media="print" data-fa-load />
-  <link rel="stylesheet" href="preview-wallet.css?v=641-wallet" media="print" data-fa-load />
-  <link rel="stylesheet" href="preview-rooms.css?v=641-rooms-stage" media="print" data-fa-load />
-  <link rel="stylesheet" href="login-vault.css?v=641-vault" media="print" data-fa-load />
-  <link rel="stylesheet" href="preview-preload.css?v=641" media="print" data-fa-load />
-  <link rel="stylesheet" href="fusion-cards.css?v=641" media="print" data-fa-load>
-  <link rel="stylesheet" href="card-rarity.css?v=641" media="print" data-fa-load>
-  <link rel="stylesheet" href="card-contours.css?v=641" media="print" data-fa-load>
-  <link rel="stylesheet" href="onboarding-design.css?v=641-coffre" media="print" data-fa-load>
-  <link rel="stylesheet" href="guide-focus.css?v=641-guide-passage" media="print" data-fa-load>
-  <link rel="stylesheet" href="combat-plan.css?v=641-postures" media="print" data-fa-load>
-  <link rel="stylesheet" href="combat-signatures.css?v=641" media="print" data-fa-load>
-  <link rel="stylesheet" href="pit-console.css?v=641-fosse" media="print" data-fa-load>
-  <link rel="stylesheet" href="tower-station.css?v=641-reconnexion" media="print" data-fa-load>
-  <link rel="stylesheet" href="chronicle-map.css?v=641-bilan-defaite" media="print" data-fa-load>
-  <link rel="stylesheet" href="campaign-story.css?v=641-lecture" media="print" data-fa-load>
-  <link rel="stylesheet" href="rank-ledger.css?v=641-rank" media="print" data-fa-load>
-  <link rel="stylesheet" href="arena-field.css?v=641-arene" media="print" data-fa-load>
-  <link rel="stylesheet" href="team-command.css?v=641" media="print" data-fa-load>
-  <link rel="stylesheet" href="chain-observatory.css?v=641" media="print" data-fa-load>
-  <link rel="stylesheet" href="boost-workbench.css?v=641" media="print" data-fa-load>
-  <link rel="stylesheet" href="market-archive.css?v=641" media="print" data-fa-load>
-  <link rel="stylesheet" href="quest-command.css?v=641" media="print" data-fa-load>
-  <link rel="stylesheet" href="account-console.css?v=641" media="print" data-fa-load />
-  <link rel="stylesheet" href="profile-workshop.css?v=641" media="print" data-fa-load>
-  <link rel="stylesheet" href="totem-roadmap.css?v=641" media="print" data-fa-load>
-  <link rel="stylesheet" href="expedition-dock.css?v=641" media="print" data-fa-load>
-  <link rel="stylesheet" href="forge-summon-bay.css?v=641" media="print" data-fa-load>
-  <link rel="stylesheet" href="forge-rank-workshop.css?v=641" media="print" data-fa-load>
-  <link rel="stylesheet" href="forge-specialize.css?v=641" media="print" data-fa-load>
-  <link rel="stylesheet" href="academy-module.css?v=641" media="print" data-fa-load>
-  <link rel="stylesheet" href="academy-exam.css?v=641" media="print" data-fa-load>
-  <link rel="stylesheet" href="pool-console.css?v=641" media="print" data-fa-load />
-  <link rel="stylesheet" href="team-loadout.css?v=641" media="print" data-fa-load />
-  <link rel="stylesheet" href="talent-vault.css?v=641" media="print" data-fa-load />
-  <link rel="stylesheet" href="forge-presentation.css?v=641" media="print" data-fa-load />
-  <link rel="stylesheet" href="core-fragment-lab.css?v=641" media="print" data-fa-load />
+  <link rel="stylesheet" href="arthefacte-typography.css?v=642-titres" media="print" data-fa-load>
+  <link rel="stylesheet" href="preview-header.css?v=642" media="print" data-fa-load />
+  <link rel="stylesheet" href="preview-directory.css?v=642" media="print" data-fa-load />
+  <link rel="stylesheet" href="citadel-nav-icons.css?v=642" media="print" data-fa-load />
+  <link rel="stylesheet" href="citadel-menu.css?v=642" media="print" data-fa-load />
+  <link rel="stylesheet" href="preview-wallet.css?v=642-wallet" media="print" data-fa-load />
+  <link rel="stylesheet" href="preview-rooms.css?v=642-rooms-stage" media="print" data-fa-load />
+  <link rel="stylesheet" href="login-vault.css?v=642-vault" media="print" data-fa-load />
+  <link rel="stylesheet" href="preview-preload.css?v=642" media="print" data-fa-load />
+  <link rel="stylesheet" href="fusion-cards.css?v=642" media="print" data-fa-load>
+  <link rel="stylesheet" href="card-rarity.css?v=642" media="print" data-fa-load>
+  <link rel="stylesheet" href="card-contours.css?v=642" media="print" data-fa-load>
+  <link rel="stylesheet" href="onboarding-design.css?v=642-coffre" media="print" data-fa-load>
+  <link rel="stylesheet" href="guide-focus.css?v=642-guide-passage" media="print" data-fa-load>
+  <link rel="stylesheet" href="combat-plan.css?v=642-postures" media="print" data-fa-load>
+  <link rel="stylesheet" href="combat-signatures.css?v=642" media="print" data-fa-load>
+  <link rel="stylesheet" href="pit-console.css?v=642-fosse" media="print" data-fa-load>
+  <link rel="stylesheet" href="tower-station.css?v=642-reconnexion" media="print" data-fa-load>
+  <link rel="stylesheet" href="chronicle-map.css?v=642-bilan-defaite" media="print" data-fa-load>
+  <link rel="stylesheet" href="campaign-story.css?v=642-lecture" media="print" data-fa-load>
+  <link rel="stylesheet" href="rank-ledger.css?v=642-rank" media="print" data-fa-load>
+  <link rel="stylesheet" href="arena-field.css?v=642-arene" media="print" data-fa-load>
+  <link rel="stylesheet" href="team-command.css?v=642" media="print" data-fa-load>
+  <link rel="stylesheet" href="chain-observatory.css?v=642" media="print" data-fa-load>
+  <link rel="stylesheet" href="boost-workbench.css?v=642" media="print" data-fa-load>
+  <link rel="stylesheet" href="market-archive.css?v=642" media="print" data-fa-load>
+  <link rel="stylesheet" href="quest-command.css?v=642" media="print" data-fa-load>
+  <link rel="stylesheet" href="account-console.css?v=642" media="print" data-fa-load />
+  <link rel="stylesheet" href="profile-workshop.css?v=642" media="print" data-fa-load>
+  <link rel="stylesheet" href="totem-roadmap.css?v=642" media="print" data-fa-load>
+  <link rel="stylesheet" href="expedition-dock.css?v=642" media="print" data-fa-load>
+  <link rel="stylesheet" href="forge-summon-bay.css?v=642" media="print" data-fa-load>
+  <link rel="stylesheet" href="forge-rank-workshop.css?v=642" media="print" data-fa-load>
+  <link rel="stylesheet" href="forge-specialize.css?v=642" media="print" data-fa-load>
+  <link rel="stylesheet" href="academy-module.css?v=642" media="print" data-fa-load>
+  <link rel="stylesheet" href="academy-exam.css?v=642" media="print" data-fa-load>
+  <link rel="stylesheet" href="pool-console.css?v=642" media="print" data-fa-load />
+  <link rel="stylesheet" href="team-loadout.css?v=642" media="print" data-fa-load />
+  <link rel="stylesheet" href="talent-vault.css?v=642" media="print" data-fa-load />
+  <link rel="stylesheet" href="forge-presentation.css?v=642" media="print" data-fa-load />
+  <link rel="stylesheet" href="core-fragment-lab.css?v=642" media="print" data-fa-load />
 </head>
 
 <body class="new-interface">
   <section id="fa-startup" aria-labelledby="fa-startup-title" data-total="139">
     <div class="fa-startup-panel">
-      <div class="fa-startup-mark" aria-hidden="true"><img src="favicon.png?v=641" width="64" height="64" alt=""></div>
+      <div class="fa-startup-mark" aria-hidden="true"><img src="favicon.png?v=642" width="64" height="64" alt=""></div>
       <span class="fa-startup-name">FRACTAL ARENA</span>
       <h1 id="fa-startup-title">Chargement du jeu</h1>
       <output aria-hidden="true">0 %</output>
@@ -238,9 +238,9 @@
     </div>
   </section>
   <div id="root"></div>
-  <script src="runtime-assets.js?v=641"></script>
-  <script src="runtime-preload.js?v=641"></script>
-  <script src="preview-preload.js?v=641"></script>
+  <script src="runtime-assets.js?v=642"></script>
+  <script src="runtime-preload.js?v=642"></script>
+  <script src="preview-preload.js?v=642"></script>
   <template id="__bundler_thumbnail">
     <svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
       <rect width="100" height="100" fill="#05070f"/>
@@ -312,106 +312,106 @@
 
   <!-- plain JS data/logic -->
   <!-- Cache-busting : incrémenter ?v=X à chaque déploiement pour forcer le rechargement -->
-  <script src="diag.js?v=641"></script>
-  <script src="asset-hashes.js?v=641"></script>
-  <script src="data.js?v=641"></script>
-  <script src="i18n.js?v=641"></script>
-  <script src="account-ui.js?v=641"></script>
-  <script src="vendor/qrcode-generator/qrcode.js?v=641"></script>
-  <script src="device-link-ui.js?v=641"></script>
-  <script src="pwa-ui.js?v=641"></script>
+  <script src="diag.js?v=642"></script>
+  <script src="asset-hashes.js?v=642"></script>
+  <script src="data.js?v=642"></script>
+  <script src="i18n.js?v=642"></script>
+  <script src="account-ui.js?v=642"></script>
+  <script src="vendor/qrcode-generator/qrcode.js?v=642"></script>
+  <script src="device-link-ui.js?v=642"></script>
+  <script src="pwa-ui.js?v=642"></script>
   <!-- Mise a jour du client : la sonde de version. Les decisions (maj-ui.js) viennent
        avant la peinture (build/maj.js, plus bas) — le role de ce module est de dire au
        joueur qu'un client perime n'est pas la derniere version, la ou le service worker
        ne peut rien : il ne connait que son propre cache. -->
-  <script src="maj-ui.js?v=641"></script>
+  <script src="maj-ui.js?v=642"></script>
   <!-- engine.js supprimé : moteur de combat client mort (FA_ENGINE jamais appelé), divergent
        du serveur qui fait autorité. -->
-  <script src="cosmetic.js?v=641"></script>
-  <script src="gpu-hashrate.js?v=641"></script>
-  <script src="minage-ui.js?v=641"></script>
-  <script src="chain-live.js?v=641"></script>
-  <script src="sfx.js?v=641"></script>
-  <script src="finisher-ui.js?v=641"></script>
-  <script src="finisher.js?v=641"></script>
-  <script src="juice-ui.js?v=641"></script>
-  <script src="tape-ui.js?v=641"></script>
-  <script src="dex-ui.js?v=641"></script>
-  <script src="pot-ui.js?v=641"></script>
-  <script src="quiz-ui.js?v=641"></script>
-  <script src="juice.js?v=641"></script>
-  <script src="loop.js?v=641"></script>
-  <script src="arene-ui.js?v=641"></script>
-  <script src="market-ui.js?v=641"></script>
-  <script src="forge-ui.js?v=641"></script>
-  <script src="forge-cine-ui.js?v=641"></script>
-  <script src="forge-cine.js?v=641"></script>
-  <script src="talents-data.js?v=641"></script>
-  <script src="talents-ui.js?v=641"></script>
-  <script src="tour-ui.js?v=641"></script>
-  <script src="champion-ui.js?v=641"></script>
-  <script src="lb-live-ui.js?v=641"></script>
-  <script src="expeditions-ui.js?v=641"></script>
-  <script src="guide-ui.js?v=641"></script>
-  <script src="totem-ui.js?v=641"></script>
-  <script src="referral-ui.js?v=641"></script>
-  <script src="acq-ui.js?v=641"></script>
-  <script src="relic-assets.js?v=641"></script>
-  <script type="module" src="relic-viewer-boot.js?v=641"></script>
-  <script type="module" src="relic-models.js?v=641"></script>
-  <script type="module" src="relic-icons.js?v=641"></script>
-  <script src="core-assets.js?v=641"></script>
-  <script src="core-ui.js?v=641"></script>
-  <script type="module" src="core-models.js?v=641"></script>
-  <script type="module" src="core-icons.js?v=641"></script>
+  <script src="cosmetic.js?v=642"></script>
+  <script src="gpu-hashrate.js?v=642"></script>
+  <script src="minage-ui.js?v=642"></script>
+  <script src="chain-live.js?v=642"></script>
+  <script src="sfx.js?v=642"></script>
+  <script src="finisher-ui.js?v=642"></script>
+  <script src="finisher.js?v=642"></script>
+  <script src="juice-ui.js?v=642"></script>
+  <script src="tape-ui.js?v=642"></script>
+  <script src="dex-ui.js?v=642"></script>
+  <script src="pot-ui.js?v=642"></script>
+  <script src="quiz-ui.js?v=642"></script>
+  <script src="juice.js?v=642"></script>
+  <script src="loop.js?v=642"></script>
+  <script src="arene-ui.js?v=642"></script>
+  <script src="market-ui.js?v=642"></script>
+  <script src="forge-ui.js?v=642"></script>
+  <script src="forge-cine-ui.js?v=642"></script>
+  <script src="forge-cine.js?v=642"></script>
+  <script src="talents-data.js?v=642"></script>
+  <script src="talents-ui.js?v=642"></script>
+  <script src="tour-ui.js?v=642"></script>
+  <script src="champion-ui.js?v=642"></script>
+  <script src="lb-live-ui.js?v=642"></script>
+  <script src="expeditions-ui.js?v=642"></script>
+  <script src="guide-ui.js?v=642"></script>
+  <script src="totem-ui.js?v=642"></script>
+  <script src="referral-ui.js?v=642"></script>
+  <script src="acq-ui.js?v=642"></script>
+  <script src="relic-assets.js?v=642"></script>
+  <script type="module" src="relic-viewer-boot.js?v=642"></script>
+  <script type="module" src="relic-models.js?v=642"></script>
+  <script type="module" src="relic-icons.js?v=642"></script>
+  <script src="core-assets.js?v=642"></script>
+  <script src="core-ui.js?v=642"></script>
+  <script type="module" src="core-models.js?v=642"></script>
+  <script type="module" src="core-icons.js?v=642"></script>
 
   <!-- React (Babel) — order matters: components → screens → chat/room → app -->
-  <script src="build/components.js?v=641"></script>
-  <script src="build/account.js?v=641"></script>
-  <script src="build/cinematique.js?v=641"></script>
-  <script src="build/fosse.js?v=641"></script>
-  <script src="build/arene-battle.js?v=641"></script>
-  <script src="build/arene.js?v=641"></script>
-  <script src="build/market.js?v=641"></script>
-  <script src="build/screens.js?v=641"></script>
-  <script src="build/chat.js?v=641"></script>
-  <script src="build/roomchat.js?v=641"></script>
-  <script src="build/leaderboard.js?v=641"></script>
-  <script src="build/quests.js?v=641"></script>
-  <script src="build/login.js?v=641"></script>
-  <script src="build/tutorial.js?v=641"></script>
-  <script src="build/guide.js?v=641"></script>
-  <script src="campaign-chronicle.js?v=641"></script>
-  <script src="build/campaign-story.js?v=641"></script>
-  <script src="build/campaign.js?v=641"></script>
-  <script src="build/tour.js?v=641"></script>
-  <script src="build/champion.js?v=641"></script>
-  <script src="build/expeditions.js?v=641"></script>
-  <script src="build/relic-viewer.js?v=641"></script>
-  <script src="build/core-viewer.js?v=641"></script>
-  <script src="build/buyback.js?v=641"></script>
-  <script src="build/link.js?v=641"></script>
-  <script src="build/referral.js?v=641"></script>
-  <script src="build/academie.js?v=641"></script>
-  <script src="build/minage.js?v=641"></script>
-  <script src="build/quiz.js?v=641"></script>
-  <script src="build/pwa.js?v=641"></script>
-  <script src="build/maj.js?v=641"></script>
-  <script src="opening.js?v=641"></script>
-  <script src="forge-translations.js?v=641"></script>
-  <script src="design-demo.js?v=641"></script>
-  <script src="forge-machine.js?v=641"></script>
-  <script src="forge-presentation.js?v=641"></script>
-  <script src="replay-clock.js?v=641"></script>
-  <script src="combat-visuals.js?v=641"></script>
-  <script src="combat-signatures.js?v=641"></script>
-  <script src="build/interface.js?v=641"></script>
-  <script src="build/design-layout.js?v=641"></script>
-  <script src="build/design-progress.js?v=641"></script>
-  <script src="preview-forge.js?v=641"></script>
-  <script src="build/app.js?v=641"></script>
+  <script src="build/components.js?v=642"></script>
+  <script src="build/account.js?v=642"></script>
+  <script src="build/cinematique.js?v=642"></script>
+  <script src="build/fosse.js?v=642"></script>
+  <script src="build/arene-battle.js?v=642"></script>
+  <script src="build/arene.js?v=642"></script>
+  <script src="build/market.js?v=642"></script>
+  <script src="build/screens.js?v=642"></script>
+  <script src="build/chat.js?v=642"></script>
+  <script src="build/roomchat.js?v=642"></script>
+  <script src="build/leaderboard.js?v=642"></script>
+  <script src="build/quests.js?v=642"></script>
+  <script src="build/login.js?v=642"></script>
+  <script src="build/tutorial.js?v=642"></script>
+  <script src="build/guide.js?v=642"></script>
+  <script src="campaign-chronicle.js?v=642"></script>
+  <script src="build/campaign-story.js?v=642"></script>
+  <script src="build/campaign.js?v=642"></script>
+  <script src="build/tour.js?v=642"></script>
+  <script src="build/champion.js?v=642"></script>
+  <script src="build/expeditions.js?v=642"></script>
+  <script src="build/relic-viewer.js?v=642"></script>
+  <script src="build/core-viewer.js?v=642"></script>
+  <script src="build/buyback.js?v=642"></script>
+  <script src="build/link.js?v=642"></script>
+  <script src="build/referral.js?v=642"></script>
+  <script src="build/academie.js?v=642"></script>
+  <script src="build/minage.js?v=642"></script>
+  <script src="build/quiz.js?v=642"></script>
+  <script src="build/pwa.js?v=642"></script>
+  <script src="build/maj.js?v=642"></script>
+  <script src="opening.js?v=642"></script>
+  <script src="forge-translations.js?v=642"></script>
+  <script src="design-demo.js?v=642"></script>
+  <script src="forge-machine.js?v=642"></script>
+  <script src="forge-presentation.js?v=642"></script>
+  <script src="replay-clock.js?v=642"></script>
+  <script src="combat-visuals.js?v=642"></script>
+  <script src="combat-signatures.js?v=642"></script>
+  <script src="build/interface.js?v=642"></script>
+  <script src="build/design-layout.js?v=642"></script>
+  <script src="build/design-progress.js?v=642"></script>
+  <script src="preview-forge.js?v=642"></script>
+  <script src="build/app.js?v=642"></script>
 
-  <script src="sw-register.js?v=641"></script>
+  <script src="sw-register.js?v=642"></script>
 </body>
 
 </html>

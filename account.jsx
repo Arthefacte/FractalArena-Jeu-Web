@@ -548,7 +548,7 @@ function CryptoVolet({ disc, reload, onLinked }) {
     let r;
     try { r = await actions.submitDustTxid(txid); } finally { setSending(false); }
     if (r.ok) {
-      toast(I18N.t("DISC_TXID_OK"), "good");
+      toast(I18N.t("DISC_TXID_OK") + " " + I18N.t("ACC_HOWTO_CAP"), "good");
       setTxid("");
       reload && reload(); // relire l'état plutôt que de le patcher : une seule source de vérité
       return;
@@ -602,6 +602,7 @@ function CryptoVolet({ disc, reload, onLinked }) {
       {disc.txid_verified && (
         <div className="mono" style={{ fontSize: 12, lineHeight: 1.6, color: "var(--success)" }}>
           {I18N.t("DISC_TXID_OK")}
+          {g.onchainVerified === true && <div>{I18N.t("ACC_HOWTO_CAP")}</div>}
         </div>
       )}
     </>
@@ -667,9 +668,7 @@ function LockedBanner() {
   };
   const openHowto = () => { setHowto(true); loadDisc(); };
 
-  // Le parcours ne concerne que les comptes créés sans wallet ; le serveur en
-  // décide (`eligible`). Un joueur venu avec UniSat voit ce même bandeau tant
-  // qu'il n'est pas vérifié, mais n'a pas de parcours : il garde l'écran d'origine.
+  // L'éligibilité à la découverte est indépendante de la vérification UniSat.
   const parcours = !!(disc && disc.eligible);
 
   const close = () => { const t = Date.now(); writeDismissed(t); setDismissedAt(t); };
@@ -695,30 +694,38 @@ function LockedBanner() {
         <Modal onClose={() => setHowto(false)} accent="var(--gold)">
           <SectionHead eyebrow="🔓 UNLOCK" title={I18N.t("ACC_HOWTO_TITLE")} />
           <div className="mono" style={{ fontSize: 13, lineHeight: 2 }}>
-            <div>{I18N.t("ACC_HOWTO_1")}</div>
-            <div>{I18N.t("ACC_HOWTO_2")}</div>
-            <div>{I18N.t("ACC_HOWTO_3")}</div>
+            {genere ? (
+              <>
+                <div>{I18N.t("ACC_HOWTO_1")}</div>
+                <div>{I18N.t("ACC_HOWTO_2")}</div>
+                <div>{I18N.t("ACC_HOWTO_3")}</div>
+              </>
+            ) : (
+              <>
+                <div>{I18N.t("ACC_VERIFY_HOWTO_WALLET")}</div>
+                <div>{I18N.t("ACC_VERIFY_HOWTO_BALANCE")}</div>
+              </>
+            )}
           </div>
           <div className="acc-warn" style={{ marginTop: 12 }}>{I18N.t("ACC_PHISHING_WARN")}</div>
           <div className="muted" style={{ fontSize: 12, marginTop: 12, lineHeight: 1.6 }}>{I18N.t("ACC_HOWTO_CAP")}</div>
 
-          {/* Parcours de découverte : le volet crypto en cinq états, tous dictés
-              par le serveur. Un compte non éligible garde l'écran d'origine. */}
+          {!genere && g.onchainVerified === false && (
+            <button className="btn block" style={{ marginTop: 14 }} disabled={checking} onClick={check}>
+              {I18N.t("ACC_VERIFY_BTN")}
+            </button>
+          )}
           {parcours ? (
             <div style={{ marginTop: 16, borderTop: "1px solid var(--line)", paddingTop: 14 }}>
               <div className="mono" style={{ fontSize: 13, marginBottom: 8 }}>{I18N.t("DISC_CRYPTO_TITLE")}</div>
               <CryptoVolet disc={disc} reload={loadDisc} />
             </div>
-          ) : genere ? (
+          ) : genere && (
             // Compte généré hors parcours : lier conclut, on ferme. Même bouton
             // confirmé que dans le parcours — c'est le même geste irréversible.
             <div style={{ marginTop: 14 }}>
               <LinkWalletButton onLinked={() => setHowto(false)} />
             </div>
-          ) : (
-            <button className="btn block" style={{ marginTop: 14 }} disabled={checking} onClick={check}>
-              {I18N.t("ACC_VERIFY_BTN")}
-            </button>
           )}
         </Modal>
       )}

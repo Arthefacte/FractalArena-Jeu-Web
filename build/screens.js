@@ -4187,6 +4187,10 @@ function WalletSigil({
     d: walletSigils[type]
   }));
 }
+function formatFbBalance(sats) {
+  const fb = Number(sats || 0) / 1e8;
+  return fb.toFixed(fb > 0 && fb < 0.0001 ? 8 : 4);
+}
 function Wallet() {
   const [ledgerTab, setLedgerTab] = useState("movements");
   const {
@@ -4207,7 +4211,6 @@ function Wallet() {
   // badge réel du jeu et son solde. Même source que le chip du header : GET /fb par le serveur,
   // rien d'écrit à la main. Le solde n'apparaît que si le serveur répond.
   const [fbInfo, setFbInfo] = useState(null);
-  const fbTexte = sats => (Number(sats || 0) / 1e8).toFixed(4) + " FB";
   useEffect(() => {
     if (!g.wallet || !g.authToken) {
       setFbInfo(null);
@@ -4294,7 +4297,7 @@ function Wallet() {
     type: "withdraw"
   }) : "↑", " ", I18N.t("WL_WITHDRAW")))), /*#__PURE__*/React.createElement("div", {
     className: "account-balances"
-  }, [['liquid', 'WL_LIQUID', 'DA_LIQUID_DESC', g.liquid], ['locked', 'WL_LOCKED', 'DA_LOCKED_DESC', g.locked], ['bitcoin', 'FB_CASE', 'DA_FB_DESC', fbInfo?.fb_sats != null ? fbTexte(fbInfo.fb_sats).split(" ")[0] : null]].map(([tone, label, desc, value]) => /*#__PURE__*/React.createElement("article", {
+  }, [['liquid', 'WL_LIQUID', 'DA_LIQUID_DESC', g.liquid], ['locked', 'WL_LOCKED', 'DA_LOCKED_DESC', g.locked], ['bitcoin', 'FB_CASE', 'DA_FB_DESC', fbInfo?.fb_sats != null ? formatFbBalance(fbInfo.fb_sats) : null]].map(([tone, label, desc, value]) => /*#__PURE__*/React.createElement("article", {
     className: 'card account-balance account-balance-' + tone,
     key: tone
   }, /*#__PURE__*/React.createElement("div", {
@@ -4776,7 +4779,7 @@ function FbShopPanel() {
     style: {
       margin: "4px 0 10px"
     }
-  }, I18N.t("FB_CASE_TITLE", fb(info.fb_sats))), /*#__PURE__*/React.createElement("div", {
+  }, I18N.t("FB_CASE_TITLE", formatFbBalance(info.fb_sats) + " FB")), /*#__PURE__*/React.createElement("div", {
     className: "panel oct",
     style: {
       border: "1px solid var(--line)",
@@ -4883,45 +4886,65 @@ function DepositModal({
   const [asset, setAsset] = useState(initialAsset);
   const [txid, setTxid] = useState("");
   const [busy, setBusy] = useState(false);
+  const [belowMinimum, setBelowMinimum] = useState(null);
   const isFB = asset === "fb";
   // Adresse de dépôt FA : wallet en réception seule, reversé à la main (inchangé).
   const FA_DEPOSIT_ADDRESS = "bc1qhgnfujw5f6r0hct45vmrrwuyrkh4u8npjn0p4s";
-  // Adresse de dépôt FB : elle vient du SERVEUR (`GET /fb` → `deposit_address`) et de nulle
-  // part ailleurs. Elle était codée en dur ici jusqu'au 12/11/2026 : le jour où le wallet de
-  // réception change, le client enverrait les joueurs vers une adresse morte et tous les
-  // dépôts tomberaient en `wrong_recipient`. Sans réponse du serveur : rien plutôt que faux.
-  const [fbPool, setFbPool] = useState(undefined);
-  // Rechargée à l'ouverture de la porte FB (et au montage si elle est déjà choisie) :
-  // aucune adresse n'est écrite en dur, et l'échec réseau laisse `null` → envoi bloqué.
-  async function chargerAdresseFB() {
+  const [fbState, setFbState] = useState(undefined);
+  useEffect(() => {
+    if (!isFB) return;
     if (!g.wallet || !g.authToken) {
-      setFbPool(null);
+      setFbState(null);
       return;
     }
-    setFbPool(undefined);
-    try {
-      const r = await fetch(`${API_URL}/fb?wallet=${encodeURIComponent(g.wallet)}`, {
-        headers: {
-          Authorization: `Bearer ${g.authToken}`
-        }
-      });
-      const d = r.ok ? await r.json() : null;
-      setFbPool(d && d.deposit_address || null);
-    } catch (e) {
-      setFbPool(null);
+    let active = true;
+    setFbState(undefined);
+    async function loadFbState() {
+      try {
+        const r = await fetch(`${API_URL}/fb?wallet=${encodeURIComponent(g.wallet)}`, {
+          headers: {
+            Authorization: `Bearer ${g.authToken}`
+          }
+        });
+        const data = r.ok ? await r.json() : null;
+        if (active) setFbState(data);
+      } catch (e) {
+        if (active) setFbState(null);
+      }
     }
+    loadFbState();
+    return () => {
+      active = false;
+    };
+  }, [isFB, g.wallet, g.authToken]);
+  function readMinimum(value) {
+    if (typeof value !== "number" && (typeof value !== "string" || !/^[0-9]+$/.test(value))) return null;
+    const sats = Number(value);
+    return Number.isSafeInteger(sats) && sats > 0 ? sats : null;
   }
-  useEffect(() => {
-    if (isFB) chargerAdresseFB();
-  }, [isFB]);
-  const pool = isFB ? fbPool : FA_DEPOSIT_ADDRESS;
+  function formatMinimum(key, sats) {
+    const locale = {
+      FR: "fr-FR",
+      EN: "en",
+      ZH: "zh-CN"
+    }[I18N.getLang()];
+    const fb = (sats / 1e8).toLocaleString(locale, {
+      maximumFractionDigits: 8
+    });
+    return I18N.t(key, fb, sats.toLocaleString(locale));
+  }
+  const minimum = readMinimum(fbState?.deposit_min_sats);
+  const pool = isFB ? fbState?.deposit_address : FA_DEPOSIT_ADDRESS;
+  // Le minimum est nécessaire avant de proposer un envoi manuel. Un TXID
+  // existant peut toujours être vérifié si le serveur a fourni l'adresse.
+  const address = isFB && !minimum ? null : pool;
   const tx = txid.trim().toLowerCase();
   const validTxid = /^[0-9a-f]{64}$/.test(tx);
   function chooseAsset(next) {
     if (busy || asset === next) return;
     setAsset(next);
     setTxid("");
-    if (next === "fb") chargerAdresseFB();
+    setBelowMinimum(null);
   }
   async function go() {
     if (busy || !asset || !pool) return;
@@ -4930,6 +4953,7 @@ function DepositModal({
       return;
     }
     setBusy(true);
+    setBelowMinimum(null);
     try {
       const endpoint = isFB ? "/verify-deposit/fb" : "/verify-deposit";
       const resp = await fetch(`${API_URL}${endpoint}`, {
@@ -4951,7 +4975,15 @@ function DepositModal({
           window.dispatchEvent(new Event("fa:fb-liquidity"));
           onClose();
         } else if (data.status === "below_minimum") {
-          toast(I18N.t("FB_DEP_MIN", data.minimum_sats), "bad");
+          const sats = readMinimum(data.minimum_sats);
+          setFbState(current => current && {
+            ...current,
+            deposit_min_sats: sats
+          });
+          setBelowMinimum({
+            txid: tx,
+            sats
+          });
         } else {
           const messages = {
             already_used: "WL_DEP_ALREADY_USED",
@@ -5030,17 +5062,19 @@ function DepositModal({
     "data-asset": asset
   }, /*#__PURE__*/React.createElement("p", {
     className: "wallet-transfer-copy"
-  }, isFB ? I18N.t("FB_DEP_INFO") : I18N.t("WL_DEP_INFO")), /*#__PURE__*/React.createElement("p", {
+  }, isFB ? I18N.t("FB_DEP_INFO") : I18N.t("WL_DEP_INFO")), isFB && minimum && /*#__PURE__*/React.createElement("p", {
+    className: "wallet-transfer-note"
+  }, formatMinimum("FB_DEP_LIMIT", minimum)), /*#__PURE__*/React.createElement("p", {
     className: "wallet-transfer-note"
   }, isFB ? I18N.t("FB_DEP_CONFIRMS") : I18N.t("WL_DEP_CONFIRMS")), /*#__PURE__*/React.createElement("div", {
     className: "wallet-transfer-receipt"
   }, /*#__PURE__*/React.createElement("div", {
     className: "wallet-transfer-receipt-head"
-  }, /*#__PURE__*/React.createElement("strong", null, isFB ? I18N.t("FB_DEP_ADDRESS") : I18N.t("WL_REWARD_POOL")), pool ? /*#__PURE__*/React.createElement(CopyAddr, {
-    addr: pool
-  }) : null), pool ? /*#__PURE__*/React.createElement("code", null, pool) : /*#__PURE__*/React.createElement("p", {
+  }, /*#__PURE__*/React.createElement("strong", null, isFB ? I18N.t("FB_DEP_ADDRESS") : I18N.t("WL_REWARD_POOL")), address && /*#__PURE__*/React.createElement(CopyAddr, {
+    addr: address
+  })), address ? /*#__PURE__*/React.createElement("code", null, address) : /*#__PURE__*/React.createElement("p", {
     role: "status"
-  }, I18N.t(fbPool === undefined ? "WL_FB_ADDRESS_LOADING" : "WL_FB_ADDRESS_UNAVAILABLE"))), /*#__PURE__*/React.createElement("div", {
+  }, I18N.t(fbState === undefined ? "WL_FB_ADDRESS_LOADING" : pool ? "FB_DEP_MIN_UNAVAILABLE" : "WL_FB_ADDRESS_UNAVAILABLE"))), /*#__PURE__*/React.createElement("div", {
     className: "wallet-transfer-input"
   }, /*#__PURE__*/React.createElement("label", {
     htmlFor: "wallet-deposit-txid"
@@ -5050,10 +5084,18 @@ function DepositModal({
     disabled: busy || !pool,
     "aria-label": I18N.t("WL_DEP_TXID"),
     value: txid,
-    onChange: e => setTxid(e.target.value),
+    onChange: e => {
+      setTxid(e.target.value);
+      setBelowMinimum(null);
+    },
     placeholder: I18N.t("WL_DEP_TXID_PH"),
     spellCheck: false,
     autoComplete: "off"
+  })), isFB && belowMinimum && /*#__PURE__*/React.createElement("div", {
+    className: "wallet-transfer-receipt",
+    role: "alert"
+  }, belowMinimum.sats && /*#__PURE__*/React.createElement("strong", null, formatMinimum("FB_DEP_MIN", belowMinimum.sats)), /*#__PURE__*/React.createElement("p", null, I18N.t("FB_DEP_BELOW_MINIMUM")), /*#__PURE__*/React.createElement(CopyAddr, {
+    addr: belowMinimum.txid
   })), /*#__PURE__*/React.createElement("button", {
     className: "btn wallet-transfer-submit",
     disabled: busy || !pool || !validTxid,

@@ -69,7 +69,9 @@ test("le nom de cache change avec la version du déploiement", () => {
 
 test("la version importee par sw.js suit celle des assets et du cache", () => {
   const DATA = fs.readFileSync(path.join(ROOT, "data.js"), "utf8");
+  const { v } = JSON.parse(fs.readFileSync(path.join(ROOT, "version.json"), "utf8"));
   const importVersion = SW.match(/importScripts\(["']sw-policy\.js\?v=(\d+)["']\)/);
+  const runtimeVersion = SW.match(/importScripts\(["']runtime-assets\.js\?v=(\d+)["']\)/);
   const assetVersion = DATA.match(/FA_ASSET_V\s*=\s*["'](\d+)["']/);
   const cacheVersion = P.CACHE.match(/^fa-v(\d+)$/);
   assert.ok(importVersion, "sw.js doit importer une version numerique de sw-policy.js");
@@ -77,6 +79,8 @@ test("la version importee par sw.js suit celle des assets et du cache", () => {
   assert.ok(cacheVersion, "sw-policy.js doit nommer son cache fa-vN");
   assert.equal(importVersion[1], assetVersion[1], "l'import de sw-policy.js doit suivre la version des assets");
   assert.equal(importVersion[1], cacheVersion[1], "l'import de sw-policy.js doit suivre la version du cache");
+  assert.equal(importVersion[1], String(v), "le cache doit suivre version.json");
+  assert.equal(runtimeVersion?.[1], String(v), "l'import de runtime-assets.js doit suivre version.json");
 });
 test("obsolete() ne désigne QUE nos anciens caches", () => {
   const noms = ["fa-v107", "fa-v108", P.CACHE, "workbox-precache", "autre-app-v1"];

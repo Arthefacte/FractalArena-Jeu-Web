@@ -792,7 +792,7 @@ function CryptoVolet({
       setSending(false);
     }
     if (r.ok) {
-      toast(I18N.t("DISC_TXID_OK"), "good");
+      toast(I18N.t("DISC_TXID_OK") + " " + I18N.t("ACC_HOWTO_CAP"), "good");
       setTxid("");
       reload && reload(); // relire l'état plutôt que de le patcher : une seule source de vérité
       return;
@@ -877,7 +877,7 @@ function CryptoVolet({
       lineHeight: 1.6,
       color: "var(--success)"
     }
-  }, I18N.t("DISC_TXID_OK")));
+  }, I18N.t("DISC_TXID_OK"), g.onchainVerified === true && /*#__PURE__*/React.createElement("div", null, I18N.t("ACC_HOWTO_CAP"))));
 }
 
 /* « Bien joué » — la fenêtre qui conclut le parcours.
@@ -972,9 +972,7 @@ function LockedBanner() {
     loadDisc();
   };
 
-  // Le parcours ne concerne que les comptes créés sans wallet ; le serveur en
-  // décide (`eligible`). Un joueur venu avec UniSat voit ce même bandeau tant
-  // qu'il n'est pas vérifié, mais n'a pas de parcours : il garde l'écran d'origine.
+  // L'éligibilité à la découverte est indépendante de la vérification UniSat.
   const parcours = !!(disc && disc.eligible);
   const close = () => {
     const t = Date.now();
@@ -1030,7 +1028,7 @@ function LockedBanner() {
       fontSize: 13,
       lineHeight: 2
     }
-  }, /*#__PURE__*/React.createElement("div", null, I18N.t("ACC_HOWTO_1")), /*#__PURE__*/React.createElement("div", null, I18N.t("ACC_HOWTO_2")), /*#__PURE__*/React.createElement("div", null, I18N.t("ACC_HOWTO_3"))), /*#__PURE__*/React.createElement("div", {
+  }, genere ? /*#__PURE__*/React.createElement(React.Fragment, null, /*#__PURE__*/React.createElement("div", null, I18N.t("ACC_HOWTO_1")), /*#__PURE__*/React.createElement("div", null, I18N.t("ACC_HOWTO_2")), /*#__PURE__*/React.createElement("div", null, I18N.t("ACC_HOWTO_3"))) : /*#__PURE__*/React.createElement(React.Fragment, null, /*#__PURE__*/React.createElement("div", null, I18N.t("ACC_VERIFY_HOWTO_WALLET")), /*#__PURE__*/React.createElement("div", null, I18N.t("ACC_VERIFY_HOWTO_BALANCE")))), /*#__PURE__*/React.createElement("div", {
     className: "acc-warn",
     style: {
       marginTop: 12
@@ -1042,7 +1040,14 @@ function LockedBanner() {
       marginTop: 12,
       lineHeight: 1.6
     }
-  }, I18N.t("ACC_HOWTO_CAP")), parcours ? /*#__PURE__*/React.createElement("div", {
+  }, I18N.t("ACC_HOWTO_CAP")), !genere && g.onchainVerified === false && /*#__PURE__*/React.createElement("button", {
+    className: "btn block",
+    style: {
+      marginTop: 14
+    },
+    disabled: checking,
+    onClick: check
+  }, I18N.t("ACC_VERIFY_BTN")), parcours ? /*#__PURE__*/React.createElement("div", {
     style: {
       marginTop: 16,
       borderTop: "1px solid var(--line)",
@@ -1057,7 +1062,7 @@ function LockedBanner() {
   }, I18N.t("DISC_CRYPTO_TITLE")), /*#__PURE__*/React.createElement(CryptoVolet, {
     disc: disc,
     reload: loadDisc
-  })) : genere ?
+  })) : genere &&
   /*#__PURE__*/
   // Compte généré hors parcours : lier conclut, on ferme. Même bouton
   // confirmé que dans le parcours — c'est le même geste irréversible.
@@ -1067,14 +1072,7 @@ function LockedBanner() {
     }
   }, /*#__PURE__*/React.createElement(LinkWalletButton, {
     onLinked: () => setHowto(false)
-  })) : /*#__PURE__*/React.createElement("button", {
-    className: "btn block",
-    style: {
-      marginTop: 14
-    },
-    disabled: checking,
-    onClick: check
-  }, I18N.t("ACC_VERIFY_BTN"))));
+  }))));
 }
 Object.assign(window, {
   SecretsGate,
