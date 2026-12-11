@@ -1027,7 +1027,7 @@ body .modal.room-panel {
     linear-gradient(90deg, #162128 25%, #143035b0 62%, #10191eaa),
     repeating-linear-gradient(130deg,#35575c 0 1px, #1a2c31 1px 8px);
 }
-.room-emblem, .room-avatar {
+.room-avatar {
   display: grid;
   place-items: center;
   flex: none;
@@ -1036,7 +1036,7 @@ body .modal.room-panel {
   border: 1px solid #557a80;
   border-radius: 4px 11px;
 }
-.room-emblem { width: 49px; height: 49px; box-shadow: inset 0 0 0 3px #16252b; }
+.room-emblem { display: grid; place-items: center; flex: none; }
 .room-eyebrow {
   color: var(--room-bronze);
   font-size: 10px;
@@ -1213,7 +1213,6 @@ body .modal.room-panel {
   }
   .room-msg { max-width: 96%; }
   .room-header { gap: 10px; }
-  .room-emblem { width: 42px; height: 42px; }
   .room-send { padding: 0 10px; }
 }
 @media (max-width: 360px) {

@@ -209,9 +209,7 @@ function RoomPanel({ messages, myWallet, myId, muted, onMute, onSend, onClose, t
     <Modal onClose={onClose} className="room-panel" titleId="fa-room-title" closeLabel={I18N.t("CLOSE")}>
       <header className="room-header">
         <span className="room-emblem" aria-hidden="true">
-          <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
-            <path d="M3 5h14l2 2v8h-8l-5 4v-4H3zM7 9h8M7 12h5M21 10v8h-5" />
-          </svg>
+          <span className="header-utility-glyph header-utility-glyph--chat" />
         </span>
         <div>
           <div className="room-eyebrow">Fractal Arena</div>

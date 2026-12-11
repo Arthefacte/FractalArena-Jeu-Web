@@ -152,6 +152,7 @@ html[data-fa-local] :is(.context-nav,.mobile-nav) button.active .sigil-light {st
 
 
 /* Communication shortcuts: clear tap targets and high-contrast sprite glyphs. */
+.room-header .room-emblem,
 .design-client .masthead .header-tools .header-utility-button {
   --utility-accent:var(--nav-brass);
   width:44px;height:44px;min-width:44px;min-height:44px;padding:0;
@@ -162,6 +163,7 @@ html[data-fa-local] :is(.context-nav,.mobile-nav) button.active .sigil-light {st
   transition:transform .16s ease,border-color .16s ease,color .16s ease,background .16s ease,box-shadow .16s ease;
 }
 .design-client .masthead .header-tools .community-utility-button {--utility-accent:var(--nav-frost);}
+.room-header .header-utility-glyph,
 .design-client .masthead .header-tools .header-utility-glyph {
   display:block;width:30px;height:30px;flex:0 0 30px;
   background-image:url('assets/header-communication-icons.webp?v=584');
@@ -169,6 +171,7 @@ html[data-fa-local] :is(.context-nav,.mobile-nav) button.active .sigil-light {st
   filter:drop-shadow(0 1px 2px #0009);
 }
 .design-client .masthead .header-utility-glyph--help {background-position:left center;}
+.room-header .header-utility-glyph--chat,
 .design-client .masthead .header-utility-glyph--chat {background-position:right center;}
 .design-client .masthead .header-tools .header-utility-button:hover {
   transform:translateY(-1px);border-color:var(--utility-accent);color:#fff;
@@ -194,9 +197,11 @@ html[data-fa-local] :is(.context-nav,.mobile-nav) button.active .sigil-light {st
   .design-client .masthead .header-tools .header-utility-button {
     width:40px;height:40px;min-width:40px;min-height:40px;
   }
+  .room-header .header-utility-glyph,
   .design-client .masthead .header-tools .header-utility-glyph {width:26px;height:26px;flex-basis:26px;}
 }
 @media(prefers-reduced-motion:reduce) {
+  .room-header .room-emblem,
   .design-client .masthead .header-tools .header-utility-button {transition:none;}
 }
 

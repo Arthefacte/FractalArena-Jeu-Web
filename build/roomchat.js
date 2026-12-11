@@ -254,18 +254,9 @@ function RoomPanel({
   }, /*#__PURE__*/React.createElement("span", {
     className: "room-emblem",
     "aria-hidden": "true"
-  }, /*#__PURE__*/React.createElement("svg", {
-    width: "26",
-    height: "26",
-    viewBox: "0 0 24 24",
-    fill: "none",
-    stroke: "currentColor",
-    strokeWidth: "1.5",
-    strokeLinecap: "round",
-    strokeLinejoin: "round"
-  }, /*#__PURE__*/React.createElement("path", {
-    d: "M3 5h14l2 2v8h-8l-5 4v-4H3zM7 9h8M7 12h5M21 10v8h-5"
-  }))), /*#__PURE__*/React.createElement("div", null, /*#__PURE__*/React.createElement("div", {
+  }, /*#__PURE__*/React.createElement("span", {
+    className: "header-utility-glyph header-utility-glyph--chat"
+  })), /*#__PURE__*/React.createElement("div", null, /*#__PURE__*/React.createElement("div", {
     className: "room-eyebrow"
   }, "Fractal Arena"), /*#__PURE__*/React.createElement("h2", {
     id: "fa-room-title"
