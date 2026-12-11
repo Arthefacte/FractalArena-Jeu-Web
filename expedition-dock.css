@@ -273,11 +273,14 @@
 
 /* La carte de collection est mise à l’échelle entière, jamais recadrée. */
 .fa-sas-scene .fa-sas-deck{bottom:9%;opacity:var(--deck-visible,1)}
-.fa-sas-scene .fa-sas-slot{width:clamp(72px,17.1cqw,153px);height:var(--dock-card-h,155px);aspect-ratio:auto}
-.fa-sas-card-shell{position:absolute;bottom:4px;left:50%;width:224px;transform:translateX(-50%) translateY(calc((1 - var(--entry)) * 105%)) scale(var(--card-fit, .4));transform-origin:50% 100%}
-.fa-sas-card-shell .card.design-entity-card{width:100%;margin:0;transform:none!important;pointer-events:none;background:#101b22;border:1px solid var(--rc,#ba9b7a);border-radius:8px;overflow:hidden}
-.fa-sas-card-shell .card.design-entity-card .art{height:150px;aspect-ratio:auto}
-.fa-sas-scene[data-direction="return"] .fa-sas-card-shell .card.design-entity-card .art{height:224px}
-.fa-sas-card-shell .card.design-entity-card .body{padding:9px 10px 11px}
-.fa-sas-card-shell .card.design-entity-card .art img{max-width:100%;max-height:100%;object-fit:contain}
-@media(max-height:500px){.fa-sas-scene .fa-sas-slot{width:min(17.1cqw,22dvh)}}
+.fa-sas-scene .fa-sas-slot{width:clamp(58px,15.2cqw,132px);height:var(--dock-card-h,142px);aspect-ratio:auto}
+.fa-sas-card-shell{position:absolute;bottom:4px;left:50%;width:162px;transform:translateX(-50%) translateY(calc((1 - var(--entry)) * 105%)) scale(var(--card-fit, .4));transform-origin:50% 100%}
+.fa-sas-card-shell .card.design-entity-card{width:100%;min-height:0;margin:0;padding:4px;transform:none!important;pointer-events:none;background:#101b22;border:1px solid var(--rc,#ba9b7a);border-radius:8px;overflow:hidden}
+.fa-sas-scene .fa-sas-slot::before{inset:5px 4px 7px;opacity:.55}
+.fa-sas-card-shell .card.design-entity-card .art{height:153px;min-height:0;aspect-ratio:auto;background:transparent}
+.fa-sas-card-shell .card.design-entity-card .art img{max-width:100%;max-height:100%;padding:3px 4px 0;object-fit:contain}
+.fa-sas-card-shell .card.design-entity-card .body.forge-calibration{margin:0 3px 2px;padding:5px 6px}
+.fa-sas-card-shell .forge-calibration-id{padding:0 0 2px;gap:4px;border-bottom:0}
+.fa-sas-card-shell .forge-calibration-id h3{font-size:17px}
+.fa-sas-card-shell .forge-calibration-id p{margin-block:2px 0;letter-spacing:0}
+@media(max-height:500px){.fa-sas-scene .fa-sas-slot{width:min(15.2cqw,22dvh)}}

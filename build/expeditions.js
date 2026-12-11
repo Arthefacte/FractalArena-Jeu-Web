@@ -130,10 +130,15 @@ function ExpeditionSas({
     let travel = 0,
       lastPhase = "";
     const measure = () => {
-      stage.style.setProperty("--dock-card-h", Math.floor(Math.min(245, stage.clientHeight * .455)) + "px");
+      // The mount follows the tallest width-fitted card, not a fixed empty rectangle.
+      const cardHeight = Math.max(0, ...slots.map(slot => {
+        const card = slot.firstElementChild;
+        return card.offsetHeight * Math.min(1, (slot.clientWidth - 4) / Math.max(1, card.offsetWidth));
+      }));
+      stage.style.setProperty("--dock-card-h", Math.ceil(Math.min(195, stage.clientHeight * .405, cardHeight + 6)) + "px");
       for (const slot of slots) {
         const card = slot.firstElementChild;
-        slot.style.setProperty("--card-fit", Math.min(slot.clientWidth / 224, (slot.clientHeight - 5) / Math.max(1, card.offsetHeight)).toFixed(4));
+        slot.style.setProperty("--card-fit", Math.min(1, (slot.clientWidth - 4) / Math.max(1, card.offsetWidth), (slot.clientHeight - 6) / Math.max(1, card.offsetHeight)).toFixed(4));
       }
       const h = platform.offsetHeight;
       const edge = stage.clientHeight * .435;
