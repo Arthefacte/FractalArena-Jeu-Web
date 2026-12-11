@@ -1309,8 +1309,7 @@ function ForgeFragments({ onForged }) {
 
 // Fragments de core d'expédition → core (rang du fragment = rareté du core).
 // Compteurs dans g.expCoreFragments (GET /expeditions/state), coût 0 FA.
-// Miroir de ForgeFragments : le reveal appartient au parent (case de résultat),
-// aucune modale — l'invocation de relique et celle de core se ressemblent.
+// Reuse the forge animation for the core returned by the craft request.
 function ForgeCoreFragments({ onForged }) {
   const { g, actions, toast } = useFA(), XU = window.FA_EXPEDITIONS_UI;
   const [crafting, setCrafting] = useState(null);
@@ -1325,14 +1324,27 @@ function ForgeCoreFragments({ onForged }) {
       if (!r.ok && r.reason === "retry") r = await actions.expeditionsCraftCore(rank);
     } catch (_) {
       r = { ok: false, reason: "network" };
-    } finally {
+    }
+    if (!r.ok) {
       setCrafting(null);
+      if (r.reason !== "auth") toast(XU.errText(r.reason), "bad");
+      return;
     }
-    if (!r.ok) { if (r.reason !== "auth") toast(XU.errText(r.reason), "bad"); return; }
-    if (r.core?.core_id) {
-      toast(I18N.t("EXP_FORGE_CORE_OK", I18N.t("CORE_" + r.core.core_id.toUpperCase()), rarityLabel(r.core.rarity || "Common")), "good");
-      onForged?.(r.core);
-    }
+    const core = r.core;
+    if (!core?.core_id) { setCrafting(null); return; }
+    let revealed = false;
+    const reveal = () => {
+      if (revealed) return;
+      revealed = true;
+      setCrafting(null);
+      toast(I18N.t("EXP_FORGE_CORE_OK", I18N.t("CORE_" + core.core_id.toUpperCase()), rarityLabel(core.rarity || "Common")), "good");
+      onForged?.(core);
+    };
+    try {
+      if (window.FA_FORGE_PRESENTATION?.play) {
+        window.FA_FORGE_PRESENTATION.play({ mode: "craft-core", success: true, tier: core.rarity, result: core, kind: "core", onDone: reveal });
+      } else reveal();
+    } catch (_) { reveal(); }
   }
   return (
     <section className="core-fragment-lab" aria-label={I18N.t("EXP_FORGE_CORE_TITLE")} aria-busy={!!crafting}>

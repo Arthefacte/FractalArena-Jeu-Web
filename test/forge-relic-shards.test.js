@@ -21,8 +21,8 @@ test("the fragment forge swaps out FA coins only on the free relic crafting path
  assert.match(screens,/mode: "craft-relic", success: true, tier: relic.rarity, result: relic, kind: "relic"/);
  assert.equal((screens.match(/mode: "craft-relic"/g)||[]).length,1);
  const presentation=read("forge-presentation.js").toString();
- assert.match(presentation,/relicCraft\?window\.FA_RELIC_ASSETS\.shards\(opts\.result\.type\):window\.FA_ASSET_URL\(\x27assets\/jeton\.glb\x27\)/);
- assert.match(presentation,/if\(!relicCraft\|\|finished\)throw error;tokens=mountShardFallback/);
+ assert.match(presentation,/relicCraft\?window\.FA_RELIC_ASSETS\.shards\(opts\.result\.type\)/);
+ assert.match(presentation,/if\(!fragmentCraft\|\|finished\)throw error;tokens=mountShardFallback/);
 });
 
 test("each painted model is Forge-only, textured, and stays within the mobile budget",()=>{
