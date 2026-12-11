@@ -44,10 +44,11 @@ test("screens.jsx : ForgeCoreFragments rend les 4 rangs et appelle expeditionsCr
   assert.match(b, /expeditionsCraftCore\(rank\)/, "le bouton doit appeler craft-core");
   assert.match(b, /g\.expCoreFragments/, "compteurs g.expCoreFragments manquants");
   assert.match(b, /CORE_FRAGMENT_COSTS/, "jauges sur les coûts de core manquantes");
-  // Reveal : remonté au PARENT (ForgeCores → CoreResultBox), exactement comme la forge
-  // de fragments de relique remonte à ForgeReliques. Le bloc ne porte plus de modale
-  // (exigence user : un core s'affiche dans la MÊME petite case qu'une relique).
-  assert.match(b, /onForged(?:\?\.)?\(r\.core\)/, "le core forgé doit remonter au parent (case de résultat)");
+  // The actual crafted core reaches the same result box after the shared cinematic.
+  assert.match(b, /const core = r\.core;/);
+  assert.match(b, /const reveal = \(\) => \{[\s\S]*?onForged\?\.\(core\);/);
+  assert.match(b, /mode: "craft-core"[^\n]*result: core[^\n]*onDone: reveal/);
+  assert.match(b, /else reveal\(\);/);
   const iFin = screens.indexOf("\nfunction ", screens.indexOf("function ForgeCoreFragments"));
   const blocForge = screens.slice(screens.indexOf("function ForgeCoreFragments"), iFin);
   assert.ok(!/<Modal/.test(blocForge), "plus aucune modale dans la forge de fragments de core");

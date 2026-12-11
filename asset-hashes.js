@@ -66,4 +66,10 @@ window.FA_ASSET_HASHES = {
   "assets/forge-relic-results/quartz_lens.glb": "ad04406269",
   "assets/forge-relic-results/ruby_shard.glb": "5506ae0dc9",
   "assets/forge-relic-results/sapphire_plate.glb": "0bcc93e13b",
+  "assets/forge-core-shards/feedback_core.glb": "dd67dd7bdc",
+  "assets/forge-core-shards/fury_core.glb": "184b431a37",
+  "assets/forge-core-shards/guardian_core.glb": "b2863c3a70",
+  "assets/forge-core-shards/last_stand_core.glb": "f64f84c851",
+  "assets/forge-core-shards/overclock_core.glb": "4419840475",
+  "assets/forge-core-shards/regen_core.glb": "47bf04dd61",
 };

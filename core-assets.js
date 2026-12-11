@@ -21,6 +21,13 @@
     const hq = typeof window !== "undefined" && window.matchMedia?.("(min-width: 800px) and (hover: hover) and (pointer: fine)")?.matches;
     return versioned(ROOT + type + (hq ? "-hq" : "") + ".glb");
   }
+  // Reuse the compact game model in the fragment cinematic on any viewport.
+  function craftPath(type) {
+    return TYPES.includes(type) ? versioned(ROOT + type + ".glb") : null;
+  }
+  function shards(type) {
+    return TYPES.includes(type) ? versioned("assets/forge-core-shards/" + type + ".glb") : null;
+  }
   function thumb(type) {
     return TYPES.includes(type) ? versioned(ROOT + type + ".webp") : null;
   }
@@ -34,7 +41,7 @@
     Legendary: { color: 0xF7931A, intensity: 0.95 },
   };
 
-  const api = { TYPES, path, thumb, RARITY_GLOW };
+  const api = { TYPES, path, thumb, craftPath, shards, RARITY_GLOW };
   if (typeof window !== "undefined") window.FA_CORE_ASSETS = api;
   if (typeof module !== "undefined" && module.exports) module.exports = api;
 })();

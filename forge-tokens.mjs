@@ -25,7 +25,7 @@ export async function mountForgeTokens(host,url,signal, cues = {}){
   const box=new THREE.Box3().setFromObject(root),size=box.getSize(new THREE.Vector3()),center=box.getCenter(new THREE.Vector3());
   root.position.sub(center);const normalized=new THREE.Group();normalized.add(root);normalized.scale.setScalar(1/size.y);
   const shapes=fragments?root.children.filter(node=>/_piece_[1-3]$/.test(node.name)):[];
-  if(fragments&&shapes.length!==3)throw new Error('Relic fragments unavailable');
+  if(fragments&&shapes.length!==3)throw new Error('Forge fragments unavailable');
   for(let i=0;i<count;i++){
    const pose=new THREE.Group();
    if(fragments){
