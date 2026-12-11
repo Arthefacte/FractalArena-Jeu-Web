@@ -40,3 +40,11 @@ test("les cartes remontent dans le même décor, y compris si le retour est diff
   assert.match(scene,/timeLimit = setTimeout\(onDone, SAS_DURATION \+ 200\)/);
   assert.match(css,/prefers-reduced-motion:reduce/);
 });
+
+test("le cadre du sas reste compact sans recadrer les trois cartes", () => {
+  assert.match(css, /width:clamp\(58px,15\.2cqw,132px\)/);
+  assert.match(css, /\.fa-sas-card-shell .*?\.art img\{[^}]*object-fit:contain/);
+  assert.doesNotMatch(css, /\[data-direction="return"\][^\n]*height:224px/);
+  assert.match(scene, /slot\.clientWidth-4\)\/Math\.max\(1,card\.offsetWidth\)/);
+  assert.match(scene, /slot\.clientHeight-6\)\/Math\.max\(1,card\.offsetHeight\)/);
+});
