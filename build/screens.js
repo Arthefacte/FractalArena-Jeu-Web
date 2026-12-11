@@ -3959,7 +3959,7 @@ function ForgeReliques({
       };
       if (window.FA_FORGE_CINE) {
         window.FA_FORGE_CINE.play({
-          mode: "summon",
+          mode: "craft-relic",
           success: true,
           tier: relic.rarity,
           result: relic,

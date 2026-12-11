@@ -2094,7 +2094,7 @@ function ForgeReliques({operation="summon"}) {
         };
         if (window.FA_FORGE_CINE) {
           window.FA_FORGE_CINE.play({
-            mode: "summon", success: true, tier: relic.rarity, result: relic, kind: "relic",
+            mode: "craft-relic", success: true, tier: relic.rarity, result: relic, kind: "relic",
             color: D.RARITY_COLORS[relic.rarity] || "#46e6ff",
             onDone: reveal,
           });

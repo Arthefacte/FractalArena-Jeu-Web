@@ -20,6 +20,13 @@
   output.setAttribute('aria-label',t(asset.label));
   output.replaceChildren(illustration);
  }
+ // Never substitute FA coins for fragments on devices without WebGL.
+ function mountShardFallback(host){
+  const art=window.FA_ASSET_URL('assets/relic-shard.webp');
+  const bits=Array.from({length:5},(_,i)=>{const img=document.createElement('img');img.src=art;img.alt='';img.className='forge-shard-fallback';img.style.setProperty('--shard-x',((i-2)*28)+'px');img.style.setProperty('--shard-skew',((i-2)*66)+'deg');img.style.setProperty('--shard-delay',(i*140)+'ms');return img;});
+  host.replaceChildren(...bits);host.dataset.model='fallback';
+  return {draw(){},dispose(){host.replaceChildren();}};
+ }
  function makeRankCard(card,role){
   const tile=document.createElement('div'),image=document.createElement('img'),label=document.createElement('span'),rank=document.createElement('b');
   tile.className='forge-rank-card';tile.dataset.role=role;tile.dataset.rank=card.rank||'C';
@@ -52,6 +59,7 @@
   active?.();const done=once(opts.onDone),t=key=>window.FA_I18N.t(key);
   if(matchMedia('(prefers-reduced-motion:reduce)').matches||document.documentElement.dataset.reducedMotion==='true'){done();return;}
   const sound=window.FA_SFX?.scope?.();
+  const relicCraft=opts.mode==='craft-relic'&&opts.kind==='relic'&&opts.success!==false&&opts.result;
   const boost=opts.kind==='boost'&&opts.success!==false?boostPresentation(opts.boostKey):null;
   const abort=new AbortController(),modal=document.createElement('dialog');let raf=0,last=0,elapsed=0,tokens,model,loaded=false,phase='loading',finished=false,openingAt=0,revealAt=0,intakeAt=null;
   modal.className='demo-dialog ni-forge-result';modal.dataset.sealed='true';if(boost)modal.dataset.boostRelease='true';modal.dataset.cardRelease=String(opts.kind==='entity'&&!!opts.result&&opts.success!==false);modal.setAttribute('aria-label',t('NAV_FORGE'));modal.style.setProperty('--demo-color','#da9a69');
@@ -144,23 +152,34 @@
     else if(elapsed>=2380&&phase!=='act')setPhase('act');
     const ratio=phase==='opening'?Math.min(.81,.72+.09*((elapsed-openingAt)/DOOR_BEAT)):
      (phase==='reveal'||phase==='result')?Math.min(1,.81+.19*((elapsed-revealAt)/DISPLAY_BEAT)):Math.min(.72,.72*elapsed/openAfter);
-    tokens?.draw(Math.max(0,elapsed-coinsAt)/1000,phase);model?.draw(elapsed/1000,ratio,phase);
+    tokens?.draw(Math.max(0,elapsed-coinsAt)/1000,phase);if(!relicCraft||phase==="reveal"||phase==="result")model?.draw(elapsed/1000,ratio,phase);
     progress.style.transform=`scaleX(${ratio})`;
    }
    raf=requestAnimationFrame(tick);
   }
   async function prepare(){retry.hidden=true;setPhase('loading');try{
-   const module=await import('./forge-tokens.mjs?v='+window.FA_ASSET_V);tokens=await module.mountForgeTokens(tokenHost,window.FA_ASSET_URL('assets/jeton.glb'),abort.signal,{onToken:i=>sound?.play('forge_coin',i),onReceived:()=>sound?.play('forge_motor')});
+   try{
+    const module=await import('./forge-tokens.mjs?v='+window.FA_ASSET_V);
+    const feed=relicCraft?window.FA_RELIC_ASSETS.shards(opts.result.type):window.FA_ASSET_URL('assets/jeton.glb');
+    const cues={onToken:i=>sound?.play('forge_coin',i),onReceived:()=>sound?.play('forge_motor')};
+    if(relicCraft){cues.fragments=true;cues.onToken=()=>sound?.play('forge_strike');}
+    tokens=await module.mountForgeTokens(tokenHost,feed,abort.signal,cues);
+   }catch(error){if(!relicCraft||finished)throw error;tokens=mountShardFallback(tokenHost);}
    if(finished){tokens.dispose();return;}
    if(boost){mountBoostOutput(output,boost,abort.signal,t);}
    else if(opts.result&&opts.success!==false){
     if(opts.kind==='relic'||opts.kind==='core'){
      const id=opts.kind==='core'?opts.result.core_id:opts.result.type;
      const assets=opts.kind==='core'?window.FA_CORE_ASSETS:window.FA_RELIC_ASSETS;
-     const url=assets.path(id);
+     const url=relicCraft?assets.craftPath(id):assets.path(id);
      if(!url)throw new Error('No equipment model: '+id);
      const host=modelHost=document.createElement('div');host.className='demo-model';output.replaceChildren(host);
-     const renderer=await import('./demo-renderer.mjs');model=await renderer.mountModel(host,url,abort.signal);
+     try{
+      const renderer=await import('./demo-renderer.mjs');model=await renderer.mountModel(host,url,abort.signal,{painted:!!relicCraft&&assets.isPainted(id),pitch:relicCraft?assets.craftPitch(id):undefined});
+     }catch(error){
+      if(!relicCraft||finished)throw error;
+      const img=document.createElement('img');img.className='demo-entity-image';img.alt='';img.src=assets.craftThumb(id);host.dataset.model='fallback';host.replaceChildren(img);
+     }
     }else if(opts.kind!=='boost'){const img=document.createElement('img');img.className='demo-entity-image';img.alt=window.FA_DATA.displayName(opts.result);img.src=window.FA_DATA.artFor(opts.result);output.style.setProperty('--forge-polish-art','url('+JSON.stringify(img.src)+')');output.replaceChildren(img);await img.decode().catch(()=>{});}
    }
    if(finished){model?.dispose();return;}loaded=true;last=0;setPhase(rankScene?'sacrifice':'prepare');
