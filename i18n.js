@@ -2218,6 +2218,7 @@
       EN: "⚠️ The team will never ask for your tokens. Never send funds to another player.",
       ZH: "⚠️ 团队绝不会向你索要代币。切勿向其他玩家转账。",
     },
+    ROOM_HISTORY: { FR: "Historique des messages", EN: "Message history", ZH: "聊天记录" },
     ROOM_PLACEHOLDER: { FR: "Message au salon…", EN: "Message the room…", ZH: "发送到聊天室…" },
     ROOM_SEND: { FR: "Envoyer", EN: "Send", ZH: "发送" },
     ROOM_UNREAD_ONE: { FR: "1 nouveau message", EN: "1 new message", ZH: "1 条新消息" },

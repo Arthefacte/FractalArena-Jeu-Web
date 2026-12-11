@@ -259,7 +259,6 @@
   /* ---- vh → dvh : la barre d'URL mobile ne fait plus sauter les listes ---- */
   .app-shell { min-height: 100dvh; }
   .chat-list { height: 52dvh; }
-  .room-list { height: 50dvh; }
 
   /* ---- Section heads ---- */
   .h1 { font-size: 24px; }

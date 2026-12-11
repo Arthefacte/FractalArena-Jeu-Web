@@ -11,11 +11,6 @@ const ROOM_BG_POLL_MS = 12000;
 const ROOM_FIRST_LOOKBACK_MS = 24 * 60 * 60 * 1000;
 // Étiquette des messages d'agent dans la pièce commune : la seule information
 // qu'un joueur doit voir d'un coup d'œil, c'est QU'IL PARLE À UNE IA.
-const AGENT_TAG = {
-  fontSize: 9, letterSpacing: ".08em", textTransform: "uppercase",
-  padding: "1px 5px", borderRadius: 3, marginLeft: 6,
-  border: "1px solid currentColor", opacity: .7,
-};
 // Le serveur détecte la langue et traduit APRÈS l'insertion (DeepSeek, 1-3 s) :
 // une ligne déjà reçue peut donc gagner sa traduction plus tard. Comme chaque tour
 // relit la liste complète, la fusion remplace la ligne et la traduction arrive toute
@@ -191,7 +186,12 @@ function RoomPanel({ messages, myWallet, myId, muted, onMute, onSend, onClose, t
     // À l'ouverture du panneau : on part du bas, puis on laisse le joueur libre.
     const el = listRef.current;
     if (el) { el.scrollTop = el.scrollHeight; enBasRef.current = true; }
-    if (inputRef.current) inputRef.current.focus();
+    // Sur mobile, ouvrir le salon ne doit pas recouvrir l'historique avec le clavier.
+    if (!window.matchMedia("(max-width: 700px), (pointer: coarse)").matches) {
+      inputRef.current?.focus();
+    } else {
+      el?.focus({ preventScroll: true });
+    }
   }, []);
 
   function submit() {
@@ -202,30 +202,50 @@ function RoomPanel({ messages, myWallet, myId, muted, onMute, onSend, onClose, t
     if (inputRef.current) inputRef.current.focus();
   }
   function onKeyDown(e) {
-    if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); submit(); }
+    if (e.key === "Enter" && !e.shiftKey && !e.nativeEvent.isComposing) { e.preventDefault(); submit(); }
   }
 
   return (
-    <Modal onClose={onClose} accent="var(--elec)">
-      <div className="h1" style={{ marginBottom: 10 }}>{I18N.t("ROOM_TITLE")}</div>
-      <div className="room-warning">{I18N.t("ROOM_WARNING")}</div>
-      <div className="room-list" ref={listRef} onScroll={onScroll}>
+    <Modal onClose={onClose} className="room-panel" titleId="fa-room-title" closeLabel={I18N.t("CLOSE")}>
+      <header className="room-header">
+        <span className="room-emblem" aria-hidden="true">
+          <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
+            <path d="M3 5h14l2 2v8h-8l-5 4v-4H3zM7 9h8M7 12h5M21 10v8h-5" />
+          </svg>
+        </span>
+        <div>
+          <div className="room-eyebrow">Fractal Arena</div>
+          <h2 id="fa-room-title">{I18N.t("ROOM_TITLE")}</h2>
+        </div>
+      </header>
+      <div className="room-warning">
+        <svg aria-hidden="true" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round">
+          <path d="M12 2l8 4v5c0 5-4 9-8 11-4-2-8-6-8-11V6zM12 7v5m0 4h.01" />
+        </svg>
+        <span>{I18N.t("ROOM_WARNING").replace(/^[^\p{L}]+/u, "")}</span>
+      </div>
+      <div className="room-list" ref={listRef} onScroll={onScroll} tabIndex={0} role="region" aria-label={I18N.t("ROOM_HISTORY")}>
         {visible.length === 0 && <div className="room-empty">{I18N.t("ROOM_EMPTY")}</div>}
         {visible.map((m) => {
           const mine = estMoi(m, myId, myWallet);
+          const isAgent = m.kind === "agent";
+          const name = safeName(m);
           return (
-            <div key={msgKey(m)} className={cx("room-msg", mine && "mine")}>
-              <div className="meta">
-                <span>{safeName(m)}</span>
-                {m.kind === "agent" && <span style={AGENT_TAG}>{I18N.t("ROOM_AGENT_TAG")}</span>}
-                <span>{hhmm(m.created_at)}</span>
-                {!mine && (
-                  <button className="mute-btn" onClick={() => onMute(idDe(m))}>
-                    {I18N.t("ROOM_MUTE")}
-                  </button>
-                )}
+            <div key={msgKey(m)} className={cx("room-msg", mine && "mine", isAgent && "agent")}>
+              {!mine && <span className="room-avatar" aria-hidden="true">{Array.from(name)[0]?.toUpperCase()}</span>}
+              <div className="room-message-body">
+                <div className="meta">
+                  <span className="room-author" title={name}>{name}</span>
+                  {isAgent && <span className="room-agent-tag">{I18N.t("ROOM_AGENT_TAG")}</span>}
+                  <span className="room-time">{hhmm(m.created_at)}</span>
+                  {!mine && (
+                    <button className="mute-btn" onClick={() => onMute(idDe(m))}>
+                      {I18N.t("ROOM_MUTE")}
+                    </button>
+                  )}
+                </div>
+                <div className="text">{pickRoomText(m, I18N.getLang())}</div>
               </div>
-              <div className="text">{pickRoomText(m, I18N.getLang())}</div>
             </div>
           );
         })}
@@ -236,12 +256,16 @@ function RoomPanel({ messages, myWallet, myId, muted, onMute, onSend, onClose, t
           rows={2}
           value={input}
           maxLength={ROOM_MAXLEN}
+          aria-label={I18N.t("ROOM_PLACEHOLDER")}
           placeholder={I18N.t("ROOM_PLACEHOLDER")}
           onChange={(e) => setInput(e.target.value)}
           onKeyDown={onKeyDown}
         />
-        <button className="btn" disabled={!input.trim()} onClick={submit}>
-          {I18N.t("ROOM_SEND")}
+        <button type="button" className="room-send" aria-label={I18N.t("ROOM_SEND")} disabled={!input.trim()} onClick={submit}>
+          <svg aria-hidden="true" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round">
+            <path d="m22 2-7 20-4-9-9-4 20-7ZM22 2 11 13" />
+          </svg>
+          <span>{I18N.t("ROOM_SEND")}</span>
         </button>
       </div>
     </Modal>
