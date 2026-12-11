@@ -117,3 +117,8 @@ dialog.demo-dialog.ni-forge-result {
 @media(max-width:600px){
   .ni-forge-result .forge-card-fall:has(>.forge-rank-card){width:124px}
 }
+
+/* 2D fallback if WebGL is unavailable. */
+.forge-shard-fallback{position:absolute;z-index:1;left:calc(50% - 24px);top:0;width:48px;height:48px;object-fit:contain;opacity:0;pointer-events:none}
+.demo-theatre[data-phase=prepare] .forge-shard-fallback{animation:forge-shard-drop 1.15s var(--shard-delay) ease-in both}
+@keyframes forge-shard-drop{0%{opacity:0;transform:translate(var(--shard-x),-45px) rotate(var(--shard-skew))}20%,80%{opacity:1}100%{opacity:0;transform:translate(0,95px) rotate(calc(var(--shard-skew) + 115deg)) scale(.65)}}
