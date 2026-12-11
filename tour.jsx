@@ -55,38 +55,28 @@ function TourMutatorBand({ mutators }) {
   const list = TU.formatMutators(mutators);
   if (!list.length) return null;
   return (
-    <div className="panel oct" style={{ border: "1px solid var(--line)", padding: 12 }}>
-      <div className="h2" style={{ fontSize: 13, color: "var(--elec)", marginBottom: 4 }}>
-        <window.IllustratedMark name="tour-mutator"/> {I18N.t("MUT_TITLE")}
-      </div>
-      <div className="mono" style={{ fontSize: 10, color: "var(--text-dim)", marginBottom: 8 }}>
-        {I18N.t("MUT_HINT")}
-      </div>
-      <div style={{ display: "flex", flexWrap: "wrap", gap: 8 }}>
+    <section className="tower-ledger tower-mutators" aria-labelledby="tower-mutators-title">
+      <header>
+        <window.IllustratedMark name="tour-mutator"/>
+        <div>
+          <h2 id="tower-mutators-title">{I18N.t("MUT_TITLE")}</h2>
+          <p>{I18N.t("MUT_HINT")}</p>
+        </div>
+      </header>
+      <div className="tower-mutator-grid">
         {list.map((m) => (
-          <div key={m.id} style={{ flex: "1 1 160px", minWidth: 0, padding: 8, borderRadius: 6, background: "rgba(255,255,255,0.03)" }}>
-            <div className="mono" style={{ fontSize: 12, color: "var(--gold)", marginBottom: 4 }}>
-              {I18N.t("MUT_NAME_" + String(m.id).toUpperCase())}
+          <article key={m.id}>
+            <h3>{I18N.t("MUT_NAME_" + String(m.id).toUpperCase())}</h3>
+            {m.types && <p>{I18N.t("MUT_AFFINITY_LINE", I18N.t("MUT_TYPE_" + m.types.favored), I18N.t("MUT_TYPE_" + m.types.penalized))}</p>}
+            <div className="tower-mutator-stats">
+              {m.parts.map((p) => <span key={p.stat} data-positive={p.text.startsWith("+")}>
+                {I18N.t("MUT_STAT_" + p.stat.toUpperCase())} {p.text}
+              </span>)}
             </div>
-            {m.types && (
-              <div className="mono" style={{ fontSize: 10, color: "var(--text-dim)", marginBottom: 2 }}>
-                {I18N.t("MUT_AFFINITY_LINE",
-                  I18N.t("MUT_TYPE_" + m.types.favored),
-                  I18N.t("MUT_TYPE_" + m.types.penalized))}
-              </div>
-            )}
-            <div className="mono" style={{ fontSize: 11 }}>
-              {m.parts.map((p, i) => (
-                <span key={p.stat} style={{ color: p.text.startsWith("+") ? "var(--elec)" : "var(--alert)" }}>
-                  {i > 0 && <span style={{ color: "var(--text-dim)" }}>{" · "}</span>}
-                  {I18N.t("MUT_STAT_" + p.stat.toUpperCase())} {p.text}
-                </span>
-              ))}
-            </div>
-          </div>
+          </article>
         ))}
       </div>
-    </div>
+    </section>
   );
 }
 
@@ -139,34 +129,72 @@ function TourLeaderboard() {
   const rang1 = st.rank1 || 0;
   const myShort = g.wallet ? g.wallet.slice(0, 6) + "…" + g.wallet.slice(-4) : "";
   return (
-    <div className="panel oct" style={{ border: "1px solid var(--line)", padding: 12 }}>
-      <div className="h2" style={{ fontSize: 13, color: "var(--elec)", marginBottom: 8 }}><window.IllustratedMark name="tour"/> {I18N.t("TOUR_LB_TITLE")}</div>
-      {/* 26/10/2026 : la ligne annonçait « jusqu'à 3 000 FA », un montant que le barème ne
-          produisait pas alors (10 payés × 100 FA = 1 000 max). On affiche désormais la
-          dotation RÉELLE de la semaine, servie par le serveur (towerRankPool), et la part
-          du rang 1. La dotation ne suit pas le prix du run : 100 FA par classé, plafond
-          1 000 pour un top 10 complet, même si l'entrée coûte 1 000 FA depuis le 05/11. */}
-      <div className="mono" style={{ fontSize: 11, color: "var(--text-dim)", marginBottom: 4 }}><FaText text={I18N.t("TOUR_LB_DOTATION")} s={11} /></div>
-      {!st.loading && !st.error && (
-        <div className="mono" style={{ fontSize: 11, color: "var(--gold)", marginBottom: 8 }}>
-          <FaText text={I18N.t("TOUR_LB_LIVE", st.ranked, st.dotation, rang1)} s={11} />
-        </div>
-      )}
-      {st.loading && <div className="muted mono" style={{ fontSize: 12, padding: 8 }}>{I18N.t("TOUR_LOADING")}</div>}
-      {st.error && <div className="muted mono" style={{ fontSize: 12, padding: 8, color: "var(--alert)" }}>{I18N.t("TOUR_ERROR")}</div>}
-      {!st.loading && !st.error && (
-        <div className="lb-list">
-          {st.top.length === 0 && <div className="muted mono" style={{ fontSize: 12, padding: 8 }}>{I18N.t("TOUR_LB_EMPTY")}</div>}
-          {st.top.map((row) => (
-            <div key={row.rank} className={cx("lb-row", row.wallet_short === myShort && "mine", row.rank <= 3 && "top" + row.rank)}>
-              <span className="lb-rank">#{row.rank}</span>
-              <span className="lb-name">{row.name}</span>
-              <span className="lb-val">{I18N.t("TOUR_FLOOR", row.value)}</span>
-            </div>
-          ))}
-        </div>
-      )}
-    </div>
+    <section className="tower-ledger" aria-labelledby="tower-lb-title">
+      <header className="tower-ledger-hero">
+        <p className="tower-kicker">{I18N.t("TOUR_TITLE")}</p>
+        <h2 id="tower-lb-title">{I18N.t("TOUR_LB_TITLE")}</h2>
+      </header>
+      <div className="tower-ledger-body">
+        {!st.loading && !st.error && (
+          <dl className="tower-prize-stats">
+            <div><dt>{I18N.t("TWR_LB_RANKED")}</dt><dd>{fmt(st.ranked)}</dd></div>
+            <div><dt>{I18N.t("TWR_LB_POOL")}</dt><dd><TokenIcon s={19}/>{fmt(st.dotation)} FA</dd></div>
+            <div><dt>{I18N.t("TWR_LB_FIRST")}</dt><dd><TokenIcon s={19}/>{fmt(rang1)} FA</dd></div>
+          </dl>
+        )}
+        <p className="tower-ledger-note">{I18N.t("TOUR_LB_DOTATION")}</p>
+        {st.loading && <p className="tower-ledger-note" role="status">{I18N.t("TOUR_LOADING")}</p>}
+        {st.error && <p className="tower-ledger-note tower-ledger-error" role="status">{I18N.t("TOUR_ERROR")}</p>}
+        {!st.loading && !st.error && (st.top.length === 0
+          ? <p className="tower-ledger-note">{I18N.t("TOUR_LB_EMPTY")}</p>
+          : <ol className="tower-standings" role="list">
+              {st.top.map((row) => {
+                const mine = !!myShort && row.wallet_short === myShort;
+                return (
+                  <li key={row.rank} data-top={row.rank <= 3 ? row.rank : undefined} data-mine={mine || undefined}>
+                    <span className="tower-place">#{row.rank}</span>
+                    <span className="tower-contender">{row.name}{mine && <small>{I18N.t("TWR_LB_YOU")}</small>}</span>
+                    <span className="tower-floor">{I18N.t("TOUR_FLOOR", row.value)}</span>
+                  </li>
+                );
+              })}
+            </ol>
+        )}
+      </div>
+    </section>
+  );
+}
+
+function TourPrizeHistory({ entries, onClose }) {
+  const total = entries.reduce((s, h) => s + (h.reward || 0), 0);
+  return (
+    <Modal onClose={onClose} className="tower-history" titleId="tower-hist-title" closeLabel={I18N.t("CLOSE")}>
+      <header className="tower-ledger-hero">
+        <p className="tower-kicker">{I18N.t("TOUR_TITLE")}</p>
+        <h2 id="tower-hist-title">{I18N.t("TOWER_HIST_TITLE")}</h2>
+      </header>
+      <div className="tower-history-total">
+        <span>{I18N.t("TWR_HIST_TOTAL")}</span>
+        <strong><TokenIcon s={22}/>{fmt(total)} FA</strong>
+      </div>
+      {entries.length === 0
+        ? <p className="tower-history-empty">{I18N.t("TOWER_HIST_NONE")}</p>
+        : <ol className="tower-history-list" role="list" data-fa="tour-hist" tabIndex={0} aria-labelledby="tower-hist-title">
+            {entries.map((h, i) => (
+              <li key={h.week_key + "-" + i}>
+                <span className="tower-history-copy">
+                  <strong>{I18N.t("TWR_HIST_WEEK", h.week_key)}</strong>
+                  <span>{I18N.t("TWR_HIST_RESULT", h.rank, h.best_floor)}</span>
+                  {h.dotation != null && <small>{I18N.t("PRIZE_TOWER_DOTATION", h.dotation)}</small>}
+                </span>
+                <span className="tower-history-gain"><TokenIcon s={17}/>+{fmt(h.reward || 0)} FA</span>
+              </li>
+            ))}
+          </ol>}
+      <footer className="tower-history-footer">
+        <button type="button" className="btn ghost" autoFocus onClick={onClose}>{I18N.t("CLOSE")}</button>
+      </footer>
+    </Modal>
   );
 }
 
@@ -545,52 +573,18 @@ function Tour() {
             </div>
           )}
         </div>
-      )}</window.DesignTower><TourMutatorBand mutators={st.mutators}/><TourLeaderboard /><button
-        className="btn block"
-        style={{ marginTop: 14 }}
-        data-fa="tour-hist-open"
-        onClick={() => setHistOpen(true)}
-      >
-        {I18N.t("TOWER_HIST_TITLE")}
-        {(g.towerPrizesHistory || []).length > 0 && (
-          <span className="mono" style={{ opacity: .7 }}> · {g.towerPrizesHistory.length}</span>
-        )}
-      </button>{histOpen && (() => {
-        const hist = Array.isArray(g.towerPrizesHistory) ? g.towerPrizesHistory : [];
-        const total = hist.reduce((s, h) => s + (h.reward || 0), 0);
-        return (
-          <Modal onClose={() => setHistOpen(false)} accent="var(--gold)">
-            <h3 style={{ margin: "0 0 10px" }}>{I18N.t("TOWER_HIST_TITLE")}</h3>
-            {hist.length === 0
-              ? <div style={{ color: "var(--text-dim)", fontSize: 12 }}>{I18N.t("TOWER_HIST_NONE")}</div>
-              : (
-                <div style={{ maxHeight: "55vh", overflowY: "auto", WebkitOverflowScrolling: "touch" }} data-fa="tour-hist">
-                  {hist.map((h, i) => (
-                    <div key={h.week_key + "-" + i} style={{ borderTop: i ? "1px solid var(--line,#1c2740)" : "none", padding: "8px 0" }}>
-                      <div className="flex between" style={{ fontSize: 12, gap: 8 }}>
-                        <span className="mono">{I18N.t("PRIZE_TOWER_RANK", h.week_key, h.rank, h.best_floor)}</span>
-                        <span className="mono" style={{ color: "var(--success)", whiteSpace: "nowrap" }}>
-                          <FaText text={"+" + (h.reward || 0) + " FA"} s={12} />
-                        </span>
-                      </div>
-                      {h.dotation != null && (
-                        <div className="mono" style={{ fontSize: 10, color: "var(--text-dim)", marginTop: 2 }}>
-                          {I18N.t("PRIZE_TOWER_DOTATION", h.dotation)}
-                        </div>
-                      )}
-                    </div>
-                  ))}
-                </div>
-              )}
-            <div className="mono" style={{ marginTop: 10, fontSize: 11, color: "var(--text-dim)", textAlign: "right" }}>
-              <FaText text={I18N.t("AR2_HIST_TOTAL", total)} s={11} />
-            </div>
-            <button className="btn block" style={{ marginTop: 14 }} onClick={() => setHistOpen(false)}>
-              {I18N.t("CLOSE")}
-            </button>
-          </Modal>
-        );
-      })()}{showStart && (
+      )}</window.DesignTower><TourMutatorBand mutators={st.mutators}/>
+      <button type="button" className="btn tower-history-trigger" data-fa="tour-hist-open" aria-haspopup="dialog" onClick={() => setHistOpen(true)}>
+        <window.IllustratedMark name="tour-trophy"/>
+        <span>{I18N.t("TOWER_HIST_TITLE")}</span>
+        {!!g.towerPrizesHistory?.length && <b>{g.towerPrizesHistory.length}</b>}
+      </button>
+      <TourLeaderboard />
+      {histOpen && <TourPrizeHistory entries={Array.isArray(g.towerPrizesHistory) ? g.towerPrizesHistory : []} onClose={() => {
+        setHistOpen(false);
+        requestAnimationFrame(() => document.querySelector('[data-fa="tour-hist-open"]')?.focus());
+      }}/>}
+      {showStart && (
         <TourStartModal state={st} score={st.score} balance={g.liquid + g.locked} busy={busy}
           onConfirm={onStart} onClose={() => setShowStart(false)} />
       )}{showAbandon && (
