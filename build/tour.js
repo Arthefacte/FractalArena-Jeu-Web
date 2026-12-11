@@ -143,72 +143,23 @@ function TourMutatorBand({
 }) {
   const list = TU.formatMutators(mutators);
   if (!list.length) return null;
-  return /*#__PURE__*/React.createElement("div", {
-    className: "panel oct",
-    style: {
-      border: "1px solid var(--line)",
-      padding: 12
-    }
-  }, /*#__PURE__*/React.createElement("div", {
-    className: "h2",
-    style: {
-      fontSize: 13,
-      color: "var(--elec)",
-      marginBottom: 4
-    }
-  }, /*#__PURE__*/React.createElement(window.IllustratedMark, {
+  return /*#__PURE__*/React.createElement("section", {
+    className: "tower-ledger tower-mutators",
+    "aria-labelledby": "tower-mutators-title"
+  }, /*#__PURE__*/React.createElement("header", null, /*#__PURE__*/React.createElement(window.IllustratedMark, {
     name: "tour-mutator"
-  }), " ", I18N.t("MUT_TITLE")), /*#__PURE__*/React.createElement("div", {
-    className: "mono",
-    style: {
-      fontSize: 10,
-      color: "var(--text-dim)",
-      marginBottom: 8
-    }
-  }, I18N.t("MUT_HINT")), /*#__PURE__*/React.createElement("div", {
-    style: {
-      display: "flex",
-      flexWrap: "wrap",
-      gap: 8
-    }
-  }, list.map(m => /*#__PURE__*/React.createElement("div", {
-    key: m.id,
-    style: {
-      flex: "1 1 160px",
-      minWidth: 0,
-      padding: 8,
-      borderRadius: 6,
-      background: "rgba(255,255,255,0.03)"
-    }
-  }, /*#__PURE__*/React.createElement("div", {
-    className: "mono",
-    style: {
-      fontSize: 12,
-      color: "var(--gold)",
-      marginBottom: 4
-    }
-  }, I18N.t("MUT_NAME_" + String(m.id).toUpperCase())), m.types && /*#__PURE__*/React.createElement("div", {
-    className: "mono",
-    style: {
-      fontSize: 10,
-      color: "var(--text-dim)",
-      marginBottom: 2
-    }
-  }, I18N.t("MUT_AFFINITY_LINE", I18N.t("MUT_TYPE_" + m.types.favored), I18N.t("MUT_TYPE_" + m.types.penalized))), /*#__PURE__*/React.createElement("div", {
-    className: "mono",
-    style: {
-      fontSize: 11
-    }
-  }, m.parts.map((p, i) => /*#__PURE__*/React.createElement("span", {
+  }), /*#__PURE__*/React.createElement("div", null, /*#__PURE__*/React.createElement("h2", {
+    id: "tower-mutators-title"
+  }, I18N.t("MUT_TITLE")), /*#__PURE__*/React.createElement("p", null, I18N.t("MUT_HINT")))), /*#__PURE__*/React.createElement("div", {
+    className: "tower-mutator-grid"
+  }, list.map(m => /*#__PURE__*/React.createElement("article", {
+    key: m.id
+  }, /*#__PURE__*/React.createElement("h3", null, I18N.t("MUT_NAME_" + String(m.id).toUpperCase())), m.types && /*#__PURE__*/React.createElement("p", null, I18N.t("MUT_AFFINITY_LINE", I18N.t("MUT_TYPE_" + m.types.favored), I18N.t("MUT_TYPE_" + m.types.penalized))), /*#__PURE__*/React.createElement("div", {
+    className: "tower-mutator-stats"
+  }, m.parts.map(p => /*#__PURE__*/React.createElement("span", {
     key: p.stat,
-    style: {
-      color: p.text.startsWith("+") ? "var(--elec)" : "var(--alert)"
-    }
-  }, i > 0 && /*#__PURE__*/React.createElement("span", {
-    style: {
-      color: "var(--text-dim)"
-    }
-  }, " · "), I18N.t("MUT_STAT_" + p.stat.toUpperCase()), " ", p.text)))))));
+    "data-positive": p.text.startsWith("+")
+  }, I18N.t("MUT_STAT_" + p.stat.toUpperCase()), " ", p.text)))))));
 }
 
 /* Bandeau des paliers de la semaine (✓ = payé) — 13 depuis les jalons 75/100. */
@@ -343,72 +294,95 @@ function TourLeaderboard() {
   // division, que `pool * 10 / 55` laisse tomber (186 payes contre 181 calcules).
   const rang1 = st.rank1 || 0;
   const myShort = g.wallet ? g.wallet.slice(0, 6) + "…" + g.wallet.slice(-4) : "";
-  return /*#__PURE__*/React.createElement("div", {
-    className: "panel oct",
-    style: {
-      border: "1px solid var(--line)",
-      padding: 12
-    }
-  }, /*#__PURE__*/React.createElement("div", {
-    className: "h2",
-    style: {
-      fontSize: 13,
-      color: "var(--elec)",
-      marginBottom: 8
-    }
-  }, /*#__PURE__*/React.createElement(window.IllustratedMark, {
-    name: "tour"
-  }), " ", I18N.t("TOUR_LB_TITLE")), /*#__PURE__*/React.createElement("div", {
-    className: "mono",
-    style: {
-      fontSize: 11,
-      color: "var(--text-dim)",
-      marginBottom: 4
-    }
-  }, /*#__PURE__*/React.createElement(FaText, {
-    text: I18N.t("TOUR_LB_DOTATION"),
-    s: 11
-  })), !st.loading && !st.error && /*#__PURE__*/React.createElement("div", {
-    className: "mono",
-    style: {
-      fontSize: 11,
-      color: "var(--gold)",
-      marginBottom: 8
-    }
-  }, /*#__PURE__*/React.createElement(FaText, {
-    text: I18N.t("TOUR_LB_LIVE", st.ranked, st.dotation, rang1),
-    s: 11
-  })), st.loading && /*#__PURE__*/React.createElement("div", {
-    className: "muted mono",
-    style: {
-      fontSize: 12,
-      padding: 8
-    }
-  }, I18N.t("TOUR_LOADING")), st.error && /*#__PURE__*/React.createElement("div", {
-    className: "muted mono",
-    style: {
-      fontSize: 12,
-      padding: 8,
-      color: "var(--alert)"
-    }
-  }, I18N.t("TOUR_ERROR")), !st.loading && !st.error && /*#__PURE__*/React.createElement("div", {
-    className: "lb-list"
-  }, st.top.length === 0 && /*#__PURE__*/React.createElement("div", {
-    className: "muted mono",
-    style: {
-      fontSize: 12,
-      padding: 8
-    }
-  }, I18N.t("TOUR_LB_EMPTY")), st.top.map(row => /*#__PURE__*/React.createElement("div", {
-    key: row.rank,
-    className: cx("lb-row", row.wallet_short === myShort && "mine", row.rank <= 3 && "top" + row.rank)
+  return /*#__PURE__*/React.createElement("section", {
+    className: "tower-ledger",
+    "aria-labelledby": "tower-lb-title"
+  }, /*#__PURE__*/React.createElement("header", {
+    className: "tower-ledger-hero"
+  }, /*#__PURE__*/React.createElement("p", {
+    className: "tower-kicker"
+  }, I18N.t("TOUR_TITLE")), /*#__PURE__*/React.createElement("h2", {
+    id: "tower-lb-title"
+  }, I18N.t("TOUR_LB_TITLE"))), /*#__PURE__*/React.createElement("div", {
+    className: "tower-ledger-body"
+  }, !st.loading && !st.error && /*#__PURE__*/React.createElement("dl", {
+    className: "tower-prize-stats"
+  }, /*#__PURE__*/React.createElement("div", null, /*#__PURE__*/React.createElement("dt", null, I18N.t("TWR_LB_RANKED")), /*#__PURE__*/React.createElement("dd", null, fmt(st.ranked))), /*#__PURE__*/React.createElement("div", null, /*#__PURE__*/React.createElement("dt", null, I18N.t("TWR_LB_POOL")), /*#__PURE__*/React.createElement("dd", null, /*#__PURE__*/React.createElement(TokenIcon, {
+    s: 19
+  }), fmt(st.dotation), " FA")), /*#__PURE__*/React.createElement("div", null, /*#__PURE__*/React.createElement("dt", null, I18N.t("TWR_LB_FIRST")), /*#__PURE__*/React.createElement("dd", null, /*#__PURE__*/React.createElement(TokenIcon, {
+    s: 19
+  }), fmt(rang1), " FA"))), /*#__PURE__*/React.createElement("p", {
+    className: "tower-ledger-note"
+  }, I18N.t("TOUR_LB_DOTATION")), st.loading && /*#__PURE__*/React.createElement("p", {
+    className: "tower-ledger-note",
+    role: "status"
+  }, I18N.t("TOUR_LOADING")), st.error && /*#__PURE__*/React.createElement("p", {
+    className: "tower-ledger-note tower-ledger-error",
+    role: "status"
+  }, I18N.t("TOUR_ERROR")), !st.loading && !st.error && (st.top.length === 0 ? /*#__PURE__*/React.createElement("p", {
+    className: "tower-ledger-note"
+  }, I18N.t("TOUR_LB_EMPTY")) : /*#__PURE__*/React.createElement("ol", {
+    className: "tower-standings",
+    role: "list"
+  }, st.top.map(row => {
+    const mine = !!myShort && row.wallet_short === myShort;
+    return /*#__PURE__*/React.createElement("li", {
+      key: row.rank,
+      "data-top": row.rank <= 3 ? row.rank : undefined,
+      "data-mine": mine || undefined
+    }, /*#__PURE__*/React.createElement("span", {
+      className: "tower-place"
+    }, "#", row.rank), /*#__PURE__*/React.createElement("span", {
+      className: "tower-contender"
+    }, row.name, mine && /*#__PURE__*/React.createElement("small", null, I18N.t("TWR_LB_YOU"))), /*#__PURE__*/React.createElement("span", {
+      className: "tower-floor"
+    }, I18N.t("TOUR_FLOOR", row.value)));
+  })))));
+}
+function TourPrizeHistory({
+  entries,
+  onClose
+}) {
+  const total = entries.reduce((s, h) => s + (h.reward || 0), 0);
+  return /*#__PURE__*/React.createElement(Modal, {
+    onClose: onClose,
+    className: "tower-history",
+    titleId: "tower-hist-title",
+    closeLabel: I18N.t("CLOSE")
+  }, /*#__PURE__*/React.createElement("header", {
+    className: "tower-ledger-hero"
+  }, /*#__PURE__*/React.createElement("p", {
+    className: "tower-kicker"
+  }, I18N.t("TOUR_TITLE")), /*#__PURE__*/React.createElement("h2", {
+    id: "tower-hist-title"
+  }, I18N.t("TOWER_HIST_TITLE"))), /*#__PURE__*/React.createElement("div", {
+    className: "tower-history-total"
+  }, /*#__PURE__*/React.createElement("span", null, I18N.t("TWR_HIST_TOTAL")), /*#__PURE__*/React.createElement("strong", null, /*#__PURE__*/React.createElement(TokenIcon, {
+    s: 22
+  }), fmt(total), " FA")), entries.length === 0 ? /*#__PURE__*/React.createElement("p", {
+    className: "tower-history-empty"
+  }, I18N.t("TOWER_HIST_NONE")) : /*#__PURE__*/React.createElement("ol", {
+    className: "tower-history-list",
+    role: "list",
+    "data-fa": "tour-hist",
+    tabIndex: 0,
+    "aria-labelledby": "tower-hist-title"
+  }, entries.map((h, i) => /*#__PURE__*/React.createElement("li", {
+    key: h.week_key + "-" + i
   }, /*#__PURE__*/React.createElement("span", {
-    className: "lb-rank"
-  }, "#", row.rank), /*#__PURE__*/React.createElement("span", {
-    className: "lb-name"
-  }, row.name), /*#__PURE__*/React.createElement("span", {
-    className: "lb-val"
-  }, I18N.t("TOUR_FLOOR", row.value))))));
+    className: "tower-history-copy"
+  }, /*#__PURE__*/React.createElement("strong", null, I18N.t("TWR_HIST_WEEK", h.week_key)), /*#__PURE__*/React.createElement("span", null, I18N.t("TWR_HIST_RESULT", h.rank, h.best_floor)), h.dotation != null && /*#__PURE__*/React.createElement("small", null, I18N.t("PRIZE_TOWER_DOTATION", h.dotation))), /*#__PURE__*/React.createElement("span", {
+    className: "tower-history-gain"
+  }, /*#__PURE__*/React.createElement(TokenIcon, {
+    s: 17
+  }), "+", fmt(h.reward || 0), " FA")))), /*#__PURE__*/React.createElement("footer", {
+    className: "tower-history-footer"
+  }, /*#__PURE__*/React.createElement("button", {
+    type: "button",
+    className: "btn ghost",
+    autoFocus: true,
+    onClick: onClose
+  }, I18N.t("CLOSE"))));
 }
 
 /* Modale de départ (gratuit, ou le prix du prochain run annoncé par le serveur). */
@@ -1115,89 +1089,21 @@ function Tour() {
     }
   }, I18N.t(champ ? "CHAMP_NEED2" : "TOUR_NEED3")))))), /*#__PURE__*/React.createElement(TourMutatorBand, {
     mutators: st.mutators
-  }), /*#__PURE__*/React.createElement(TourLeaderboard, null), /*#__PURE__*/React.createElement("button", {
-    className: "btn block",
-    style: {
-      marginTop: 14
-    },
+  }), /*#__PURE__*/React.createElement("button", {
+    type: "button",
+    className: "btn tower-history-trigger",
     "data-fa": "tour-hist-open",
+    "aria-haspopup": "dialog",
     onClick: () => setHistOpen(true)
-  }, I18N.t("TOWER_HIST_TITLE"), (g.towerPrizesHistory || []).length > 0 && /*#__PURE__*/React.createElement("span", {
-    className: "mono",
-    style: {
-      opacity: .7
+  }, /*#__PURE__*/React.createElement(window.IllustratedMark, {
+    name: "tour-trophy"
+  }), /*#__PURE__*/React.createElement("span", null, I18N.t("TOWER_HIST_TITLE")), !!g.towerPrizesHistory?.length && /*#__PURE__*/React.createElement("b", null, g.towerPrizesHistory.length)), /*#__PURE__*/React.createElement(TourLeaderboard, null), histOpen && /*#__PURE__*/React.createElement(TourPrizeHistory, {
+    entries: Array.isArray(g.towerPrizesHistory) ? g.towerPrizesHistory : [],
+    onClose: () => {
+      setHistOpen(false);
+      requestAnimationFrame(() => document.querySelector('[data-fa="tour-hist-open"]')?.focus());
     }
-  }, " \xB7 ", g.towerPrizesHistory.length)), histOpen && (() => {
-    const hist = Array.isArray(g.towerPrizesHistory) ? g.towerPrizesHistory : [];
-    const total = hist.reduce((s, h) => s + (h.reward || 0), 0);
-    return /*#__PURE__*/React.createElement(Modal, {
-      onClose: () => setHistOpen(false),
-      accent: "var(--gold)"
-    }, /*#__PURE__*/React.createElement("h3", {
-      style: {
-        margin: "0 0 10px"
-      }
-    }, I18N.t("TOWER_HIST_TITLE")), hist.length === 0 ? /*#__PURE__*/React.createElement("div", {
-      style: {
-        color: "var(--text-dim)",
-        fontSize: 12
-      }
-    }, I18N.t("TOWER_HIST_NONE")) : /*#__PURE__*/React.createElement("div", {
-      style: {
-        maxHeight: "55vh",
-        overflowY: "auto",
-        WebkitOverflowScrolling: "touch"
-      },
-      "data-fa": "tour-hist"
-    }, hist.map((h, i) => /*#__PURE__*/React.createElement("div", {
-      key: h.week_key + "-" + i,
-      style: {
-        borderTop: i ? "1px solid var(--line,#1c2740)" : "none",
-        padding: "8px 0"
-      }
-    }, /*#__PURE__*/React.createElement("div", {
-      className: "flex between",
-      style: {
-        fontSize: 12,
-        gap: 8
-      }
-    }, /*#__PURE__*/React.createElement("span", {
-      className: "mono"
-    }, I18N.t("PRIZE_TOWER_RANK", h.week_key, h.rank, h.best_floor)), /*#__PURE__*/React.createElement("span", {
-      className: "mono",
-      style: {
-        color: "var(--success)",
-        whiteSpace: "nowrap"
-      }
-    }, /*#__PURE__*/React.createElement(FaText, {
-      text: "+" + (h.reward || 0) + " FA",
-      s: 12
-    }))), h.dotation != null && /*#__PURE__*/React.createElement("div", {
-      className: "mono",
-      style: {
-        fontSize: 10,
-        color: "var(--text-dim)",
-        marginTop: 2
-      }
-    }, I18N.t("PRIZE_TOWER_DOTATION", h.dotation))))), /*#__PURE__*/React.createElement("div", {
-      className: "mono",
-      style: {
-        marginTop: 10,
-        fontSize: 11,
-        color: "var(--text-dim)",
-        textAlign: "right"
-      }
-    }, /*#__PURE__*/React.createElement(FaText, {
-      text: I18N.t("AR2_HIST_TOTAL", total),
-      s: 11
-    })), /*#__PURE__*/React.createElement("button", {
-      className: "btn block",
-      style: {
-        marginTop: 14
-      },
-      onClick: () => setHistOpen(false)
-    }, I18N.t("CLOSE")));
-  })(), showStart && /*#__PURE__*/React.createElement(TourStartModal, {
+  }), showStart && /*#__PURE__*/React.createElement(TourStartModal, {
     state: st,
     score: st.score,
     balance: g.liquid + g.locked,

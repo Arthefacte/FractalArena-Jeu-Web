@@ -27,9 +27,9 @@ test("le classement n'annonce plus une dotation impossible", () => {
 });
 
 test("le classement affiche la dotation réelle de la semaine et la part du rang 1", () => {
-  assert.ok(ligneDe("TOUR_LB_LIVE"), "clé TOUR_LB_LIVE absente");
-  assert.match(TOUR, /I18N\.t\("TOUR_LB_LIVE", st\.ranked, st\.dotation, rang1\)/,
-    "les trois chiffres doivent venir du serveur, pas d'une constante");
+  assert.match(TOUR, /I18N\.t\("TWR_LB_RANKED"\).*fmt\(st\.ranked\)/);
+  assert.match(TOUR, /I18N\.t\("TWR_LB_POOL"\).*fmt\(st\.dotation\)/);
+  assert.match(TOUR, /I18N\.t\("TWR_LB_FIRST"\).*fmt\(rang1\)/);
   assert.match(TOUR, /const rang1 = st\.rank1 \|\| 0/, "la part du rang 1 vient du serveur (reste de division inclus)");
   // L'action doit remonter les champs du payload serveur, sinon l'écran affiche 0.
   assert.match(APP, /ranked: data\.ranked \|\| 0/, "ranked non remonté par towerLeaderboard");

@@ -21,7 +21,7 @@ test("les nouvelles illustrations sont décoratives et les actions restent libel
   assert.match(read("components.jsx"),/data-fa-mark=\{name\}[^\n]+alt=""/);
   assert.match(read("design-progress.jsx"),/<window\.IllustratedMark name=\{c\}/);
   assert.match(read("design-progress.jsx"),/<window\.IllustratedMark name=\{type\}/);
-  assert.match(read("tour.jsx"),/name="tour-mutator".*MUT_TITLE/);
+  assert.match(read("tour.jsx"),/name="tour-mutator"\s*\/>\s*<div>\s*<h2 id="tower-mutators-title">\{I18N\.t\("MUT_TITLE"\)/);
   assert.match(read("arene.jsx"),/name="arena-attack".*AR2_ATTACK/);
   assert.match(read("campaign.jsx"),/name="campaign-boss".*bossName/);
 });
