@@ -251,11 +251,17 @@ function MarketMine({
   };
   // `equipment` mêle reliques et cores : chaque volet ne vend que les siens.
   const inventory = (g.equipment || []).filter(core ? D.isCoreItem : D.isRelicItem);
-  // objets équipés (⚔) = portés par une bête du roster — la relique est référencée
-  // par c.relic_id, le core par c.core_id (miroir RelicSlot/CoreSlot de screens.jsx).
-  const equippedIds = new Set((g.roster || []).map(c => c && (core ? c.core_id : c.relic_id)).filter(Boolean));
+  const equippedBy = new Map((g.roster || []).filter(Boolean).map(c => [core ? c.core_id : c.relic_id, c]).filter(([id]) => id));
+  const types = new Map();
+  for (const it of inventory) {
+    const type = (core ? it.core_id : it.type) + ":" + it.rarity;
+    types.set(type, (types.get(type) || 0) + 1);
+  }
+  const rarityStyle = it => ({
+    "--sell-rarity": D.RARITY_COLORS[it.rarity] || "#acc7cc"
+  });
   const selItem = inventory.find(it => it.id === sel) || null;
-  const p = parseInt(price, 10);
+  const p = Number(price);
   const fees = MKT.isValidPrice(p) ? MKT.listingFees(p) : null;
   async function doList() {
     if (!selItem || !fees || busy) return;
@@ -275,150 +281,158 @@ function MarketMine({
     setBusy(false);
     if (j && j.status === "ok") toast(I18N.t(core ? "MKT_CANCELLED_OK_CORE" : "MKT_CANCELLED_OK"), "good");else toast(mktErrMsg(j), "bad");
   }
-  return /*#__PURE__*/React.createElement("div", null, /*#__PURE__*/React.createElement(SectionHead, {
-    title: I18N.t("MKT_SELL_TITLE")
-  }), /*#__PURE__*/React.createElement("div", {
-    className: "muted mono",
-    style: {
-      marginBottom: 6,
-      fontSize: 13
+  function rows(list, reclaim) {
+    return list.map(l => /*#__PURE__*/React.createElement("div", {
+      key: l.id,
+      className: "market-sale-row",
+      style: rarityStyle(l.item)
+    }, /*#__PURE__*/React.createElement("span", {
+      className: "market-sale-thumb"
+    }, /*#__PURE__*/React.createElement(ItemIcon, {
+      it: l.item,
+      size: 38
+    })), /*#__PURE__*/React.createElement("span", {
+      className: "market-sale-row-name"
+    }, /*#__PURE__*/React.createElement("strong", null, itemLabel(l.item)), /*#__PURE__*/React.createElement("small", null, rarityLabel(l.item.rarity))), /*#__PURE__*/React.createElement("span", {
+      className: "market-sale-value"
+    }, /*#__PURE__*/React.createElement(TokenIcon, {
+      s: 15
+    }), " ", fmt(l.price)), /*#__PURE__*/React.createElement("button", {
+      type: "button",
+      className: "btn sm",
+      disabled: busy,
+      onClick: () => doCancel(l.id)
+    }, I18N.t(reclaim ? "MKT_RECLAIM" : "MKT_CANCEL"))));
+  }
+  return /*#__PURE__*/React.createElement("div", {
+    className: "market-sell-desk"
+  }, /*#__PURE__*/React.createElement("section", {
+    className: "market-sell-bay",
+    "aria-labelledby": "market-sell-title"
+  }, /*#__PURE__*/React.createElement("header", {
+    className: "market-sell-head"
+  }, /*#__PURE__*/React.createElement("div", null, /*#__PURE__*/React.createElement("span", {
+    className: "market-sell-caption"
+  }, I18N.t(core ? "MKT_TAB_CORES" : "MKT_TAB_RELICS")), /*#__PURE__*/React.createElement("h3", {
+    id: "market-sell-title"
+  }, I18N.t("MKT_SELL_TITLE"))), /*#__PURE__*/React.createElement("span", {
+    className: "market-sell-count"
+  }, I18N.t("MKT_SELL_INVENTORY", inventory.length))), /*#__PURE__*/React.createElement("div", {
+    className: "market-sell-layout"
+  }, /*#__PURE__*/React.createElement("div", {
+    className: "market-sell-collection"
+  }, /*#__PURE__*/React.createElement("h4", {
+    id: "market-sell-inventory"
+  }, I18N.t(core ? "MKT_SELECT_CORE" : "MKT_SELECT_RELIC")), inventory.length === 0 ? /*#__PURE__*/React.createElement("p", {
+    className: "market-sell-empty"
+  }, I18N.t("MKT_SELL_EMPTY_INVENTORY")) : /*#__PURE__*/React.createElement("div", {
+    className: "market-sell-grid",
+    role: "group",
+    "aria-labelledby": "market-sell-inventory"
+  }, inventory.map(it => {
+    const carrier = equippedBy.get(it.id),
+      type = (core ? it.core_id : it.type) + ":" + it.rarity;
+    return /*#__PURE__*/React.createElement("button", {
+      type: "button",
+      key: it.id,
+      className: "market-sell-item",
+      style: rarityStyle(it),
+      "aria-pressed": sel === it.id,
+      disabled: busy,
+      onClick: () => setSel(it.id)
+    }, /*#__PURE__*/React.createElement("span", {
+      className: "market-sale-thumb"
+    }, /*#__PURE__*/React.createElement(ItemIcon, {
+      it: it,
+      size: 46
+    })), /*#__PURE__*/React.createElement("span", {
+      className: "market-sale-row-name"
+    }, /*#__PURE__*/React.createElement("strong", null, itemLabel(it)), /*#__PURE__*/React.createElement("small", null, rarityLabel(it.rarity), types.get(type) > 1 ? " · #" + String(it.id).slice(-6) : ""), carrier && /*#__PURE__*/React.createElement("em", null, I18N.t("FG_VAULT_ASSIGNED", D.displayName(carrier)))));
+  }))), /*#__PURE__*/React.createElement("form", {
+    className: "market-sell-receipt",
+    onSubmit: e => {
+      e.preventDefault();
+      doList();
     }
-  }, I18N.t(core ? "MKT_SELECT_CORE" : "MKT_SELECT_RELIC")), /*#__PURE__*/React.createElement("div", {
-    className: "flex wrap",
-    style: {
-      gap: 6,
-      marginBottom: 8
-    }
-  }, inventory.map(it => /*#__PURE__*/React.createElement("button", {
-    key: it.id,
-    className: cx("btn sm", sel === it.id && "on"),
-    onClick: () => setSel(it.id),
-    style: {
-      justifyContent: "flex-start",
-      gap: 6
-    }
+  }, /*#__PURE__*/React.createElement("span", {
+    className: "market-sell-caption"
+  }, I18N.t("MKT_SELL_SUMMARY")), /*#__PURE__*/React.createElement("div", {
+    className: "market-sale-selected",
+    "aria-live": "polite"
+  }, selItem ? /*#__PURE__*/React.createElement(React.Fragment, null, /*#__PURE__*/React.createElement("span", {
+    className: "market-sale-thumb",
+    style: rarityStyle(selItem)
   }, /*#__PURE__*/React.createElement(ItemIcon, {
-    it: it,
-    size: 18
-  }), " ", itemLabel(it), " ", equippedIds.has(it.id) ? "⚔" : ""))), /*#__PURE__*/React.createElement("input", {
+    it: selItem,
+    size: 48
+  })), /*#__PURE__*/React.createElement("span", {
+    className: "market-sale-row-name",
+    style: rarityStyle(selItem)
+  }, /*#__PURE__*/React.createElement("strong", null, itemLabel(selItem)), /*#__PURE__*/React.createElement("small", null, rarityLabel(selItem.rarity)), equippedBy.has(selItem.id) && /*#__PURE__*/React.createElement("em", null, I18N.t("FG_VAULT_ASSIGNED", D.displayName(equippedBy.get(selItem.id)))))) : /*#__PURE__*/React.createElement("span", null, I18N.t("MKT_SELL_NOT_SELECTED"))), /*#__PURE__*/React.createElement("label", {
+    className: "market-sell-price"
+  }, /*#__PURE__*/React.createElement("span", null, I18N.t("MKT_PRICE"), " ", /*#__PURE__*/React.createElement("small", null, "FA")), /*#__PURE__*/React.createElement("input", {
     className: "field",
     type: "number",
-    min: "100",
-    max: "1000000",
+    inputMode: "numeric",
+    min: MKT.MARKET_PRICE_MIN,
+    max: MKT.MARKET_PRICE_MAX,
     step: "1",
-    style: {
-      maxWidth: 280
-    },
     placeholder: I18N.t("MKT_PRICE_INPUT"),
     value: price,
+    disabled: busy,
     onChange: e => setPrice(e.target.value)
-  }), fees && /*#__PURE__*/React.createElement("div", {
-    className: "muted mono",
-    style: {
-      fontSize: 12,
-      margin: "6px 0"
-    }
+  })), fees && /*#__PURE__*/React.createElement("div", {
+    className: "market-sell-fees",
+    "aria-live": "polite"
   }, /*#__PURE__*/React.createElement("div", null, /*#__PURE__*/React.createElement(FaText, {
     text: I18N.t("MKT_FEE_PREVIEW", fmt(fees.listing_fee)),
-    s: 12
+    s: 13
   })), /*#__PURE__*/React.createElement("div", null, /*#__PURE__*/React.createElement(FaText, {
     text: I18N.t("MKT_NET_PREVIEW", fmt(fees.net_seller)),
-    s: 12
+    s: 13
   }))), /*#__PURE__*/React.createElement("button", {
-    className: "btn btn-elec",
-    style: {
-      marginTop: 8
-    },
-    disabled: !selItem || !fees || busy,
-    onClick: doList
-  }, I18N.t("MKT_LIST_ACTION")), /*#__PURE__*/React.createElement(SectionHead, {
-    title: I18N.t("MKT_MY_ACTIVE", (raw.active || []).length)
-  }), (mine.active || []).map(l => /*#__PURE__*/React.createElement("div", {
-    key: l.id,
-    className: "oct-sm",
-    style: {
-      border: "1px solid var(--line-soft)",
-      display: "flex",
-      alignItems: "center",
-      gap: 8,
-      padding: 8,
-      marginBottom: 6
-    }
-  }, /*#__PURE__*/React.createElement(ItemIcon, {
-    it: l.item,
-    size: 24
-  }), /*#__PURE__*/React.createElement("span", {
-    className: "mono",
-    style: {
-      flex: 1,
-      minWidth: 0
-    }
-  }, itemLabel(l.item), " \xB7 ", /*#__PURE__*/React.createElement(TokenIcon, {
-    s: 13
-  }), " ", fmt(l.price)), /*#__PURE__*/React.createElement("button", {
-    className: "btn sm",
-    disabled: busy,
-    onClick: () => doCancel(l.id)
-  }, I18N.t("MKT_CANCEL")))), (mine.expired || []).length > 0 && /*#__PURE__*/React.createElement(SectionHead, {
-    title: I18N.t("MKT_MY_EXPIRED")
-  }), (mine.expired || []).map(l => /*#__PURE__*/React.createElement("div", {
-    key: l.id,
-    className: "oct-sm",
-    style: {
-      border: "1px solid var(--line-soft)",
-      display: "flex",
-      alignItems: "center",
-      gap: 8,
-      padding: 8,
-      marginBottom: 6
-    }
-  }, /*#__PURE__*/React.createElement(ItemIcon, {
-    it: l.item,
-    size: 24
-  }), /*#__PURE__*/React.createElement("span", {
-    className: "mono",
-    style: {
-      flex: 1,
-      minWidth: 0
-    }
-  }, itemLabel(l.item), " \xB7 ", /*#__PURE__*/React.createElement(TokenIcon, {
-    s: 13
-  }), " ", fmt(l.price)), /*#__PURE__*/React.createElement("button", {
-    className: "btn sm",
-    disabled: busy,
-    onClick: () => doCancel(l.id)
-  }, I18N.t("MKT_RECLAIM")))), (mine.history || []).length > 0 && /*#__PURE__*/React.createElement(SectionHead, {
-    title: I18N.t("MKT_HISTORY")
-  }), (mine.history || []).map(l => {
-    // net/buyer_name viennent du serveur ; repli calculé (5 %) si la réponse
-    // vient d'un serveur antérieur encore en cache.
-    const net = l.status === "sold" ? l.net ?? l.price - Math.floor(l.price * 0.05) : null;
+    type: "submit",
+    className: "btn btn-elec market-sell-go",
+    disabled: !selItem || !fees || busy
+  }, I18N.t("MKT_LIST_ACTION"))))), /*#__PURE__*/React.createElement("section", {
+    className: "market-sale-records",
+    "aria-labelledby": "market-sale-active"
+  }, /*#__PURE__*/React.createElement("h3", {
+    id: "market-sale-active"
+  }, I18N.t("MKT_MY_ACTIVE", (raw.active || []).length)), mine.active.length ? rows(mine.active, false) : /*#__PURE__*/React.createElement("p", {
+    className: "market-sell-empty"
+  }, I18N.t("MKT_SELL_EMPTY_ACTIVE"))), mine.expired.length > 0 && /*#__PURE__*/React.createElement("section", {
+    className: "market-sale-records",
+    "aria-labelledby": "market-sale-expired"
+  }, /*#__PURE__*/React.createElement("h3", {
+    id: "market-sale-expired"
+  }, I18N.t("MKT_MY_EXPIRED")), rows(mine.expired, true)), mine.history.length > 0 && /*#__PURE__*/React.createElement("section", {
+    className: "market-sale-records",
+    "aria-labelledby": "market-sale-history"
+  }, /*#__PURE__*/React.createElement("h3", {
+    id: "market-sale-history"
+  }, I18N.t("MKT_HISTORY")), mine.history.map(l => {
+    const sold = l.status === "sold";
+    const net = sold ? l.net ?? l.price - Math.floor(l.price * 0.05) : null;
     const when = l.closed_at ? new Date(l.closed_at).toLocaleDateString() : "";
     return /*#__PURE__*/React.createElement("div", {
       key: l.id,
-      style: {
-        padding: "6px 0",
-        borderBottom: "1px solid var(--line-soft, var(--line))"
-      }
-    }, /*#__PURE__*/React.createElement("div", {
-      className: "mono",
-      style: {
-        fontSize: 12
-      }
-    }, itemLabel(l.item), " \u2014 ", l.status === "sold" ? /*#__PURE__*/React.createElement(FaText, {
+      className: "market-sale-row market-sale-history",
+      style: rarityStyle(l.item)
+    }, /*#__PURE__*/React.createElement("span", {
+      className: "market-sale-thumb"
+    }, /*#__PURE__*/React.createElement(ItemIcon, {
+      it: l.item,
+      size: 35
+    })), /*#__PURE__*/React.createElement("span", {
+      className: "market-sale-row-name"
+    }, /*#__PURE__*/React.createElement("strong", null, itemLabel(l.item)), /*#__PURE__*/React.createElement("small", null, rarityLabel(l.item.rarity)), /*#__PURE__*/React.createElement("em", null, when, sold && (l.buyer_name || l.buyer) ? " · " + I18N.t("MKT_BUYER_LINE", l.buyer_name || String(l.buyer).slice(0, 8) + "." + String(l.buyer).slice(-4)) : "")), /*#__PURE__*/React.createElement("span", {
+      className: "market-sale-value"
+    }, sold ? /*#__PURE__*/React.createElement(FaText, {
       text: I18N.t("MKT_SOLD_LINE", fmt(l.price), fmt(net)),
-      s: 11
-    }) : I18N.t("MKT_CANCEL")), /*#__PURE__*/React.createElement("div", {
-      className: "muted mono",
-      style: {
-        fontSize: 10,
-        marginTop: 1,
-        overflow: "hidden",
-        textOverflow: "ellipsis",
-        whiteSpace: "nowrap"
-      }
-    }, when, l.status === "sold" && (l.buyer_name || l.buyer) ? " · " + I18N.t("MKT_BUYER_LINE", l.buyer_name || String(l.buyer).slice(0, 8) + "…" + String(l.buyer).slice(-4)) : ""));
-  }));
+      s: 12
+    }) : I18N.t("MKT_SELL_CANCELLED")));
+  })));
 }
 function Market() {
   const {
@@ -494,6 +508,7 @@ function Market() {
     key: kind,
     kind: kind
   }) : /*#__PURE__*/React.createElement(MarketMine, {
+    key: kind,
     kind: kind
   })), /*#__PURE__*/React.createElement(window.DesignModels, {
     kind: kind
