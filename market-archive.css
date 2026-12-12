@@ -85,3 +85,58 @@
 
 .market-pilot-tag{color:#b4e6e8;font:9px ui-monospace,monospace;text-transform:uppercase;letter-spacing:.06em}
 .market-specimen-thumb img[src*="equipment-pilots"]{object-fit:contain;border-radius:5px}
+
+/* Consignment desk: inventory, sale receipt and records. */
+.market-sell-desk{--sell-gold:#f0c196;--sell-muted:#b8cacf;--sell-line:#50646c;display:grid;gap:14px;min-width:0;margin-top:18px}
+.market-sell-bay,.market-sale-records{min-width:0;border:1px solid var(--sell-line);border-radius:9px;background:linear-gradient(145deg,#172b34,#101c23 73%);overflow:hidden}
+.market-sell-head{display:flex;align-items:center;justify-content:space-between;gap:8px 14px;flex-wrap:wrap;padding:clamp(12px,2.1vw,22px);border-bottom:1px solid #6f5746;background:radial-gradient(ellipse at 92% 10%,#a4653435,transparent 58%),linear-gradient(115deg,#203741,#172630 67%)}
+.market-sell-caption{display:block;color:var(--sell-gold);font:700 10px/1.35 ui-monospace,monospace;text-transform:uppercase;letter-spacing:.13em}
+.market-sell-head h3,.market-sale-records h3{margin:4px 0 0;color:#fbefe0;font:700 clamp(19px,3vw,30px)/1.08 Rajdhani,system-ui,sans-serif}
+.market-sell-count{color:#e5c4a4;border:1px solid #956f50;background:#271e1acc;border-radius:4px;padding:5px 9px;font:700 11px/1.25 ui-monospace,monospace}
+.market-sell-layout{display:grid;grid-template-columns:minmax(0,1.8fr) minmax(238px,1fr);align-items:start;gap:clamp(9px,1.8vw,20px);padding:clamp(9px,1.8vw,20px)}
+.market-sell-collection{min-width:0}
+.market-sell-collection h4{margin:0 0 8px;color:#dce7e8;font-size:13px;font-weight:650}
+.market-sell-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;max-height:380px;overflow:auto;scrollbar-color:#786448 #14242c;padding:2px 3px 4px 2px}
+.market-sell-item,.market-sale-row,.market-sale-selected{min-width:0;display:flex;align-items:center;gap:8px}
+.market-sell-item{position:relative;text-align:start;padding:7px;border:1px solid #4d626d;border-inline-start:2px solid var(--sell-rarity);border-radius:6px;min-height:61px;background:linear-gradient(125deg,#243944,#14252d);color:#e4eeee;cursor:pointer}
+.market-sell-item[aria-pressed=true]{border-color:#e4ab77;background:linear-gradient(125deg,#4c3325,#292625);box-shadow:inset 0 0 0 1px #e4ab77}
+.market-sell-item:focus-visible,.market-sell-price input:focus-visible{outline:2px solid #fac794;outline-offset:1px}
+.market-sell-item:disabled{opacity:.68}
+@media(hover:hover){.market-sell-item:not(:disabled):hover{background:#374a51}.market-sell-item[aria-pressed=true]:hover{background:#584133}}
+.market-sale-thumb{display:grid;place-items:center;flex:none;width:47px;height:47px;border:1px solid #71949f51;border-radius:6px;background:radial-gradient(ellipse at 50% 40%,color-mix(in srgb,var(--sell-rarity,#93bdc3) 26%,#182b33),#0e191f 76%);}
+.market-sale-thumb>:first-child{max-width:100%;max-height:100%}
+.market-sale-row-name{display:grid;gap:2px;min-width:0;text-align:start;overflow-wrap:anywhere}
+.market-sale-row-name strong{font-size:clamp(11px,1.4vw,14px);line-height:1.16;color:#f3f1e9}
+.market-sale-row-name small{font-size:11px;color:var(--sell-rarity,#b7d1d6)}
+.market-sale-row-name em{font-size:10px;font-style:normal;color:#e5c098}
+.market-sell-receipt{min-width:0;display:grid;gap:10px;padding:clamp(9px,1.5vw,16px);border:1px solid #8b6a51;border-radius:7px;background:radial-gradient(ellipse at 95% 0,#a261342b,transparent 68%),#111f27}
+.market-sale-selected{min-height:60px;padding:7px;border:1px solid #64778070;border-radius:6px;background:#0d1920;color:var(--sell-muted);font-size:12px}
+.market-sale-selected .market-sale-thumb{width:50px;height:50px}
+.market-sell-price{min-width:0;display:grid;gap:4px;color:#e7edf0;font-size:13px;font-weight:700}
+.market-sell-price small{color:var(--sell-gold)}
+.market-sell-receipt .market-sell-price .field{min-height:45px;padding:8px 9px;min-width:0;width:100%;font-size:14px;box-sizing:border-box}
+.market-sell-price .field::placeholder{font-size:11px;color:#b1c0c5;opacity:1}
+.market-sell-fees{display:grid;gap:5px;color:var(--sell-muted);font-size:12px}
+.market-sell-fees>div:last-child{padding-top:6px;border-top:1px dashed #7b6755;color:#f6cb9e}
+.market-sell-receipt .market-sell-go{min-height:44px;width:100%;white-space:normal;margin:0}
+.market-sell-receipt .market-sell-go:not(:disabled){background:linear-gradient(#ffdda9,#d99157);border-color:#fad39e;color:#261c14}
+.market-sale-records{padding:10px clamp(10px,1.9vw,20px) 13px}
+.market-sale-records h3{font-size:clamp(16px,2.3vw,22px);margin:2px 0 10px}
+.market-sale-records .market-sale-row{display:grid;grid-template-columns:auto minmax(0,1fr) auto auto;padding:7px 0;border-top:1px solid #556c7566}
+.market-sale-records .market-sale-history{grid-template-columns:auto minmax(0,1fr) minmax(0,auto)}
+.market-sale-value{min-width:0;color:#ffdbab;font:700 11px/1.4 ui-monospace,monospace;overflow-wrap:anywhere;text-align:end}
+.market-sale-row .btn{min-height:42px}
+.market-sale-row .market-sale-thumb{width:39px;height:39px}
+.market-sell-empty{margin:0;padding:9px;border:1px dashed #526970;border-radius:5px;color:var(--sell-muted);font-size:12px}
+@media(max-width:720px){
+ .market-sell-layout{grid-template-columns:minmax(0,1fr)}
+ .market-sell-grid{max-height:248px}
+ .market-sell-item{padding:5px;gap:5px;min-height:58px}
+ .market-sell-item .market-sale-thumb{width:33px;height:33px}
+}
+@media(max-width:390px){
+ .market-sale-row{gap:5px}
+ .market-sale-records .market-sale-row:not(.market-sale-history){grid-template-columns:auto minmax(0,1fr) auto}
+ .market-sale-row:not(.market-sale-history) .market-sale-value{grid-column:2;text-align:start}
+ .market-sale-row .btn{grid-column:3;grid-row:1/3;padding-inline:5px}
+}

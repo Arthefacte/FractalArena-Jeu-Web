@@ -143,11 +143,16 @@ function MarketMine({ kind }) {
   };
   // `equipment` mêle reliques et cores : chaque volet ne vend que les siens.
   const inventory = (g.equipment || []).filter(core ? D.isCoreItem : D.isRelicItem);
-  // objets équipés (⚔) = portés par une bête du roster — la relique est référencée
-  // par c.relic_id, le core par c.core_id (miroir RelicSlot/CoreSlot de screens.jsx).
-  const equippedIds = new Set((g.roster || []).map((c) => c && (core ? c.core_id : c.relic_id)).filter(Boolean));
+  const equippedBy = new Map((g.roster || []).filter(Boolean)
+    .map(c=>[core ? c.core_id : c.relic_id, c]).filter(([id])=>id));
+  const types = new Map();
+  for(const it of inventory){
+    const type = (core ? it.core_id : it.type)+":"+it.rarity;
+    types.set(type,(types.get(type)||0)+1);
+  }
+  const rarityStyle = it => ({"--sell-rarity":D.RARITY_COLORS[it.rarity] || "#acc7cc"});
   const selItem = inventory.find((it) => it.id === sel) || null;
-  const p = parseInt(price, 10);
+  const p = Number(price);
   const fees = MKT.isValidPrice(p) ? MKT.listingFees(p) : null;
 
   async function doList() {
@@ -169,69 +174,82 @@ function MarketMine({ kind }) {
     else toast(mktErrMsg(j), "bad");
   }
 
-  return (
-    <div>
-      <SectionHead title={I18N.t("MKT_SELL_TITLE")} />
-      <div className="muted mono" style={{ marginBottom: 6, fontSize: 13 }}>{I18N.t(core ? "MKT_SELECT_CORE" : "MKT_SELECT_RELIC")}</div>
-      <div className="flex wrap" style={{ gap: 6, marginBottom: 8 }}>
-        {inventory.map((it) => (
-          <button key={it.id} className={cx("btn sm", sel === it.id && "on")} onClick={() => setSel(it.id)} style={{ justifyContent: "flex-start", gap: 6 }}>
-            <ItemIcon it={it} size={18} /> {itemLabel(it)} {equippedIds.has(it.id) ? "⚔" : ""}
-          </button>
-        ))}
-      </div>
-      <input className="field" type="number" min="100" max="1000000" step="1" style={{ maxWidth: 280 }}
-             placeholder={I18N.t("MKT_PRICE_INPUT")} value={price} onChange={(e) => setPrice(e.target.value)} />
-      {fees && (
-        <div className="muted mono" style={{ fontSize: 12, margin: "6px 0" }}>
-          <div><FaText text={I18N.t("MKT_FEE_PREVIEW", fmt(fees.listing_fee))} s={12} /></div>
-          <div><FaText text={I18N.t("MKT_NET_PREVIEW", fmt(fees.net_seller))} s={12} /></div>
+  function rows(list,reclaim){
+    return list.map(l=><div key={l.id} className="market-sale-row" style={rarityStyle(l.item)}>
+      <span className="market-sale-thumb"><ItemIcon it={l.item} size={38}/></span>
+      <span className="market-sale-row-name"><strong>{itemLabel(l.item)}</strong><small>{rarityLabel(l.item.rarity)}</small></span>
+      <span className="market-sale-value"><TokenIcon s={15}/> {fmt(l.price)}</span>
+      <button type="button" className="btn sm" disabled={busy} onClick={()=>doCancel(l.id)}>{I18N.t(reclaim?"MKT_RECLAIM":"MKT_CANCEL")}</button>
+    </div>);
+  }
+  return <div className="market-sell-desk">
+    <section className="market-sell-bay" aria-labelledby="market-sell-title">
+      <header className="market-sell-head">
+        <div><span className="market-sell-caption">{I18N.t(core?"MKT_TAB_CORES":"MKT_TAB_RELICS")}</span>
+          <h3 id="market-sell-title">{I18N.t("MKT_SELL_TITLE")}</h3></div>
+        <span className="market-sell-count">{I18N.t("MKT_SELL_INVENTORY",inventory.length)}</span>
+      </header>
+      <div className="market-sell-layout">
+        <div className="market-sell-collection">
+          <h4 id="market-sell-inventory">{I18N.t(core?"MKT_SELECT_CORE":"MKT_SELECT_RELIC")}</h4>
+          {inventory.length===0?<p className="market-sell-empty">{I18N.t("MKT_SELL_EMPTY_INVENTORY")}</p>:
+            <div className="market-sell-grid" role="group" aria-labelledby="market-sell-inventory">
+              {inventory.map(it=>{
+                const carrier=equippedBy.get(it.id), type=(core?it.core_id:it.type)+":"+it.rarity;
+                return <button type="button" key={it.id} className="market-sell-item" style={rarityStyle(it)}
+                  aria-pressed={sel===it.id} disabled={busy} onClick={()=>setSel(it.id)}>
+                  <span className="market-sale-thumb"><ItemIcon it={it} size={46}/></span>
+                  <span className="market-sale-row-name"><strong>{itemLabel(it)}</strong>
+                    <small>{rarityLabel(it.rarity)}{types.get(type)>1?" · #"+String(it.id).slice(-6):""}</small>
+                    {carrier&&<em>{I18N.t("FG_VAULT_ASSIGNED",D.displayName(carrier))}</em>}
+                  </span>
+                </button>;
+              })}
+            </div>}
         </div>
-      )}
-      <button className="btn btn-elec" style={{ marginTop: 8 }} disabled={!selItem || !fees || busy} onClick={doList}>{I18N.t("MKT_LIST_ACTION")}</button>
-
-      {/* Le serveur limite à 10 listings ACTIFS, tous types confondus
-          (MARKET_MAX_ACTIVE) : compteur sur `raw` (avant filtre par onglet),
-          et les expirés ne comptent pas — ils sont récupérables. */}
-      <SectionHead title={I18N.t("MKT_MY_ACTIVE", (raw.active || []).length)} />
-      {(mine.active || []).map((l) => (
-        <div key={l.id} className="oct-sm" style={{ border: "1px solid var(--line-soft)", display: "flex", alignItems: "center", gap: 8, padding: 8, marginBottom: 6 }}>
-          <ItemIcon it={l.item} size={24} />
-          <span className="mono" style={{ flex: 1, minWidth: 0 }}>{itemLabel(l.item)} · <TokenIcon s={13} /> {fmt(l.price)}</span>
-          <button className="btn sm" disabled={busy} onClick={() => doCancel(l.id)}>{I18N.t("MKT_CANCEL")}</button>
-        </div>
-      ))}
-
-      {(mine.expired || []).length > 0 && <SectionHead title={I18N.t("MKT_MY_EXPIRED")} />}
-      {(mine.expired || []).map((l) => (
-        <div key={l.id} className="oct-sm" style={{ border: "1px solid var(--line-soft)", display: "flex", alignItems: "center", gap: 8, padding: 8, marginBottom: 6 }}>
-          <ItemIcon it={l.item} size={24} />
-          <span className="mono" style={{ flex: 1, minWidth: 0 }}>{itemLabel(l.item)} · <TokenIcon s={13} /> {fmt(l.price)}</span>
-          <button className="btn sm" disabled={busy} onClick={() => doCancel(l.id)}>{I18N.t("MKT_RECLAIM")}</button>
-        </div>
-      ))}
-
-      {(mine.history || []).length > 0 && <SectionHead title={I18N.t("MKT_HISTORY")} />}
-      {(mine.history || []).map((l) => {
-        // net/buyer_name viennent du serveur ; repli calculé (5 %) si la réponse
-        // vient d'un serveur antérieur encore en cache.
-        const net = l.status === "sold" ? (l.net ?? l.price - Math.floor(l.price * 0.05)) : null;
-        const when = l.closed_at ? new Date(l.closed_at).toLocaleDateString() : "";
-        return (
-          <div key={l.id} style={{ padding: "6px 0", borderBottom: "1px solid var(--line-soft, var(--line))" }}>
-            <div className="mono" style={{ fontSize: 12 }}>
-              {itemLabel(l.item)} — {l.status === "sold"
-                ? <FaText text={I18N.t("MKT_SOLD_LINE", fmt(l.price), fmt(net))} s={11} />
-                : I18N.t("MKT_CANCEL")}
-            </div>
-            <div className="muted mono" style={{ fontSize: 10, marginTop: 1, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>
-              {when}{l.status === "sold" && (l.buyer_name || l.buyer) ? " · " + I18N.t("MKT_BUYER_LINE", l.buyer_name || (String(l.buyer).slice(0, 8) + "…" + String(l.buyer).slice(-4))) : ""}
-            </div>
+        <form className="market-sell-receipt" onSubmit={e=>{e.preventDefault();doList();}}>
+          <span className="market-sell-caption">{I18N.t("MKT_SELL_SUMMARY")}</span>
+          <div className="market-sale-selected" aria-live="polite">
+            {selItem?<><span className="market-sale-thumb" style={rarityStyle(selItem)}><ItemIcon it={selItem} size={48}/></span>
+              <span className="market-sale-row-name" style={rarityStyle(selItem)}><strong>{itemLabel(selItem)}</strong><small>{rarityLabel(selItem.rarity)}</small>
+              {equippedBy.has(selItem.id)&&<em>{I18N.t("FG_VAULT_ASSIGNED",D.displayName(equippedBy.get(selItem.id)))}</em>}</span></>
+              :<span>{I18N.t("MKT_SELL_NOT_SELECTED")}</span>}
           </div>
-        );
+          <label className="market-sell-price"><span>{I18N.t("MKT_PRICE")} <small>FA</small></span>
+            <input className="field" type="number" inputMode="numeric" min={MKT.MARKET_PRICE_MIN} max={MKT.MARKET_PRICE_MAX} step="1"
+              placeholder={I18N.t("MKT_PRICE_INPUT")} value={price} disabled={busy} onChange={(e)=>setPrice(e.target.value)}/>
+          </label>
+          {fees&&<div className="market-sell-fees" aria-live="polite">
+            <div><FaText text={I18N.t("MKT_FEE_PREVIEW",fmt(fees.listing_fee))} s={13}/></div>
+            <div><FaText text={I18N.t("MKT_NET_PREVIEW",fmt(fees.net_seller))} s={13}/></div>
+          </div>}
+          <button type="submit" className="btn btn-elec market-sell-go" disabled={!selItem||!fees||busy}>{I18N.t("MKT_LIST_ACTION")}</button>
+        </form>
+      </div>
+    </section>
+    {/* Le serveur compte les annonces actives de toutes les familles. */}
+    <section className="market-sale-records" aria-labelledby="market-sale-active">
+      <h3 id="market-sale-active">{I18N.t("MKT_MY_ACTIVE",(raw.active||[]).length)}</h3>
+      {mine.active.length?rows(mine.active,false):<p className="market-sell-empty">{I18N.t("MKT_SELL_EMPTY_ACTIVE")}</p>}
+    </section>
+    {mine.expired.length>0&&<section className="market-sale-records" aria-labelledby="market-sale-expired">
+      <h3 id="market-sale-expired">{I18N.t("MKT_MY_EXPIRED")}</h3>{rows(mine.expired,true)}
+    </section>}
+    {mine.history.length>0&&<section className="market-sale-records" aria-labelledby="market-sale-history">
+      <h3 id="market-sale-history">{I18N.t("MKT_HISTORY")}</h3>
+      {mine.history.map(l=>{
+        const sold=l.status==="sold";
+        const net=sold?(l.net ?? l.price-Math.floor(l.price*0.05)):null;
+        const when=l.closed_at?new Date(l.closed_at).toLocaleDateString():"";
+        return <div key={l.id} className="market-sale-row market-sale-history" style={rarityStyle(l.item)}>
+          <span className="market-sale-thumb"><ItemIcon it={l.item} size={35}/></span>
+          <span className="market-sale-row-name"><strong>{itemLabel(l.item)}</strong><small>{rarityLabel(l.item.rarity)}</small>
+            <em>{when}{sold&&(l.buyer_name||l.buyer)?" · "+I18N.t("MKT_BUYER_LINE",l.buyer_name||(String(l.buyer).slice(0,8)+"."+String(l.buyer).slice(-4))):""}</em></span>
+          <span className="market-sale-value">{sold?<FaText text={I18N.t("MKT_SOLD_LINE",fmt(l.price),fmt(net))} s={12}/>:I18N.t("MKT_SELL_CANCELLED")}</span>
+        </div>;
       })}
-    </div>
-  );
+    </section>}
+  </div>;
 }
 
 function Market() {
@@ -268,7 +286,7 @@ function Market() {
         <button className={cx("subtab", tab === "mine" && "on")} aria-pressed={tab === "mine"} onClick={() => setTab("mine")}>{I18N.t("MKT_TAB_MINE")}</button>
       </div>
       </div>
-      {tab === "browse" ? <MarketBrowse key={kind} kind={kind} /> : <MarketMine kind={kind} />}
+      {tab === "browse" ? <MarketBrowse key={kind} kind={kind} /> : <MarketMine key={kind} kind={kind} />}
     </section><window.DesignModels kind={kind}/></div>
   );
 }
