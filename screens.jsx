@@ -739,12 +739,16 @@ function ForgeRankPreview() {
     <header className="rank-workshop-stock-head"><h3>{I18N.t("NI_CITADEL_COLLECTION")}</h3>{window.FA_LOCAL_PREVIEW&&<button type="button" className="btn ghost" data-rank-stock disabled={busy} onClick={()=>actions.rankTestStock(kept?.rarity||D.RARITY_LIST[0])}>{I18N.t("NI_RANK_STOCK")}</button>}</header>
     <div className="grid-cards rank-workshop-stock">{g.roster.map(b=>{
       const isKept=b.id===keptId,isDonor=donorIds.includes(b.id),eligible=F.rankCompatible(recipe,b,keptId);
-      return <div key={b.id} data-rank-card={b.id} data-rank-tier={b.rank} data-rank-role={isKept?"kept":isDonor?"donor":undefined}>
+      return <div key={b.id} className="rank-stock-card" data-rank-card={b.id} data-rank-tier={b.rank} data-rank-role={isKept?"kept":isDonor?"donor":undefined}>
         <CreatureCard beast={b} selected={isKept||isDonor} />
-        <div className="rank-workshop-card-actions">
-          {isKept?<span className="pill">{I18N.t("FG_KEPT")}</span>:F.rankRecipe(b)&&<button type="button" className="btn ghost" data-rank-keep disabled={busy} onClick={()=>select(b)}>{I18N.t("FG_RANK_KEEP")}</button>}
-          {eligible&&<button type="button" className="btn ghost" data-rank-donor aria-pressed={isDonor} disabled={busy||(!isDonor&&donors.length>=recipe.donors)} onClick={()=>toggle(b)}>{I18N.t(isDonor?"NI_RANK_REMOVE":"NI_RANK_ADD")}</button>}
-          {b.rank==="S"&&<span className="pill">{I18N.t("NI_RANK_CAP")}</span>}
+        <div className="rank-workshop-card-actions" role="group" aria-label={D.displayName(b)}>
+          {isKept?<span className="rank-stock-status" data-status="kept">{I18N.t("FG_KEPT")}</span>:
+            F.rankRecipe(b)&&<button type="button" className="rank-stock-action" data-rank-keep disabled={busy}
+              aria-label={I18N.t("FG_RANK_KEEP")+" : "+D.displayName(b)} onClick={()=>select(b)}>{I18N.t("FG_RANK_KEEP_SHORT")}</button>}
+          {eligible&&<button type="button" className="rank-stock-action" data-rank-donor aria-pressed={isDonor}
+            aria-label={I18N.t(isDonor?"NI_RANK_REMOVE":"NI_RANK_ADD")+" : "+D.displayName(b)}
+            disabled={busy||(!isDonor&&donors.length>=recipe.donors)} onClick={()=>toggle(b)}>{I18N.t(isDonor?"FG_RANK_REMOVE_SHORT":"FG_RANK_SACRIFICE_SHORT")}</button>}
+          {b.rank==="S"&&<span className="rank-stock-status" data-status="max">{I18N.t("NI_RANK_CAP")}</span>}
         </div>
       </div>;
     })}</div>

@@ -1424,6 +1424,7 @@ function ForgeRankPreview() {
       eligible = F.rankCompatible(recipe, b, keptId);
     return /*#__PURE__*/React.createElement("div", {
       key: b.id,
+      className: "rank-stock-card",
       "data-rank-card": b.id,
       "data-rank-tier": b.rank,
       "data-rank-role": isKept ? "kept" : isDonor ? "donor" : undefined
@@ -1431,24 +1432,30 @@ function ForgeRankPreview() {
       beast: b,
       selected: isKept || isDonor
     }), /*#__PURE__*/React.createElement("div", {
-      className: "rank-workshop-card-actions"
+      className: "rank-workshop-card-actions",
+      role: "group",
+      "aria-label": D.displayName(b)
     }, isKept ? /*#__PURE__*/React.createElement("span", {
-      className: "pill"
+      className: "rank-stock-status",
+      "data-status": "kept"
     }, I18N.t("FG_KEPT")) : F.rankRecipe(b) && /*#__PURE__*/React.createElement("button", {
       type: "button",
-      className: "btn ghost",
+      className: "rank-stock-action",
       "data-rank-keep": true,
       disabled: busy,
+      "aria-label": I18N.t("FG_RANK_KEEP") + " : " + D.displayName(b),
       onClick: () => select(b)
-    }, I18N.t("FG_RANK_KEEP")), eligible && /*#__PURE__*/React.createElement("button", {
+    }, I18N.t("FG_RANK_KEEP_SHORT")), eligible && /*#__PURE__*/React.createElement("button", {
       type: "button",
-      className: "btn ghost",
+      className: "rank-stock-action",
       "data-rank-donor": true,
       "aria-pressed": isDonor,
+      "aria-label": I18N.t(isDonor ? "NI_RANK_REMOVE" : "NI_RANK_ADD") + " : " + D.displayName(b),
       disabled: busy || !isDonor && donors.length >= recipe.donors,
       onClick: () => toggle(b)
-    }, I18N.t(isDonor ? "NI_RANK_REMOVE" : "NI_RANK_ADD")), b.rank === "S" && /*#__PURE__*/React.createElement("span", {
-      className: "pill"
+    }, I18N.t(isDonor ? "FG_RANK_REMOVE_SHORT" : "FG_RANK_SACRIFICE_SHORT")), b.rank === "S" && /*#__PURE__*/React.createElement("span", {
+      className: "rank-stock-status",
+      "data-status": "max"
     }, I18N.t("NI_RANK_CAP"))));
   })), confirm && ready && /*#__PURE__*/React.createElement(Modal, {
     onClose: () => {

@@ -40,9 +40,22 @@
 .rank-workshop-stock-head {display:flex;align-items:center;justify-content:space-between;gap:8px;}
 .design-forge-content .rank-workshop .rank-workshop-stock {margin:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,178px),1fr));gap:12px;min-width:0;}
 .rank-workshop-stock>[data-rank-card] {min-width:0;}
-.rank-workshop-card-actions {display:flex;flex-wrap:wrap;align-items:center;gap:5px;margin-top:6px;}
-.rank-workshop-card-actions .btn {min-width:0;min-height:34px;white-space:normal;padding:6px 8px;}
-.rank-workshop-card-actions [aria-pressed=true] {border-color:#ffbe91;color:#ffd1ae;}
+.rank-stock-card {--stock-role:#587580;min-width:0;display:grid;grid-template-rows:1fr auto;align-self:stretch;}
+.rank-stock-card[data-rank-role=kept] {--stock-role:#83c9d2;}
+.rank-stock-card[data-rank-role=donor] {--stock-role:#e4a074;}
+.rank-workshop-card-actions {display:flex;align-items:stretch;gap:3px;min-width:0;min-height:50px;margin-top:2px;padding:3px;border:1px solid var(--stock-role);border-radius:0 0 7px 7px;background:linear-gradient(160deg,#20363e,#101e26 72%);}
+.rank-stock-card[data-rank-role=donor] .rank-workshop-card-actions {background:linear-gradient(145deg,#4a3027,#251e21);}
+.rank-stock-action,.rank-stock-status {display:grid;place-items:center;flex:1 1 0;min-width:0;min-height:44px;padding:4px 3px;border:1px solid transparent;border-radius:4px;text-align:center;overflow-wrap:anywhere;font:700 clamp(10px,1.9cqw,12px)/1.15 system-ui,sans-serif;letter-spacing:0;text-transform:none;}
+.rank-stock-action {cursor:pointer;background:#26404a;border-color:#587581;color:#e0f1f3;}
+.rank-stock-action[data-rank-donor] {color:#ffd2b8;background:#3d2924;border-color:#987057;}
+.rank-stock-action[data-rank-donor][aria-pressed=true] {border-color:#e4a074;color:#ffe1ca;background:#684032;}
+.rank-stock-action:disabled {opacity:.53;cursor:default;}
+.rank-stock-action:focus-visible {outline:2px solid #fff1d2;outline-offset:1px;z-index:1;}
+.rank-stock-status[data-status=kept] {color:#c6eff0;background:#21414a;border-color:#6eaab4;}
+.rank-stock-status[data-status=max] {color:#b6c8cc;}
+@media(hover:hover) {
+  .rank-stock-action:not(:disabled):hover {filter:brightness(1.24);}
+}
 @container (max-width:580px) {
   .rank-workshop-banner,.rank-workshop-deck {grid-template-columns:minmax(0,1fr);}
   .design-forge-content .rank-workshop .rank-workshop-stock {grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;}
