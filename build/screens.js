@@ -2652,6 +2652,13 @@ function RelicUpgradeBench({
     ...relic,
     rarity
   }, I18N.t) : D.relicStatDelta(D.relicEffect(relic.type, rarity));
+  const holder = item => item && g.roster.find(beast => beast[core ? "core_id" : "relic_id"] === item.id);
+  const chooseBase = item => {
+    setId(item.id);
+    setDonorId(null);
+    setResult(null);
+  };
+  const donorHolder = holder(donor);
   async function upgrade() {
     if (!price || !donor || price > balance || locked) return;
     setBusy(true);
@@ -2718,37 +2725,70 @@ function RelicUpgradeBench({
     size: 38
   }), /*#__PURE__*/React.createElement("div", null, /*#__PURE__*/React.createElement("div", {
     className: "forge-summon-kicker"
-  }, I18N.t(core ? "FG_CORE_UPGRADE_DONE" : "FG_RELIC_UPGRADE_DONE")), /*#__PURE__*/React.createElement("strong", null, title(result)), " ", /*#__PURE__*/React.createElement("span", null, rarityLabel(result.rarity)))), relic && /*#__PURE__*/React.createElement("div", {
+  }, I18N.t(core ? "FG_CORE_UPGRADE_DONE" : "FG_RELIC_UPGRADE_DONE")), /*#__PURE__*/React.createElement("strong", null, title(result)), " ", /*#__PURE__*/React.createElement("span", null, rarityLabel(result.rarity)))), !relic && /*#__PURE__*/React.createElement("p", {
+    className: "upgrade-station-empty"
+  }, I18N.t("FG_UPGRADE_PICK_BASE")), relic && /*#__PURE__*/React.createElement("div", {
     className: "relic-upgrade-preview"
   }, /*#__PURE__*/React.createElement("div", {
     className: "relic-upgrade-comparison"
   }, [relic.rarity, ...(next ? [next] : [])].map((r, i) => /*#__PURE__*/React.createElement("div", {
     className: "relic-upgrade-stat",
+    "data-output": i === 1,
     key: r,
     style: {
       "--socket-tone": D.RARITY_COLORS[r]
     }
+  }, /*#__PURE__*/React.createElement("span", {
+    className: "upgrade-station-art"
   }, /*#__PURE__*/React.createElement(GearIcon, {
     type: gearType(relic),
     rarity: r,
-    size: 38
-  }), /*#__PURE__*/React.createElement("div", null, /*#__PURE__*/React.createElement("small", null, I18N.t(i ? "FG_RELIC_UPGRADE_NEXT" : "FG_RELIC_UPGRADE_NOW")), /*#__PURE__*/React.createElement("strong", null, title(relic), " \xB7 ", rarityLabel(r)), /*#__PURE__*/React.createElement("div", {
-    className: "mono"
+    size: 56
+  })), /*#__PURE__*/React.createElement("div", null, /*#__PURE__*/React.createElement("small", null, I18N.t(i ? "FG_RELIC_UPGRADE_NEXT" : "FG_RELIC_UPGRADE_NOW")), /*#__PURE__*/React.createElement("strong", null, title(relic)), /*#__PURE__*/React.createElement("span", {
+    className: "upgrade-station-tier"
+  }, rarityLabel(r)), /*#__PURE__*/React.createElement("div", {
+    className: "mono upgrade-station-effect"
   }, summary(r)))))), core && next && summary(relic.rarity) === summary(next) && /*#__PURE__*/React.createElement("p", {
     className: "relic-upgrade-max"
-  }, I18N.t("FG_CORE_UPGRADE_FIXED")), next ? /*#__PURE__*/React.createElement(React.Fragment, null, /*#__PURE__*/React.createElement("label", {
-    className: "relic-upgrade-stat"
-  }, /*#__PURE__*/React.createElement("span", null, I18N.t("FG_UPGRADE_DONOR")), /*#__PURE__*/React.createElement("select", {
-    "aria-label": I18N.t("FG_UPGRADE_DONOR"),
-    value: donor?.id || "",
-    disabled: locked || !donors.length,
-    onChange: e => setDonorId(e.target.value || null)
-  }, /*#__PURE__*/React.createElement("option", {
-    value: ""
-  }, I18N.t(donors.length ? "FG_UPGRADE_DONOR_CHOOSE" : "FG_UPGRADE_DONOR_EMPTY")), donors.map(item => /*#__PURE__*/React.createElement("option", {
-    key: item.id,
-    value: item.id
-  }, title(item), " \xB7 ", item.id.slice(-6))))), /*#__PURE__*/React.createElement("div", {
+  }, I18N.t("FG_CORE_UPGRADE_FIXED")), next ? /*#__PURE__*/React.createElement("div", {
+    className: "upgrade-station-sacrifice"
+  }, /*#__PURE__*/React.createElement("div", {
+    className: "upgrade-station-sacrifice-head"
+  }, /*#__PURE__*/React.createElement("div", null, /*#__PURE__*/React.createElement("h3", null, I18N.t("FG_UPGRADE_DONOR")), donor ? /*#__PURE__*/React.createElement("p", null, title(donor) + " · " + rarityLabel(donor.rarity)) : !donors.length && /*#__PURE__*/React.createElement("p", null, I18N.t("FG_UPGRADE_DONOR_EMPTY")), donorHolder && /*#__PURE__*/React.createElement("p", {
+    className: "upgrade-station-warning"
+  }, I18N.t("FG_UPGRADE_DONOR_EQUIPPED", D.displayName(donorHolder)))), donor && /*#__PURE__*/React.createElement("span", {
+    className: "upgrade-station-art",
+    "aria-hidden": "true"
+  }, /*#__PURE__*/React.createElement(GearIcon, {
+    type: gearType(donor),
+    rarity: donor.rarity,
+    size: 46
+  }))), donors.length > 0 && /*#__PURE__*/React.createElement("details", {
+    className: "upgrade-station-picker",
+    key: relic.id
+  }, /*#__PURE__*/React.createElement("summary", null, I18N.t(donor ? "FG_UPGRADE_DONOR_CHANGE" : "FG_UPGRADE_DONOR_CHOOSE"), " ", /*#__PURE__*/React.createElement("span", null, donors.length)), /*#__PURE__*/React.createElement("div", {
+    className: "upgrade-station-donors",
+    role: "group",
+    "aria-label": I18N.t("FG_UPGRADE_DONOR")
+  }, donors.map(item => {
+    const carrier = holder(item);
+    const duplicate = donors.some(other => other.id !== item.id && gearType(other) === gearType(item));
+    return /*#__PURE__*/React.createElement("button", {
+      type: "button",
+      className: "relic-fusion-material upgrade-donor-card",
+      key: item.id,
+      "aria-pressed": donor?.id === item.id,
+      style: {
+        "--socket-tone": D.RARITY_COLORS[item.rarity]
+      },
+      disabled: locked,
+      onClick: () => setDonorId(donor?.id === item.id ? null : item.id)
+    }, /*#__PURE__*/React.createElement(GearIcon, {
+      type: gearType(item),
+      rarity: item.rarity,
+      size: 38
+    }), /*#__PURE__*/React.createElement("span", null, /*#__PURE__*/React.createElement("b", null, title(item)), /*#__PURE__*/React.createElement("span", null, rarityLabel(item.rarity), duplicate ? " · #" + item.id.slice(-6) : ""), carrier && /*#__PURE__*/React.createElement("small", null, D.displayName(carrier))));
+  }))), /*#__PURE__*/React.createElement("div", {
     className: "relic-fusion-submit"
   }, balance < price && /*#__PURE__*/React.createElement("span", null, I18N.t("INSUFFICIENT", fmt(balance), fmt(price))), /*#__PURE__*/React.createElement("button", {
     className: "btn btn-gold",
@@ -2768,9 +2808,9 @@ function RelicUpgradeBench({
   }, I18N.t(core ? "FG_CORE_INVENTORY" : "RELIC_INVENTORY"), " (", relics.length, ")"), !relics.length ? /*#__PURE__*/React.createElement("p", {
     className: "relic-fusion-empty"
   }, I18N.t(core ? "FG_CORE_UPGRADE_EMPTY" : "FG_RELIC_FUSE_EMPTY")) : /*#__PURE__*/React.createElement("div", {
-    className: "relic-fusion-inventory"
+    className: "relic-fusion-inventory upgrade-station-inventory"
   }, relics.map(item => {
-    const carrier = g.roster.find(b => b[core ? "core_id" : "relic_id"] === item.id);
+    const carrier = holder(item);
     return /*#__PURE__*/React.createElement("button", {
       className: "relic-fusion-material",
       type: "button",
@@ -2781,15 +2821,11 @@ function RelicUpgradeBench({
       style: {
         "--socket-tone": D.RARITY_COLORS[item.rarity]
       },
-      onClick: () => {
-        setId(item.id);
-        setDonorId(null);
-        setResult(null);
-      }
+      onClick: () => chooseBase(item)
     }, /*#__PURE__*/React.createElement(GearIcon, {
       type: gearType(item),
       rarity: item.rarity,
-      size: 32
+      size: 42
     }), /*#__PURE__*/React.createElement("span", null, /*#__PURE__*/React.createElement("b", null, title(item)), /*#__PURE__*/React.createElement("span", null, rarityLabel(item.rarity)), carrier && /*#__PURE__*/React.createElement("small", null, D.displayName(carrier))));
   }))));
 }

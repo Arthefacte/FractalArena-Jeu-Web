@@ -1405,6 +1405,9 @@ function RelicUpgradeBench({family="relic"}) {
   const locked = busy || !!equipSummonPhase;
   const title = item => I18N.t((core?"CORE_":"RELIC_")+gearType(item).toUpperCase());
   const summary = rarity => core ? window.FA_CORE_UI.coreDesc({...relic,rarity},I18N.t) : D.relicStatDelta(D.relicEffect(relic.type,rarity));
+  const holder = item => item && g.roster.find(beast=>beast[core?"core_id":"relic_id"]===item.id);
+  const chooseBase = item => {setId(item.id);setDonorId(null);setResult(null);};
+  const donorHolder=holder(donor);
   async function upgrade() {
     if (!price || !donor || price>balance || locked) return;
     setBusy(true);setResult(null);
@@ -1430,36 +1433,56 @@ function RelicUpgradeBench({family="relic"}) {
         <GearIcon type={gearType(result)} rarity={result.rarity} size={38} />
         <div><div className="forge-summon-kicker">{I18N.t(core?"FG_CORE_UPGRADE_DONE":"FG_RELIC_UPGRADE_DONE")}</div><strong>{title(result)}</strong> <span>{rarityLabel(result.rarity)}</span></div>
       </div>}
+      {!relic&&<p className="upgrade-station-empty">{I18N.t("FG_UPGRADE_PICK_BASE")}</p>}
       {relic&&<div className="relic-upgrade-preview">
         <div className="relic-upgrade-comparison">
-          {[relic.rarity,...(next?[next]:[])].map((r,i)=><div className="relic-upgrade-stat" key={r} style={{"--socket-tone":D.RARITY_COLORS[r]}}>
-            <GearIcon type={gearType(relic)} rarity={r} size={38} />
+          {[relic.rarity,...(next?[next]:[])].map((r,i)=><div className="relic-upgrade-stat" data-output={i===1} key={r} style={{"--socket-tone":D.RARITY_COLORS[r]}}>
+            <span className="upgrade-station-art"><GearIcon type={gearType(relic)} rarity={r} size={56} /></span>
             <div><small>{I18N.t(i?"FG_RELIC_UPGRADE_NEXT":"FG_RELIC_UPGRADE_NOW")}</small>
-              <strong>{title(relic)} · {rarityLabel(r)}</strong><div className="mono">{summary(r)}</div></div>
+              <strong>{title(relic)}</strong><span className="upgrade-station-tier">{rarityLabel(r)}</span>
+              <div className="mono upgrade-station-effect">{summary(r)}</div></div>
           </div>)}
         </div>
         {core&&next&&summary(relic.rarity)===summary(next)&&<p className="relic-upgrade-max">{I18N.t("FG_CORE_UPGRADE_FIXED")}</p>}
-        {next?<><label className="relic-upgrade-stat">
-          <span>{I18N.t("FG_UPGRADE_DONOR")}</span>
-          <select aria-label={I18N.t("FG_UPGRADE_DONOR")} value={donor?.id||""} disabled={locked||!donors.length} onChange={e=>setDonorId(e.target.value||null)}>
-            <option value="">{I18N.t(donors.length?"FG_UPGRADE_DONOR_CHOOSE":"FG_UPGRADE_DONOR_EMPTY")}</option>
-            {donors.map(item=><option key={item.id} value={item.id}>{title(item)} · {item.id.slice(-6)}</option>)}
-          </select>
-        </label><div className="relic-fusion-submit">
-          {balance<price&&<span>{I18N.t("INSUFFICIENT",fmt(balance),fmt(price))}</span>}
-          <button className="btn btn-gold" type="button" data-relic-upgrade={family} disabled={locked||!donor||balance<price} onClick={upgrade}>
-            {busy?I18N.t("FG_RELIC_FRAG_WORKING"):<FaText text={I18N.t("FG_RELIC_UPGRADE_BUY",fmt(price))}/>}
-          </button>
-        </div></>:<div className="relic-upgrade-max">{I18N.t("FG_RELIC_FUSE_MAX")}</div>}
+        {next?<div className="upgrade-station-sacrifice">
+          <div className="upgrade-station-sacrifice-head">
+            <div><h3>{I18N.t("FG_UPGRADE_DONOR")}</h3>
+              {donor?<p>{title(donor)+" · "+rarityLabel(donor.rarity)}</p>:!donors.length&&<p>{I18N.t("FG_UPGRADE_DONOR_EMPTY")}</p>}
+              {donorHolder&&<p className="upgrade-station-warning">{I18N.t("FG_UPGRADE_DONOR_EQUIPPED",D.displayName(donorHolder))}</p>}
+            </div>
+            {donor&&<span className="upgrade-station-art" aria-hidden="true"><GearIcon type={gearType(donor)} rarity={donor.rarity} size={46} /></span>}
+          </div>
+          {donors.length>0&&<details className="upgrade-station-picker" key={relic.id}>
+            <summary>{I18N.t(donor?"FG_UPGRADE_DONOR_CHANGE":"FG_UPGRADE_DONOR_CHOOSE")} <span>{donors.length}</span></summary>
+            <div className="upgrade-station-donors" role="group" aria-label={I18N.t("FG_UPGRADE_DONOR")}>
+              {donors.map(item=>{
+                const carrier=holder(item);
+                const duplicate=donors.some(other=>other.id!==item.id&&gearType(other)===gearType(item));
+                return <button type="button" className="relic-fusion-material upgrade-donor-card" key={item.id} aria-pressed={donor?.id===item.id}
+                  style={{"--socket-tone":D.RARITY_COLORS[item.rarity]}} disabled={locked}
+                  onClick={()=>setDonorId(donor?.id===item.id?null:item.id)}>
+                  <GearIcon type={gearType(item)} rarity={item.rarity} size={38}/>
+                  <span><b>{title(item)}</b><span>{rarityLabel(item.rarity)}{duplicate?" · #"+item.id.slice(-6):""}</span>{carrier&&<small>{D.displayName(carrier)}</small>}</span>
+                </button>;
+              })}
+            </div>
+          </details>}
+          <div className="relic-fusion-submit">
+            {balance<price&&<span>{I18N.t("INSUFFICIENT",fmt(balance),fmt(price))}</span>}
+            <button className="btn btn-gold" type="button" data-relic-upgrade={family} disabled={locked||!donor||balance<price} onClick={upgrade}>
+              {busy?I18N.t("FG_RELIC_FRAG_WORKING"):<FaText text={I18N.t("FG_RELIC_UPGRADE_BUY",fmt(price))}/>}
+            </button>
+          </div>
+        </div>:<div className="relic-upgrade-max">{I18N.t("FG_RELIC_FUSE_MAX")}</div>}
       </div>}
       <EquipmentSummonSync phase={equipSummonPhase} retry={actions.retryEquipmentSummonSync}/>
       <h3 className="forge-summon-kicker">{I18N.t(core?"FG_CORE_INVENTORY":"RELIC_INVENTORY")} ({relics.length})</h3>
       {!relics.length?<p className="relic-fusion-empty">{I18N.t(core?"FG_CORE_UPGRADE_EMPTY":"FG_RELIC_FUSE_EMPTY")}</p>:
-        <div className="relic-fusion-inventory">{relics.map(item=>{
-          const carrier=g.roster.find(b=>b[core?"core_id":"relic_id"]===item.id);
+        <div className="relic-fusion-inventory upgrade-station-inventory">{relics.map(item=>{
+          const carrier=holder(item);
           return <button className="relic-fusion-material" type="button" key={item.id} data-rarity={item.rarity} aria-pressed={id===item.id}
-            disabled={locked} style={{"--socket-tone":D.RARITY_COLORS[item.rarity]}} onClick={()=>{setId(item.id);setDonorId(null);setResult(null);}}>
-            <GearIcon type={gearType(item)} rarity={item.rarity} size={32} />
+            disabled={locked} style={{"--socket-tone":D.RARITY_COLORS[item.rarity]}} onClick={()=>chooseBase(item)}>
+            <GearIcon type={gearType(item)} rarity={item.rarity} size={42} />
             <span><b>{title(item)}</b><span>{rarityLabel(item.rarity)}</span>{carrier&&<small>{D.displayName(carrier)}</small>}</span>
           </button>;
         })}</div>}
