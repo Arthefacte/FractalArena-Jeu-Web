@@ -537,12 +537,28 @@ function Arene() {
                   <button className="btn sm" onClick={() => setReplacementIndex(null)}>{I18N.t("AR2_REPLACEMENT_CANCEL")}</button>
                 </div>
                 <p>{I18N.t("AR2_SLOT_POWER", currentReplacement ? Math.round(AU.entityPower(currentReplacement)) : "—")}</p>
-                <div style={{ display: "grid", gap: 8, maxHeight: 320, overflowY: "auto" }}>
-                  {replacements.map((b) => <button key={b.id} className="btn sm" data-fa="arene-defense-candidate" data-id={b.id} disabled={busy}
-                    onClick={() => onChooseReplacement(b.id)} style={{ display: "block", textAlign: "left", whiteSpace: "normal", overflowWrap: "anywhere" }}>
-                    <span style={{ display: "block" }}>{D.displayName(b)} · {I18N.t("AR2_POWER", Math.round(AU.entityPower(b)))}</span>
-                    <span style={{ display: "block", fontSize: 11, color: "var(--text-dim)", marginTop: 4 }}>{I18N.t("AR2_ENTITY_STATS", b.level, rarityLabel(b.rarity), D.maxHp(b))}</span>
-                  </button>)}
+                <div className="arene-defense-candidates">
+                  {replacements.map((b) => {
+                    const art = window.NewInterface?.entityCardArt(b) || D.artFor(b);
+                    const fallback = D.ART[b.image_key];
+                    const rankColor = D.RANK_LIST.includes(b.rank) ? D.RANK_COLORS[b.rank] : null;
+                    return <button key={b.id} type="button" className="arene-defense-candidate" data-fa="arene-defense-candidate" data-id={b.id} disabled={busy}
+                      style={{ "--candidate-accent": rankColor || "#649ba8" }} onClick={() => onChooseReplacement(b.id)}>
+                      <span className="arene-defense-candidate-art">
+                        {art && <img src={art} alt="" draggable="false" loading="lazy" decoding="async" onError={(e) => {
+                          const image = e.currentTarget;
+                          if (fallback && fallback !== art && !image.dataset.fallback) { image.dataset.fallback = "1"; image.src = fallback; }
+                          else image.hidden = true;
+                        }} />}
+                        {rankColor && <span className="arene-defense-candidate-rank">{b.rank}</span>}
+                      </span>
+                      <span className="arene-defense-candidate-info">
+                        <strong>{D.displayName(b)}</strong>
+                        <span className="arene-defense-candidate-power">{I18N.t("AR2_POWER", Math.round(AU.entityPower(b)))}</span>
+                        <small>{I18N.t("AR2_ENTITY_STATS", b.level, rarityLabel(b.rarity), D.maxHp(b))}</small>
+                      </span>
+                    </button>;
+                  })}
                   {replacements.length === 0 && <p role="status">{I18N.t("AR2_REPLACEMENT_NONE")}</p>}
                 </div>
               </section>}

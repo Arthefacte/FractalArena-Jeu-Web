@@ -821,37 +821,45 @@ function Arene() {
       className: "btn sm",
       onClick: () => setReplacementIndex(null)
     }, I18N.t("AR2_REPLACEMENT_CANCEL"))), /*#__PURE__*/React.createElement("p", null, I18N.t("AR2_SLOT_POWER", currentReplacement ? Math.round(AU.entityPower(currentReplacement)) : "—")), /*#__PURE__*/React.createElement("div", {
-      style: {
-        display: "grid",
-        gap: 8,
-        maxHeight: 320,
-        overflowY: "auto"
-      }
-    }, replacements.map(b => /*#__PURE__*/React.createElement("button", {
-      key: b.id,
-      className: "btn sm",
-      "data-fa": "arene-defense-candidate",
-      "data-id": b.id,
-      disabled: busy,
-      onClick: () => onChooseReplacement(b.id),
-      style: {
-        display: "block",
-        textAlign: "left",
-        whiteSpace: "normal",
-        overflowWrap: "anywhere"
-      }
-    }, /*#__PURE__*/React.createElement("span", {
-      style: {
-        display: "block"
-      }
-    }, D.displayName(b), " \xB7 ", I18N.t("AR2_POWER", Math.round(AU.entityPower(b)))), /*#__PURE__*/React.createElement("span", {
-      style: {
-        display: "block",
-        fontSize: 11,
-        color: "var(--text-dim)",
-        marginTop: 4
-      }
-    }, I18N.t("AR2_ENTITY_STATS", b.level, rarityLabel(b.rarity), D.maxHp(b))))), replacements.length === 0 && /*#__PURE__*/React.createElement("p", {
+      className: "arene-defense-candidates"
+    }, replacements.map(b => {
+      const art = window.NewInterface?.entityCardArt(b) || D.artFor(b);
+      const fallback = D.ART[b.image_key];
+      const rankColor = D.RANK_LIST.includes(b.rank) ? D.RANK_COLORS[b.rank] : null;
+      return /*#__PURE__*/React.createElement("button", {
+        key: b.id,
+        type: "button",
+        className: "arene-defense-candidate",
+        "data-fa": "arene-defense-candidate",
+        "data-id": b.id,
+        disabled: busy,
+        style: {
+          "--candidate-accent": rankColor || "#649ba8"
+        },
+        onClick: () => onChooseReplacement(b.id)
+      }, /*#__PURE__*/React.createElement("span", {
+        className: "arene-defense-candidate-art"
+      }, art && /*#__PURE__*/React.createElement("img", {
+        src: art,
+        alt: "",
+        draggable: "false",
+        loading: "lazy",
+        decoding: "async",
+        onError: e => {
+          const image = e.currentTarget;
+          if (fallback && fallback !== art && !image.dataset.fallback) {
+            image.dataset.fallback = "1";
+            image.src = fallback;
+          } else image.hidden = true;
+        }
+      }), rankColor && /*#__PURE__*/React.createElement("span", {
+        className: "arene-defense-candidate-rank"
+      }, b.rank)), /*#__PURE__*/React.createElement("span", {
+        className: "arene-defense-candidate-info"
+      }, /*#__PURE__*/React.createElement("strong", null, D.displayName(b)), /*#__PURE__*/React.createElement("span", {
+        className: "arene-defense-candidate-power"
+      }, I18N.t("AR2_POWER", Math.round(AU.entityPower(b)))), /*#__PURE__*/React.createElement("small", null, I18N.t("AR2_ENTITY_STATS", b.level, rarityLabel(b.rarity), D.maxHp(b)))));
+    }), replacements.length === 0 && /*#__PURE__*/React.createElement("p", {
       role: "status"
     }, I18N.t("AR2_REPLACEMENT_NONE")))), syns.length > 0 && /*#__PURE__*/React.createElement("div", {
       className: "arene-defense-synergies"

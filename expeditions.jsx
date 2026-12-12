@@ -741,7 +741,8 @@ function Expeditions() {
           <div className="panel" style={{ padding: 0, overflow: "hidden" }}>
             {/* Illustration du butin : sans elle, une ligne « Fragments C ×2 »
                 ne montrait rien de ce qu'on venait de trouver. */}
-            <img src="assets/relic-shard-banner.webp" alt="" style={{ display: "block", width: "100%", height: 108, objectFit: "cover" }} />
+            <h3 style={{ margin: 0, padding: "10px 13px 9px", fontSize: 14, lineHeight: 1.25 }}>{I18N.t("EXP_LOOT_RELIC_TITLE")}</h3>
+            <img src="assets/expedition-loot-painted-relics.webp" alt="" width={1200} height={427} style={{ display: "block", width: "100%", height: "auto", maxHeight: 250, objectFit: "contain", background: "#0b1016" }} />
             <div style={{ padding: "12px 13px", display: "flex", flexDirection: "column", gap: 10 }}>
             {fragRanks.map((rk) => {
               const total = (g.expFragments && g.expFragments[rk]) || 0;
@@ -768,7 +769,8 @@ function Expeditions() {
             {/* Illustration des fragments de CORE — miroir de la bannière relique
                 au-dessus : sans elle, une ligne « Fragments de core C ×2 » ne
                 montrait rien de ce qu'on venait de trouver. */}
-            <img src="assets/core-shard-banner.webp?v=402" alt="" style={{ display: "block", width: "100%", height: 108, objectFit: "cover" }} />
+            <h3 style={{ margin: 0, padding: "10px 13px 9px", fontSize: 14, lineHeight: 1.25 }}>{I18N.t("EXP_LOOT_CORE_TITLE")}</h3>
+            <img src="assets/expedition-loot-painted-cores.webp" alt="" width={1200} height={427} style={{ display: "block", width: "100%", height: "auto", maxHeight: 250, objectFit: "contain", background: "#0b1016" }} />
             <div style={{ padding: "12px 13px", display: "flex", flexDirection: "column", gap: 10 }}>
             {coreFragRanks.map((rk) => {
               const total = (g.expCoreFragments && g.expCoreFragments[rk]) || 0;
