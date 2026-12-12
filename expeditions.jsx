@@ -752,7 +752,7 @@ function Expeditions() {
                 <div key={rk} style={{ display: "flex", flexDirection: "column", gap: 5 }}>
                   <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
                     <span className="exq-hex" style={{ color: col, borderColor: col, background: "rgba(255,255,255,.04)", padding: 0, overflow: "hidden" }}>
-                      <img src="assets/relic-shard.webp" alt="" style={{ display: "block", width: "100%", height: "100%", objectFit: "cover" }} />
+                      <img src="assets/expedition-loot-thumb-relics.webp" width={144} height={144} alt="" style={{ display: "block", width: "100%", height: "100%", objectFit: "cover" }} />
                     </span>
                     <b style={{ flex: 1, minWidth: 0, fontSize: 13 }}>{I18N.t("EXP_FRAG_LINE", rk, frags[rk])}</b>
                     <b className="exq-mono" style={{ color: col }}>{total} / {need}</b>
@@ -781,7 +781,7 @@ function Expeditions() {
                   <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
                     {/* Fragment de CORE : son illustration, comme la relique au-dessus */}
                     <span className="exq-hex" style={{ color: col, borderColor: col, background: "rgba(255,255,255,.04)", padding: 0, overflow: "hidden" }}>
-                      <img src="assets/core-shard.webp?v=402" alt="" style={{ display: "block", width: "100%", height: "100%", objectFit: "cover" }} />
+                      <img src="assets/expedition-loot-thumb-cores.webp" width={144} height={144} alt="" style={{ display: "block", width: "100%", height: "100%", objectFit: "cover" }} />
                     </span>
                     <b style={{ flex: 1, minWidth: 0, fontSize: 13 }}>{I18N.t("EXP_FRAG_CORE_LINE", rk, coreFrags[rk])}</b>
                     <b className="exq-mono" style={{ color: col }}>{total} / {need}</b>

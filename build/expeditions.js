@@ -1430,7 +1430,9 @@ function Expeditions() {
           overflow: "hidden"
         }
       }, /*#__PURE__*/React.createElement("img", {
-        src: "assets/relic-shard.webp",
+        src: "assets/expedition-loot-thumb-relics.webp",
+        width: 144,
+        height: 144,
         alt: "",
         style: {
           display: "block",
@@ -1513,7 +1515,9 @@ function Expeditions() {
           overflow: "hidden"
         }
       }, /*#__PURE__*/React.createElement("img", {
-        src: "assets/core-shard.webp?v=402",
+        src: "assets/expedition-loot-thumb-cores.webp",
+        width: 144,
+        height: 144,
         alt: "",
         style: {
           display: "block",
