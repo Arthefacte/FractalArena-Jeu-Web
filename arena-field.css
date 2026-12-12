@@ -320,6 +320,36 @@
   margin-top:10px; padding:11px; border:1px solid #649ba8;
   border-radius:4px 10px; background:#112831;
 }
+.arene-defense-candidates {
+  display:grid; grid-template-columns:repeat(auto-fill,minmax(min(100%,116px),1fr));
+  align-items:stretch; gap:9px; max-height:min(480px,58vh); overflow:auto;
+  padding:4px; scrollbar-gutter:stable;
+}
+.arene-defense-candidates > p { grid-column:1/-1; }
+.arene-defense-candidate {
+  display:flex; flex-direction:column; min-width:0; padding:0; overflow:hidden;
+  border:1px solid #496875; border-top-color:var(--candidate-accent);
+  border-radius:5px 12px; background:#0b1c25; color:#f1f3eb;
+  text-align:start; font:inherit; cursor:pointer;
+}
+.arene-defense-candidate:not(:disabled):hover { border-color:#a9eaff; background:#173743; }
+.arene-defense-candidate:disabled { opacity:.55; cursor:default; }
+.arene-defense-candidate-art {
+  position:relative; display:grid; place-items:center; width:100%; aspect-ratio:4/3;
+  border-bottom:1px solid #334e5d; background:radial-gradient(ellipse at 50% 70%,#254859,#101c2b 82%);
+}
+.arene-defense-candidate-art img {
+  position:absolute; inset:0; width:100%; height:100%; object-fit:contain; object-position:center bottom;
+}
+.arene-defense-candidate-rank {
+  position:absolute; inset-block-start:5px; inset-inline-end:5px; display:grid; place-items:center;
+  min-width:23px; min-height:23px; border:1px solid currentColor; border-radius:3px 6px;
+  background:#0b1c25; color:var(--candidate-accent); font-weight:800; font-size:12px;
+}
+.arene-defense-candidate-info { display:grid; gap:4px; width:100%; box-sizing:border-box; padding:8px; overflow-wrap:anywhere; }
+.arene-defense-candidate-info strong { font-size:13px; line-height:1.2; }
+.arene-defense-candidate-power { color:#ffca91; font-weight:700; font-size:11px; }
+.arene-defense-candidate-info small { color:#b3c9ce; font-size:11px; line-height:1.32; }
 .arene-defense-synergies { display:flex; flex-wrap:wrap; gap:6px; margin-top:8px; }
 .arene-defense-synergies .pill { color:#b7ebd8; background:#16342f; border-color:#50786d; overflow-wrap:anywhere; }
 @container arena-field (max-width:560px) {
@@ -331,6 +361,7 @@
   .arene-defense-moves button { min-width:44px; min-height:44px; padding:0; }
 }
 @container arena-field (max-width:390px) {
+  .arene-defense-candidates { grid-template-columns:repeat(auto-fill,minmax(min(100%,88px),1fr)); }
   .arene-defense-console { gap:12px; }
   .arene-defense-console .arene-defense-submit { width:100%; }
   .arene-defense-moves { display:grid; }

@@ -247,3 +247,23 @@ test("le choix d'un remplaçant fonctionne avec les libellés FR, EN et ZH", () 
     assert.equal(r.panel(), undefined);
   }
 });
+
+test("les choix de formation sont des cartes avec le portrait et le rang de l entite", () => {
+  const entities = roster.map((b) => ({ ...b, image_key: "HashByte", rank: "B" }));
+  const r = arena({ entities });
+  r.click(r.slot(1));
+  const candidate = r.candidates().find((node) => node.props["data-id"] === "e");
+  assert.equal(candidate.props.className, "arene-defense-candidate");
+  assert.equal(candidate.props.type, "button");
+  const img = descendants(candidate).find((node) => node.type === "img");
+  assert.equal(img.props.src, "assets/original-evolutions/HASHBYTE_B.webp");
+  assert.equal(img.props.alt, "");
+  assert.equal(img.props.loading, "lazy");
+  const rank = descendants(candidate).find((node) => node.props.className === "arene-defense-candidate-rank");
+  assert.equal(textOf(rank), "B");
+  const image = { dataset: {}, src: img.props.src };
+  img.props.onError({ currentTarget: image });
+  assert.equal(image.src, "assets/HASHBYTE.webp");
+  img.props.onError({ currentTarget: image });
+  assert.equal(image.hidden, true);
+});

@@ -1376,14 +1376,25 @@ function Expeditions() {
         padding: 0,
         overflow: "hidden"
       }
-    }, /*#__PURE__*/React.createElement("img", {
-      src: "assets/relic-shard-banner.webp",
+    }, /*#__PURE__*/React.createElement("h3", {
+      style: {
+        margin: 0,
+        padding: "10px 13px 9px",
+        fontSize: 14,
+        lineHeight: 1.25
+      }
+    }, I18N.t("EXP_LOOT_RELIC_TITLE")), /*#__PURE__*/React.createElement("img", {
+      src: "assets/expedition-loot-painted-relics.webp",
       alt: "",
+      width: 1200,
+      height: 427,
       style: {
         display: "block",
         width: "100%",
-        height: 108,
-        objectFit: "cover"
+        height: "auto",
+        maxHeight: 250,
+        objectFit: "contain",
+        background: "#0b1016"
       }
     }), /*#__PURE__*/React.createElement("div", {
       style: {
@@ -1448,14 +1459,25 @@ function Expeditions() {
         padding: 0,
         overflow: "hidden"
       }
-    }, /*#__PURE__*/React.createElement("img", {
-      src: "assets/core-shard-banner.webp?v=402",
+    }, /*#__PURE__*/React.createElement("h3", {
+      style: {
+        margin: 0,
+        padding: "10px 13px 9px",
+        fontSize: 14,
+        lineHeight: 1.25
+      }
+    }, I18N.t("EXP_LOOT_CORE_TITLE")), /*#__PURE__*/React.createElement("img", {
+      src: "assets/expedition-loot-painted-cores.webp",
       alt: "",
+      width: 1200,
+      height: 427,
       style: {
         display: "block",
         width: "100%",
-        height: 108,
-        objectFit: "cover"
+        height: "auto",
+        maxHeight: 250,
+        objectFit: "contain",
+        background: "#0b1016"
       }
     }), /*#__PURE__*/React.createElement("div", {
       style: {
