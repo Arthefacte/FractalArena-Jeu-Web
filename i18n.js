@@ -837,6 +837,17 @@
     POSTURE_ENEMY: { FR: "Posture adverse", EN: "Enemy stance", ZH: "敌方姿态" },
 
     // prix de saison PvP
+    PRIZE_RECAP_TITLE: { FR: "Tes récompenses", EN: "Your rewards", ZH: "你的奖励" },
+    PRIZE_RECAP_CREDITED: { FR: "Total déjà crédité", EN: "Total already credited", ZH: "已到账合计" },
+    PRIZE_RECAP_ARENA: { FR: "Arène", EN: "Arena", ZH: "竞技场" },
+    PRIZE_RECAP_TOWER: { FR: "Tour infinie", EN: "Infinite Tower", ZH: "无限高塔" },
+    PRIZE_RECAP_HBIT: { FR: "Tournoi HBIT", EN: "HBIT tournament", ZH: "HBIT 锦标赛" },
+    PRIZE_RECAP_RANK: { FR: "Rang %d", EN: "Rank %d", ZH: "第 %d 名" },
+    PRIZE_HBIT_WEEK: { FR: "Semaine du %s", EN: "Week of %s", ZH: "%s 当周" },
+    PRIZE_HBIT_SCORE: { FR: "Score : %d", EN: "Score: %d", ZH: "成绩：%d" },
+    PRIZE_RECAP_LOCKED: { FR: "FA verrouillés", EN: "Locked FA", ZH: "锁定 FA" },
+    PRIZE_RECAP_ACK: { FR: "Marquer comme lu", EN: "Mark as read", ZH: "标为已读" },
+    PRIZE_RECAP_KEEP: { FR: "Fermer cette fenêtre ne change pas ton solde.", EN: "Closing this window does not change your balance.", ZH: "关闭此窗口不会改变余额。" },
     PRIZE_TITLE:       { FR: "Récompense de saison !", EN: "Season reward!", ZH: "赛季奖励！" },
     PRIZE_SEASON_RANK: { FR: "Saison %d — Rang %d · %s", EN: "Season %d — Rank %d · %s", ZH: "第 %d 赛季 — 第 %d 名 · %s" },
     PRIZE_BEFORE:      { FR: "Solde avant : %d FA", EN: "Balance before: %d FA", ZH: "之前余额：%d FA" },

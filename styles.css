@@ -3409,3 +3409,41 @@ button.forge-gear-vault-card:focus-visible {outline:2px solid #a9ecf4;outline-of
 @media (prefers-reduced-motion:reduce) {
   button.forge-gear-vault-card {transition:none}
 }
+
+/* Paid reward recap: standalone treatment, no borrowed modal title typography. */
+.prize-recap {
+  width: min(100%, 640px); margin: 0 auto; display: grid; gap: 12px;
+  max-height: 78dvh; overflow-y: auto; overscroll-behavior: contain;
+  color: #eef4f7; scrollbar-width: thin;
+}
+.prize-recap__header {
+  background: radial-gradient(ellipse at top, #3c3020, #151d21 72%);
+  border: 1px solid #695335; border-radius: 12px; text-align: center;
+  padding: clamp(12px, 3vw, 22px); display: grid; gap: 4px;
+}
+.prize-recap h2, .prize-recap h3, .prize-recap p { margin: 0; }
+.prize-recap h2 { font-size: clamp(19px, 4vw, 26px); font-weight: 800; }
+.prize-recap__total { color: #ffce86; font-size: clamp(26px, 7vw, 46px); line-height: 1.15; }
+.prize-recap__header > span, .prize-recap__row p, .prize-recap__meta, .prize-recap__footer p {
+  color: #b8c5cb; font-size: 13px;
+}
+.prize-recap__list { display: grid; gap: 8px; padding: 0; margin: 0; list-style: none; }
+.prize-recap__row {
+  --reward-accent: #ecc284; padding: 11px 12px; min-width: 0; border-radius: 9px;
+  border: 1px solid #35444b; border-inline-start: 3px solid var(--reward-accent);
+  background: #19252b;
+}
+.prize-recap__row--tower { --reward-accent: #83d8e6; }
+.prize-recap__row--hbit { --reward-accent: #c4aaff; }
+.prize-recap__row-head { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: start; gap: 8px; }
+.prize-recap h3 { color: var(--reward-accent); font-size: 15px; font-weight: 800; }
+.prize-recap__row p { margin-top: 3px; overflow-wrap: anywhere; }
+.prize-recap__gain { display: grid; text-align: end; gap: 3px; font-variant-numeric: tabular-nums; }
+.prize-recap__gain strong { color: #c7f5d6; font-size: clamp(15px, 3vw, 22px); }
+.prize-recap__gain span { font-size: 11px; color: #dfcdfc; }
+.prize-recap__meta {
+  display: flex; flex-wrap: wrap; column-gap: 14px; row-gap: 4px;
+  margin-top: 8px; padding-top: 8px; border-top: 1px solid #35444b;
+}
+.prize-recap__footer { display: grid; gap: 7px; text-align: center; }
+.prize-recap__footer .btn { min-height: 44px; }
