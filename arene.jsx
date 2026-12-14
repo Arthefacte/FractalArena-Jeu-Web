@@ -929,50 +929,61 @@ function ArenaPaymentsHistory({ history, onClose }) {
 function PrizeModal({ prizes, onClaim, onClose }) {
   const { Modal } = window;
   const AU = window.FA_ARENE_UI;
-  const total = prizes.reduce((s, p) => s + (p.reward || 0), 0);
+  const total = prizes.reduce((s, p) => s + (Number(p.reward) || 0), 0);
+  const number = (value) => new Intl.NumberFormat(document.documentElement.lang || "fr").format(value);
+  function period(p) {
+    const start = new Date(p.week_start);
+    if (!p.week_start || !Number.isFinite(start.getTime())) return "";
+    return new Intl.DateTimeFormat(document.documentElement.lang || "fr", {
+      day: "numeric", month: "short", year: "numeric", timeZone: "UTC"
+    }).format(start);
+  }
   return (
-    /* Fermer (✕, Échap, clic à côté) n'est PAS récupérer. Avant, `onClose` valait
-       `onClaim` : un clic à côté posait `seen = TRUE` sur tous les prix, et
-       `/pvp/prizes` (filtre `seen = FALSE`) ne les renvoyait plus jamais — le joueur
-       perdait la trace d'un gain pourtant crédité (26/10/2026 : 492 FA, saison 18).
-       Seul le bouton « Récupérer » appelle `onClaim`. */
-    <Modal onClose={onClose} accent="var(--gold)">
-      <div style={{ textAlign: "center", marginBottom: 16 }}>
-        <div className="h1" style={{ fontSize: 28, color: "var(--gold)" }}>{I18N.t(prizes.every((p) => p.kind === "tower") ? "PRIZE_TOWER_TITLE" : "PRIZE_TITLE")}</div>
-      </div>
-      <div style={{ display: "flex", flexDirection: "column", gap: 12 }}>
-        {prizes.map((p, i) => (
-          <div key={i} className="panel oct" style={{ border: "1px solid var(--line)", padding: "10px 14px" }}>
-            {p.kind === "tower"
-              ? <div className="mono" style={{ color: "var(--elec)", marginBottom: 6, fontWeight: "bold" }}>
-                  🗼 {I18N.t("PRIZE_TOWER_RANK", p.week_key, p.rank, p.best_floor)}
+    <Modal onClose={onClose} accent="var(--gold)" titleId="prize-recap-title">
+      <section className="prize-recap" aria-labelledby="prize-recap-title">
+        <header className="prize-recap__header">
+          <h2 id="prize-recap-title">{I18N.t("PRIZE_RECAP_TITLE")}</h2>
+          <strong className="prize-recap__total">+{number(total)} FA</strong>
+          <span>{I18N.t("PRIZE_RECAP_CREDITED")}</span>
+        </header>
+        <ul className="prize-recap__list">
+          {prizes.map((p, i) => {
+            const hbit = p.kind === "hbit";
+            const tower = p.kind === "tower";
+            const start = hbit ? period(p) : "";
+            const detail = hbit
+              ? [start && I18N.t("PRIZE_HBIT_WEEK", start), p.rank != null && I18N.t("PRIZE_RECAP_RANK", p.rank), p.score != null && I18N.t("PRIZE_HBIT_SCORE", p.score)].filter(Boolean).join(" · ")
+              : tower ? I18N.t("PRIZE_TOWER_RANK", p.week_key, p.rank, p.best_floor)
+              : I18N.t("PRIZE_SEASON_RANK", p.season, p.rank, AU.leagueLabel(p.league));
+            return (
+              <li key={i} className={"prize-recap__row prize-recap__row--" + (hbit ? "hbit" : tower ? "tower" : "arena")}>
+                <div className="prize-recap__row-head">
+                  <div>
+                    <h3>{I18N.t(hbit ? "PRIZE_RECAP_HBIT" : tower ? "PRIZE_RECAP_TOWER" : "PRIZE_RECAP_ARENA")}</h3>
+                    <p>{detail}</p>
+                  </div>
+                  <div className="prize-recap__gain">
+                    <strong>+{number(p.reward)} FA</strong>
+                    {p.locked && <span>{I18N.t("PRIZE_RECAP_LOCKED")}</span>}
+                  </div>
                 </div>
-              : <div className="mono" style={{ color: AU.leagueColor(p.league), marginBottom: 6, fontWeight: "bold" }}>
-                  {I18N.t("PRIZE_SEASON_RANK", p.season, p.rank, AU.leagueLabel(p.league))}
-                </div>}
-            {/* « +186 FA » sans la dotation ne dit rien : le joueur a demandé pourquoi 186 et
-                pas 3 000 (26/10/2026). La dotation de la semaine est archivée avec le paiement ;
-                les lignes d'avant la colonne n'en ont pas → on n'affiche pas de ligne vide. */}
-            {p.dotation != null && (
-              <div className="mono" style={{ fontSize: 13, color: "var(--text-dim)" }}><FaText text={I18N.t("PRIZE_TOWER_DOTATION", p.dotation)} /></div>
-            )}
-            <div className="mono" style={{ fontSize: 13 }}><FaText text={I18N.t("PRIZE_BEFORE", p.balance_before)} /></div>
-            <div className="mono" style={{ fontSize: 13, color: "var(--success)" }}><FaText text={I18N.t(p.locked ? "PRIZE_REWARD_LOCKED" : "PRIZE_REWARD", p.reward)} /></div>
-            <div className="mono" style={{ fontSize: 13 }}><FaText text={I18N.t("PRIZE_AFTER", p.balance_after)} /></div>
-          </div>
-        ))}
-      </div>
-      {prizes.length > 1 && (
-        <div className="mono" style={{ textAlign: "center", marginTop: 12, color: "var(--success)", fontWeight: "bold" }}>
-          <FaText text={I18N.t("PRIZE_TOTAL", total)} />
-        </div>
-      )}
-      <button className="btn block lg btn-elec" style={{ marginTop: 16 }} onClick={onClaim}>
-        {I18N.t("PRIZE_CLAIM")}
-      </button>
-      <div className="mono" style={{ textAlign: "center", marginTop: 8, fontSize: 11, color: "var(--text-dim)" }}>
-        {I18N.t("PRIZE_KEEP_HINT")}
-      </div>
+                {(p.dotation != null || p.balance_before != null || p.balance_after != null) &&
+                  <div className="prize-recap__meta">
+                    {p.dotation != null && <span><FaText text={I18N.t("PRIZE_TOWER_DOTATION", p.dotation)} /></span>}
+                    {p.balance_before != null && <span><FaText text={I18N.t("PRIZE_BEFORE", p.balance_before)} /></span>}
+                    {p.balance_after != null && <span><FaText text={I18N.t("PRIZE_AFTER", p.balance_after)} /></span>}
+                  </div>}
+              </li>
+            );
+          })}
+        </ul>
+        <footer className="prize-recap__footer">
+          <button type="button" className="btn block lg btn-elec" onClick={onClaim}>
+            {I18N.t("PRIZE_RECAP_ACK")}
+          </button>
+          <p>{I18N.t("PRIZE_RECAP_KEEP")}</p>
+        </footer>
+      </section>
     </Modal>
   );
 }

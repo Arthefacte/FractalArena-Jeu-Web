@@ -670,6 +670,83 @@ function App() {
   const [prixClos, setPrixClos] = useState(false);
   const gRef = useRef(g);
   gRef.current = g;
+  // Keep HBIT receipts out of the persisted save, and never reuse another wallet's response.
+  const hbitReceiptSession = useRef(null);
+  const [hbitReceiptView, setHbitReceiptView] = useState(null);
+  if (!hbitReceiptSession.current || hbitReceiptSession.current.wallet !== g.wallet || hbitReceiptSession.current.token !== g.authToken) {
+    hbitReceiptSession.current = {
+      wallet: g.wallet,
+      token: g.authToken,
+      pending: false
+    };
+  }
+  const hbitSession = hbitReceiptSession.current;
+  const hbitPrizes = hbitReceiptView?.session === hbitSession ? hbitReceiptView.rows : [];
+  useEffect(() => {
+    if (!hbitSession.token || !hbitSession.wallet) return;
+    let active = true;
+    const controller = new AbortController();
+    const timeout = setTimeout(() => controller.abort(), 4500);
+    async function readPrizes(path) {
+      try {
+        const r = await fetch(`${API_URL}/${path}/prizes`, {
+          headers: {
+            Authorization: "Bearer " + hbitSession.token
+          },
+          signal: controller.signal
+        });
+        const data = r.ok ? await r.json() : null;
+        return data?.ok && Array.isArray(data.prizes) ? data.prizes : [];
+      } catch (e) {
+        return [];
+      }
+    }
+    // Wait for the three reads before opening one recap. An unavailable source must
+    // not block the rest (older servers may not have the HBIT route yet).
+    Promise.all(["pvp", "tower", "hbit"].map(readPrizes)).then(([pvp, tower, hbit]) => {
+      clearTimeout(timeout);
+      if (!active || hbitReceiptSession.current !== hbitSession) return;
+      setG(s => s.wallet === hbitSession.wallet && s.authToken === hbitSession.token ? {
+        ...s,
+        pvpPrizes: pvp,
+        towerPrizes: tower
+      } : s);
+      setHbitReceiptView({
+        session: hbitSession,
+        rows: hbit
+      });
+    });
+    return () => {
+      active = false;
+      clearTimeout(timeout);
+      controller.abort();
+    };
+  }, [hbitSession]);
+  async function markHbitPrizesSeen(rows) {
+    if (hbitSession !== hbitReceiptSession.current || hbitSession.pending || !rows.length) return;
+    const weekEnds = rows.map(row => row.week_end);
+    hbitSession.pending = true;
+    try {
+      const r = await fetch(`${API_URL}/hbit/prizes/seen`, {
+        method: "POST",
+        headers: {
+          Authorization: "Bearer " + hbitSession.token,
+          "Content-Type": "application/json"
+        },
+        body: JSON.stringify({
+          weekEnds
+        })
+      });
+      const data = r.ok ? await r.json() : null;
+      if (!data?.ok || hbitReceiptSession.current !== hbitSession) return;
+      setHbitReceiptView(current => current?.session === hbitSession ? {
+        session: hbitSession,
+        rows: current.rows.filter(row => !weekEnds.includes(row.week_end))
+      } : current);
+    } catch (e) {/* Leave the receipt visible; closing is not acknowledgement. */} finally {
+      hbitSession.pending = false;
+    }
+  }
   const equipSummonRef = useRef(null);
   const [equipSummonTask, setEquipSummonTask] = useState(null);
   // Jeton de séquence du marché : une réponse « relic » arrivant après « core »
@@ -785,14 +862,6 @@ function App() {
   useEffect(() => {
     if (g.authToken && latestDeviceRevision()) writeToken(g.authToken, g.accountKind);
   }, [g.authToken, g.accountKind]);
-
-  // Fetch non-vu des prix PvP dès que le token est établi
-  useEffect(() => {
-    if (g.authToken) actions.pvpPrizes();
-  }, [g.authToken]);
-  useEffect(() => {
-    if (g.authToken) actions.towerPrizes();
-  }, [g.authToken]);
   useEffect(() => {
     if (g.authToken) actions.expeditionsState();
   }, [g.authToken]);
@@ -5539,21 +5608,6 @@ function App() {
       }));
       return j;
     },
-    async pvpPrizes() {
-      if (!gRef.current.authToken) return;
-      try {
-        const r = await fetch(`${API_URL}/pvp/prizes`, {
-          headers: {
-            "Authorization": "Bearer " + gRef.current.authToken
-          }
-        });
-        const data = await r.json().catch(() => ({}));
-        if (data.ok) setG(s => ({
-          ...s,
-          pvpPrizes: data.prizes || []
-        }));
-      } catch (e) {/* silencieux */}
-    },
     async pvpPrizesSeen() {
       try {
         await fetch(`${API_URL}/pvp/prizes/seen`, {
@@ -5585,21 +5639,6 @@ function App() {
         if (data.ok) setG(s => ({
           ...s,
           pvpPrizesHistory: data.history || []
-        }));
-      } catch (e) {/* silencieux */}
-    },
-    async towerPrizes() {
-      if (!gRef.current.authToken) return;
-      try {
-        const r = await fetch(`${API_URL}/tower/prizes`, {
-          headers: {
-            "Authorization": "Bearer " + gRef.current.authToken
-          }
-        });
-        const data = await r.json().catch(() => ({}));
-        if (data.ok) setG(s => ({
-          ...s,
-          towerPrizes: data.prizes || []
         }));
       } catch (e) {/* silencieux */}
     },
@@ -6295,13 +6334,17 @@ function App() {
     secrets: accSecrets,
     onDone: () => setAccSecrets(null)
   }), (() => {
+    if (!g.authToken || hbitReceiptView?.session !== hbitSession) return null;
     const pz = [...(Array.isArray(g.pvpPrizes) ? g.pvpPrizes.map(p => ({
       ...p,
       kind: "pvp"
     })) : []), ...(Array.isArray(g.towerPrizes) ? g.towerPrizes.map(p => ({
       ...p,
       kind: "tower"
-    })) : [])];
+    })) : []), ...hbitPrizes.map(p => ({
+      ...p,
+      kind: "hbit"
+    }))];
     if (pz.length === 0 || prixClos) return null;
     /* « Récupérer » marque les prix comme vus ; fermer ne fait que masquer la modale
        pour la session. Avant, la fermeture valait récupération et le joueur pouvait
@@ -6311,6 +6354,7 @@ function App() {
       onClaim: () => {
         if (g.pvpPrizes && g.pvpPrizes.length) actions.pvpPrizesSeen();
         if (g.towerPrizes && g.towerPrizes.length) actions.towerPrizesSeen();
+        if (hbitPrizes.length) markHbitPrizesSeen(hbitPrizes);
       },
       onClose: () => setPrixClos(true)
     });
