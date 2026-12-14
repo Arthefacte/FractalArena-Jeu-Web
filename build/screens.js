@@ -5177,7 +5177,15 @@ function WithdrawModal({
   const [amt, setAmt] = useState(String(D.ECON.WITHDRAW_MIN));
   const [busy, setBusy] = useState(false);
   const [cdMsg, setCdMsg] = useState(""); // message cooldown persistant (1 retrait / 24h)
+  const [proofRefusal, setProofRefusal] = useState(null);
+  const numberLocale = {
+    FR: "fr-FR",
+    EN: "en-US",
+    ZH: "zh-CN"
+  }[I18N.getLang()];
+  const formatSats = sats => sats.toLocaleString(numberLocale);
   async function go() {
+    setProofRefusal(null);
     setCdMsg("");
     const n = parseInt(amt, 10) || 0;
     const r = actions.withdraw(n); // validation min/max + débit optimiste client
@@ -5229,6 +5237,12 @@ function WithdrawModal({
       } else if (data.status === "cooldown" || data.code === "cooldown") {
         actions.deposit(n);
         setCdMsg(I18N.t("WL_WD_COOLDOWN", data.hours_left));
+      } else if (resp.status === 403 && (data.code || data.error) === "preuve_onchain_requise") {
+        actions.deposit(n);
+        const sats = data.min_sats;
+        setProofRefusal({
+          sats: Number.isSafeInteger(sats) && sats > 0 ? sats : null
+        });
       } else if (data.status === "plafond_liquidite") {
         // Plafond lié à la liquidité du pool (règle du 01/12/2026) : le serveur renvoie le
         // plafond réel du joueur et la liquidité qui ouvre le plafond normal. On les affiche
@@ -5280,7 +5294,16 @@ function WithdrawModal({
     className: "wallet-transfer-liquid"
   }, /*#__PURE__*/React.createElement("span", null, I18N.t("WL_LIQUID")), /*#__PURE__*/React.createElement("strong", null, /*#__PURE__*/React.createElement(TokenIcon, {
     s: 21
-  }), " ", g.liquid != null && Number.isFinite(liquid) ? fmt(liquid) : "—", " ", /*#__PURE__*/React.createElement("small", null, "FA"))), pont && available ? /*#__PURE__*/React.createElement(UnisatAppBridge, {
+  }), " ", g.liquid != null && Number.isFinite(liquid) ? fmt(liquid) : "—", " ", /*#__PURE__*/React.createElement("small", null, "FA"))), linked && /*#__PURE__*/React.createElement("div", {
+    className: "wallet-transfer-body"
+  }, /*#__PURE__*/React.createElement("div", {
+    className: "wallet-transfer-receipt",
+    role: proofRefusal ? "alert" : undefined
+  }, /*#__PURE__*/React.createElement("strong", null, I18N.t(proofRefusal ? "WL_WD_PROOF_REFUSED" : "WL_WD_PROOF_TITLE")), /*#__PURE__*/React.createElement("p", {
+    className: "wallet-transfer-note"
+  }, proofRefusal && proofRefusal.sats === null ? I18N.t("WL_WD_PROOF_CHECK") : I18N.t("WL_WD_PROOF_BODY", formatSats(proofRefusal?.sats ?? D.ECON.FIRST_PROOF_MIN_FB_SATS))), /*#__PURE__*/React.createElement("p", {
+    className: "wallet-transfer-note"
+  }, I18N.t(proofRefusal ? "WL_WD_PROOF_NO_DEBIT" : "WL_WD_PROOF_EXCEPTION")))), pont && available ? /*#__PURE__*/React.createElement(UnisatAppBridge, {
     mode: "withdraw"
   }) : /*#__PURE__*/React.createElement("div", {
     className: "wallet-transfer-body"

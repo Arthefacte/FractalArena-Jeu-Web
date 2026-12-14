@@ -828,7 +828,13 @@ function CryptoVolet({
       marginTop: 6,
       opacity: 0.75
     }
-  }, I18N.t("DISC_DUST_AUTO"))), disc.game_done && lie && disc.dust_sent && !disc.txid_verified && /*#__PURE__*/React.createElement(React.Fragment, null, /*#__PURE__*/React.createElement("div", {
+  }, I18N.t("DISC_DUST_AUTO"))), disc.game_done && lie && disc.dust_sent && /*#__PURE__*/React.createElement("p", {
+    className: "acc-warn"
+  }, I18N.t("DISC_AIRDROP_PROOF", window.FA_DATA.ECON.FIRST_PROOF_MIN_FB_SATS.toLocaleString({
+    FR: "fr-FR",
+    EN: "en-US",
+    ZH: "zh-CN"
+  }[I18N.getLang()]))), disc.game_done && lie && disc.dust_sent && !disc.txid_verified && /*#__PURE__*/React.createElement(React.Fragment, null, /*#__PURE__*/React.createElement("div", {
     className: "muted",
     style: {
       fontSize: 12,

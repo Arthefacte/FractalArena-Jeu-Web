@@ -26,7 +26,7 @@ window.FA_API_URL = window.FA_LOCAL_CONNECTED ? "/api" : (typeof location !== "u
 // l'installation alors que la prod servait le nouveau depuis une heure.
 // Ne sert plus que de REPLI : un asset absent du manifeste doit rester cache-busté
 // plutôt que servi indéfiniment par le CDN.
-window.FA_ASSET_V = "654";
+window.FA_ASSET_V = "655";
 
 // L'URL porte l'empreinte du CONTENU du fichier (asset-hashes.js, généré au build),
 // et non la version du jeu. Versionner par la version du jeu — ce que faisait la
@@ -249,6 +249,8 @@ window.FA_ASSET_URL = function (chemin) {
     LOOP_GOLD_MAX: 50,
     TICKET_SILVER_PER_MS: 2,
     TICKET_GOLD_PER_MS: 0,
+    // Information seulement : le serveur décide (DUST_SATS + 1).
+    FIRST_PROOF_MIN_FB_SATS: 1001,
     WITHDRAW_MIN: 500,
     WITHDRAW_MAX: 20000,
     DEPOSIT_MIN: 100,
