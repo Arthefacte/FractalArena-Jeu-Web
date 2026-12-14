@@ -519,6 +519,7 @@
     // aller « voir » ailleurs — ce qui etait le seul moyen de le rafraichir.
     DISC_DUST_AUTO: { FR: "Laisse cette fenêtre ouverte : elle se met à jour d'elle-même dès que la transaction part.", EN: "Leave this window open: it updates by itself as soon as the transaction is sent.", ZH: "保持此窗口打开：交易一发出，它会自动更新。" },
     DISC_DUST_ARRIVED: { FR: "Ouvre UniSat, retrouve la transaction reçue, et colle son identifiant ci-dessous.", EN: "Open UniSat, find the transaction you received, and paste its ID below.", ZH: "打开 UniSat，找到收到的交易，并在下方粘贴其 ID。" },
+    DISC_AIRDROP_PROOF: { FR: "Pour l’airdrop de 2 000 FA, l’adresse de réception doit avoir au moins %s sats de FB confirmés sur Fractal Bitcoin. Les 1 000 sats offerts ne suffisent pas seuls.", EN: "For the 2,000 FA airdrop, the receiving address needs at least %s sats of confirmed FB on Fractal Bitcoin. The 1,000 gifted sats alone are not enough.", ZH: "领取 2,000 FA 空投时，接收地址须在 Fractal Bitcoin 网络上至少有 %s 聪已确认的 FB。赠送的 1,000 聪本身不够。" },
     DISC_TXID_LABEL: { FR: "Identifiant de transaction (txid)", EN: "Transaction ID (txid)", ZH: "交易 ID（txid）" },
     DISC_TXID_HINT: { FR: "C'est le même geste que pour un dépôt : tu sauras le refaire.", EN: "It's the same move as for a deposit: you'll know how to do it again.", ZH: "这与充值的操作相同：以后你就会了。" },
     DISC_TXID_PLACEHOLDER: { FR: "Colle le txid ici", EN: "Paste the txid here", ZH: "在此粘贴 txid" },
@@ -1195,6 +1196,12 @@
     // Regle du 01/12/2026 : le plafond de retrait dépend de la liquidité fournie au pool
     // FA/FB. Elle est dite AVANT la saisie — un joueur qui decouvre son plafond au moment
     // du refus croit a un bug.
+    WL_WD_PROOF_TITLE: { FR: "Avant ton premier retrait", EN: "Before your first withdrawal", ZH: "首次提现前" },
+    WL_WD_PROOF_BODY: { FR: "Si ta preuve n’est pas encore validée, l’adresse de retrait doit avoir au moins %s sats de FB confirmés sur Fractal Bitcoin. Les FA de l’airdrop ne comptent pas dans ce solde.", EN: "If you haven’t verified yet, the withdrawal address needs at least %s sats of confirmed FB on Fractal Bitcoin. Airdropped FA do not count toward this balance.", ZH: "如果尚未完成验证，提现地址必须在 Fractal Bitcoin 网络上至少有 %s 聪已确认的 FB。空投获得的 FA 不计入此余额。" },
+    WL_WD_PROOF_EXCEPTION: { FR: "Un dépôt FA déjà vérifié ou une preuve déjà validée suffit aussi.", EN: "A verified FA deposit or a previously accepted proof also qualifies.", ZH: "已验证的 FA 充值或已通过的验证也符合条件。" },
+    WL_WD_PROOF_REFUSED: { FR: "Vérification du premier retrait non confirmée", EN: "First withdrawal verification not confirmed", ZH: "首次提现验证未通过" },
+    WL_WD_PROOF_CHECK: { FR: "Vérifie le solde de FB confirmé sur ton adresse de retrait, sur le réseau Fractal Bitcoin.", EN: "Check the confirmed FB balance of your withdrawal address on Fractal Bitcoin.", ZH: "请检查提现地址在 Fractal Bitcoin 网络上已确认的 FB 余额。" },
+    WL_WD_PROOF_NO_DEBIT: { FR: "Aucun FA débité. Si ton solde remplit déjà la condition, réessaie dans quelques instants.", EN: "No FA was deducted. If your balance already meets the requirement, try again shortly.", ZH: "未扣除任何 FA。如果余额已符合要求，请稍后重试。" },
     WL_WD_INFO: { FR: "Retire ton solde Liquide vers ton wallet. 500 FA minimum, 20 000 FA maximum. Sans liquidité fournie au pool FA/FB : 500 FA maximum et un seul retrait par semaine — fournis 5 000 FA de liquidité (InSwap, FA/FB) pour retirer jusqu'à 20 000 FA toutes les 24 h.", EN: "Withdraw your Liquid balance to your wallet. Min 500 FA, max 20,000 FA. With no liquidity provided to the FA/FB pool: 500 FA max and one withdrawal per week — provide 5,000 FA of liquidity (InSwap, FA/FB) to withdraw up to 20,000 FA every 24 h.", ZH: "将可用余额提取到你的钱包。最低 500 FA，最高 20,000 FA。未向 FA/FB 资金池提供流动性时：上限 500 FA，每周仅可提现一次——向 InSwap 的 FA/FB 资金池提供 5,000 FA 流动性，即可每 24 小时提现最高 20,000 FA。" },
     // Refus serveur « plafond_liquidite » AVEC ses chiffres : le joueur voit son plafond
     // reel et ce qu'il doit fournir, pas un code technique.

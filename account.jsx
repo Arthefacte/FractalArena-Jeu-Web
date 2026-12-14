@@ -576,6 +576,11 @@ function CryptoVolet({ disc, reload, onLinked }) {
         </>
       )}
 
+      {disc.game_done && lie && disc.dust_sent && (
+        <p className="acc-warn">{I18N.t("DISC_AIRDROP_PROOF", window.FA_DATA.ECON.FIRST_PROOF_MIN_FB_SATS.toLocaleString(
+          { FR: "fr-FR", EN: "en-US", ZH: "zh-CN" }[I18N.getLang()]))}</p>
+      )}
+
       {disc.game_done && lie && disc.dust_sent && !disc.txid_verified && (
         <>
           <div className="muted" style={{ fontSize: 12, lineHeight: 1.6 }}>{I18N.t("DISC_DUST_ARRIVED")}</div>
