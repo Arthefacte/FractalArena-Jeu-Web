@@ -68,42 +68,52 @@ function MarketListingCard({
   onBuy,
   own
 }) {
-  const it = l.item || {};
-  return /*#__PURE__*/React.createElement("div", {
-    className: "oct-sm",
+  const it = l.item;
+  const core = D.isCoreItem(it);
+  const art = core ? window.FA_CORE_ASSETS?.thumb(it.core_id) : window.FA_RELIC_ASSETS?.thumb(it.type);
+  const seller = String(l.seller || "");
+  const shortSeller = seller.length > 14 ? seller.slice(0, 8) + "…" + seller.slice(-4) : seller;
+  return /*#__PURE__*/React.createElement("article", {
+    className: "market-listing",
+    "data-own": own,
     style: {
-      border: "1px solid var(--line-soft)",
-      display: "flex",
-      alignItems: "center",
-      gap: 10,
-      padding: 10,
-      marginBottom: 8
+      "--offer-tint": D.RARITY_COLORS[it.rarity] || "#bfced4"
     }
-  }, /*#__PURE__*/React.createElement(ItemIcon, {
+  }, /*#__PURE__*/React.createElement("div", {
+    className: "market-listing-art",
+    "aria-hidden": "true"
+  }, art ? /*#__PURE__*/React.createElement("img", {
+    src: art,
+    alt: "",
+    width: "96",
+    height: "96",
+    loading: "lazy",
+    decoding: "async",
+    draggable: "false"
+  }) : /*#__PURE__*/React.createElement(ItemIcon, {
     it: it,
-    size: 36
-  }), /*#__PURE__*/React.createElement("div", {
-    style: {
-      flex: 1,
-      minWidth: 0
-    }
+    size: 86
+  })), /*#__PURE__*/React.createElement("div", {
+    className: "market-listing-info"
+  }, /*#__PURE__*/React.createElement("span", {
+    className: "market-listing-rarity"
+  }, /*#__PURE__*/React.createElement("i", {
+    "aria-hidden": "true"
+  }), rarityLabel(it.rarity)), /*#__PURE__*/React.createElement("h3", null, itemLabel(it)), /*#__PURE__*/React.createElement("div", {
+    className: "market-listing-seller"
+  }, I18N.t("MKT_SELLER"), " ", /*#__PURE__*/React.createElement("bdi", {
+    title: seller || undefined
+  }, shortSeller || "—"))), /*#__PURE__*/React.createElement("footer", {
+    className: "market-listing-footer"
   }, /*#__PURE__*/React.createElement("div", {
-    style: {
-      color: D.RARITY_COLORS[it.rarity]
-    }
-  }, itemLabel(it), " \xB7 ", rarityLabel(it.rarity)), /*#__PURE__*/React.createElement("div", {
-    className: "muted mono",
-    style: {
-      fontSize: 12
-    }
-  }, I18N.t("MKT_SELLER"), " : ", String(l.seller || "").slice(0, 8), "\u2026", String(l.seller || "").slice(-4))), /*#__PURE__*/React.createElement("div", {
-    style: {
-      textAlign: "right"
-    }
-  }, /*#__PURE__*/React.createElement("div", {
-    className: "mono"
-  }, /*#__PURE__*/React.createElement(TokenIcon, null), " ", fmt(l.price)), !own && /*#__PURE__*/React.createElement("button", {
-    className: "btn sm",
+    className: "market-listing-price"
+  }, /*#__PURE__*/React.createElement("small", null, I18N.t("MKT_PRICE")), /*#__PURE__*/React.createElement("strong", null, fmt(l.price), " ", /*#__PURE__*/React.createElement(TokenIcon, {
+    s: 19
+  }))), own ? /*#__PURE__*/React.createElement("span", {
+    className: "market-listing-own"
+  }, I18N.t("MKT_BROWSE_OWN")) : /*#__PURE__*/React.createElement("button", {
+    type: "button",
+    className: "btn btn-elec market-listing-buy",
     onClick: () => onBuy(l)
   }, I18N.t("MKT_BUY"))));
 }
@@ -128,7 +138,7 @@ function MarketBrowse({
     rarity: fRarity || null
   }).filter(l => isKind(kind, l.item));
   const filtered = !!(fType || fRarity);
-  const status = atelierPreview ? "unavailable" : g.market?.item_type === kind ? g.market.status : "loading";
+  const status = g.market?.item_type === kind ? g.market.status : atelierPreview ? "unavailable" : "loading";
   function openCatalogue() {
     const heading = document.getElementById("market-catalogue");
     heading?.focus();
@@ -141,7 +151,9 @@ function MarketBrowse({
     setConfirm(null);
     if (j && j.status === "ok") toast(I18N.t(core ? "MKT_BOUGHT_OK_CORE" : "MKT_BOUGHT_OK"), "good");else if (j && j.status === "insufficient_balance") toast(I18N.t("INSUFFICIENT", (g.liquid || 0) + (g.locked || 0), confirm.price), "bad");else toast(mktErrMsg(j), "bad");
   }
-  return /*#__PURE__*/React.createElement("div", null, /*#__PURE__*/React.createElement("div", {
+  return /*#__PURE__*/React.createElement("div", {
+    className: "market-browse"
+  }, /*#__PURE__*/React.createElement("div", {
     className: "market-filters"
   }, /*#__PURE__*/React.createElement("label", null, /*#__PURE__*/React.createElement("span", null, I18N.t("DA_CATEGORY")), /*#__PURE__*/React.createElement("select", {
     className: "field",
@@ -166,7 +178,18 @@ function MarketBrowse({
   }, I18N.t("MKT_ALL_RARITIES")), ["Common", "Rare", "Epic", "Legendary"].map(r => /*#__PURE__*/React.createElement("option", {
     key: r,
     value: r
-  }, rarityLabel(r)))))), listings.length === 0 && /*#__PURE__*/React.createElement("div", {
+  }, rarityLabel(r)))))), status === "ready" && listings.length > 0 && /*#__PURE__*/React.createElement("div", {
+    className: "market-offer-status"
+  }, /*#__PURE__*/React.createElement("strong", {
+    role: "status"
+  }, I18N.t(listings.length === 1 ? "MKT_BROWSE_COUNT_ONE" : "MKT_BROWSE_COUNT", listings.length)), filtered && /*#__PURE__*/React.createElement("button", {
+    className: "btn sm",
+    type: "button",
+    onClick: () => {
+      setFType("");
+      setFRarity("");
+    }
+  }, I18N.t("MKT_FILTER_RESET"))), listings.length === 0 && /*#__PURE__*/React.createElement("div", {
     className: "market-offers-empty"
   }, /*#__PURE__*/React.createElement("svg", {
     "aria-hidden": "true",
@@ -180,7 +203,7 @@ function MarketBrowse({
     strokeWidth: "1.3"
   })), /*#__PURE__*/React.createElement("span", {
     role: "status"
-  }, I18N.t(status === "loading" ? "MKT_OFFERS_LOADING" : status === "unavailable" ? "MKT_OFFERS_UNAVAILABLE" : filtered ? "MKT_FILTER_EMPTY" : core ? "MKT_EMPTY_CORE" : "MKT_EMPTY")), status === "ready" && filtered ? /*#__PURE__*/React.createElement("button", {
+  }, I18N.t(status === "loading" ? "MKT_OFFERS_LOADING" : status === "unavailable" ? "MKT_OFFERS_UNAVAILABLE" : filtered ? "MKT_BROWSE_FILTER_EMPTY" : core ? "MKT_EMPTY_CORE" : "MKT_EMPTY")), status === "ready" && filtered ? /*#__PURE__*/React.createElement("button", {
     type: "button",
     onClick: () => {
       setFType("");
@@ -191,12 +214,14 @@ function MarketBrowse({
     onClick: openCatalogue
   }, I18N.t("MKT_CATALOGUE_LINK"), " ", /*#__PURE__*/React.createElement("span", {
     "aria-hidden": "true"
-  }, "\u2193"))), listings.map(l => /*#__PURE__*/React.createElement(MarketListingCard, {
+  }, "\u2193"))), listings.length > 0 && /*#__PURE__*/React.createElement("div", {
+    className: "market-offer-grid"
+  }, listings.map(l => /*#__PURE__*/React.createElement(MarketListingCard, {
     key: l.id,
     l: l,
     own: l.seller === g.wallet,
     onBuy: setConfirm
-  })), confirm && /*#__PURE__*/React.createElement(Modal, {
+  }))), confirm && /*#__PURE__*/React.createElement(Modal, {
     onClose: () => setConfirm(null)
   }, /*#__PURE__*/React.createElement("div", {
     className: "h2",
@@ -479,7 +504,7 @@ function Market() {
   return /*#__PURE__*/React.createElement("div", {
     className: "account-market"
   }, /*#__PURE__*/React.createElement("section", {
-    className: "card account-offers"
+    className: cx("card account-offers", tab === "browse" && "market-catalogue-panel")
   }, /*#__PURE__*/React.createElement("h2", {
     className: "market-offers-title"
   }, I18N.t("DA_OFFERS")), /*#__PURE__*/React.createElement("div", {
