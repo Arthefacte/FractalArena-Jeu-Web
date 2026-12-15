@@ -24,3 +24,17 @@ test("Pit report labels are present in French, English and Chinese",()=>{
    }
  }
 });
+
+test("Pit report and help use the 100-fight milestone",()=>{
+ const window={};
+ vm.runInNewContext(read("data.js"),{window,location:{hostname:"localhost"}});
+ vm.runInNewContext(read("i18n.js"),{window});
+ assert.equal(window.FA_DATA.ECON.MILESTONE_EVERY,100);
+ for(const lang of ["FR","EN","ZH"]){
+   window.FA_I18N.setLang(lang);
+   for(const key of ["CAMP_TICKET_HINT","GUIDE_D_CAMP"]){
+     assert.match(window.FA_I18N.t(key),/\b100\b/);
+     assert.doesNotMatch(window.FA_I18N.t(key),/\b50\b/);
+   }
+ }
+});
