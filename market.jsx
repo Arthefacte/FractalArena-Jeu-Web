@@ -40,24 +40,25 @@ function itemLabel(it) {
 function isKind(kind, it) { return kind === "core" ? D.isCoreItem(it) : D.isRelicItem(it); }
 
 function MarketListingCard({ l, onBuy, own }) {
-  const it = l.item || {};
-  return (
-    <div className="oct-sm" style={{ border: "1px solid var(--line-soft)", display: "flex", alignItems: "center", gap: 10, padding: 10, marginBottom: 8 }}>
-      <ItemIcon it={it} size={36} />
-      <div style={{ flex: 1, minWidth: 0 }}>
-        <div style={{ color: D.RARITY_COLORS[it.rarity] }}>
-          {itemLabel(it)} · {rarityLabel(it.rarity)}
-        </div>
-        <div className="muted mono" style={{ fontSize: 12 }}>
-          {I18N.t("MKT_SELLER")} : {String(l.seller || "").slice(0, 8)}…{String(l.seller || "").slice(-4)}
-        </div>
-      </div>
-      <div style={{ textAlign: "right" }}>
-        <div className="mono"><TokenIcon /> {fmt(l.price)}</div>
-        {!own && <button className="btn sm" onClick={() => onBuy(l)}>{I18N.t("MKT_BUY")}</button>}
-      </div>
+  const it = l.item;
+  const core = D.isCoreItem(it);
+  const art = core ? window.FA_CORE_ASSETS?.thumb(it.core_id) : window.FA_RELIC_ASSETS?.thumb(it.type);
+  const seller = String(l.seller || "");
+  const shortSeller = seller.length > 14 ? seller.slice(0, 8) + "…" + seller.slice(-4) : seller;
+  return <article className="market-listing" data-own={own} style={{"--offer-tint":D.RARITY_COLORS[it.rarity] || "#bfced4"}}>
+    <div className="market-listing-art" aria-hidden="true">
+      {art ? <img src={art} alt="" width="96" height="96" loading="lazy" decoding="async" draggable="false" /> : <ItemIcon it={it} size={86}/>}
     </div>
-  );
+    <div className="market-listing-info">
+      <span className="market-listing-rarity"><i aria-hidden="true"/>{rarityLabel(it.rarity)}</span>
+      <h3>{itemLabel(it)}</h3>
+      <div className="market-listing-seller">{I18N.t("MKT_SELLER")} <bdi title={seller || undefined}>{shortSeller || "—"}</bdi></div>
+    </div>
+    <footer className="market-listing-footer">
+      <div className="market-listing-price"><small>{I18N.t("MKT_PRICE")}</small><strong>{fmt(l.price)} <TokenIcon s={19}/></strong></div>
+      {own ? <span className="market-listing-own">{I18N.t("MKT_BROWSE_OWN")}</span> : <button type="button" className="btn btn-elec market-listing-buy" onClick={() => onBuy(l)}>{I18N.t("MKT_BUY")}</button>}
+    </footer>
+  </article>;
 }
 
 function MarketBrowse({ kind }) {
@@ -73,7 +74,7 @@ function MarketBrowse({ kind }) {
     .filter((l) => isKind(kind, l.item));
 
   const filtered = !!(fType || fRarity);
-  const status = atelierPreview ? "unavailable" : g.market?.item_type === kind ? g.market.status : "loading";
+  const status = g.market?.item_type === kind ? g.market.status : atelierPreview ? "unavailable" : "loading";
   function openCatalogue() {
     const heading = document.getElementById("market-catalogue");
     heading?.focus();
@@ -91,7 +92,7 @@ function MarketBrowse({ kind }) {
   }
 
   return (
-    <div>
+    <div className="market-browse">
       <div className="market-filters">
         <label><span>{I18N.t("DA_CATEGORY")}</span><select className="field" aria-label={I18N.t("DA_CATEGORY")} value={fType} onChange={(e) => setFType(e.target.value)}>
           <option value="">{I18N.t("MKT_ALL_TYPES")}</option>
@@ -104,16 +105,22 @@ function MarketBrowse({ kind }) {
           {["Common", "Rare", "Epic", "Legendary"].map((r) => <option key={r} value={r}>{rarityLabel(r)}</option>)}
         </select></label>
       </div>
+      {status==="ready" && listings.length>0 && <div className="market-offer-status">
+        <strong role="status">{I18N.t(listings.length===1?"MKT_BROWSE_COUNT_ONE":"MKT_BROWSE_COUNT",listings.length)}</strong>
+        {filtered && <button className="btn sm" type="button" onClick={()=>{setFType("");setFRarity("");}}>{I18N.t("MKT_FILTER_RESET")}</button>}
+      </div>}
       {listings.length === 0 && <div className="market-offers-empty">
         <svg aria-hidden="true" width="30" height="30" viewBox="0 0 32 32" fill="none">
           <path d="M16 3 29 10v12L16 29 3 22V10L16 3Zm0 14L3 10m13 7 13-7M16 17v12M9.5 6.5l13 7" stroke="currentColor" strokeWidth="1.3"/>
         </svg>
         <span role="status">{I18N.t(status==="loading" ? "MKT_OFFERS_LOADING" : status==="unavailable" ? "MKT_OFFERS_UNAVAILABLE" :
-          filtered ? "MKT_FILTER_EMPTY" : core ? "MKT_EMPTY_CORE" : "MKT_EMPTY")}</span>
+          filtered ? "MKT_BROWSE_FILTER_EMPTY" : core ? "MKT_EMPTY_CORE" : "MKT_EMPTY")}</span>
         {status==="ready" && filtered ? <button type="button" onClick={()=>{setFType("");setFRarity("");}}>{I18N.t("MKT_FILTER_RESET")}</button> :
           status!=="loading" && <button type="button" onClick={openCatalogue}>{I18N.t("MKT_CATALOGUE_LINK")} <span aria-hidden="true">↓</span></button>}
       </div>}
-      {listings.map((l) => <MarketListingCard key={l.id} l={l} own={l.seller === g.wallet} onBuy={setConfirm} />)}
+      {listings.length>0 && <div className="market-offer-grid">{listings.map((l) =>
+        <MarketListingCard key={l.id} l={l} own={l.seller === g.wallet} onBuy={setConfirm} />)}
+      </div>}
       {confirm && (
         <Modal onClose={() => setConfirm(null)}>
           <div className="h2" style={{ fontSize: 14, marginBottom: 10, textAlign: "center" }}>{I18N.t("MKT_CONFIRM_TITLE")}</div>
@@ -274,7 +281,7 @@ function Market() {
     <window.DesignModels kind={kind} pilot collection={collection}/>
   </div>;
   return (
-    <div className="account-market"><section className="card account-offers">
+    <div className="account-market"><section className={cx("card account-offers",tab==="browse"&&"market-catalogue-panel")}>
       <h2 className="market-offers-title">{I18N.t("DA_OFFERS")}</h2>
       <div className="market-controls">
       <div className="subtabs">

@@ -140,3 +140,43 @@
  .market-sale-row:not(.market-sale-history) .market-sale-value{grid-column:2;text-align:start}
  .market-sale-row .btn{grid-column:3;grid-row:1/3;padding-inline:5px}
 }
+
+/* Browse: an illustrated catalogue, with a price plate separate from the item identity. */
+.account-market .market-catalogue-panel{border-color:#526465;border-top:2px solid #aa875f;background:linear-gradient(150deg,#233138 0,#121d23 48%,#101a20);box-shadow:inset 0 0 0 3px #101a20,0 16px 38px #05090b80}
+.market-catalogue-panel .market-offers-title{font-size:clamp(28px,4.2vw,40px);margin:0 0 14px}
+.market-catalogue-panel .market-controls{border-bottom:1px solid #4e6267;padding:0 0 10px;margin-bottom:12px}
+.account-market .market-catalogue-panel .market-controls .subtabs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px;padding:3px;margin:0;background:#0d171c;border:1px solid #394d53}
+.account-market .market-catalogue-panel .market-controls .subtab{padding:7px 12px;min-height:44px;background:transparent;border:1px solid transparent;color:#bfd0d4}
+.account-market .market-catalogue-panel .market-controls .subtab.on{border-color:#a7865d;background:#3a3129;color:#ffe0ad}
+.account-market .market-catalogue-panel .market-controls .subtabs:first-child .subtab.on{border-color:#79abb0;background:#223a40;color:#caf1f1}
+.market-browse .market-filters{margin-bottom:10px}
+.market-browse .market-filters .field{background:#0b171c;border-color:#51686f;color:#f6eeDF}
+.market-offer-status{display:flex;justify-content:space-between;align-items:center;gap:8px;min-height:44px;margin:0 0 8px;color:#c1d4d7;font-size:12px}
+.market-offer-status strong{color:#e4efea;font-size:13px;font-weight:650}
+.market-offer-status button{min-height:44px}
+.market-offer-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,252px),1fr));gap:12px}
+.market-listing{min-width:0;display:grid;grid-template-columns:clamp(68px,24%,90px) minmax(0,1fr);grid-template-rows:1fr auto;gap:0;overflow:hidden;border:1px solid #495d62;border-top:2px solid var(--offer-tint);background:linear-gradient(140deg,#1d2c32,#101d24 80%);box-shadow:0 5px 13px #050b0f66}
+.market-listing-art{min-height:102px;display:grid;place-items:center;position:relative;isolation:isolate;border-inline-end:1px solid #354c52;background:radial-gradient(ellipse at 50% 49%,color-mix(in srgb,var(--offer-tint) 27%,#243a43),#101d24 77%);overflow:hidden}
+.market-listing-art::before{content:"";position:absolute;inset:auto 8% 17%;height:25%;border-radius:50%;border:1px solid color-mix(in srgb,var(--offer-tint) 43%,transparent);box-shadow:0 0 12px #9acbd022;transform:rotate(-8deg)}
+.market-listing-art img{position:relative;width:min(100%,92px);height:auto;aspect-ratio:1;object-fit:contain;filter:brightness(1.25) drop-shadow(0 5px 6px #000b)}
+.market-listing-info{min-width:0;padding:10px 11px 9px;display:flex;flex-direction:column;align-items:flex-start;gap:4px}
+.market-listing-rarity{display:inline-flex;align-items:center;gap:5px;color:color-mix(in srgb,var(--offer-tint) 50%,#f1f8f9);padding:2px 6px;border:1px solid color-mix(in srgb,var(--offer-tint) 45%,#34454c);background:#101b22;font-size:11px;line-height:1.3}
+.market-listing-rarity i{width:5px;height:5px;flex-shrink:0;background:var(--offer-tint);transform:rotate(45deg)}
+.market-listing-info h3{font:700 clamp(16px,1.65vw,20px)/1.12 Rajdhani,system-ui,sans-serif;color:#f6efdf;margin:0;overflow-wrap:anywhere}
+.market-listing-seller{color:#aec1c8;font-size:11px;line-height:1.4;margin-top:auto;overflow-wrap:anywhere}
+.market-listing-seller bdi{color:#c9d5d9;font-family:ui-monospace,monospace}
+.market-listing-footer{grid-column:1/-1;min-width:0;display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;padding:6px 9px;background:#0b171e;border-top:1px solid #43575b}
+.market-listing-price{display:grid;gap:0;color:#ffe2ae}
+.market-listing-price small{color:#c4cbd0;font-size:10px;line-height:1}
+.market-listing-price strong{display:flex;align-items:center;gap:5px;font:700 23px/1.05 Rajdhani,system-ui,sans-serif;font-variant-numeric:tabular-nums}
+.market-listing-own{color:#c8d8dc;font-size:11px;text-align:right}
+.market-listing-buy{min-height:44px;min-width:87px}
+@media(max-width:600px){
+ .market-catalogue-panel .market-controls{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+ .account-market .market-catalogue-panel .market-controls .subtab{padding-inline:3px;font-size:11px;white-space:normal;overflow-wrap:anywhere}
+ .market-offer-grid{gap:9px}
+}
+@media(max-width:370px){
+ .market-catalogue-panel .market-controls{grid-template-columns:1fr}
+ .market-browse .market-filters .field{font-size:11px}
+}
