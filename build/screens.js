@@ -1457,32 +1457,75 @@ function ForgeRankPreview() {
       className: "rank-stock-status",
       "data-status": "max"
     }, I18N.t("NI_RANK_CAP"))));
-  })), confirm && ready && /*#__PURE__*/React.createElement(Modal, {
+  })), confirm && ready && ReactDOM.createPortal(/*#__PURE__*/React.createElement(Modal, {
     onClose: () => {
       if (!busy) setConfirm(false);
     },
-    accent: "var(--alert)",
-    wide: true
-  }, /*#__PURE__*/React.createElement("h2", null, I18N.t("FG_RANK_ALERT_TITLE")), /*#__PURE__*/React.createElement("p", null, I18N.t("FG_RANK_KEPT_LINE", D.displayName(kept), kept.rank, recipe.next, kept.level, kept.xp || 0, rarityLabel(kept.rarity))), /*#__PURE__*/React.createElement("p", null, I18N.t("NI_RANK_CONSUME", donors.length)), /*#__PURE__*/React.createElement("ul", null, donors.map(b => /*#__PURE__*/React.createElement("li", {
+    className: "rank-confirm-modal",
+    titleId: "forge-rank-confirm-title",
+    closeLabel: I18N.t("CLOSE")
+  }, /*#__PURE__*/React.createElement("header", {
+    className: "rank-confirm-head"
+  }, /*#__PURE__*/React.createElement("span", {
+    className: "rank-confirm-kicker"
+  }, I18N.t("NI_CITADEL_FORGE"), " / ", I18N.t("FG_RANGS")), /*#__PURE__*/React.createElement("h2", {
+    id: "forge-rank-confirm-title"
+  }, I18N.t("FG_RANK_CONFIRM_TITLE"))), /*#__PURE__*/React.createElement("div", {
+    className: "rank-confirm-body"
+  }, /*#__PURE__*/React.createElement("section", {
+    className: "rank-confirm-kept",
+    "aria-labelledby": "forge-rank-confirm-kept"
+  }, /*#__PURE__*/React.createElement("img", {
+    className: "rank-confirm-portrait",
+    src: window.NewInterface?.entityCardArt(kept) || D.artFor(kept),
+    alt: ""
+  }), /*#__PURE__*/React.createElement("div", {
+    className: "rank-confirm-card-copy"
+  }, /*#__PURE__*/React.createElement("h3", {
+    id: "forge-rank-confirm-kept"
+  }, I18N.t("FG_RANK_SLOT_KEEP")), /*#__PURE__*/React.createElement("strong", null, D.displayName(kept)), /*#__PURE__*/React.createElement("span", null, I18N.t("FG_RANK_CONFIRM_META", rarityLabel(kept.rarity), kept.level, fmt(kept.xp || 0)))), /*#__PURE__*/React.createElement("div", {
+    className: "rank-confirm-route",
+    "aria-label": I18N.t("FG_RANK_CONFIRM_ROUTE", kept.rank, recipe.next)
+  }, rankSeal(kept.rank), /*#__PURE__*/React.createElement("span", {
+    "aria-hidden": "true"
+  }, "\u2192"), rankSeal(recipe.next))), /*#__PURE__*/React.createElement("p", {
+    className: "rank-confirm-preserved"
+  }, I18N.t("FG_RANK_CONFIRM_KEEP_NOTE")), /*#__PURE__*/React.createElement("section", {
+    className: "rank-confirm-sacrifice",
+    "aria-labelledby": "forge-rank-confirm-donors"
+  }, /*#__PURE__*/React.createElement("h3", {
+    id: "forge-rank-confirm-donors"
+  }, I18N.t("NI_RANK_CONSUME", donors.length)), /*#__PURE__*/React.createElement("ul", null, donors.map(b => /*#__PURE__*/React.createElement("li", {
     key: b.id
-  }, D.displayName(b), " \xB7 ", I18N.t("FG_RANK"), " ", b.rank))), /*#__PURE__*/React.createElement("p", {
+  }, /*#__PURE__*/React.createElement("img", {
+    className: "rank-confirm-portrait",
+    src: window.NewInterface?.entityCardArt(b) || D.artFor(b),
+    alt: ""
+  }), /*#__PURE__*/React.createElement("strong", null, D.displayName(b)), /*#__PURE__*/React.createElement("span", null, I18N.t("FG_RANK"), " ", b.rank)))), /*#__PURE__*/React.createElement("p", null, I18N.t("NI_RANK_EQUIP")))), /*#__PURE__*/React.createElement("footer", {
+    className: "rank-confirm-footer"
+  }, /*#__PURE__*/React.createElement("div", {
+    className: "rank-confirm-cost",
     "data-rank-confirm-cost": true
-  }, I18N.t("NI_RANK_PAY_TOTAL", fmt(payment.cost) + " " + currency(pay))), /*#__PURE__*/React.createElement("p", {
-    className: "mono muted"
-  }, I18N.t("NI_RANK_EQUIP")), /*#__PURE__*/React.createElement("div", {
-    className: "flex gap8 wrap"
+  }, pay === "fa" ? /*#__PURE__*/React.createElement(TokenIcon, {
+    s: 19
+  }) : /*#__PURE__*/React.createElement(TicketIcon, {
+    kind: pay,
+    s: 23
+  }), /*#__PURE__*/React.createElement("strong", null, I18N.t("NI_RANK_PAY_TOTAL", fmt(payment.cost) + " " + currency(pay)))), /*#__PURE__*/React.createElement("div", {
+    className: "rank-confirm-actions"
   }, /*#__PURE__*/React.createElement("button", {
     type: "button",
-    className: "btn",
+    className: "btn rank-confirm-back",
+    autoFocus: true,
     disabled: busy,
     onClick: () => setConfirm(false)
   }, I18N.t("FG_RANK_ALERT_BACK")), /*#__PURE__*/React.createElement("button", {
     type: "button",
-    className: "btn btn-forge",
+    className: "btn rank-confirm-go",
     "data-rank-confirm": true,
     disabled: busy,
     onClick: advance
-  }, I18N.t("FG_RANK_ALERT_CONFIRM")))));
+  }, I18N.t("FG_RANK_ALERT_CONFIRM"))))), document.body));
 }
 function ForgeRangs() {
   const {
