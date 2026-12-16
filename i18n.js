@@ -1095,6 +1095,10 @@
     // Avertissement obligatoire AVANT validation (exigence explicite du fondateur 13/10/2026) :
     // la modale nomme ce qui SURVIT et ce qui part, et exige une confirmation qui n'est PAS
     // le bouton d'action.
+    FG_RANK_CONFIRM_TITLE: { FR: "Montée en rang", EN: "Rank up", ZH: "升阶" },
+    FG_RANK_CONFIRM_META: { FR: "%s · Niveau %d · %s XP", EN: "%s · Level %d · %s XP", ZH: "%s · %d 级 · %s 经验" },
+    FG_RANK_CONFIRM_ROUTE: { FR: "Du rang %s au rang %s", EN: "From rank %s to rank %s", ZH: "从 %s 阶升至 %s 阶" },
+    FG_RANK_CONFIRM_KEEP_NOTE: { FR: "Niveau, XP, rareté, illustration, talents et équipement conservés.", EN: "Level, XP, rarity, artwork, talents and equipment are kept.", ZH: "等级、经验、稀有度、卡面、天赋和装备保持不变。" },
     FG_RANK_ALERT_TITLE: { FR: "⚠ AVERTISSEMENT : montée en rang", EN: "⚠ WARNING: rank up", ZH: "⚠ 警告：升阶" },
     FG_RANK_ALERT_BODY: { FR: "Monter en rang DÉTRUIT les deux cartes que tu ne gardes pas. La carte gardée monte d’un rang sur place.", EN: "Ranking up DESTROYS the two cards you do not keep. The kept card goes up one rank in place.", ZH: "升阶会销毁你不保留的两张卡牌。保留的卡牌则原地升一阶。" },
     FG_RANK_ALERT_NEW: { FR: "Ce qui survit", EN: "What survives", ZH: "保留的内容" },

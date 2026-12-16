@@ -752,18 +752,46 @@ function ForgeRankPreview() {
         </div>
       </div>;
     })}</div>
-    {confirm&&ready&&<Modal onClose={()=>{if(!busy)setConfirm(false);}} accent="var(--alert)" wide>
-      <h2>{I18N.t("FG_RANK_ALERT_TITLE")}</h2>
-      <p>{I18N.t("FG_RANK_KEPT_LINE",D.displayName(kept),kept.rank,recipe.next,kept.level,kept.xp||0,rarityLabel(kept.rarity))}</p>
-      <p>{I18N.t("NI_RANK_CONSUME",donors.length)}</p>
-      <ul>{donors.map(b=><li key={b.id}>{D.displayName(b)} · {I18N.t("FG_RANK")} {b.rank}</li>)}</ul>
-      <p data-rank-confirm-cost>{I18N.t("NI_RANK_PAY_TOTAL",fmt(payment.cost)+" "+currency(pay))}</p>
-      <p className="mono muted">{I18N.t("NI_RANK_EQUIP")}</p>
-      <div className="flex gap8 wrap">
-        <button type="button" className="btn" disabled={busy} onClick={()=>setConfirm(false)}>{I18N.t("FG_RANK_ALERT_BACK")}</button>
-        <button type="button" className="btn btn-forge" data-rank-confirm disabled={busy} onClick={advance}>{I18N.t("FG_RANK_ALERT_CONFIRM")}</button>
+    {confirm&&ready&&ReactDOM.createPortal(<Modal onClose={()=>{if(!busy)setConfirm(false);}} className="rank-confirm-modal"
+      titleId="forge-rank-confirm-title" closeLabel={I18N.t("CLOSE")}>
+      <header className="rank-confirm-head">
+        <span className="rank-confirm-kicker">{I18N.t("NI_CITADEL_FORGE")} / {I18N.t("FG_RANGS")}</span>
+        <h2 id="forge-rank-confirm-title">{I18N.t("FG_RANK_CONFIRM_TITLE")}</h2>
+      </header>
+      <div className="rank-confirm-body">
+        <section className="rank-confirm-kept" aria-labelledby="forge-rank-confirm-kept">
+          <img className="rank-confirm-portrait" src={window.NewInterface?.entityCardArt(kept)||D.artFor(kept)} alt="" />
+          <div className="rank-confirm-card-copy">
+            <h3 id="forge-rank-confirm-kept">{I18N.t("FG_RANK_SLOT_KEEP")}</h3>
+            <strong>{D.displayName(kept)}</strong>
+            <span>{I18N.t("FG_RANK_CONFIRM_META",rarityLabel(kept.rarity),kept.level,fmt(kept.xp||0))}</span>
+          </div>
+          <div className="rank-confirm-route" aria-label={I18N.t("FG_RANK_CONFIRM_ROUTE",kept.rank,recipe.next)}>
+            {rankSeal(kept.rank)}<span aria-hidden="true">→</span>{rankSeal(recipe.next)}
+          </div>
+        </section>
+        <p className="rank-confirm-preserved">{I18N.t("FG_RANK_CONFIRM_KEEP_NOTE")}</p>
+        <section className="rank-confirm-sacrifice" aria-labelledby="forge-rank-confirm-donors">
+          <h3 id="forge-rank-confirm-donors">{I18N.t("NI_RANK_CONSUME",donors.length)}</h3>
+          <ul>{donors.map(b=><li key={b.id}>
+            <img className="rank-confirm-portrait" src={window.NewInterface?.entityCardArt(b)||D.artFor(b)} alt="" />
+            <strong>{D.displayName(b)}</strong>
+            <span>{I18N.t("FG_RANK")} {b.rank}</span>
+          </li>)}</ul>
+          <p>{I18N.t("NI_RANK_EQUIP")}</p>
+        </section>
       </div>
-    </Modal>}
+      <footer className="rank-confirm-footer">
+        <div className="rank-confirm-cost" data-rank-confirm-cost>
+          {pay==="fa"?<TokenIcon s={19}/>:<TicketIcon kind={pay} s={23}/>}
+          <strong>{I18N.t("NI_RANK_PAY_TOTAL",fmt(payment.cost)+" "+currency(pay))}</strong>
+        </div>
+        <div className="rank-confirm-actions">
+          <button type="button" className="btn rank-confirm-back" autoFocus disabled={busy} onClick={()=>setConfirm(false)}>{I18N.t("FG_RANK_ALERT_BACK")}</button>
+          <button type="button" className="btn rank-confirm-go" data-rank-confirm disabled={busy} onClick={advance}>{I18N.t("FG_RANK_ALERT_CONFIRM")}</button>
+        </div>
+      </footer>
+    </Modal>,document.body)}
   </div>;
 }
 
