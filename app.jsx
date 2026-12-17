@@ -217,6 +217,15 @@ function dailyPatch(q) {
   };
 }
 
+// Tutorial completion is monotonic for the current account. A late save
+// or UI response must not reopen it or carry it over to another account.
+function preserveTutorialSeen(uiState, previousUiState) {
+  const next = uiState && typeof uiState === "object" ? uiState : {};
+  return previousUiState?.tutorial_seen === true && next.tutorial_seen !== true
+    ? { ...next, tutorial_seen: true }
+    : next;
+}
+
 function serverToState(save, addr, s) {
   // Le roster vient du serveur, toujours : il le génère à la création du compte
   // (accounts.js et server.js, « creatures SERVER-OWNED ») et le client ne doit pas
@@ -256,7 +265,7 @@ function serverToState(save, addr, s) {
     campaignTitles: D.deriveCampaignTitles(nestProgress(save.campaign_progress)),
     campaignFreeTs: Number(save.campaign_free_ts) || 0,
     campaignWeekly: save.campaign_weekly || {},
-    uiState: (save.ui_state && typeof save.ui_state === "object") ? save.ui_state : {},
+    uiState: preserveTutorialSeen(save.ui_state, addr === s.wallet && s.uiStateLoaded ? s.uiState : null),
     uiStateLoaded: true,
     session: { wins: save.session_wins ?? 0, losses: save.session_losses ?? 0, net: save.session_arte_net ?? 0 },
     roster,
@@ -2847,7 +2856,11 @@ function App() {
         });
         if (!r.ok) return { ok: false };
         const d = await r.json();
-        if (d && d.ui_state && typeof d.ui_state === "object") setG((st) => ({ ...st, uiState: d.ui_state }));
+        if (d && d.ui_state && typeof d.ui_state === "object") {
+          setG((st) => st.wallet === s.wallet && st.authToken === s.authToken
+            ? { ...st, uiState: preserveTutorialSeen(d.ui_state, st.uiState) }
+            : st);
+        }
         return { ok: true };
       } catch (e) {
         return { ok: false };

@@ -88,17 +88,15 @@ function TutorialGate({ blocked }) {
   if (!open) return null;
 
   function close() {
-    // Vu une fois = vu. Le panneau rouvert par le « ? » ne rejoue pas la
-    // cérémonie du premier lancement (drapeau, cadeau, retour du guide) : celle
-    // d'un joueur qui consulte l'aide au bout d'un mois n'a rien à annoncer.
-    if (!tutSeen()) {
-      markTutSeen();
-      // Le compte retient le tutoriel vu : les autres navigateurs (navigateur
-      // intégré d'UniSat, PWA, autre ordinateur) ne le rouvriront plus.
-      actions.pushUiState({ tutorial_seen: true });
-      // Signale au cadeau de connexion qu'il peut s'ouvrir (cohabitation 1er login).
+    // Le cache navigateur peut dire « vu » alors que l'écriture du compte
+    // a échoué. Fermer ce tutoriel doit pouvoir réparer le compte sans
+    // relancer le cadeau ou réafficher un guide volontairement masqué.
+    const firstLocalClose = !tutSeen();
+    const needsAccountSync = !!g.wallet && g.uiStateLoaded && !tutSeen(g.uiState, true);
+    if (firstLocalClose || needsAccountSync) markTutSeen();
+    if (needsAccountSync) actions.pushUiState({ tutorial_seen: true });
+    if (firstLocalClose) {
       window.dispatchEvent(new Event("fa-tutorial-closed"));
-      // Revoir le tutoriel = vouloir de l'aide : le guide masqué revient.
       if (window.FA_GUIDE_SHOW) window.FA_GUIDE_SHOW();
     }
     setOpen(false);
