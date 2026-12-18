@@ -889,13 +889,15 @@ function App() {
   // sinon les prochains Bearer partiraient encore avec l'ancien jeton.
   useEffect(() => {
     const h = e => {
-      const t = e && e.detail && e.detail.token;
-      if (t && gRef.current.authToken && t !== gRef.current.authToken) {
-        setG(s => ({
-          ...s,
-          authToken: t
-        }));
-      }
+      const {
+        token: t,
+        previousToken
+      } = e?.detail || {};
+      if (!t || !previousToken || !latestDeviceRevision()) return;
+      setG(s => latestDeviceRevision() && s.authToken === previousToken ? {
+        ...s,
+        authToken: t
+      } : s);
     };
     window.addEventListener("fa:token-refresh", h);
     return () => window.removeEventListener("fa:token-refresh", h);

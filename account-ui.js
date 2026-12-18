@@ -311,6 +311,34 @@
     return match ? match[1] : "";
   }
 
+  function metaSession(token) {
+    try {
+      const parts = token.split(".");
+      if (parts.length !== 3) return null;
+      const p = JSON.parse(atob(parts[1].replace(/-/g, "+").replace(/_/g, "/")));
+      return p && p.scope === "session" && typeof p.wallet === "string" && p.wallet &&
+        Number.isSafeInteger(p.orig_iat) && Number.isSafeInteger(p.ep) && Number.isSafeInteger(p.exp)
+        ? p : null;
+    } catch (e) { return null; }
+  }
+
+  // This is a rollback guard, not authentication: the server still verifies every Bearer.
+  function estRenouvellement(courant, nouveau) {
+    const a = metaSession(courant), b = metaSession(nouveau);
+    return !!(a && b && a.wallet === b.wallet && a.orig_iat === b.orig_iat &&
+      a.ep === b.ep && b.exp > a.exp);
+  }
+
+  function estNotreApi(input) {
+    if (!window.FA_API_URL) return false;
+    const base = window.location && window.location.href;
+    const api = new URL(window.FA_API_URL, base);
+    const cible = new URL(input && input.url ? input.url : input, base);
+    const prefixe = api.pathname.replace(/\/$/, "");
+    return cible.origin === api.origin &&
+      (cible.pathname === prefixe || cible.pathname.startsWith(prefixe + "/"));
+  }
+
   (function installTokenRefresh() {
     if (typeof window.fetch !== "function") return;
     const fetchOrigine = window.fetch.bind(window);
@@ -321,29 +349,39 @@
       const generationRequete = authGeneration;
       let jetonRequete = "";
       let kindRequete = "";
+      let revisionRequete = "";
+      let notreApi = false;
+      let options = init;
       try {
-        jetonRequete = bearerDeRequete(input, init);
-        kindRequete = readKind();
-      } catch (e) { /* des headers exotiques ne doivent jamais casser fetch */ }
-      const p = fetchOrigine(input, init);
+        notreApi = estNotreApi(input);
+        if (notreApi) {
+          jetonRequete = bearerDeRequete(input, init);
+          kindRequete = readKind();
+          revisionRequete = deviceSessionRevision();
+          const methode = String((init && init.method) || (input && input.method) || "GET").toUpperCase();
+          // A 304 can retain an old refresh header from the browser's cached 200.
+          if (jetonRequete && (methode === "GET" || methode === "HEAD")) options = { ...init, cache: "no-store" };
+        }
+      } catch (e) { /* Let fetch handle invalid input as usual. */ }
+      const p = fetchOrigine(input, options);
       try {
-        const url = typeof input === "string" ? input : (input && input.url) || "";
-        if (window.FA_API_URL && url.indexOf(window.FA_API_URL) === 0) {
+        if (notreApi && jetonRequete) {
           p.then((resp) => {
             try {
               const neuf = resp.headers && resp.headers.get && resp.headers.get("x-fa-token-refresh");
-              if (neuf) {
+              if (resp.ok && neuf && estRenouvellement(jetonRequete, neuf)) {
                 // Refuser les appels publics, les anciens Bearer, les changements
                 // de compte et surtout toute réponse arrivée après clearToken().
                 // Le kind capturé est passé explicitement : jamais de repli UniSat
                 // après qu'un logout a supprimé le type de compte.
                 if (!jetonRequete || generationRequete !== authGeneration ||
-                    jetonRequete !== readToken() || !kindRequete || kindRequete !== readKind()) return;
+                    revisionRequete !== deviceSessionRevision() || jetonRequete !== readToken() ||
+                    !kindRequete || kindRequete !== readKind()) return;
                 const now = Date.now();
                 if (now - lastRefreshTs < 1000) return; // un refresh vient déjà d'être appliqué
                 lastRefreshTs = now;
                 writeToken(neuf, kindRequete);
-                window.dispatchEvent(new CustomEvent("fa:token-refresh", { detail: { token: neuf } }));
+                window.dispatchEvent(new CustomEvent("fa:token-refresh", { detail: { token: neuf, previousToken: jetonRequete } }));
               }
             } catch (e) { /* un refresh raté ne casse jamais l'appel porteur */ }
           }).catch(() => {});
