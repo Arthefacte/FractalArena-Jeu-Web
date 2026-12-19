@@ -80,7 +80,7 @@
   // Aperçu du butin, miroir de rollOutcome côté serveur. Sert l écran de config :
   // sans ces chiffres affichés, le joueur ne peut pas choisir en connaissance de
   // cause — et un choix non informé n en est pas un.
-  function previewLoot(destKey, h, mode, ticket, success) {
+  function previewLoot(destKey, h, mode, ticket, success, fragmentRewardPercent) {
     var w = worldOf(destKey);
     if (!w) return null;
     var risky = mode === "risquee";
@@ -102,7 +102,23 @@
       out.frags = Math.round(scaled(FRAG_PER_H[w.frag], h) * f);
       out.core_frags = Math.round(scaled(CORE_FRAG_PER_H[w.frag], h) * f);
     }
+    if ((success || !risky) && Number.isInteger(fragmentRewardPercent) && fragmentRewardPercent >= 0 && fragmentRewardPercent < 100) {
+      var span = function (qty) {
+        var value = qty * fragmentRewardPercent / 100;
+        return [Math.floor(value), Math.ceil(value)];
+      };
+      if (out.frags || out.core_frags) {
+        out.fragRange = span(out.frags);
+        out.coreFragRange = span(out.core_frags);
+        out.frags = out.fragRange[1];
+        out.core_frags = out.coreFragRange[1];
+      }
+    }
     return out;
+  }
+
+  function fragmentLabel(qty, range) {
+    return range && range[0] !== range[1] ? range[0] + "–" + range[1] : String(qty);
   }
 
   function fmtCountdown(ms) {
@@ -189,7 +205,7 @@
     DURATION_MIN_H: DURATION_MIN_H, DURATION_MAX_H: DURATION_MAX_H,
     isDustTeam: isDustTeam, readDustState: readDustState,
     updateDustWeek: updateDustWeek, formatDustFB: formatDustFB,
-    XP_PER_H: XP_PER_H, FA_PER_H: FA_PER_H, FRAG_PER_H: FRAG_PER_H,
+    XP_PER_H: XP_PER_H, FA_PER_H: FA_PER_H, FRAG_PER_H: FRAG_PER_H, fragmentLabel: fragmentLabel,
     RISK_MULT: RISK_MULT, FAIL_MULT: FAIL_MULT, TICKET_MULT: TICKET_MULT,
     RATE_MIN: RATE_MIN, RATE_CAP: RATE_CAP,
     durationBonus: durationBonus, scaled: scaled,

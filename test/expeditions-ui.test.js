@@ -201,3 +201,15 @@ test("retours à réclamer : pas de faux retour, ordre stable, prochaine alerte 
   assert.equal(XU.expeditionReturnState(data,at+1500).ready.length,3);
   assert.equal(XU.expeditionReturnState(data,at+1500).nextIn,Infinity);
 });
+
+test("aperçu fragments : plage du nouveau barème, ancien serveur et consolation préservés", () => {
+  const old = XU.previewLoot("blocs", 8, "prudente", null, true);
+  const next = XU.previewLoot("blocs", 8, "prudente", null, true, 75);
+  assert.equal(old.frags, 18);
+  assert.deepEqual(next.fragRange, [13, 14]);
+  assert.deepEqual(next.coreFragRange, [13, 14]);
+  assert.equal(XU.fragmentLabel(next.frags, next.fragRange), "13–14");
+  assert.deepEqual(XU.previewLoot("coeur", 1, "prudente", null, true, 75).fragRange, [0, 1]);
+  assert.equal(XU.previewLoot("coeur", 1, "risquee", null, false, 75).frags, 1);
+  assert.deepEqual([next.xp, next.fa], [old.xp, old.fa]);
+});

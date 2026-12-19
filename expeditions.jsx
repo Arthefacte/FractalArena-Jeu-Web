@@ -463,8 +463,8 @@ function Expeditions() {
     const dustEligible = !!dust && !dustCapped && dustTeamOk && dustAccountOk && durH >= dust.minHours;
     // Aperçu du butin dans les deux issues — c'est ce qui rend le choix de mode
     // lisible sans calcul : à droite, ce que la Risquée abandonne.
-    const win = ready3 ? XU.previewLoot(selWorld, durH, mode, ticket, true) : null;
-    const lose = ready3 ? XU.previewLoot(selWorld, durH, mode, ticket, false) : null;
+    const win = ready3 ? XU.previewLoot(selWorld, durH, mode, ticket, true, g.expFragmentRewardPercent) : null;
+    const lose = ready3 ? XU.previewLoot(selWorld, durH, mode, ticket, false, g.expFragmentRewardPercent) : null;
     const silverLeft = g.ticketsSilver | 0;
     const goldLeft = g.ticketsGold | 0;
     return (
@@ -570,8 +570,8 @@ function Expeditions() {
                 <span className="exq-mono exq-cap">{I18N.t("EXP_LOOT_WIN")}</span>
                 <b className="exq-mono" style={{ color: "var(--success)" }}>+{win.fa} FA</b>
                 <span className="exq-mono exq-dim">+{win.xp} XP</span>
-                <span className="exq-mono" style={{ color: world.color }}>+{win.frags} · {I18N.t("EXP_FRAG")} {win.rank}</span>
-                {win.core_frags > 0 && <span className="exq-mono" style={{ color: world.color }}>+{win.core_frags} · ⬡ {I18N.t("EXP_FRAG_CORE")} {win.rank}</span>}
+                <span className="exq-mono" style={{ color: world.color }}>+{XU.fragmentLabel(win.frags, win.fragRange)} · {I18N.t("EXP_FRAG")} {win.rank}</span>
+                {win.core_frags > 0 && <span className="exq-mono" style={{ color: world.color }}>+{XU.fragmentLabel(win.core_frags, win.coreFragRange)} · ⬡ {I18N.t("EXP_FRAG_CORE")} {win.rank}</span>}
               </div>
               <div className="exq-lootsep" />
               <div className="exq-lootcol">
@@ -580,8 +580,8 @@ function Expeditions() {
                   ? <b className="exq-mono" style={{ color: "var(--text-dim)" }}>+{lose.fa} FA</b>
                   : <b className="exq-mono" style={{ color: "var(--alert)" }}>0 FA</b>}
                 <span className="exq-mono exq-dim">+{lose.xp} XP</span>
-                <span className="exq-mono" style={{ color: lose.frags > 0 ? world.color : "var(--text-faint)" }}>+{lose.frags} · {I18N.t("EXP_FRAG")} {lose.rank}</span>
-                {lose.core_frags > 0 && <span className="exq-mono" style={{ color: world.color }}>+{lose.core_frags} · ⬡ {I18N.t("EXP_FRAG_CORE")} {lose.rank}</span>}
+                <span className="exq-mono" style={{ color: lose.frags > 0 ? world.color : "var(--text-faint)" }}>+{XU.fragmentLabel(lose.frags, lose.fragRange)} · {I18N.t("EXP_FRAG")} {lose.rank}</span>
+                {lose.core_frags > 0 && <span className="exq-mono" style={{ color: world.color }}>+{XU.fragmentLabel(lose.core_frags, lose.coreFragRange)} · ⬡ {I18N.t("EXP_FRAG_CORE")} {lose.rank}</span>}
               </div>
             </div>
           )}

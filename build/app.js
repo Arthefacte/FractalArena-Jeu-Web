@@ -534,6 +534,7 @@ function freshState() {
       A: 0,
       S: 0
     },
+    expFragmentRewardPercent: 100,
     expFaWeek: null,
     // { granted, cap, week_ends_in_s }
     expDust: null,
@@ -3773,6 +3774,7 @@ function App() {
             A: 0,
             S: 0
           },
+          expFragmentRewardPercent: data.fragment_reward_percent ?? 100,
           expFaWeek: data.fa_week || null,
           expDust: window.FA_EXPEDITIONS_UI.readDustState(data),
           expNowOffset: (data.now || Date.now()) - Date.now(),

@@ -394,6 +394,7 @@ function freshState() {
     expeditions: [],
     expFragments: { C: 0, B: 0, A: 0, S: 0 },
     expCoreFragments: { C: 0, B: 0, A: 0, S: 0 },
+    expFragmentRewardPercent: 100,
     expFaWeek: null,       // { granted, cap, week_ends_in_s }
     expDust: null,         // règle et compteur reçus de /expeditions/state
     expNowOffset: 0,       // horloge serveur - horloge locale (compte à rebours honnêtes)
@@ -2319,6 +2320,7 @@ function App() {
           expeditions: Array.isArray(data.expeditions) ? data.expeditions : [],
           expFragments: data.fragments || { C: 0, B: 0, A: 0, S: 0 },
           expCoreFragments: data.core_fragments || { C: 0, B: 0, A: 0, S: 0 },
+          expFragmentRewardPercent: data.fragment_reward_percent ?? 100,
           expFaWeek: data.fa_week || null,
           expDust: window.FA_EXPEDITIONS_UI.readDustState(data),
           expNowOffset: (data.now || Date.now()) - Date.now(),
