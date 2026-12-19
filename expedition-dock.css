@@ -284,3 +284,58 @@
 .fa-sas-card-shell .forge-calibration-id h3{font-size:17px}
 .fa-sas-card-shell .forge-calibration-id p{margin-block:2px 0;letter-spacing:0}
 @media(max-height:500px){.fa-sas-scene .fa-sas-slot{width:min(15.2cqw,22dvh)}}
+
+/* En jeu, le cadre des destinations n'a pas l'attribut du mode apercu. */
+@media(max-width:600px) {
+  .design-client .design-exp-layout > .progress-destinations {display:block;min-width:0}
+  .design-client .design-exp-layout .progress-destinations > .exq-col {gap:8px;min-width:0}
+  .design-client .design-exp-layout .exq-col > .section-label {margin:0 0 2px}
+  .design-client .design-exp-layout .exq-summary {
+    display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0;
+    margin:0;padding:7px 0;border-radius:4px 10px 4px 4px;
+  }
+  .design-client .design-exp-layout .exq-summary > .exq-mono {
+    min-width:0;justify-content:center;text-align:center;padding:2px 6px;font-size:12px;
+  }
+  .design-client .design-exp-layout .exq-summary > .exq-vline {display:none}
+  .design-client .design-exp-layout .exq-summary > :last-child {border-inline-start:1px solid #3f5761}
+  .design-client .design-exp-layout .exq-col > .panel {
+    border:1px solid #3f5761;border-radius:4px 10px 4px 4px;
+    background:linear-gradient(135deg,#182830,#101a21);row-gap:6px!important;
+  }
+  .design-client .design-exp-layout .exq-col > .panel > div {display:contents}
+  .design-client .design-exp-layout .exq-col > .panel > div > .exq-mono {margin:0!important;line-height:1.35}
+  .design-client .design-exp-layout .exq-col > .panel .bar {grid-row:2;grid-column:1/-1;width:100%;margin:0}
+  .design-client .design-exp-layout .exq-col > .panel > b {white-space:nowrap;font-variant-numeric:tabular-nums}
+  .design-client .design-exp-layout .progress-destinations .exq-worlds {
+    grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;
+  }
+  .design-client .design-main .design-exp-layout .progress-destinations .exq-world {
+    min-height:70px;padding:8px 7px 8px 12px;gap:4px;justify-content:space-between;
+    background:linear-gradient(120deg,#1d2c33,#101a22);
+    border:1px solid #3e5660!important;border-radius:3px 9px 3px 3px;
+  }
+  .design-client .design-main .design-exp-layout .progress-destinations .exq-world[aria-pressed=true] {
+    background:linear-gradient(110deg,color-mix(in srgb,var(--sector) 22%,#172731),#111c24);
+    border-color:color-mix(in srgb,var(--sector) 62%,#435b65)!important;
+  }
+  .design-client .design-main .design-exp-layout .progress-destinations .exq-world[data-status=ready] {
+    border-color:#c99564!important;
+  }
+  .design-client .design-exp-layout .exq-worldhead {gap:3px;align-items:flex-start}
+  .design-client .design-exp-layout .exq-worldhead b {line-height:1.2;overflow-wrap:normal}
+  .design-client .design-exp-layout .exq-worldhead .exq-aff {font-size:9px}
+  .design-client .design-exp-layout .exq-world > .exq-dim {font-size:11px;white-space:nowrap}
+  .design-client .design-exp-layout .exq-worldrow {width:100%;flex-wrap:wrap;gap:3px}
+}
+@media(min-width:380px) and (max-width:600px) {
+  .design-client .design-exp-layout .progress-destinations .exq-worlds {
+    grid-template-columns:repeat(3,minmax(0,1fr));
+  }
+}
+
+/* La navigation fixe ne doit pas recouvrir les actions en fin de defilement. */
+@media(max-width:600px) {
+  .design-client .design-exp-layout {padding-block-end:calc(76px + env(safe-area-inset-bottom, 0px))}
+  .design-client .design-exp-layout .exq-launch {scroll-margin-block-end:calc(76px + env(safe-area-inset-bottom, 0px))}
+}
