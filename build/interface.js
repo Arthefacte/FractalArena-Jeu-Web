@@ -412,7 +412,7 @@ function CombatStage({
   } = window.useFA();
   const [details, setDetails] = useState(false);
   const ownLabel = playerName || g.playerName || I.t('NI_TRIO'),
-    enemyLabel = opponentName || I.t('CAMP_VS');
+    enemyLabel = opponentName || I.t(mode === 'fosse' ? 'AR_VERSUS' : 'CAMP_VS');
   const hasEnemy = !window.FA_LOCAL_CONNECTED && mode !== 'campaign' || p2.some(Boolean);
   const platformMode = {
     arene: 'arene',

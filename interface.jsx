@@ -235,7 +235,7 @@ function TelemetryReadout({side,label,team,metaStats,scales}){
 }
 function CombatStage({mode='fosse',p1=[],p2=[],live1,live2,refs1,refs2,boardRef,cards1,cards2,playerName,opponentName,metaStats=false,scales2}){
  const {g,citadelle}=window.useFA();const [details,setDetails]=useState(false);
- const ownLabel=playerName||g.playerName||I.t('NI_TRIO'), enemyLabel=opponentName||I.t('CAMP_VS');
+ const ownLabel=playerName||g.playerName||I.t('NI_TRIO'), enemyLabel=opponentName||I.t(mode==='fosse'?'AR_VERSUS':'CAMP_VS');
  const hasEnemy=(!window.FA_LOCAL_CONNECTED&&mode!=='campaign')||p2.some(Boolean);
  const platformMode={arene:'arene',tour:'tour',campaign:'tour'}[mode];
  const platform=platformMode?`assets/combat-platforms/${platformMode}-platform-v1.webp`:null;
