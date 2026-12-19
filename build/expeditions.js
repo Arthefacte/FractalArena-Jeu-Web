@@ -734,8 +734,8 @@ function Expeditions() {
     const dustEligible = !!dust && !dustCapped && dustTeamOk && dustAccountOk && durH >= dust.minHours;
     // Aperçu du butin dans les deux issues — c'est ce qui rend le choix de mode
     // lisible sans calcul : à droite, ce que la Risquée abandonne.
-    const win = ready3 ? XU.previewLoot(selWorld, durH, mode, ticket, true) : null;
-    const lose = ready3 ? XU.previewLoot(selWorld, durH, mode, ticket, false) : null;
+    const win = ready3 ? XU.previewLoot(selWorld, durH, mode, ticket, true, g.expFragmentRewardPercent) : null;
+    const lose = ready3 ? XU.previewLoot(selWorld, durH, mode, ticket, false, g.expFragmentRewardPercent) : null;
     const silverLeft = g.ticketsSilver | 0;
     const goldLeft = g.ticketsGold | 0;
     return /*#__PURE__*/React.createElement("div", {
@@ -1013,12 +1013,12 @@ function Expeditions() {
       style: {
         color: world.color
       }
-    }, "+", win.frags, " \xB7 ", I18N.t("EXP_FRAG"), " ", win.rank), win.core_frags > 0 && /*#__PURE__*/React.createElement("span", {
+    }, "+", XU.fragmentLabel(win.frags, win.fragRange), " \xB7 ", I18N.t("EXP_FRAG"), " ", win.rank), win.core_frags > 0 && /*#__PURE__*/React.createElement("span", {
       className: "exq-mono",
       style: {
         color: world.color
       }
-    }, "+", win.core_frags, " \xB7 \u2B21 ", I18N.t("EXP_FRAG_CORE"), " ", win.rank)), /*#__PURE__*/React.createElement("div", {
+    }, "+", XU.fragmentLabel(win.core_frags, win.coreFragRange), " \xB7 \u2B21 ", I18N.t("EXP_FRAG_CORE"), " ", win.rank)), /*#__PURE__*/React.createElement("div", {
       className: "exq-lootsep"
     }), /*#__PURE__*/React.createElement("div", {
       className: "exq-lootcol"
@@ -1041,12 +1041,12 @@ function Expeditions() {
       style: {
         color: lose.frags > 0 ? world.color : "var(--text-faint)"
       }
-    }, "+", lose.frags, " \xB7 ", I18N.t("EXP_FRAG"), " ", lose.rank), lose.core_frags > 0 && /*#__PURE__*/React.createElement("span", {
+    }, "+", XU.fragmentLabel(lose.frags, lose.fragRange), " \xB7 ", I18N.t("EXP_FRAG"), " ", lose.rank), lose.core_frags > 0 && /*#__PURE__*/React.createElement("span", {
       className: "exq-mono",
       style: {
         color: world.color
       }
-    }, "+", lose.core_frags, " \xB7 \u2B21 ", I18N.t("EXP_FRAG_CORE"), " ", lose.rank))), dust && /*#__PURE__*/React.createElement("div", {
+    }, "+", XU.fragmentLabel(lose.core_frags, lose.coreFragRange), " \xB7 \u2B21 ", I18N.t("EXP_FRAG_CORE"), " ", lose.rank))), dust && /*#__PURE__*/React.createElement("div", {
       className: dustEligible ? "exq-epicbox" : "exq-mono exq-dustnote"
     }, dustEligible && /*#__PURE__*/React.createElement("span", {
       style: {
