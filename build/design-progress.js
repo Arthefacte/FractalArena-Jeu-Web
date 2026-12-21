@@ -292,6 +292,17 @@ function DesignBoosts({
     src: "assets/fa-badge.webp",
     alt: ""
   }), num(def.cost), " FA")), /*#__PURE__*/React.createElement("div", null, /*#__PURE__*/React.createElement("dt", null, I.t('BO_PACK_CHARGES')), /*#__PURE__*/React.createElement("dd", null, num(def.charges))), /*#__PURE__*/React.createElement("div", null, /*#__PURE__*/React.createElement("dt", null, I.t('PG_AVAILABLE_CHARGES')), /*#__PURE__*/React.createElement("dd", null, window.FA_LOCAL_PREVIEW ? '—' : num(remaining)))), /*#__PURE__*/React.createElement("div", {
+    className: "boost-actions"
+  }, /*#__PURE__*/React.createElement(window.DesignDemoButton, {
+    kind: "boost",
+    item: key,
+    operation: "purchase"
+  }), /*#__PURE__*/React.createElement("button", {
+    type: "button",
+    className: "button button-primary boost-buy",
+    disabled: !!buyingKey,
+    onClick: () => buy(key)
+  }, buyingKey === key ? '…' : I.t('BO_BUY', def.cost))), /*#__PURE__*/React.createElement("div", {
     className: "boost-control"
   }, /*#__PURE__*/React.createElement("div", null, /*#__PURE__*/React.createElement("h3", {
     id: "boost-activation-title"
@@ -311,18 +322,7 @@ function DesignBoosts({
     "aria-hidden": "true"
   }), /*#__PURE__*/React.createElement("span", {
     "aria-hidden": "true"
-  }, I.t(armed ? 'BO_STATE_ARMED' : 'BO_STATE_OFF')))), /*#__PURE__*/React.createElement("div", {
-    className: "boost-actions"
-  }, /*#__PURE__*/React.createElement(window.DesignDemoButton, {
-    kind: "boost",
-    item: key,
-    operation: "purchase"
-  }), /*#__PURE__*/React.createElement("button", {
-    type: "button",
-    className: "button button-primary boost-buy",
-    disabled: !!buyingKey,
-    onClick: () => buy(key)
-  }, buyingKey === key ? '…' : I.t('BO_BUY', def.cost)))));
+  }, I.t(armed ? 'BO_STATE_ARMED' : 'BO_STATE_OFF'))))));
 }
 function DesignIdentity() {
   const {
