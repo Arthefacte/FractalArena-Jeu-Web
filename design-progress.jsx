@@ -116,13 +116,13 @@ function DesignBoosts({items,buy,arm,buyingKey,togglingKey}){
     <div><dt>{I.t('BO_PACK_CHARGES')}</dt><dd>{num(def.charges)}</dd></div>
     <div><dt>{I.t('PG_AVAILABLE_CHARGES')}</dt><dd>{window.FA_LOCAL_PREVIEW?'—':num(remaining)}</dd></div>
    </dl>
+   <div className="boost-actions"><window.DesignDemoButton kind="boost" item={key} operation="purchase"/><button type="button" className="button button-primary boost-buy" disabled={!!buyingKey} onClick={()=>buy(key)}>{buyingKey===key?'…':I.t('BO_BUY',def.cost)}</button></div>
    <div className="boost-control">
     <div><h3 id="boost-activation-title">{I.t('PG_ACTIVATION')}</h3><p id="boost-activation-hint">{I.t(needsProof?'BO_NEED_VERIFIED':remaining<=0&&!armed?'BO_EMPTY_HINT':'BO_ARM_HINT')}</p></div>
     <button type="button" className="boost-switch" role="switch" aria-labelledby="boost-activation-title" aria-describedby="boost-activation-hint" aria-checked={armed} disabled={disabled} onClick={()=>arm(key)}>
      <span className="boost-switch-track" aria-hidden="true"/><span aria-hidden="true">{I.t(armed?'BO_STATE_ARMED':'BO_STATE_OFF')}</span>
     </button>
    </div>
-   <div className="boost-actions"><window.DesignDemoButton kind="boost" item={key} operation="purchase"/><button type="button" className="button button-primary boost-buy" disabled={!!buyingKey} onClick={()=>buy(key)}>{buyingKey===key?'…':I.t('BO_BUY',def.cost)}</button></div>
   </section>
  </div>;
 }

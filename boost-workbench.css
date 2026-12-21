@@ -80,8 +80,9 @@
 .boost-module-stage > img.boost-module-art {width:min(72%,148px);height:auto;aspect-ratio:1;transform:none}
 
 /* Mobile Boutique: keep the purchase controls closer to the top of each offer. */
-@media(max-width:690px){
- .boost-shop {padding-block-end:calc(76px + env(safe-area-inset-bottom, 0px))}
+@media(max-width:700px){
+ /* Reserve space inside the view, outside the generic .container padding reset. */
+ .design-client .design-view.design-boosts {padding-block-end:calc(84px + env(safe-area-inset-bottom, 0px))}
  .boost-shop > .boost-currencies {margin-bottom:10px}
  .boost-shop .boost-catalog {padding:8px}
  .boost-shop .boost-catalog h2 {margin-bottom:6px}
