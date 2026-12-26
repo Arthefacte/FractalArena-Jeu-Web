@@ -202,7 +202,7 @@ function EntityCardReadout({ beast, showXp, nameContent, hideStats }) {
   </div>;
   return <section className="body forge-calibration" aria-label={name} style={{"--forge-signal":accent}}>
       <header className="forge-calibration-id">
-        <div><h3 title={name}>{nameContent || name}</h3><p>{presetLabel(beast.preset)} <span aria-hidden="true">/</span> {rarityLabel(beast.rarity)}</p></div>
+        <div><h3 title={name}>{nameContent || name}</h3><p><span className="forge-calibration-preset">{presetLabel(beast.preset)}</span><span className="forge-calibration-rarity"><span className="forge-calibration-divider" aria-hidden="true">/</span> {rarityLabel(beast.rarity)}</span></p></div>
         <span className="forge-rank-seal" aria-label={I18N.t("FG_RANK")+" "+rank}>{rank}</span>
       </header>
       {!hideStats && <>

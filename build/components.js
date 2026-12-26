@@ -349,9 +349,14 @@ function EntityCardReadout({
     className: "forge-calibration-id"
   }, /*#__PURE__*/React.createElement("div", null, /*#__PURE__*/React.createElement("h3", {
     title: name
-  }, nameContent || name), /*#__PURE__*/React.createElement("p", null, presetLabel(beast.preset), " ", /*#__PURE__*/React.createElement("span", {
+  }, nameContent || name), /*#__PURE__*/React.createElement("p", null, /*#__PURE__*/React.createElement("span", {
+    className: "forge-calibration-preset"
+  }, presetLabel(beast.preset)), /*#__PURE__*/React.createElement("span", {
+    className: "forge-calibration-rarity"
+  }, /*#__PURE__*/React.createElement("span", {
+    className: "forge-calibration-divider",
     "aria-hidden": "true"
-  }, "/"), " ", rarityLabel(beast.rarity))), /*#__PURE__*/React.createElement("span", {
+  }, "/"), " ", rarityLabel(beast.rarity)))), /*#__PURE__*/React.createElement("span", {
     className: "forge-rank-seal",
     "aria-label": I18N.t("FG_RANK") + " " + rank
   }, rank)), !hideStats && /*#__PURE__*/React.createElement(React.Fragment, null, Number.isFinite(beast.summon_roll_pct) && /*#__PURE__*/React.createElement(CardRoll, {
