@@ -1280,6 +1280,10 @@ function ForgeRankPreview() {
     setBusy(true);
     let r;
     const rankCards = rankSceneCards(kept, donors);
+    const rankPayment = {
+      method: pay,
+      cost: payment.cost
+    };
     try {
       r = await actions.rankFuse([keptId, ...donors.map(b => b.id)], keptId, pay, payment.cost);
     } catch (_) {
@@ -1307,6 +1311,7 @@ function ForgeRankPreview() {
       kind: "entity",
       success: true,
       rankCards,
+      rankPayment,
       result: r.beast,
       color: D.RANK_COLORS[r.newRank],
       onDone: done

@@ -27,6 +27,52 @@
   host.replaceChildren(...bits);host.dataset.model='fallback';host.dataset.source=art;host.dataset.instances=String(bits.length);
   return {draw(){},dispose(){host.replaceChildren();}};
  }
+ // Tickets use the game's existing illustrated assets, not gold FA coin meshes.
+ // Draw on the same paused scene clock as the 3D token rain, and hide behind the hopper lip.
+ function rankTicketFeed(opts){
+  if(opts.mode!=='rank'||opts.success===false)return null;
+  const payment=opts.rankPayment;
+  const file=payment?.method==='silver'?'ticket-argent.svg':payment?.method==='gold'?'ticket-or.svg':null;
+  if(!file)return null;
+  const count=Number.isSafeInteger(payment.cost)&&payment.cost>0?Math.min(7,payment.cost):7;
+  return {art:window.FA_ASSET_URL('assets/'+file),count,method:payment.method};
+ }
+ function mountTicketRain(host,feed,signal,cues){
+  if(signal.aborted)throw new DOMException('Aborted','AbortError');
+  const offsets=[-76,43,-26,80,-50,16,58],dropSeconds=1.2,dropGap=.15;
+  const bits=Array.from({length:feed.count},()=>{
+   const img=document.createElement('img');img.className='forge-ticket-drop';img.alt='';img.draggable=false;img.src=feed.art;img.hidden=true;return img;
+  });
+  let disposed=false,received=false,landed=0;
+  let entryX=0,entryTop=0,mouth=0,scale=1,size=52;
+  const measure=()=>{
+   const area=host.getBoundingClientRect(),hopper=host.parentElement.querySelector('.forge-hopper').getBoundingClientRect(),lip=host.parentElement.querySelector('.forge-crown').getBoundingClientRect();
+   entryX=(hopper.left+hopper.right)/2-area.left;entryTop=hopper.top-area.top;
+   scale=hopper.width/118;size=52*scale;mouth=Math.max(0,Math.min(area.height,lip.top-area.top-.5));
+   host.style.clipPath=`inset(0px 0px ${area.height-mouth}px 0px)`;
+  };
+  host.replaceChildren(...bits);host.dataset.model='ticket';host.dataset.source=feed.art;host.dataset.instances=String(bits.length);
+  const allReceivedAt=dropSeconds+(bits.length-1)*dropGap;
+  const observer=typeof ResizeObserver==='function'?new ResizeObserver(measure):null;
+  observer?.observe(host);measure();
+  const dispose=()=>{if(disposed)return;disposed=true;observer?.disconnect();signal.removeEventListener('abort',dispose);host.replaceChildren();host.toggleAttribute('data-received',false);host.style.removeProperty('clip-path');};
+  signal.addEventListener('abort',dispose,{once:true});
+  const draw=(seconds=0,phase='loading')=>{
+   if(disposed)return;
+   if(phase==='prepare'){while(landed<bits.length&&seconds>=dropSeconds+landed*dropGap){cues.onToken?.(landed);landed++;}}
+   const nextReceived=(phase==='prepare'||phase==='act')&&seconds>=allReceivedAt;
+   if(nextReceived!==received){received=nextReceived;host.toggleAttribute('data-received',received);if(received)cues.onReceived?.();}
+   bits.forEach((img,i)=>{
+    const p=(seconds-i*dropGap)/dropSeconds;img.hidden=phase!=='prepare'||p<0||p>1;if(img.hidden)return;
+    const t=Math.max(0,Math.min(1,p)),start=-size,end=mouth+size+8;
+    const alignAt=Math.sqrt(Math.max(.05,(entryTop-size-start)/(end-start))),u=Math.min(1,t/alignAt);
+    const x=entryX+offsets[i]*scale*(1-u*u*(3-2*u)),y=start+(end-start)*t*t;
+    img.style.width=size*1.5+'px';img.style.height=size+'px';
+    img.style.transform=`translate(${x-size*.75}px,${y-size/2}px) rotate(${(i%2?1:-1)*(18+132*t)}deg) rotateY(${35*Math.sin(t*Math.PI*2+i)}deg)`;
+   });
+  };
+  return {draw,dispose};
+ }
  function makeRankCard(card,role){
   const tile=document.createElement('div'),image=document.createElement('img'),label=document.createElement('span'),rank=document.createElement('b');
   tile.className='forge-rank-card';tile.dataset.role=role;tile.dataset.rank=card.rank||'C';
@@ -62,6 +108,7 @@
   const relicCraft=opts.mode==='craft-relic'&&opts.kind==='relic'&&opts.success!==false&&opts.result;
   const coreCraft=opts.mode==='craft-core'&&opts.kind==='core'&&opts.success!==false&&opts.result;
   const fragmentCraft=relicCraft||coreCraft;
+  const tickets=rankTicketFeed(opts);
   const boost=opts.kind==='boost'&&opts.success!==false?boostPresentation(opts.boostKey):null;
   const abort=new AbortController(),modal=document.createElement('dialog');let raf=0,last=0,elapsed=0,tokens,model,loaded=false,phase='loading',finished=false,openingAt=0,revealAt=0,intakeAt=null;
   modal.className='demo-dialog ni-forge-result';modal.dataset.sealed='true';if(boost)modal.dataset.boostRelease='true';modal.dataset.cardRelease=String(opts.kind==='entity'&&!!opts.result&&opts.success!==false);modal.setAttribute('aria-label',t('NAV_FORGE'));modal.style.setProperty('--demo-color','#da9a69');
@@ -160,7 +207,8 @@
    raf=requestAnimationFrame(tick);
   }
   async function prepare(){retry.hidden=true;setPhase('loading');try{
-   try{
+   if(tickets)tokens=mountTicketRain(tokenHost,tickets,abort.signal,{onToken:()=>sound?.play('equip'),onReceived:()=>sound?.play('forge_motor')});
+   else try{
     const module=await import('./forge-tokens.mjs?v='+window.FA_ASSET_V);
     const feed=relicCraft?window.FA_RELIC_ASSETS.shards(opts.result.type)
      :coreCraft?window.FA_CORE_ASSETS.shards(opts.result.core_id)
