@@ -4,7 +4,7 @@ const read=f=>fs.readFileSync(path.join(__dirname,'..',f),'utf8');
 const context={window:{}};for(const file of ['data.js','i18n.js'])vm.runInNewContext(read(file),context);
 const code=Babel.transform(read('screens.jsx'),{presets:['react'],sourceType:'script'}).code;
 function render(fbInfo){let state=0;const opened=[];const win={...context.window,FA_ASSET_URL:p=>'hashed/'+p,FA_ACCOUNT:{withdrawDestination:()=>null,withdrawSigner:()=>null},useFA:()=>({g:{liquid:1234,locked:5678,wallet:'w',authToken:'t'},actions:{},toast(){}}),fmt:n=>String(n),CopyAddr:'CopyAddr'};
- const React={useState:initial=>{const i=state++;return[i===2?fbInfo:initial,v=>{if(i===1)opened.push(v);}]},useEffect(){},useMemo:f=>f(),createElement:(type,props,...children)=>({type,props:props||{},children})};
+ const React={useState:initial=>{const i=state++;return[i===3?fbInfo:initial,v=>{if(i===1)opened.push(v);}]},useEffect(){},useMemo:f=>f(),createElement:(type,props,...children)=>({type,props:props||{},children})};
  vm.runInNewContext(code,{window:win,React,usePotEligibility:()=>null});const tree=win.Wallet();const nodes=[];function walk(n){if(Array.isArray(n))return n.forEach(walk);if(!n||typeof n!=='object')return;nodes.push(n);n.children.forEach(walk);}walk(tree);return {nodes,opened};}
 function text(n){return Array.isArray(n)?n.map(text).join(''):n&&typeof n==='object'?text(n.children):n==null||typeof n==='boolean'?'':String(n);}
 test('le badge FB utilise le véritable asset avec cache-busting',()=>{const {nodes}=render({fb_sats:123456789});assert.ok(nodes.some(n=>n.type==='img'&&n.props.alt===''&&n.props.src==='hashed/assets/fb-badge.webp'));});

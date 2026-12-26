@@ -4298,6 +4298,73 @@ function formatFbBalance(sats) {
   const fb = Number(sats || 0) / 1e8;
   return fb.toFixed(fb > 0 && fb < 0.0001 ? 8 : 4);
 }
+
+// Decimal FA values from the server are exact strings, never JS Numbers.
+function exactFaDecimal(value, remainder = false) {
+  if (typeof value !== "string" || !/^(?:0|[1-9][0-9]*)(?:\.[0-9]{1,18})?$/.test(value)) return null;
+  if (remainder && !/^0(?:\.[0-9]{1,18})?$/.test(value)) return null;
+  return value;
+}
+function faDecimalDisplay(value) {
+  return I18N.getLang() === "FR" ? value.replace(".", ",") : value;
+}
+function useFaRemainder(wallet, token, enabled = true) {
+  const identity = React.useMemo(() => ({}), [wallet, token, enabled]);
+  const [snapshot, setSnapshot] = useState(null);
+  useEffect(() => {
+    if (!enabled || !wallet || !token) return;
+    let active = true;
+    let request = 0;
+    async function read() {
+      const current = ++request;
+      setSnapshot({
+        identity,
+        value: null,
+        loading: true
+      });
+      let value = null;
+      try {
+        const response = await fetch(`${API_URL}/wallet/fa-remainder`, {
+          headers: {
+            Authorization: `Bearer ${token}`
+          },
+          cache: "no-store"
+        });
+        if (response.ok) {
+          const data = await response.json();
+          if (data.status === "ok") value = exactFaDecimal(data.remainder_fa, true);
+        }
+      } catch {}
+      if (active && current === request) setSnapshot({
+        identity,
+        value,
+        loading: false
+      });
+    }
+    read();
+    window.addEventListener("fa:fa-remainder", read);
+    return () => {
+      active = false;
+      window.removeEventListener("fa:fa-remainder", read);
+    };
+  }, [identity, wallet, token, enabled]);
+  return snapshot?.identity === identity ? snapshot : {
+    value: null,
+    loading: Boolean(enabled && wallet && token)
+  };
+}
+function FaRemainderPanel({
+  remainder
+}) {
+  const visible = window.FA_LOCAL_PREVIEW ? null : remainder.value;
+  return /*#__PURE__*/React.createElement("section", {
+    className: "card wallet-fa-remainder",
+    "aria-label": I18N.t("WL_FA_REMAINDER_TITLE")
+  }, /*#__PURE__*/React.createElement("div", null, /*#__PURE__*/React.createElement("h3", null, I18N.t("WL_FA_REMAINDER_TITLE")), /*#__PURE__*/React.createElement("span", null, I18N.t("WL_FA_REMAINDER_NOT_SPENDABLE"))), /*#__PURE__*/React.createElement("div", {
+    className: "wallet-fa-remainder-value",
+    role: "status"
+  }, /*#__PURE__*/React.createElement("strong", null, visible == null ? "—" : faDecimalDisplay(visible)), visible != null && /*#__PURE__*/React.createElement("span", null, " FA"), visible == null && /*#__PURE__*/React.createElement("small", null, I18N.t(remainder.loading ? "WL_FA_REMAINDER_LOADING" : "WL_FA_REMAINDER_UNAVAILABLE"))), /*#__PURE__*/React.createElement("p", null, I18N.t("WL_FA_REMAINDER_RULE")));
+}
 function Wallet() {
   const [ledgerTab, setLedgerTab] = useState("movements");
   const {
@@ -4307,6 +4374,7 @@ function Wallet() {
   } = useFA();
   const [modal, setModal] = useState(null);
   const vault = true;
+  const faRemainder = useFaRemainder(g.wallet, g.authToken, !window.FA_LOCAL_PREVIEW);
   // Où partiront réellement les jetons. Un compte créé sans wallet retire vers le
   // portefeuille qu'il a lié, jamais vers son adresse de compte (le serveur en détient
   // la seed). Cette adresse n'était affichée nulle part : le joueur devait faire
@@ -4419,7 +4487,9 @@ function Wallet() {
   }, /*#__PURE__*/React.createElement("strong", null, window.FA_LOCAL_PREVIEW || value == null ? '—' : tone === 'bitcoin' ? value : fmt(value)), ' ', /*#__PURE__*/React.createElement("span", null, tone === 'bitcoin' ? 'FB' : 'FA')), /*#__PURE__*/React.createElement("p", null, I18N.t(desc)), tone === 'bitcoin' && /*#__PURE__*/React.createElement("button", {
     className: "button button-quiet",
     onClick: () => setModal('fb')
-  }, I18N.t('FB_CASE_OPEN'), " \u2197")))), /*#__PURE__*/React.createElement("div", {
+  }, I18N.t('FB_CASE_OPEN'), " \u2197"))), /*#__PURE__*/React.createElement(FaRemainderPanel, {
+    remainder: faRemainder
+  })), /*#__PURE__*/React.createElement("div", {
     className: "account-ledger-layout"
   }, /*#__PURE__*/React.createElement("section", {
     className: "card account-ledger"
@@ -4559,7 +4629,7 @@ function Wallet() {
     className: "card account-rules"
   }, vault && /*#__PURE__*/React.createElement("h2", null, /*#__PURE__*/React.createElement(WalletSigil, {
     type: "limits"
-  }), I18N.t("DA_TRANSFER_LIMITS")), [['DA_MIN_DEPOSIT', D.ECON.DEPOSIT_MIN], ['DA_MIN_WITHDRAW', D.ECON.WITHDRAW_MIN], ['DA_MAX_WITHDRAW', D.ECON.WITHDRAW_MAX]].map(([key, value]) => /*#__PURE__*/React.createElement("div", {
+  }), I18N.t("DA_TRANSFER_LIMITS")), [['DA_MIN_WITHDRAW', D.ECON.WITHDRAW_MIN], ['DA_MAX_WITHDRAW', D.ECON.WITHDRAW_MAX]].map(([key, value]) => /*#__PURE__*/React.createElement("div", {
     className: "stat",
     key: key
   }, /*#__PURE__*/React.createElement("span", null, I18N.t(key)), /*#__PURE__*/React.createElement("strong", null, fmt(value), " FA")))))), modal === "fb" && /*#__PURE__*/React.createElement(FbCaseModal, {
@@ -4634,6 +4704,11 @@ function HistoryModal({
       vivant = false;
     };
   }, [retry]);
+  useEffect(() => {
+    const refresh = () => setRetry(n => n + 1);
+    window.addEventListener("fa:fa-remainder", refresh);
+    return () => window.removeEventListener("fa:fa-remainder", refresh);
+  }, []);
   return /*#__PURE__*/React.createElement(Frame, {
     onClose: onClose,
     accent: "var(--elec)"
@@ -4697,6 +4772,10 @@ function HistoryModal({
     const retrait = e.type === "withdraw";
     const gain = e.type === "pot"; // part de cagnotte versée : entrant, comme un dépôt
     const echoue = e.status === "failed";
+    const sent = e.type === "deposit" ? exactFaDecimal(e.deposit_amount_fa) : null;
+    const after = e.type === "deposit" ? exactFaDecimal(e.remainder_after_fa, true) : null;
+    const detail = sent != null;
+    const knownAfter = after != null && Number.isSafeInteger(e.released_fa) && e.released_fa >= 0;
     return /*#__PURE__*/React.createElement("div", {
       key: i,
       className: "account-history-row",
@@ -4717,9 +4796,9 @@ function HistoryModal({
         color: retrait ? "var(--gold)" : gain ? "var(--success)" : "var(--elec)",
         textDecoration: echoue ? "line-through" : "none"
       }
-    }, retrait ? "↑ −" : "↓ +", gain ? fbFB(e.amount) : fmt(e.amount), !gain && /*#__PURE__*/React.createElement(React.Fragment, null, " ", /*#__PURE__*/React.createElement(TokenIcon, {
+    }, detail ? I18N.t("WL_FA_HISTORY_SENT", faDecimalDisplay(sent)) : /*#__PURE__*/React.createElement(React.Fragment, null, retrait ? "↑ −" : "↓ +", gain ? fbFB(e.amount) : fmt(e.amount), !gain && /*#__PURE__*/React.createElement(React.Fragment, null, " ", /*#__PURE__*/React.createElement(TokenIcon, {
       s: 11
-    })), gain && /*#__PURE__*/React.createElement("span", {
+    }))), gain && /*#__PURE__*/React.createElement("span", {
       style: {
         fontSize: 10,
         marginLeft: 6,
@@ -4732,7 +4811,9 @@ function HistoryModal({
         fontSize: 11,
         color: echoue ? "var(--alert)" : e.status === "completed" ? "var(--success)" : "var(--text-dim)"
       }
-    }, I18N.t(WL_H_STATUS[e.status] || "WL_H_PENDING"))), /*#__PURE__*/React.createElement("div", {
+    }, I18N.t(WL_H_STATUS[e.status] || "WL_H_PENDING"))), detail && /*#__PURE__*/React.createElement("div", {
+      className: "wallet-fa-history-detail"
+    }, /*#__PURE__*/React.createElement("span", null, I18N.t("WL_FA_HISTORY_RELEASED", fmt(e.amount))), knownAfter && /*#__PURE__*/React.createElement("span", null, I18N.t("WL_FA_HISTORY_REMAINDER", faDecimalDisplay(after)))), /*#__PURE__*/React.createElement("div", {
       className: "flex between center",
       style: {
         gap: 8,
@@ -5056,6 +5137,18 @@ function DepositModal({
   const [busy, setBusy] = useState(false);
   const [belowMinimum, setBelowMinimum] = useState(null);
   const isFB = asset === "fb";
+  const faRemainder = useFaRemainder(g.wallet, g.authToken, asset === "fa" && !window.FA_LOCAL_PREVIEW);
+  const faSession = React.useRef(0);
+  React.useLayoutEffect(() => {
+    if (!isFB) {
+      setBusy(false);
+      setTxid("");
+      setBelowMinimum(null);
+    }
+    return () => {
+      faSession.current += 1;
+    };
+  }, [g.wallet, g.authToken]);
   // Adresse de dépôt FA : wallet en réception seule, reversé à la main (inchangé).
   const FA_DEPOSIT_ADDRESS = "bc1qhgnfujw5f6r0hct45vmrrwuyrkh4u8npjn0p4s";
   const [fbState, setFbState] = useState(undefined);
@@ -5120,6 +5213,7 @@ function DepositModal({
       toast(I18N.t("WL_DEP_TXID_INVALID"), "bad");
       return;
     }
+    const session = faSession.current;
     setBusy(true);
     setBelowMinimum(null);
     try {
@@ -5171,10 +5265,23 @@ function DepositModal({
         }
         return;
       }
-      if (data.status === "ok") {
-        actions.deposit(data.credited);
-        toast(I18N.t("WL_DEP_OK", data.credited), "good");
+      if (resp.ok && data.status === "ok") {
+        // Even a zero-credit deposit changed the remainder. Re-read the authenticated
+        // server balance, not an optimistic addition which could double-count a sync.
+        window.dispatchEvent(new Event("fa:fa-remainder"));
+        if (session !== faSession.current) return;
+        const amount = exactFaDecimal(data.deposit_amount_fa);
+        const remainder = exactFaDecimal(data.remainder_fa, true);
+        if (amount != null && remainder != null && Number.isSafeInteger(data.credited) && data.credited >= 0) {
+          toast(data.credited > 0 ? I18N.t("WL_FA_DEPOSIT_RELEASED", faDecimalDisplay(amount), data.credited, faDecimalDisplay(remainder)) : I18N.t("WL_FA_DEPOSIT_SAVED", faDecimalDisplay(amount), faDecimalDisplay(remainder)), "good");
+        } else {
+          toast(I18N.t("WL_FA_DEPOSIT_SYNC"), "good");
+        }
+        // resyncSave has its own identity checks (account may change in flight).
+        void Promise.resolve(actions.resyncSave()).catch(() => {});
         onClose();
+      } else if (session !== faSession.current) {
+        return;
       } else if (data.status === "already_used") {
         toast(I18N.t("WL_DEP_ALREADY_USED"), "bad");
       } else if (data.status === "wrong_recipient") {
@@ -5191,9 +5298,9 @@ function DepositModal({
         toast(I18N.t("WL_DEP_NOT_FOUND"), "bad");
       }
     } catch (e) {
-      toast(I18N.t("WL_NET_ERROR"), "bad");
+      if (isFB || session === faSession.current) toast(I18N.t("WL_NET_ERROR"), "bad");
     } finally {
-      setBusy(false);
+      if (isFB || session === faSession.current) setBusy(false);
     }
   }
   return /*#__PURE__*/React.createElement(Modal, {
@@ -5241,9 +5348,11 @@ function DepositModal({
     className: "wallet-transfer-note"
   }, formatMinimum("FB_DEP_LIMIT", minimum)), /*#__PURE__*/React.createElement("p", {
     className: "wallet-transfer-note"
-  }, isFB ? I18N.t("FB_DEP_CONFIRMS") : I18N.t("WL_DEP_CONFIRMS")), !isFB && /*#__PURE__*/React.createElement("p", {
+  }, isFB ? I18N.t("FB_DEP_CONFIRMS") : I18N.t("WL_DEP_CONFIRMS")), !isFB && /*#__PURE__*/React.createElement(React.Fragment, null, /*#__PURE__*/React.createElement("p", {
     className: "wallet-transfer-note"
-  }, I18N.t("WL_DEP_FA_WHOLE_UNITS")), /*#__PURE__*/React.createElement("div", {
+  }, I18N.t(faRemainder.value == null ? "WL_FA_DEPOSIT_UNKNOWN" : "WL_FA_DEPOSIT_DECIMALS")), /*#__PURE__*/React.createElement(FaRemainderPanel, {
+    remainder: faRemainder
+  })), /*#__PURE__*/React.createElement("div", {
     className: "wallet-transfer-receipt"
   }, /*#__PURE__*/React.createElement("div", {
     className: "wallet-transfer-receipt-head"

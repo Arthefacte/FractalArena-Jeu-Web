@@ -66,7 +66,7 @@ function eventWindow() {
 function mount(code, { component = "DepositModal", props = {}, lang = "FR", response = SUCCESS,
   fbState = { deposit_address: FB_POOL, deposit_min_sats: 100000 },
   fetcher, browserWindow = eventWindow() } = {}) {
-  const states = [], effects = [], requests = [], toasts = [], deposits = [];
+  const states = [], effects = [], requests = [], toasts = [], deposits = [], syncs = [];
   let cursor = 0, pendingEffects = [], closed = 0, tree;
   const context = {
     window: browserWindow, Event, AbortController,
@@ -85,7 +85,7 @@ function mount(code, { component = "DepositModal", props = {}, lang = "FR", resp
         effects[i] = { deps, cleanup: effect() };
       });
     },
-    useFA: () => ({ g: ACCOUNT, actions: { deposit: (amount) => deposits.push(amount) },
+    useFA: () => ({ g: ACCOUNT, actions: { deposit: (amount) => deposits.push(amount), resyncSave: () => syncs.push(true) },
       toast: (message, kind) => toasts.push({ message, kind }) }),
     usePotEligibility: () => null,
     Modal: "Modal", CopyAddr: "CopyAddr", SectionHead: "SectionHead",
@@ -94,6 +94,7 @@ function mount(code, { component = "DepositModal", props = {}, lang = "FR", resp
     API_URL: "https://api.test",
     fetch: async (url, options) => {
       requests.push({ url, options });
+      if (/\/wallet\/fa-remainder$/.test(String(url))) return { ok: true, json: async () => ({ status: "ok", remainder_fa: "0" }) };
       // L'adresse de dépôt FB vient du SERVEUR (`GET /fb` → `deposit_address`) : on la sert
       // ici comme le ferait la prod, au lieu de laisser le composant la coder en dur. Le
       // `fetcher` du cas garde la main sur le RESTE du corps (solde, etc.).
@@ -108,6 +109,18 @@ function mount(code, { component = "DepositModal", props = {}, lang = "FR", resp
       return { ok: response.status === "ok", json: async () => response };
     },
   };
+  context.React.useMemo = (fn,deps) => {
+    const i=cursor++;
+    const old=states[i];
+    if (!old || !deps.every((v,j)=>Object.is(v,old.deps[j]))) states[i]={deps,value:fn()};
+    return states[i].value;
+  };
+  context.React.useRef = initial => {
+    const i=cursor++;
+    if (!(i in states)) states[i]={current:initial};
+    return states[i];
+  };
+  context.React.useLayoutEffect = context.useEffect;
   vm.createContext(context);
   vm.runInContext(read("i18n.js"), context);
   context.I18N = browserWindow.FA_I18N;
@@ -127,7 +140,7 @@ function mount(code, { component = "DepositModal", props = {}, lang = "FR", resp
     return found;
   };
   return {
-    render, button, context, requests, toasts, deposits, browserWindow,
+    render, button, context, requests, toasts, deposits, syncs, browserWindow,
     get closed() { return closed; },
     get tree() { return tree; },
     async choose(asset) {
@@ -146,7 +159,7 @@ function mount(code, { component = "DepositModal", props = {}, lang = "FR", resp
 
 for (const file of ["screens.jsx", "build/screens.js"]) {
   const source = read(file);
-  const components = ["DepositModal", "FbCaseModal", "formatFbBalance", "Wallet", "FbShopPanel"];
+  const components = ["DepositModal", "FbCaseModal", "formatFbBalance", "Wallet", "FbShopPanel", "exactFaDecimal", "useFaRemainder", "FaRemainderPanel", "faDecimalDisplay"];
   const code = Babel.transform(components.map((name) => extract(source, name)).join("\n"),
     { presets: ["react"], sourceType: "script" }).code;
 
@@ -245,15 +258,16 @@ for (const file of ["screens.jsx", "build/screens.js"]) {
       wrong_recipient: "WL_DEP_FA_ADDRESS_OR_SENDER", invalid_amount: "WL_DEP_FA_INVALID_AMOUNT", sender_ambiguous: "WL_DEP_FA_AMBIGUOUS", audit_unavailable: "WL_DEP_AUDIT_UNAVAILABLE", sender_unverified: "WL_DEP_SENDER_UNVERIFIED", missing: "WL_DEP_NOT_FOUND" })) {
       const h = mount(code, { response: { status, credited: 321 } });
       await h.choose("fa"); h.enter(); await h.submit();
-      const { url, options } = h.requests[0];
+      const { url, options } = h.requests.find(({url})=>url.endsWith("/verify-deposit"));
       assert.equal(url, "https://api.test/verify-deposit");
       assert.equal(options.method, "POST");
       assert.equal(options.headers.Authorization, `Bearer ${ACCOUNT.authToken}`);
       assert.deepEqual(JSON.parse(options.body), { wallet: ACCOUNT.wallet, txid: TXID });
-      assert.deepEqual(h.deposits, status === "ok" ? [321] : []);
-      assert.equal(h.toasts[0].message, status === "ok" ? h.context.I18N.t(key, 321) : h.context.I18N.t(key));
+      assert.deepEqual(h.deposits, []);
+      assert.deepEqual(h.syncs, status === "ok" ? [true] : []);
+      assert.equal(h.toasts[0].message, status === "ok" ? h.context.I18N.t("WL_FA_DEPOSIT_SYNC") : h.context.I18N.t(key));
       assert.equal(h.closed, status === "ok" ? 1 : 0);
-      assert.deepEqual(h.browserWindow.events, []);
+      assert.deepEqual(h.browserWindow.events, status === "ok" ? ["fa:fa-remainder"] : []);
     }
   });
 
@@ -422,15 +436,15 @@ for (const file of ["screens.jsx", "build/screens.js"]) {
     // Valeur GET distincte du POST : le test exige bien une relecture, pas une addition locale.
     balance = 2345678900;
     await deposit.submit(); await flush(); wallet.render();
-    assert.equal(wallet.requests.length, 2);
-    for (const { url, options } of wallet.requests) {
+    assert.equal(wallet.requests.filter(r => r.url.includes("/fb?wallet=")).length, 2);
+    for (const { url, options } of wallet.requests.filter(r => r.url.includes("/fb?wallet="))) {
       assert.equal(url, `https://api.test/fb?wallet=${ACCOUNT.wallet}`);
       assert.equal(options.headers.Authorization, `Bearer ${ACCOUNT.authToken}`);
     }
     assert.ok(visibleText(wallet.tree).replace(/\s+/g, " ").includes("23.4568 FB"));
     wallet.unmount();
     browserWindow.dispatchEvent(new Event("fa:fb-liquidity")); await flush();
-    assert.equal(wallet.requests.length, 2, "listener retiré au démontage");
+    assert.equal(wallet.requests.filter(r => r.url.includes("/fb?wallet=")).length, 2, "listener retiré au démontage");
   });
 }
 

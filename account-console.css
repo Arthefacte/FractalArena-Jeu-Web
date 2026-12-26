@@ -93,3 +93,34 @@
 .acc-qr-toggle svg { flex: 0 0 auto; }
 .acc-qr-status { font-size: 13px; line-height: 1.4; color: var(--text); margin: 0 0 8px; }
 .acc-qr-video { display: block; width: 100%; max-height: min(30dvh, 220px); object-fit: contain; background: #070d10; border: 1px solid var(--gold); border-radius: 6px; margin: 0 0 8px; }
+
+/* Réserve fractionnaire : séparée des soldes dépensables et des montants FB. */
+.wallet-fa-remainder {
+  display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  align-items: center; gap: 8px 18px; min-width: 0;
+  border-inline-start: 2px solid var(--copper, #dca674);
+  margin: 0 0 20px; padding: 14px 18px;
+}
+.wallet-fa-remainder h3 { margin: 0 0 3px; font-size: 15px; }
+.wallet-fa-remainder > div > span, .wallet-fa-remainder-value small { color: var(--text-dim, #b6c0c6); font-size: 12px; }
+.wallet-fa-remainder > p { grid-column: 1/-1; margin: 0; line-height: 1.5; font-size: 12px; color: var(--muted, #b6c0c6); }
+.wallet-fa-remainder-value { min-width: 0; text-align: end; overflow-wrap: anywhere; }
+.wallet-fa-remainder-value strong { color: var(--gold, #eac28c); font: 600 clamp(14px, 2vw, 22px)/1.35 ui-monospace, monospace; font-variant-numeric: tabular-nums; }
+.wallet-fa-remainder-value small { display: block; }
+.wallet-transfer-body .wallet-fa-remainder { margin: 0; grid-template-columns: minmax(0,1fr); gap: 6px; padding: 10px 12px; }
+.wallet-transfer-body .wallet-fa-remainder-value { text-align: start; }
+@media (max-width: 600px) {
+  .wallet-fa-remainder { grid-template-columns: minmax(0,1fr); gap: 6px; padding: 12px; }
+  .wallet-fa-remainder-value { text-align: start; }
+}
+
+.account-balances > .wallet-fa-remainder {
+  grid-column: 1 / -1; margin: 0; border-radius: 12px;
+}
+@media (max-width: 600px) {
+  .account-balances > .wallet-fa-remainder { grid-row: 3; }
+  .account-balances > .account-balance-bitcoin { grid-row: 4; }
+}
+
+.wallet-fa-history-detail { display:flex; flex-wrap:wrap; gap:4px 12px; font-size:12px; color:var(--text-dim); overflow-wrap:anywhere; }
+.account-history-row:has(.wallet-fa-history-detail) > .flex:first-child > span { min-width:0; overflow-wrap:anywhere; }
