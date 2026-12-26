@@ -29,7 +29,7 @@ test("Fosse : le demontage pendant un replay regle le combat (resolveFight) et l
     "le cleanup doit lire le combat en cours");
   assert.match(bloc, /battleRef\.current = null;/,
     "le combat regle ne doit pas pouvoir l'etre deux fois");
-  assert.match(bloc, /actions\.resolveFight\(\{ win: battle\.winner === "p1", free, betTier: effTier, betAmount: bet\.betAmount, fromLocked: bet\.fromLocked, isLoop: isLoopRun \}\)/,
+  assert.match(bloc, /actions\.resolveFight\(\{ win: battle\.winner === "p1", free, betTier: effTier, betAmount: bet\.betAmount, fromLocked: bet\.fromLocked, isLoop: isLoopRun, fightRequest: bet\.fightRequest \}\)/,
     "resolveFight doit etre appele avec les memes champs que settleBattle (solde serveur applique, serverFight remis a null)");
 });
 
