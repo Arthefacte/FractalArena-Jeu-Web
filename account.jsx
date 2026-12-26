@@ -510,7 +510,69 @@ function LinkWalletButton({ onLinked, disabled }) {
    différent selon la porte empruntée.
    `onLinked` permet à l'appelant de réagir à la liaison (la fenêtre de fin, elle,
    reste ouverte : lier n'est pas la fin, la poussière part ensuite). */
-function CryptoVolet({ disc, reload, onLinked }) {
+/* Real wallet practice. Only the authenticated server can certify progress. */
+function TransactionTraining({ onDeposit, onOpenWallet, compact = false }) {
+  const { g } = useFA();
+  const [state,setState] = useState(null);
+  const [notice,setNotice] = useState(null);
+  const [busy,setBusy] = useState(false);
+  const generation = useRef(0);
+  const auth = g.authToken;
+  const wallet = g.wallet;
+  const load = async (verify = false) => {
+    const id = ++generation.current;
+    if (!auth || !wallet || window.FA_LOCAL_PREVIEW) return;
+    if (verify) setBusy(true);
+    try {
+      const r = await fetch(window.FA_API_URL + "/discovery/transaction-training" + (verify ? "/verify-swap" : ""), {
+        method: verify ? "POST" : "GET", headers: { Authorization: "Bearer " + auth }, cache:"no-store"
+      });
+      const d = await r.json();
+      if (id !== generation.current) return;
+      if (!r.ok) { setNotice("TR_UNAVAILABLE"); return; }
+      setState(d);
+      setNotice(verify && d.status==="not_seen" ? "TR_NOT_SEEN" :
+        verify && d.status==="unavailable" ? "TR_UNAVAILABLE" : null);
+    } catch { if (id === generation.current) setNotice("TR_UNAVAILABLE"); }
+    finally { if (id === generation.current) setBusy(false); }
+  };
+  useEffect(() => {
+    setState(null); setNotice(null); setBusy(false); load();
+    const refresh = () => { if (!document.hidden) load(); };
+    window.addEventListener("focus", refresh);
+    window.addEventListener("fa:fa-remainder", refresh);
+    const timer=setInterval(refresh,60000);
+    return () => { generation.current++; clearInterval(timer); window.removeEventListener("focus",refresh); window.removeEventListener("fa:fa-remainder",refresh); };
+  },[auth,wallet,g.linkedWallet]);
+  const t=I18N.t;
+  const status=state?.airdrop;
+  return <section className={"transaction-training "+(compact?"transaction-training-compact":"")} aria-label={t("TR_TITLE")}>
+    <header><span className="eyebrow">{t("TR_KICKER")}</span><h2>{t("TR_TITLE")}</h2><p>{t("TR_INTRO")}</p></header>
+    {state?.linked===false && <p className="acc-warn">{t("TR_LINK")}</p>}
+    <ol className="transaction-training-steps">
+      <li><div><strong>{t("TR_AIRDROP")}</strong><p>{t("TR_AIRDROP_DESC")}</p>
+        <span className="transaction-training-status" data-done={status==="broadcast"}>{t(status==="broadcast"?"TR_BROADCAST":status==="wallet_no_activity"?"TR_NO_FB":status==="pending"?"TR_PENDING":status==="review"?"TR_AIRDROP_REVIEW":status==="history_unknown"?"TR_HISTORY_UNKNOWN":state?.linked?"TR_WAIT":"TR_STATUS_UNKNOWN")}</span>
+        {state?.airdrop_txid&&<p className="transaction-training-id">{state.airdrop_txid}</p>}
+      </div></li>
+      <li><div><strong>{t("TR_SWAP")}</strong><p>{t("TR_SWAP_DESC")}</p><p>{t("TR_FEES")}</p>
+        <span className="transaction-training-status" data-done={!!state?.swap_verified}>{t(state?.swap_verified?"TR_SWAP_OK":"TR_SWAP_WAIT")}</span>
+        <div className="transaction-training-actions">
+          <a className="btn btn-elec" href="https://inswap.net/swap?t0=FractalArena&t1=sFB___000" target="_blank" rel="noopener noreferrer">{t("TR_OPEN_SWAP")} ↗</a>
+          <button type="button" className="btn" disabled={busy||!state?.linked} onClick={()=>load(true)}>{t("TR_VERIFY_SWAP")}</button>
+        </div></div></li>
+      <li><div><strong>{t("TR_DEPOSIT")}</strong><p>{t("TR_DEPOSIT_DESC")}</p>
+        <span className="transaction-training-status" data-done={!!state?.deposit_verified}>{t(state?.deposit_verified?"TR_DEPOSIT_OK":"TR_DEPOSIT_WAIT")}</span>
+        <div className="transaction-training-actions"><button type="button" className="btn btn-elec" disabled={!state?.swap_verified} onClick={onDeposit||onOpenWallet}>{t("TR_OPEN_DEPOSIT")}</button></div>
+      </div></li>
+    </ol>
+    {state?.deposit_verified&&<p className="transaction-training-complete" role="status">{t("TR_COMPLETE")}</p>}
+    {notice&&<p className="acc-warn" role="status">{t(notice)}</p>}
+    <p className="transaction-training-note">{t("TR_SUPPORT")}</p>
+    <button className="btn block" type="button" disabled={busy||!auth} onClick={()=>load()}>{t("TR_REFRESH")}</button>
+  </section>;
+}
+
+function CryptoVolet({ disc, reload, onLinked, onOpenWallet }) {
   const { g, actions, toast } = useFA();
   const [txid, setTxid] = useState("");
   const [sending, setSending] = useState(false);
@@ -548,7 +610,7 @@ function CryptoVolet({ disc, reload, onLinked }) {
     let r;
     try { r = await actions.submitDustTxid(txid); } finally { setSending(false); }
     if (r.ok) {
-      toast(I18N.t("DISC_TXID_OK") + " " + I18N.t("ACC_HOWTO_CAP"), "good");
+      toast(I18N.t("DISC_TXID_OK"), "good");
       setTxid("");
       reload && reload(); // relire l'état plutôt que de le patcher : une seule source de vérité
       return;
@@ -608,6 +670,7 @@ function CryptoVolet({ disc, reload, onLinked }) {
         <div className="mono" style={{ fontSize: 12, lineHeight: 1.6, color: "var(--success)" }}>
           {I18N.t("DISC_TXID_OK")}
           {g.onchainVerified === true && <div>{I18N.t("ACC_HOWTO_CAP")}</div>}
+          <TransactionTraining compact onOpenWallet={onOpenWallet || (()=>actions.setView("wallet"))}/>
         </div>
       )}
     </>
@@ -621,7 +684,7 @@ function CryptoVolet({ disc, reload, onLinked }) {
    Celle-ci s'ouvre d'elle-même quand la sixième étape vient d'être réclamée, et
    ne se laisse pas condamner : la refermer ne l'empêche pas de revenir. */
 function DiscoveryFinish({ disc, reload, onClose }) {
-  const { g } = useFA();
+  const { g,actions } = useFA();
   if (!disc) return null;
   // Le sous-titre annonce ce qu'il reste à FAIRE. Il parlait de « relier un
   // portefeuille » même une fois le portefeuille lié (constaté en prod le
@@ -636,7 +699,7 @@ function DiscoveryFinish({ disc, reload, onClose }) {
           {I18N.t("DISC_FINISH_SUB")}
         </div>
       )}
-      <CryptoVolet disc={disc} reload={reload} />
+      <CryptoVolet disc={disc} reload={reload} onOpenWallet={()=>{onClose?.();actions.setView("wallet");}} />
       <div className="acc-warn" style={{ marginTop: 14 }}>{I18N.t("ACC_PHISHING_WARN")}</div>
     </Modal>
   );
@@ -738,4 +801,4 @@ function LockedBanner() {
   );
 }
 
-Object.assign(window, { SecretsGate, RecoverScreen, LockedBanner, CryptoVolet, DiscoveryFinish, LinkWalletButton, UnisatAppBridge });
+Object.assign(window, { SecretsGate, RecoverScreen, LockedBanner, TransactionTraining, CryptoVolet, DiscoveryFinish, LinkWalletButton, UnisatAppBridge });

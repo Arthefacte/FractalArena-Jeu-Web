@@ -218,7 +218,12 @@ function DesignQuests({
     onClick: () => setFinish(true)
   }, I.t('DISC_FINISH_OPEN'))), preview && /*#__PURE__*/React.createElement("p", {
     className: "account-note"
-  }, I.t('PG_QUEST_CLAIM_NOTE'))), finish && /*#__PURE__*/React.createElement(window.DiscoveryFinish, {
+  }, I.t('PG_QUEST_CLAIM_NOTE'))), disc?.txid_verified && /*#__PURE__*/React.createElement("section", {
+    className: "card"
+  }, /*#__PURE__*/React.createElement("button", {
+    className: "btn block",
+    onClick: () => setFinish(true)
+  }, I.t("TR_TITLE"), " \u2197")), finish && /*#__PURE__*/React.createElement(window.DiscoveryFinish, {
     disc: disc,
     reload: loadDisc,
     onClose: () => setFinish(false)

@@ -124,3 +124,19 @@
 
 .wallet-fa-history-detail { display:flex; flex-wrap:wrap; gap:4px 12px; font-size:12px; color:var(--text-dim); overflow-wrap:anywhere; }
 .account-history-row:has(.wallet-fa-history-detail) > .flex:first-child > span { min-width:0; overflow-wrap:anywhere; }
+
+/* Wallet practice: readable vertical sequence on mobile, independent of game progression. */
+.transaction-training{margin:16px 0;padding:16px;border:1px solid var(--line);border-radius:14px;background:linear-gradient(140deg,rgba(17,42,49,.92),rgba(12,21,28,.98));color:var(--text);min-width:0}
+.transaction-training h2{margin:4px 0 8px;font-size:1.2rem;color:var(--gold)}
+.transaction-training p{font-size:.87rem;line-height:1.5;margin:6px 0;overflow-wrap:anywhere}
+.transaction-training-steps{counter-reset:training;list-style:none;padding:0;margin:14px 0;display:grid;gap:10px}
+.transaction-training-steps li{counter-increment:training;display:grid;grid-template-columns:30px minmax(0,1fr);gap:10px;padding:12px;border:1px solid var(--line);border-radius:10px;background:rgba(9,20,24,.55)}
+.transaction-training-steps li:before{content:counter(training);display:grid;place-items:center;align-self:start;height:30px;border:1px solid var(--gold);border-radius:8px;color:var(--gold);font:700 14px monospace}
+.transaction-training-steps strong{font-size:.96rem}
+.transaction-training-status{display:inline-block;font-size:.75rem;color:var(--gold);padding:4px 8px;border:1px solid currentColor;border-radius:6px;max-width:100%;overflow-wrap:anywhere}
+.transaction-training-status[data-done=true],.transaction-training-complete{color:var(--success,#a6e2d9)}
+.transaction-training-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+.transaction-training-actions .btn{flex:1 1 130px;min-width:0;white-space:normal;text-align:center;text-decoration:none}
+.transaction-training-id{font-family:monospace;font-size:.72rem!important;word-break:break-all}
+.transaction-training-note{color:var(--text-dim)}
+@media(max-width:480px){.transaction-training{padding:12px}.transaction-training-steps li{padding:9px;grid-template-columns:25px minmax(0,1fr);gap:8px}.transaction-training-steps li:before{height:25px}.transaction-training-actions .btn{flex-basis:100%}}

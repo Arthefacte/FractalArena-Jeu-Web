@@ -761,7 +761,16 @@ function GuideBar() {
     className: "guide-fin-reste"
   }, /*#__PURE__*/React.createElement(GuideMark, {
     name: "lock"
-  }), /*#__PURE__*/React.createElement("span", null, I18N.t(CRYPTO_KEY[resteCrypto]))), /*#__PURE__*/React.createElement("div", {
+  }), /*#__PURE__*/React.createElement("span", null, I18N.t(CRYPTO_KEY[resteCrypto]))), /*#__PURE__*/React.createElement("p", {
+    className: "guide-finish-copy"
+  }, I18N.t("TR_GUIDE")), /*#__PURE__*/React.createElement("button", {
+    type: "button",
+    className: "btn block",
+    onClick: () => {
+      fermerFin();
+      actions.setView("wallet");
+    }
+  }, I18N.t("TR_TITLE"), " \u2197"), /*#__PURE__*/React.createElement("div", {
     className: "guide-fin-arene"
   }, I18N.t("GUIDE_FIN_ARENE")), /*#__PURE__*/React.createElement("button", {
     type: "button",

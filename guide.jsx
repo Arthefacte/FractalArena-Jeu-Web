@@ -522,6 +522,7 @@ function GuideBar() {
           <GuideTrail total={res.total} index={res.total} steps={disc?.steps} />
           <p className="guide-finish-copy">{I18N.t("GUIDE_FIN_B")}</p>
           {resteCrypto && CRYPTO_KEY[resteCrypto] && <div className="guide-fin-reste"><GuideMark name="lock" /><span>{I18N.t(CRYPTO_KEY[resteCrypto])}</span></div>}
+          <p className="guide-finish-copy">{I18N.t("TR_GUIDE")}</p><button type="button" className="btn block" onClick={()=>{fermerFin();actions.setView("wallet");}}>{I18N.t("TR_TITLE")} ↗</button>
           <div className="guide-fin-arene">{I18N.t("GUIDE_FIN_ARENE")}</div>
           <button type="button" className="guide-primary guide-finish-enter" onClick={fermerFin}>{I18N.t("GUIDE_FIN_OK")} <GuideMark name="arrow" /></button>
         </Modal>
