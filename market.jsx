@@ -281,17 +281,23 @@ function Market() {
     <window.DesignModels kind={kind} pilot collection={collection}/>
   </div>;
   return (
-    <div className="account-market"><section className={cx("card account-offers",tab==="browse"&&"market-catalogue-panel")}>
+    <div className="account-market"><section className="card account-offers market-catalogue-panel">
       <h2 className="market-offers-title">{I18N.t("DA_OFFERS")}</h2>
       <div className="market-controls">
-      <div className="subtabs">
-        <button className={cx("subtab", kind === "relic" && "on")} aria-pressed={kind === "relic"} onClick={() => setKind("relic")}>{I18N.t("MKT_TAB_RELICS")}</button>
-        <button className={cx("subtab", kind === "core" && "on")} aria-pressed={kind === "core"} onClick={() => setKind("core")}>{I18N.t("MKT_TAB_CORES")}</button>
-      </div>
-      <div className="subtabs">
-        <button className={cx("subtab", tab === "browse" && "on")} aria-pressed={tab === "browse"} onClick={() => setTab("browse")}>{I18N.t("MKT_TAB_BROWSE")}</button>
-        <button className={cx("subtab", tab === "mine" && "on")} aria-pressed={tab === "mine"} onClick={() => setTab("mine")}>{I18N.t("MKT_TAB_MINE")}</button>
-      </div>
+        <div className="market-segments market-categories" role="group" aria-label={I18N.t("DA_CATEGORY")}>
+          <button type="button" className="market-segment" aria-pressed={kind === "relic"} onClick={() => setKind("relic")}>
+            <img className="market-segment-art" src={window.FA_ASSET_URL?.("assets/equipment-pilots/prism_matrix.webp") || "assets/equipment-pilots/prism_matrix.webp"} alt="" width="44" height="44" decoding="async" draggable="false" />
+            <span>{I18N.t("MKT_TAB_RELICS")}</span>
+          </button>
+          <button type="button" className="market-segment" aria-pressed={kind === "core"} onClick={() => setKind("core")}>
+            <img className="market-segment-art" src={window.FA_ASSET_URL?.("assets/equipment-pilots/guardian_core.webp") || "assets/equipment-pilots/guardian_core.webp"} alt="" width="44" height="44" decoding="async" draggable="false" />
+            <span>{I18N.t("MKT_TAB_CORES")}</span>
+          </button>
+        </div>
+        <div className="market-segments market-view-switch" role="group" aria-label={I18N.t("DA_OFFERS")}>
+          <button type="button" className="market-segment" aria-pressed={tab === "browse"} onClick={() => setTab("browse")}>{I18N.t("MKT_TAB_BROWSE")}</button>
+          <button type="button" className="market-segment" aria-pressed={tab === "mine"} onClick={() => setTab("mine")}>{I18N.t("MKT_TAB_MINE")}</button>
+        </div>
       </div>
       {tab === "browse" ? <MarketBrowse key={kind} kind={kind} /> : <MarketMine key={kind} kind={kind} />}
     </section><window.DesignModels kind={kind}/></div>
