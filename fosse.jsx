@@ -284,6 +284,7 @@ function Fosse() {
   const replay = useRef(null); if (!replay.current) replay.current = window.FA_REPLAY.createReplayClock();
   useEffect(() => () => replay.current.dispose(), []);
   const battleRef = useRef(null);
+  const requestPendingRef = useRef(false);
   const p1Refs = useRef([]);
   const p2Refs = useRef([]);
   const boardRef = useRef(null);
@@ -325,7 +326,7 @@ function Fosse() {
     if (ctx) {
       battleRef.current = null;
       const { battle, isLoopRun, free, effTier, bet } = ctx;
-      actions.resolveFight({ win: battle.winner === "p1", free, betTier: effTier, betAmount: bet.betAmount, fromLocked: bet.fromLocked, isLoop: isLoopRun });
+      actions.resolveFight({ win: battle.winner === "p1", free, betTier: effTier, betAmount: bet.betAmount, fromLocked: bet.fromLocked, isLoop: isLoopRun, fightRequest: bet.fightRequest });
       // Le joueur quitte l'écran en plein rejeu : le guide rattrape son retard
       // tout de suite (sinon il attendrait le filet de sécurité de 90 s).
       if (window.FA_COMBAT_VU) window.FA_COMBAT_VU();
@@ -338,14 +339,33 @@ function Fosse() {
 
   // Begin one fight. Uses a setTimeout-driven stepper (robust under Babel transform).
   async function playFight(isLoopRun) {
+    if (requestPendingRef.current || battleRef.current) return;
     if (!ready) { toast(I18N.t("AR_NEED3"), "bad"); return; }
     if (!g.wallet) { toast(I18N.t("OB_WALLET_REQUIRED"), "bad"); return; }
 
     const free = betTier === "" && (g.freeFights > 0 || (tutorialFirstWin && !isLoopRun));
     if (betTier === "" && !free) { toast(I18N.t("AR_PICK_BET"), "bad"); return; }
 
-    const bet = await actions.callFight({ free, betTier, isLoop: isLoopRun });
+    requestPendingRef.current = true;
+    setPlaying(true); // disable the wager button before the network request
+    const requestRunId = runIdRef.current;
+    let bet;
+    try {
+      bet = await actions.callFight({ free, betTier, isLoop: isLoopRun });
+    } catch (e) {
+      bet = {ok:false, reason:"Erreur réseau"};
+    } finally { requestPendingRef.current = false; }
+    if (requestRunId !== runIdRef.current) {
+      // Server may have settled while this screen was unmounted. Apply its
+      // authoritative response once; do not start a replay or a new loop.
+      if (bet.ok) {
+        const settled=actions.resolveFight({win:bet.won, free, betTier:bet.betTier, betAmount:bet.betAmount, fromLocked:bet.fromLocked, isLoop:isLoopRun, fightRequest:bet.fightRequest});
+        if (settled && window.FA_COMBAT_VU) window.FA_COMBAT_VU();
+      }
+      return;
+    }
     if (!bet.ok) {
+      setPlaying(false);
       // bete_en_expedition : garde serveur des Expéditions — code traduit, pas brut.
       const msg = bet.reason ? I18N.localizeServerError(bet.reason) : I18N.t("AR_INSUFF");
       toast(msg, "bad"); if (isLoopRun) { loopRef.current = false; setLoop(false); } return;
@@ -353,7 +373,6 @@ function Fosse() {
     if (bet.note) toast(bet.note, "info");
     const effTier = bet.betTier;
 
-    setPlaying(true);
     setResult(null);
     if (!isLoopRun) setLogLines([]);
 
@@ -466,7 +485,8 @@ function Fosse() {
     const win = battle.winner === "p1";
     log(win ? I18N.t("L_WIN") : I18N.t("L_LOSE"), win ? "lc-green" : "lc-red", win ? "victory" : "defeat");
 
-    const summary = actions.resolveFight({ win, free, betTier: effTier, betAmount: bet.betAmount, fromLocked: bet.fromLocked, isLoop: isLoopRun });
+    const summary = actions.resolveFight({ win, free, betTier: effTier, betAmount: bet.betAmount, fromLocked: bet.fromLocked, isLoop: isLoopRun, fightRequest: bet.fightRequest });
+    if (!summary) { battleRef.current=null;loopRef.current=false;setPlaying(false);setLoop(false);return; }
     // Fin du rejeu : c'est maintenant que le guide peut lire le parcours (et
     // encaisser une étape validée) — pas deux secondes après le lancement.
     if (window.FA_COMBAT_VU) window.FA_COMBAT_VU();
@@ -511,7 +531,7 @@ function Fosse() {
     }
   }
 
-  function onFight() { if (playing) return; setResult(null); playFight(false); }
+  function onFight() { if (playing || requestPendingRef.current || battleRef.current) return; setResult(null); playFight(false); }
   function onLoop() {
     if (loop) { loopRef.current = false; setLoop(false); return; }
     if (!ready) { toast(I18N.t("AR_NEED3"), "bad"); return; }

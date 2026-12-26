@@ -492,6 +492,7 @@ function App() {
   const [prixClos, setPrixClos] = useState(false);
   const gRef = useRef(g);
   gRef.current = g;
+  const fosseRequestRef = useRef(null); // synchronous lock across route mounts
   // Keep HBIT receipts out of the persisted save, and never reuse another wallet's response.
   const hbitReceiptSession = useRef(null);
   const [hbitReceiptView, setHbitReceiptView] = useState(null);
@@ -1726,6 +1727,7 @@ function App() {
 
     async callFight({ free, betTier, isLoop }) {
       const s = gRef.current;
+      if (fosseRequestRef.current) return { ok:false, reason:I18N.t("PIT_IN_FIGHT") };
       // Tous les combats (gratuits ET payants) sont joués par le serveur
       //
       // On NE tente PAS de re-signer ici : en v111 cet appel partait vers
@@ -1755,6 +1757,8 @@ function App() {
           return { ok: false, reason: I18N.t("AR_LOCKED_EMPTY") };
         }
       }
+      const fightRequest = { wallet:s.wallet, serverFight:null };
+      fosseRequestRef.current = fightRequest;
       try {
         const resp = await fetch(`${API_URL}/fight`, {
           method: "POST",
@@ -1769,9 +1773,13 @@ function App() {
         }
         if (!resp.ok) {
           const err = await resp.json().catch(() => ({}));
-          return { ok: false, reason: err.error || `Erreur serveur ${resp.status}` };
+          return { ok: false, reason: err.code === "fight_in_progress" ? I18N.t("PIT_IN_FIGHT") : err.error || `Erreur serveur ${resp.status}` };
         }
         const data = await resp.json();
+        // A response for an account left during the request must not overwrite
+        // a newly signed-in account; the original server balance is authoritative.
+        if (gRef.current.wallet !== s.wallet) return {ok:false, reason:I18N.t("AUTH_EXPIRED")};
+        fightRequest.serverFight = data;
         // Solde + résultat serveur (events + enemy pour le replay côté client)
         setG((st) => {
           // Au lancement : on prélève SEULEMENT la mise (déduction optimiste, liquid puis
@@ -1802,18 +1810,27 @@ function App() {
           return patch;
         });
         return {
-          ok: true, free, betTier: free ? "" : tier,
+          ok: true, free, betTier: free ? "" : tier, fightRequest,
           betAmount: free ? 0 : D.ECON.BET[tier], fromLocked: false,
           events: data.events, enemy: data.enemy, won: data.won,
         };
       } catch (e) {
         return { ok: false, reason: "Erreur réseau" };
+      } finally {
+        if (!fightRequest.serverFight && fosseRequestRef.current === fightRequest) fosseRequestRef.current = null;
       }
     },
 
-    resolveFight({ win, free, betTier, betAmount, fromLocked, isLoop }) {
+    resolveFight({ win, free, betTier, betAmount, fromLocked, isLoop, fightRequest }) {
+      // A token from this exact successful request makes settlement safe even
+      // if React has not yet rendered the response or the Fosse unmounted.
+      if (fightRequest && fosseRequestRef.current !== fightRequest) return null;
+      if (fightRequest && gRef.current.wallet !== fightRequest.wallet) {
+        fosseRequestRef.current = null;
+        return null;
+      }
       // Le résultat (gratuit ET payant) vient du serveur (déjà appliqué côté DB)
-      const srv = gRef.current.serverFight;
+      const srv = fightRequest?.serverFight ?? gRef.current.serverFight;
       if (srv !== null) {
         win = srv.won ?? false;  // override le résultat local par le résultat serveur
       }
@@ -1890,6 +1907,7 @@ function App() {
       });
       // record-pool / record-airdrop / record-burn supprimés : le serveur route les pools dans POST /fight
       setG((st) => ({ ...st, serverFight: null }));
+      if (fightRequest && fosseRequestRef.current === fightRequest) fosseRequestRef.current = null;
       // L'auto-désarmement à 0 charge se fait CÔTÉ SERVEUR (fight.js), mais /fight ne
       // renvoie que les charges (pas le flag armed) → on relit /boosts/status pour ne
       // pas laisser la pastille Fosse / le switch Boosts affichés "armés" après la
