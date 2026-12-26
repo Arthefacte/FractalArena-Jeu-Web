@@ -4489,7 +4489,9 @@ function Wallet() {
     onClick: () => setModal('fb')
   }, I18N.t('FB_CASE_OPEN'), " \u2197"))), /*#__PURE__*/React.createElement(FaRemainderPanel, {
     remainder: faRemainder
-  })), /*#__PURE__*/React.createElement("div", {
+  })), /*#__PURE__*/React.createElement(window.TransactionTraining, {
+    onDeposit: () => setModal("deposit-fa")
+  }), /*#__PURE__*/React.createElement("div", {
     className: "account-ledger-layout"
   }, /*#__PURE__*/React.createElement("section", {
     className: "card account-ledger"
@@ -4635,6 +4637,9 @@ function Wallet() {
   }, /*#__PURE__*/React.createElement("span", null, I18N.t(key)), /*#__PURE__*/React.createElement("strong", null, fmt(value), " FA")))))), modal === "fb" && /*#__PURE__*/React.createElement(FbCaseModal, {
     onClose: () => setModal(null)
   }), modal === "deposit" && /*#__PURE__*/React.createElement(DepositModal, {
+    onClose: () => setModal(null)
+  }), modal === "deposit-fa" && /*#__PURE__*/React.createElement(DepositModal, {
+    initialAsset: "fa",
     onClose: () => setModal(null)
   }), modal === "withdraw" && /*#__PURE__*/React.createElement(WithdrawModal, {
     onClose: () => setModal(null)
@@ -5288,6 +5293,8 @@ function DepositModal({
         toast(I18N.t("WL_DEP_FA_ADDRESS_OR_SENDER"), "bad");
       } else if (data.status === "invalid_amount") {
         toast(I18N.t("WL_DEP_FA_INVALID_AMOUNT"), "bad");
+      } else if (data.status === "link_required" || data.status === "link_changed") {
+        toast(I18N.t("TR_LINK_CHANGED"), "bad");
       } else if (data.status === "sender_ambiguous") {
         toast(I18N.t("WL_DEP_FA_AMBIGUOUS"), "bad");
       } else if (data.status === "audit_unavailable") {

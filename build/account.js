@@ -743,10 +743,126 @@ function LinkWalletButton({
    différent selon la porte empruntée.
    `onLinked` permet à l'appelant de réagir à la liaison (la fenêtre de fin, elle,
    reste ouverte : lier n'est pas la fin, la poussière part ensuite). */
+/* Real wallet practice. Only the authenticated server can certify progress. */
+function TransactionTraining({
+  onDeposit,
+  onOpenWallet,
+  compact = false
+}) {
+  const {
+    g
+  } = useFA();
+  const [state, setState] = useState(null);
+  const [notice, setNotice] = useState(null);
+  const [busy, setBusy] = useState(false);
+  const generation = useRef(0);
+  const auth = g.authToken;
+  const wallet = g.wallet;
+  const load = async (verify = false) => {
+    const id = ++generation.current;
+    if (!auth || !wallet || window.FA_LOCAL_PREVIEW) return;
+    if (verify) setBusy(true);
+    try {
+      const r = await fetch(window.FA_API_URL + "/discovery/transaction-training" + (verify ? "/verify-swap" : ""), {
+        method: verify ? "POST" : "GET",
+        headers: {
+          Authorization: "Bearer " + auth
+        },
+        cache: "no-store"
+      });
+      const d = await r.json();
+      if (id !== generation.current) return;
+      if (!r.ok) {
+        setNotice("TR_UNAVAILABLE");
+        return;
+      }
+      setState(d);
+      setNotice(verify && d.status === "not_seen" ? "TR_NOT_SEEN" : verify && d.status === "unavailable" ? "TR_UNAVAILABLE" : null);
+    } catch {
+      if (id === generation.current) setNotice("TR_UNAVAILABLE");
+    } finally {
+      if (id === generation.current) setBusy(false);
+    }
+  };
+  useEffect(() => {
+    setState(null);
+    setNotice(null);
+    setBusy(false);
+    load();
+    const refresh = () => {
+      if (!document.hidden) load();
+    };
+    window.addEventListener("focus", refresh);
+    window.addEventListener("fa:fa-remainder", refresh);
+    const timer = setInterval(refresh, 60000);
+    return () => {
+      generation.current++;
+      clearInterval(timer);
+      window.removeEventListener("focus", refresh);
+      window.removeEventListener("fa:fa-remainder", refresh);
+    };
+  }, [auth, wallet, g.linkedWallet]);
+  const t = I18N.t;
+  const status = state?.airdrop;
+  return /*#__PURE__*/React.createElement("section", {
+    className: "transaction-training " + (compact ? "transaction-training-compact" : ""),
+    "aria-label": t("TR_TITLE")
+  }, /*#__PURE__*/React.createElement("header", null, /*#__PURE__*/React.createElement("span", {
+    className: "eyebrow"
+  }, t("TR_KICKER")), /*#__PURE__*/React.createElement("h2", null, t("TR_TITLE")), /*#__PURE__*/React.createElement("p", null, t("TR_INTRO"))), state?.linked === false && /*#__PURE__*/React.createElement("p", {
+    className: "acc-warn"
+  }, t("TR_LINK")), /*#__PURE__*/React.createElement("ol", {
+    className: "transaction-training-steps"
+  }, /*#__PURE__*/React.createElement("li", null, /*#__PURE__*/React.createElement("div", null, /*#__PURE__*/React.createElement("strong", null, t("TR_AIRDROP")), /*#__PURE__*/React.createElement("p", null, t("TR_AIRDROP_DESC")), /*#__PURE__*/React.createElement("span", {
+    className: "transaction-training-status",
+    "data-done": status === "broadcast"
+  }, t(status === "broadcast" ? "TR_BROADCAST" : status === "wallet_no_activity" ? "TR_NO_FB" : status === "pending" ? "TR_PENDING" : status === "review" ? "TR_AIRDROP_REVIEW" : status === "history_unknown" ? "TR_HISTORY_UNKNOWN" : state?.linked ? "TR_WAIT" : "TR_STATUS_UNKNOWN")), state?.airdrop_txid && /*#__PURE__*/React.createElement("p", {
+    className: "transaction-training-id"
+  }, state.airdrop_txid))), /*#__PURE__*/React.createElement("li", null, /*#__PURE__*/React.createElement("div", null, /*#__PURE__*/React.createElement("strong", null, t("TR_SWAP")), /*#__PURE__*/React.createElement("p", null, t("TR_SWAP_DESC")), /*#__PURE__*/React.createElement("p", null, t("TR_FEES")), /*#__PURE__*/React.createElement("span", {
+    className: "transaction-training-status",
+    "data-done": !!state?.swap_verified
+  }, t(state?.swap_verified ? "TR_SWAP_OK" : "TR_SWAP_WAIT")), /*#__PURE__*/React.createElement("div", {
+    className: "transaction-training-actions"
+  }, /*#__PURE__*/React.createElement("a", {
+    className: "btn btn-elec",
+    href: "https://inswap.net/swap?t0=FractalArena&t1=sFB___000",
+    target: "_blank",
+    rel: "noopener noreferrer"
+  }, t("TR_OPEN_SWAP"), " \u2197"), /*#__PURE__*/React.createElement("button", {
+    type: "button",
+    className: "btn",
+    disabled: busy || !state?.linked,
+    onClick: () => load(true)
+  }, t("TR_VERIFY_SWAP"))))), /*#__PURE__*/React.createElement("li", null, /*#__PURE__*/React.createElement("div", null, /*#__PURE__*/React.createElement("strong", null, t("TR_DEPOSIT")), /*#__PURE__*/React.createElement("p", null, t("TR_DEPOSIT_DESC")), /*#__PURE__*/React.createElement("span", {
+    className: "transaction-training-status",
+    "data-done": !!state?.deposit_verified
+  }, t(state?.deposit_verified ? "TR_DEPOSIT_OK" : "TR_DEPOSIT_WAIT")), /*#__PURE__*/React.createElement("div", {
+    className: "transaction-training-actions"
+  }, /*#__PURE__*/React.createElement("button", {
+    type: "button",
+    className: "btn btn-elec",
+    disabled: !state?.swap_verified,
+    onClick: onDeposit || onOpenWallet
+  }, t("TR_OPEN_DEPOSIT")))))), state?.deposit_verified && /*#__PURE__*/React.createElement("p", {
+    className: "transaction-training-complete",
+    role: "status"
+  }, t("TR_COMPLETE")), notice && /*#__PURE__*/React.createElement("p", {
+    className: "acc-warn",
+    role: "status"
+  }, t(notice)), /*#__PURE__*/React.createElement("p", {
+    className: "transaction-training-note"
+  }, t("TR_SUPPORT")), /*#__PURE__*/React.createElement("button", {
+    className: "btn block",
+    type: "button",
+    disabled: busy || !auth,
+    onClick: () => load()
+  }, t("TR_REFRESH")));
+}
 function CryptoVolet({
   disc,
   reload,
-  onLinked
+  onLinked,
+  onOpenWallet
 }) {
   const {
     g,
@@ -792,7 +908,7 @@ function CryptoVolet({
       setSending(false);
     }
     if (r.ok) {
-      toast(I18N.t("DISC_TXID_OK") + " " + I18N.t("ACC_HOWTO_CAP"), "good");
+      toast(I18N.t("DISC_TXID_OK"), "good");
       setTxid("");
       reload && reload(); // relire l'état plutôt que de le patcher : une seule source de vérité
       return;
@@ -883,7 +999,10 @@ function CryptoVolet({
       lineHeight: 1.6,
       color: "var(--success)"
     }
-  }, I18N.t("DISC_TXID_OK"), g.onchainVerified === true && /*#__PURE__*/React.createElement("div", null, I18N.t("ACC_HOWTO_CAP"))));
+  }, I18N.t("DISC_TXID_OK"), g.onchainVerified === true && /*#__PURE__*/React.createElement("div", null, I18N.t("ACC_HOWTO_CAP")), /*#__PURE__*/React.createElement(TransactionTraining, {
+    compact: true,
+    onOpenWallet: onOpenWallet || (() => actions.setView("wallet"))
+  })));
 }
 
 /* « Bien joué » — la fenêtre qui conclut le parcours.
@@ -898,7 +1017,8 @@ function DiscoveryFinish({
   onClose
 }) {
   const {
-    g
+    g,
+    actions
   } = useFA();
   if (!disc) return null;
   // Le sous-titre annonce ce qu'il reste à FAIRE. Il parlait de « relier un
@@ -921,7 +1041,11 @@ function DiscoveryFinish({
     }
   }, I18N.t("DISC_FINISH_SUB")), /*#__PURE__*/React.createElement(CryptoVolet, {
     disc: disc,
-    reload: reload
+    reload: reload,
+    onOpenWallet: () => {
+      onClose?.();
+      actions.setView("wallet");
+    }
   }), /*#__PURE__*/React.createElement("div", {
     className: "acc-warn",
     style: {
@@ -1084,6 +1208,7 @@ Object.assign(window, {
   SecretsGate,
   RecoverScreen,
   LockedBanner,
+  TransactionTraining,
   CryptoVolet,
   DiscoveryFinish,
   LinkWalletButton,

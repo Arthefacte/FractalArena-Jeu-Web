@@ -88,7 +88,7 @@ function DesignQuests({st,disc,showDisc,etapeCrypto,finish,setFinish,loadDisc,cl
    })}</div>
    {discovery&&etapeCrypto&&<div className="quest-discovery-finish"><button type="button" className="button button-primary" onClick={()=>setFinish(true)}>{I.t('DISC_FINISH_OPEN')}</button></div>}
    {preview&&<p className="account-note">{I.t('PG_QUEST_CLAIM_NOTE')}</p>}
-  </section>{finish&&<window.DiscoveryFinish disc={disc} reload={loadDisc} onClose={()=>setFinish(false)}/>}
+  </section>{disc?.txid_verified&&<section className="card"><button className="btn block" onClick={()=>setFinish(true)}>{I.t("TR_TITLE")} ↗</button></section>}{finish&&<window.DiscoveryFinish disc={disc} reload={loadDisc} onClose={()=>setFinish(false)}/>}
  </div>;
 }
 
