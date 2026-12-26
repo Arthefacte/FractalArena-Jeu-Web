@@ -10,8 +10,8 @@
    sur le serveur ; sans réseau, aucun match ne peut démarrer. On ne fabrique
    donc jamais de réponse de remplacement pour l'API.
    ============================================================ */
-importScripts("sw-policy.js?v=676");
-importScripts("runtime-assets.js?v=676");
+importScripts("sw-policy.js?v=677");
+importScripts("runtime-assets.js?v=677");
 const P = self.FA_SW_POLICY;
 const STATIC_CACHE = "fa-runtime-assets-v1";
 const assets = new Map(self.FA_RUNTIME_ASSETS.map(([path,size,stamp,profile,openingQuery]) => [path,{size,stamp,openingQuery}]));
@@ -24,7 +24,16 @@ function staticAsset(request) {
   if (path.startsWith("/assets/")) {
     const v=u.searchParams.get("v");
     if (v && /^[0-9a-f]{10}$/i.test(v) && !asset.stamp.startsWith(v)) return null;
-  } else if (!path.startsWith("/vendor/three-0.160.0/") && u.search !== asset.openingQuery) return null;
+  } else if (!path.startsWith("/vendor/three-0.160.0/")) {
+    // Les trois modules tardifs figurent dans le manifeste du jeu complet ;
+    // autoriser seulement leur URL réelle (et jamais une ancienne version).
+    const currentQuery="?v="+P.CACHE.replace(/^fa-v/,"");
+    const lateModule=asset.openingQuery===null&&(
+      path==="/demo-renderer.mjs"&&u.search==="" ||
+      (path==="/forge-tokens.mjs"||path==="/preview-combat-engine.js")&&u.search===currentQuery
+    );
+    if (!lateModule && u.search!==asset.openingQuery) return null;
+  }
   return u.pathname+"?fa-asset="+asset.stamp;
 }
 async function serveStatic(request, key, event) {
@@ -65,10 +74,9 @@ let _cache = null;
 const cache = () => (_cache || (_cache = caches.open(P.CACHE)));
 
 self.addEventListener("install", () => {
-  /* Aucun pré-chargement : la coquille du jeu pèse plusieurs dizaines de Mo
-     (modèles 3D, illustrations). Les tout télécharger à l'installation ferait
-     payer au joueur, d'un coup et sans qu'il l'ait demandé, ce que le premier
-     lancement étale déjà. Le cache se remplit de ce qui est réellement lu. */
+  /* Le chargement intégral du profil mobile/PC est piloté par l'écran de
+     démarrage (progression et reprise). Ne pas lancer un second téléchargement
+     dans le worker lors de son installation. */
 
   /* Prend la main sans attendre la fermeture de tous les onglets. Sans ceci, un
      worker fraîchement installé reste en attente tant qu'un client de l'ancienne

@@ -1294,6 +1294,7 @@ function ForgeRankPreview() {
       return;
     }
     setConfirm(false);
+    setKeptId(null);
     setDonorIds([]);
     setPay(null);
     const done = () => {

@@ -681,7 +681,7 @@ function ForgeRankPreview() {
     try { r=await actions.rankFuse([keptId,...donors.map(b=>b.id)],keptId,pay,payment.cost); }
     catch (_) { r={ok:false,reason:"rarity_xp_error"}; }
     if(!r.ok){setBusy(false);toast(I18N.localizeServerError(r.reason),"bad");return;}
-    setConfirm(false);setDonorIds([]);setPay(null);
+    setConfirm(false);setKeptId(null);setDonorIds([]);setPay(null);
     const done=()=>{setResult(r.beast);setBusy(false);if(r.equipmentDetached.length)toast(I18N.t("FG_RANK_EQUIP_BACK",r.equipmentDetached.length),"good");};
     if(window.FA_FORGE_CINE)window.FA_FORGE_CINE.play({mode:"rank",kind:"entity",success:true,rankCards,result:r.beast,color:D.RANK_COLORS[r.newRank],onDone:done});
     else done();

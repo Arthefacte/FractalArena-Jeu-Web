@@ -6618,7 +6618,8 @@ function DeviceLinkClaimGate() {
   };
   return /*#__PURE__*/React.createElement(window.Modal, {
     onClose: () => setCode(null),
-    accent: "var(--elec)"
+    accent: "var(--elec)",
+    className: "fa-device-link-claim"
   }, /*#__PURE__*/React.createElement(window.SectionHead, {
     eyebrow: "\uD83D\uDCF1 LINK",
     title: I18N.t("DEVLINK_CLAIM_TITLE")
