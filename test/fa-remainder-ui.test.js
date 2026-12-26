@@ -1,0 +1,36 @@
+"use strict";
+const test = require('node:test');
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const vm = require('node:vm');
+const p = require('node:path');
+const src=fs.readFileSync(p.join(__dirname,'../screens.jsx'),'utf8');
+const lang=fs.readFileSync(p.join(__dirname,'../i18n.js'),'utf8');
+test('decimal display preserves 18 decimal digits, never accepts imprecise numbers or invalid remainder',()=>{
+ const context={I18N:{getLang:()=> 'FR'}};
+ const a=src.indexOf('function exactFaDecimal('),b=src.indexOf('function useFaRemainder(');
+ vm.createContext(context);vm.runInContext(src.slice(a,b),context);
+ assert.equal(context.exactFaDecimal("0.122187000000000001",true),"0.122187000000000001");
+ assert.equal(context.faDecimalDisplay("0.122187000000000001"),"0,122187000000000001");
+ for(const bad of [null,undefined,0,0.1,"1","0.1234567890123456789","NaN","-0.1","1e-18"]) assert.equal(context.exactFaDecimal(bad,true),null);
+ assert.equal(context.exactFaDecimal("0",true),"0");
+ context.I18N.getLang=()=> 'EN';assert.equal(context.faDecimalDisplay("0.122187000000000001"),"0.122187000000000001");
+});
+test('remainder fetched only by authenticated current session, success always refreshes without optimistic credit',()=>{
+ const hook=src.slice(src.indexOf('function useFaRemainder('),src.indexOf('function FaRemainderPanel'));
+ assert.match(hook,/Authorization: `Bearer \$\{token\}`/);
+ assert.match(hook,/active && current === request/);
+ assert.match(hook,/snapshot\?\.identity === identity/);
+ const modal=src.slice(src.indexOf('function DepositModal'),src.indexOf('function WithdrawModal'));
+ assert.match(modal,/dispatchEvent\(new Event\("fa:fa-remainder"\)\)/);
+ assert.match(modal,/session !== faSession.current/);
+ assert.match(modal,/actions.resyncSave\(\)/);
+ assert.doesNotMatch(modal,/actions.deposit\(/);
+ assert.match(modal,/setBusy\(false\);\s*setTxid\(""\)/);
+ const history=src.slice(src.indexOf('function HistoryModal'),src.indexOf('function CopyAddr'));
+ assert.match(history,/deposit_amount_fa/);assert.match(history,/knownAfter &&/);
+ assert.match(history,/WL_FA_HISTORY_RELEASED/);
+ assert.match(history,/WL_FA_HISTORY_REMAINDER/);
+ const context={window:{}};vm.runInNewContext(lang,context);
+ for(const key of ['WL_FA_DEPOSIT_DECIMALS','WL_FA_DEPOSIT_UNKNOWN','WL_FA_REMAINDER_TITLE','WL_FA_REMAINDER_RULE','WL_FA_REMAINDER_UNAVAILABLE','WL_FA_DEPOSIT_SAVED','WL_FA_DEPOSIT_RELEASED','WL_FA_HISTORY_SENT','WL_FA_HISTORY_RELEASED','WL_FA_HISTORY_REMAINDER']) for(const l of ["FR","EN","ZH"]) assert.ok(context.window.FA_I18N.T[key]?.[l]);
+});
