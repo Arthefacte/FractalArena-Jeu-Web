@@ -46,54 +46,32 @@ function TourBeastTile({
 }) {
   const rc = D.RARITY_COLORS[beast.rarity];
   const POS = ["AV", "MI", "AR"];
+  const selected = selIdx >= 0;
+  const hpText = dead ? I18N.t("TOUR_DEAD_TAG") : Math.round(hpFrac * 100) + "%";
   return /*#__PURE__*/React.createElement("button", {
-    className: "panel oct",
+    type: "button",
+    className: "tower-run-card",
     disabled: dead,
     onClick: onToggle,
+    "aria-pressed": selected,
+    "data-dead": dead,
     style: {
-      border: "1px solid " + (selIdx >= 0 ? "var(--elec)" : "var(--line)"),
-      padding: 8,
-      minWidth: 0,
-      textAlign: "center",
-      cursor: dead ? "not-allowed" : "pointer",
-      opacity: dead ? 0.45 : 1,
-      position: "relative"
+      "--tower-card-rarity": rc
     }
-  }, selIdx >= 0 && /*#__PURE__*/React.createElement("span", {
-    className: "mono",
-    style: {
-      position: "absolute",
-      top: 4,
-      left: 4,
-      fontSize: 9,
-      padding: "1px 5px",
-      borderRadius: 4,
-      background: "var(--elec)",
-      color: "#03121a",
-      fontWeight: 700
-    }
-  }, POS[selIdx]), /*#__PURE__*/React.createElement("div", {
-    style: {
-      position: "relative",
-      width: 56,
-      maxWidth: "100%",
-      aspectRatio: "1",
-      margin: "0 auto",
-      borderRadius: 8,
-      overflow: "hidden",
-      background: "#0b1020",
-      border: "1px solid " + rc
-    }
+  }, /*#__PURE__*/React.createElement("span", {
+    className: "tower-run-card-meta"
+  }, selected && POS[selIdx] && /*#__PURE__*/React.createElement("span", {
+    className: "tower-run-slot mono"
+  }, POS[selIdx]), /*#__PURE__*/React.createElement("span", {
+    className: "tower-run-card-level mono"
+  }, "LV", beast.level)), /*#__PURE__*/React.createElement("span", {
+    className: "tower-run-card-art"
   }, D.ART[beast.image_key] && /*#__PURE__*/React.createElement("img", {
     src: D.artFor(beast),
     alt: "",
     draggable: "false",
-    style: {
-      width: "100%",
-      height: "100%",
-      objectFit: "contain",
-      filter: dead ? "grayscale(1)" : "none"
-    },
+    decoding: "async",
+    loading: "lazy",
     onError: e => {
       const fb = D.ART[beast.image_key];
       if (fb && !e.currentTarget.dataset.fb) {
@@ -102,36 +80,18 @@ function TourBeastTile({
       }
     }
   }), dead && /*#__PURE__*/React.createElement("span", {
-    style: {
-      position: "absolute",
-      inset: 0,
-      display: "grid",
-      placeItems: "center",
-      fontSize: 22
-    }
-  }, "\u2620")), /*#__PURE__*/React.createElement("div", {
-    className: "mono",
-    style: {
-      fontSize: 10,
-      marginTop: 4,
-      whiteSpace: "normal",
-      overflowWrap: "anywhere",
-      color: "var(--text-dim)"
-    }
-  }, D.displayName(beast), " \xB7 LV", beast.level), /*#__PURE__*/React.createElement("div", {
-    style: {
-      marginTop: 3
-    }
+    className: "tower-run-card-dead",
+    "aria-hidden": "true"
+  }, "\u2620")), /*#__PURE__*/React.createElement("strong", {
+    className: "tower-run-card-name"
+  }, D.displayName(beast)), /*#__PURE__*/React.createElement("div", {
+    className: "tower-run-card-hp"
   }, /*#__PURE__*/React.createElement(Bar, {
     frac: dead ? 0 : hpFrac,
     kind: "hp"
-  })), /*#__PURE__*/React.createElement("div", {
-    className: "mono",
-    style: {
-      fontSize: 9,
-      color: dead ? "var(--alert)" : "var(--text)"
-    }
-  }, dead ? I18N.t("TOUR_DEAD_TAG") : Math.round(hpFrac * 100) + "%"));
+  }), /*#__PURE__*/React.createElement("span", {
+    className: "mono"
+  }, hpText)));
 }
 
 /* Bandeau des mutateurs de la semaine. Les VALEURS viennent du serveur
@@ -950,41 +910,25 @@ function Tour() {
     disabled: busy
   }, st.tutorial_retry ? I18N.t("GUIDE_FREE_RETRY") : TU.nextCost(st, st.score) === 0 ? I18N.t("TOUR_START_FREE") : /*#__PURE__*/React.createElement(FaText, {
     text: I18N.t("TOUR_START_PAID", fmt(TU.nextCost(st, st.score)))
-  }))) : /*#__PURE__*/React.createElement("div", {
-    className: "panel oct",
-    style: {
-      border: "1px solid var(--elec)",
-      padding: 18,
-      marginBottom: 14
-    }
+  }))) : /*#__PURE__*/React.createElement("section", {
+    className: "tower-run-panel",
+    "aria-labelledby": "tower-run-title"
+  }, /*#__PURE__*/React.createElement("header", {
+    className: "tower-run-header"
   }, /*#__PURE__*/React.createElement("div", {
-    className: "flex between center wrap",
-    style: {
-      marginBottom: 12,
-      gap: 10
-    }
-  }, /*#__PURE__*/React.createElement("span", {
-    className: "h2",
-    style: {
-      fontSize: 18,
-      color: "var(--elec)"
-    }
+    className: "tower-run-status"
+  }, /*#__PURE__*/React.createElement("h3", {
+    id: "tower-run-title"
   }, I18N.t("TOUR_FLOOR", run.floor)), /*#__PURE__*/React.createElement("span", {
-    className: "pill mono",
-    style: {
-      fontSize: 11
-    }
-  }, I18N.t("TOUR_ALIVE", alive)), run.free && /*#__PURE__*/React.createElement("span", {
-    className: "pill mono",
-    style: {
-      fontSize: 11,
-      color: "var(--gold)"
-    }
-  }, I18N.t("TOUR_FREE_CAP_TAG")), /*#__PURE__*/React.createElement("button", {
-    className: "btn ghost sm",
+    className: "tower-run-alive mono"
+  }, I18N.t("TOUR_ALIVE", alive))), /*#__PURE__*/React.createElement("button", {
+    type: "button",
+    className: "btn ghost sm tower-run-abandon",
     onClick: () => setShowAbandon(true),
     disabled: busy || autoRunning
-  }, I18N.t("TOUR_ABANDON"))), /*#__PURE__*/React.createElement("div", {
+  }, I18N.t("TOUR_ABANDON")), run.free && /*#__PURE__*/React.createElement("span", {
+    className: "tower-run-free mono"
+  }, I18N.t("TOUR_FREE_CAP_TAG"))), /*#__PURE__*/React.createElement("div", {
     className: "tour-run-roster"
   }, view.map(({
     beast,
@@ -1062,16 +1006,13 @@ function Tour() {
       color: "var(--text-dim)"
     }
   }, " \xB7 ", e.casualties.join(", "), " \u2620"))))) : /*#__PURE__*/React.createElement("div", {
-    className: "flex between center wrap",
-    style: {
-      gap: 12
-    }
+    className: "tower-run-actions"
   }, /*#__PURE__*/React.createElement(PostureSelect, {
     value: posture,
     onChange: setPosture,
     disabled: busy
   }), /*#__PURE__*/React.createElement("div", {
-    className: "flex gap8"
+    className: "tower-run-fight-actions"
   }, TU.pickFittest3(g.roster, rosterState) && /*#__PURE__*/React.createElement("button", {
     className: "btn btn-elec lg",
     onClick: onAuto,
