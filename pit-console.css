@@ -20,7 +20,20 @@
 .pit-stake[aria-pressed=true] .pit-stake-mark { background:var(--stake-ink); box-shadow:0 0 8px var(--stake-ink); }
 .pit-win-quote { display:flex; align-items:baseline; gap:4px 8px; flex-wrap:wrap; margin-top:6px; padding:6px; background:#101e24; border:1px solid #456963; border-radius:4px; color:var(--pit-dim); font-size:11px; }
 .pit-win-quote b { margin-inline-start:auto; color:#a6e7d5; } .pit-win-quote small { color:#c3d6da; }
-.pit-pot { margin-top:7px; } 
+.pit-console .pit-pot-card { display:grid; gap:5px; margin-top:7px; padding:7px 8px; border:1px solid #53666a; border-inline-start:2px solid #d5ab73; border-radius:4px 9px; background:linear-gradient(125deg,#20353b,#14262e); min-width:0; }
+.pit-pot-head { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:4px 8px; }
+.pit-pot-name { font:700 12px/1.15 system-ui,sans-serif; color:var(--pit-copper); }
+.pit-pot-eligible { padding:2px 6px; border-radius:4px; background:#1b4039; border:1px solid #46786d; color:#b0f2df; font:600 10px/1.2 system-ui,sans-serif; }
+.pit-pot-grid { display:grid; grid-template-columns:minmax(0,1.15fr) minmax(0,1fr); align-items:center; gap:6px; }
+.pit-pot-days { display:flex; flex-wrap:wrap; align-items:baseline; gap:2px 7px; min-width:0; }
+.pit-pot-days strong { color:#f8cb8c; font:700 22px/1 var(--font-mono,monospace); font-variant-numeric:tabular-nums; }
+.pit-pot-days span,.pit-pot-today span { color:var(--pit-dim); font:500 11px/1.2 system-ui,sans-serif; overflow-wrap:anywhere; }
+.pit-pot-today { display:grid; justify-items:start; gap:2px; padding-inline-start:8px; border-inline-start:1px solid #58717a; min-width:0; }
+.pit-pot-today b { color:#f8cb8c; font:700 12px/1.15 system-ui,sans-serif; overflow-wrap:anywhere; }
+.pit-pot-today[data-done=true] b { color:#a6e7d5; }
+.pit-pot-rule { margin:0; padding-top:4px; border-top:1px solid #40565d; color:var(--pit-dim); font:500 10px/1.2 system-ui,sans-serif; }
+.pit-pot-detail { font:600 12px/1.3 system-ui,sans-serif; overflow-wrap:anywhere; text-align:start; }
+ 
 .pit-console .pit-locked { display:flex; align-items:center; justify-content:space-between; text-align:start; gap:8px; width:100%; min-height:42px; padding:4px 1px; color:var(--pit-fg); font-size:12px; }
 .pit-locked i { display:block; position:relative; width:32px; height:17px; flex:none; border:1px solid #9aaeb5; border-radius:20px; background:#13232a; }
 .pit-locked i::after { content:''; position:absolute; top:2px; left:2px; width:11px; height:11px; border-radius:50%; background:#e0eded; }

@@ -14,7 +14,8 @@ const ACCOUNT = { wallet: "bc1qaccount", linkedWallet: "bc1qlinked", authToken: 
 const SUCCESS = { status: "ok", credited_sats: 50000001, fb_sats: 912345678, sender: ACCOUNT.linkedWallet };
 const ERRORS = {
   already_used: "WL_DEP_ALREADY_USED",
-  wrong_recipient: "WL_DEP_WRONG_RECIPIENT",
+  wrong_recipient: "FB_DEP_WRONG_DESTINATION",
+  audit_unavailable: "WL_DEP_AUDIT_UNAVAILABLE",
   sender_unverified: "WL_DEP_SENDER_UNVERIFIED",
   sender_mismatch: "FB_DEP_SENDER_MISMATCH",
   tx_pending: "FB_DEP_TX_PENDING",
@@ -241,7 +242,7 @@ for (const file of ["screens.jsx", "build/screens.js"]) {
 
   test(`${file} : FA garde sa route, son crédit et ses messages`, async () => {
     for (const [status, key] of Object.entries({ ok: "WL_DEP_OK", already_used: "WL_DEP_ALREADY_USED",
-      wrong_recipient: "WL_DEP_WRONG_RECIPIENT", sender_unverified: "WL_DEP_SENDER_UNVERIFIED", missing: "WL_DEP_NOT_FOUND" })) {
+      wrong_recipient: "WL_DEP_FA_ADDRESS_OR_SENDER", invalid_amount: "WL_DEP_FA_INVALID_AMOUNT", sender_ambiguous: "WL_DEP_FA_AMBIGUOUS", audit_unavailable: "WL_DEP_AUDIT_UNAVAILABLE", sender_unverified: "WL_DEP_SENDER_UNVERIFIED", missing: "WL_DEP_NOT_FOUND" })) {
       const h = mount(code, { response: { status, credited: 321 } });
       await h.choose("fa"); h.enter(); await h.submit();
       const { url, options } = h.requests[0];

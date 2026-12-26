@@ -4761,26 +4761,87 @@ function HistoryModal({
   })));
 }
 function CopyAddr({
+  addr,
+  scope = ""
+}) {
+  // Remonter le contrôle change immédiatement l'état, même si deux actifs
+  // utilisent la même adresse. Ni une ancienne promesse ni son timer ne survivent.
+  return /*#__PURE__*/React.createElement(CopyAddrControl, {
+    key: scope + ":" + addr,
+    addr: addr
+  });
+}
+function CopyAddrControl({
   addr
 }) {
   const {
     toast
   } = useFA();
-  const [done, setDone] = useState(false);
-  return /*#__PURE__*/React.createElement("button", {
-    className: "btn ghost sm",
-    onClick: () => {
-      navigator.clipboard && navigator.clipboard.writeText(addr).catch(() => {});
-      setDone(true);
-      toast(I18N.t("WL_COPIED"), "good");
-      setTimeout(() => setDone(false), 1500);
+  const [status, setStatus] = useState("");
+  const request = React.useRef(0);
+  const timer = React.useRef(null);
+  React.useLayoutEffect(() => () => {
+    request.current += 1;
+    clearTimeout(timer.current);
+  }, []);
+  async function copy() {
+    // Une ancienne écriture ne doit pas pouvoir écraser une adresse plus récente.
+    // Le verrou reste actif même si le contrôle change d'actif ou se démonte.
+    if (CopyAddrControl.pending) {
+      clearTimeout(timer.current);
+      setStatus("waiting");
+      return;
     }
+    const id = ++request.current;
+    CopyAddrControl.pending = true;
+    clearTimeout(timer.current);
+    setStatus("");
+    try {
+      await navigator.clipboard.writeText(addr);
+      if (id !== request.current) return;
+      setStatus("copied");
+      toast(I18N.t("WL_COPIED"), "good");
+      timer.current = setTimeout(() => {
+        if (id === request.current) setStatus("");
+      }, 1500);
+    } catch {
+      if (id === request.current) setStatus("manual");
+    } finally {
+      CopyAddrControl.pending = false;
+    }
+  }
+  return /*#__PURE__*/React.createElement("span", {
+    style: {
+      display: "inline-flex",
+      maxWidth: "100%",
+      minWidth: 0,
+      flexDirection: "column",
+      gap: 4
+    }
+  }, /*#__PURE__*/React.createElement("button", {
+    type: "button",
+    className: "btn ghost sm",
+    onClick: copy
   }, /*#__PURE__*/React.createElement("span", {
     className: "mono",
     style: {
       fontSize: 11
     }
-  }, addr.slice(0, 8), "\u2026", addr.slice(-6)), " \xB7 ", done ? I18N.t("WL_COPIED") : I18N.t("WL_COPY"));
+  }, addr.slice(0, 8), "\u2026", addr.slice(-6)), " \xB7 ", I18N.t("WL_COPY")), /*#__PURE__*/React.createElement("span", {
+    role: "status"
+  }, status === "copied" ? I18N.t("WL_COPIED") : status === "manual" ? I18N.t("WL_COPY_MANUAL") : status === "waiting" ? I18N.t("WL_COPY_WAIT") : ""), status === "manual" && /*#__PURE__*/React.createElement("input", {
+    className: "field mono",
+    style: {
+      width: "100%",
+      minWidth: 0
+    },
+    "aria-label": I18N.t("WL_COPY_MANUAL_VALUE"),
+    readOnly: true,
+    value: addr,
+    onFocus: event => event.currentTarget.select(),
+    onClick: event => event.currentTarget.select(),
+    spellCheck: false
+  }));
 }
 function FbCaseModal({
   onClose
@@ -5094,7 +5155,8 @@ function DepositModal({
         } else {
           const messages = {
             already_used: "WL_DEP_ALREADY_USED",
-            wrong_recipient: "WL_DEP_WRONG_RECIPIENT",
+            wrong_recipient: "FB_DEP_WRONG_DESTINATION",
+            audit_unavailable: "WL_DEP_AUDIT_UNAVAILABLE",
             sender_unverified: "WL_DEP_SENDER_UNVERIFIED",
             sender_mismatch: "FB_DEP_SENDER_MISMATCH",
             tx_pending: "FB_DEP_TX_PENDING",
@@ -5116,7 +5178,13 @@ function DepositModal({
       } else if (data.status === "already_used") {
         toast(I18N.t("WL_DEP_ALREADY_USED"), "bad");
       } else if (data.status === "wrong_recipient") {
-        toast(I18N.t("WL_DEP_WRONG_RECIPIENT"), "bad");
+        toast(I18N.t("WL_DEP_FA_ADDRESS_OR_SENDER"), "bad");
+      } else if (data.status === "invalid_amount") {
+        toast(I18N.t("WL_DEP_FA_INVALID_AMOUNT"), "bad");
+      } else if (data.status === "sender_ambiguous") {
+        toast(I18N.t("WL_DEP_FA_AMBIGUOUS"), "bad");
+      } else if (data.status === "audit_unavailable") {
+        toast(I18N.t("WL_DEP_AUDIT_UNAVAILABLE"), "bad");
       } else if (data.status === "sender_unverified") {
         toast(I18N.t("WL_DEP_SENDER_UNVERIFIED"), "bad");
       } else {
@@ -5173,12 +5241,15 @@ function DepositModal({
     className: "wallet-transfer-note"
   }, formatMinimum("FB_DEP_LIMIT", minimum)), /*#__PURE__*/React.createElement("p", {
     className: "wallet-transfer-note"
-  }, isFB ? I18N.t("FB_DEP_CONFIRMS") : I18N.t("WL_DEP_CONFIRMS")), /*#__PURE__*/React.createElement("div", {
+  }, isFB ? I18N.t("FB_DEP_CONFIRMS") : I18N.t("WL_DEP_CONFIRMS")), !isFB && /*#__PURE__*/React.createElement("p", {
+    className: "wallet-transfer-note"
+  }, I18N.t("WL_DEP_FA_WHOLE_UNITS")), /*#__PURE__*/React.createElement("div", {
     className: "wallet-transfer-receipt"
   }, /*#__PURE__*/React.createElement("div", {
     className: "wallet-transfer-receipt-head"
   }, /*#__PURE__*/React.createElement("strong", null, isFB ? I18N.t("FB_DEP_ADDRESS") : I18N.t("WL_REWARD_POOL")), address && /*#__PURE__*/React.createElement(CopyAddr, {
-    addr: address
+    addr: address,
+    scope: asset
   })), address ? /*#__PURE__*/React.createElement("code", null, address) : /*#__PURE__*/React.createElement("p", {
     role: "status"
   }, I18N.t(fbState === undefined ? "WL_FB_ADDRESS_LOADING" : pool ? "FB_DEP_MIN_UNAVAILABLE" : "WL_FB_ADDRESS_UNAVAILABLE"))), /*#__PURE__*/React.createElement("div", {
