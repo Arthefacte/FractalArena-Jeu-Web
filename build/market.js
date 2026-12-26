@@ -504,29 +504,53 @@ function Market() {
   return /*#__PURE__*/React.createElement("div", {
     className: "account-market"
   }, /*#__PURE__*/React.createElement("section", {
-    className: cx("card account-offers", tab === "browse" && "market-catalogue-panel")
+    className: "card account-offers market-catalogue-panel"
   }, /*#__PURE__*/React.createElement("h2", {
     className: "market-offers-title"
   }, I18N.t("DA_OFFERS")), /*#__PURE__*/React.createElement("div", {
     className: "market-controls"
   }, /*#__PURE__*/React.createElement("div", {
-    className: "subtabs"
+    className: "market-segments market-categories",
+    role: "group",
+    "aria-label": I18N.t("DA_CATEGORY")
   }, /*#__PURE__*/React.createElement("button", {
-    className: cx("subtab", kind === "relic" && "on"),
+    type: "button",
+    className: "market-segment",
     "aria-pressed": kind === "relic",
     onClick: () => setKind("relic")
-  }, I18N.t("MKT_TAB_RELICS")), /*#__PURE__*/React.createElement("button", {
-    className: cx("subtab", kind === "core" && "on"),
+  }, /*#__PURE__*/React.createElement("img", {
+    className: "market-segment-art",
+    src: window.FA_ASSET_URL?.("assets/equipment-pilots/prism_matrix.webp") || "assets/equipment-pilots/prism_matrix.webp",
+    alt: "",
+    width: "44",
+    height: "44",
+    decoding: "async",
+    draggable: "false"
+  }), /*#__PURE__*/React.createElement("span", null, I18N.t("MKT_TAB_RELICS"))), /*#__PURE__*/React.createElement("button", {
+    type: "button",
+    className: "market-segment",
     "aria-pressed": kind === "core",
     onClick: () => setKind("core")
-  }, I18N.t("MKT_TAB_CORES"))), /*#__PURE__*/React.createElement("div", {
-    className: "subtabs"
+  }, /*#__PURE__*/React.createElement("img", {
+    className: "market-segment-art",
+    src: window.FA_ASSET_URL?.("assets/equipment-pilots/guardian_core.webp") || "assets/equipment-pilots/guardian_core.webp",
+    alt: "",
+    width: "44",
+    height: "44",
+    decoding: "async",
+    draggable: "false"
+  }), /*#__PURE__*/React.createElement("span", null, I18N.t("MKT_TAB_CORES")))), /*#__PURE__*/React.createElement("div", {
+    className: "market-segments market-view-switch",
+    role: "group",
+    "aria-label": I18N.t("DA_OFFERS")
   }, /*#__PURE__*/React.createElement("button", {
-    className: cx("subtab", tab === "browse" && "on"),
+    type: "button",
+    className: "market-segment",
     "aria-pressed": tab === "browse",
     onClick: () => setTab("browse")
   }, I18N.t("MKT_TAB_BROWSE")), /*#__PURE__*/React.createElement("button", {
-    className: cx("subtab", tab === "mine" && "on"),
+    type: "button",
+    className: "market-segment",
     "aria-pressed": tab === "mine",
     onClick: () => setTab("mine")
   }, I18N.t("MKT_TAB_MINE")))), tab === "browse" ? /*#__PURE__*/React.createElement(MarketBrowse, {
