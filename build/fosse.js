@@ -31,6 +31,47 @@ const {
   loopDecision
 } = window.FA_LOOP;
 
+// Mise en page dédiée au poste de combat. PotLigne reste inchangé ailleurs.
+function PitPotCard({
+  etat
+}) {
+  const r = etat && window.FA_POT ? window.FA_POT.resume(etat) : null;
+  if (!r) return null;
+  const e = etat.eligibility;
+  const h = React.createElement;
+  const validCount = v => (typeof v === "number" || typeof v === "string" && /^[0-9]+$/.test(v)) && Number.isSafeInteger(Number(v)) && Number(v) >= 0;
+  const knownDays = validCount(e.days_qualified);
+  const closed = e.cycle_closed === true;
+  const knownToday = typeof e.task_done_today === "boolean";
+  const knownFights = validCount(e.paid_fights_today) && validCount(e.fights_required) && Number(e.fights_required) > 0;
+  let detail = null;
+  if (!r.verifie) detail = I18N.t("POT_LINE_WALLET");else if (closed) detail = I18N.t("PIT_POT_CLOSED");else if (!r.eligible && knownFights) detail = I18N.t("POT_LINE_COMBATS", r.faits, r.requis);else if (!knownDays || !knownToday) detail = I18N.t("PIT_POT_UNKNOWN");
+  return h("div", {
+    className: "pit-pot pit-pot-card",
+    role: "status"
+  }, h("div", {
+    className: "pit-pot-head"
+  }, h("span", {
+    className: "pit-pot-name"
+  }, I18N.t("BB_POOL_KIND_POT")), r.verifie && r.eligible && h("span", {
+    className: "pit-pot-eligible"
+  }, "✓ ", I18N.t("PIT_POT_ELIGIBLE"))), r.verifie && r.eligible && knownDays ? h(React.Fragment, null, h("div", {
+    className: "pit-pot-grid"
+  }, h("div", {
+    className: "pit-pot-days"
+  }, h("strong", null, r.jours), h("span", null, I18N.t("PIT_POT_DAYS"))), h("div", {
+    className: "pit-pot-today",
+    "data-done": !closed && knownToday && r.tache_du_jour
+  }, h("span", null, I18N.t(closed ? "PIT_POT_CYCLE" : "PIT_POT_TODAY")), h("b", null, I18N.t(closed ? "PIT_POT_CLOSED_SHORT" : !knownToday ? "PIT_POT_UNKNOWN_SHORT" : r.tache_du_jour ? "PIT_POT_DONE" : "PIT_POT_PENDING")))), h("p", {
+    className: "pit-pot-rule"
+  }, detail || I18N.t("PIT_POT_SHARE"))) : h("div", {
+    className: "pit-pot-detail",
+    style: {
+      color: r.verifie ? "var(--gold)" : "var(--alert)"
+    }
+  }, detail || I18N.t("PIT_POT_UNKNOWN")));
+}
+
 // Formate une durée en ms vers HH:MM:SS (borné à 0).
 // NB : nom unique — le scope global est partagé entre les .jsx et quests.jsx
 // définit déjà un fmtCountdown(sec) qui sinon écraserait celui-ci.
@@ -909,11 +950,9 @@ function Fosse() {
   })) : "0", /*#__PURE__*/React.createElement("span", null, "FA"))))), betTier && /*#__PURE__*/React.createElement("div", {
     className: "pit-win-quote",
     role: "status"
-  }, /*#__PURE__*/React.createElement("span", null, I18N.t("PIT_WIN_NET")), /*#__PURE__*/React.createElement("b", null, "+", netGain, " FA"), /*#__PURE__*/React.createElement("small", null, "\xD7", payoutMult)), pot && /*#__PURE__*/React.createElement("div", {
-    className: "pit-pot"
-  }, /*#__PURE__*/React.createElement(PotLigne, {
+  }, /*#__PURE__*/React.createElement("span", null, I18N.t("PIT_WIN_NET")), /*#__PURE__*/React.createElement("b", null, "+", netGain, " FA"), /*#__PURE__*/React.createElement("small", null, "\xD7", payoutMult)), pot && /*#__PURE__*/React.createElement(PitPotCard, {
     etat: pot
-  })), /*#__PURE__*/React.createElement("button", {
+  }), /*#__PURE__*/React.createElement("button", {
     type: "button",
     role: "switch",
     "aria-checked": !!g.useLocked,

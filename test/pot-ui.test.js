@@ -316,7 +316,7 @@ test("Fosse, bandeau et Wallet affichent tous la ligne (aucune surface oubliée)
   for (const f of ["fosse.jsx", "buyback.jsx", "screens.jsx"]) {
     const src = lire(f);
     assert.match(src, /usePotEligibility\(g\.wallet, g\.authToken\)/, f + " : état partagé");
-    assert.match(src, /<PotLigne/, f + " : ligne affichée");
+    assert.match(src, f === "fosse.jsx" ? /<PitPotCard etat=\{pot\}/ : /<PotLigne/, f + " : ligne affichée");
   }
 });
 

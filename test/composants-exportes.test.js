@@ -84,6 +84,6 @@ test("PotLigne et usePotEligibility sont bien exportés (verrou de l'incident v2
   }
   // Et les trois fichiers qui les appellent doivent bien les appeler avec ce nom exact.
   for (const f of ["fosse.jsx", "buyback.jsx", "screens.jsx"]) {
-    assert.match(lire(f), /<PotLigne\b/, `${f} doit rendre <PotLigne>`);
+    assert.match(lire(f), f === "fosse.jsx" ? /<PitPotCard\b/ : /<PotLigne\b/, `${f} doit rendre la cagnotte`);
   }
 });

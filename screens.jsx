@@ -2479,16 +2479,56 @@ function HistoryModal({ onClose, inline=false, vault=false }) {
   );
 }
 
-function CopyAddr({ addr }) {
+function CopyAddr({ addr, scope = "" }) {
+  // Remonter le contrôle change immédiatement l'état, même si deux actifs
+  // utilisent la même adresse. Ni une ancienne promesse ni son timer ne survivent.
+  return <CopyAddrControl key={scope + ":" + addr} addr={addr} />;
+}
+
+function CopyAddrControl({ addr }) {
   const { toast } = useFA();
-  const [done, setDone] = useState(false);
+  const [status, setStatus] = useState("");
+  const request = React.useRef(0);
+  const timer = React.useRef(null);
+  React.useLayoutEffect(() => () => {
+    request.current += 1;
+    clearTimeout(timer.current);
+  }, []);
+  async function copy() {
+    // Une ancienne écriture ne doit pas pouvoir écraser une adresse plus récente.
+    // Le verrou reste actif même si le contrôle change d'actif ou se démonte.
+    if (CopyAddrControl.pending) {
+      clearTimeout(timer.current);
+      setStatus("waiting");
+      return;
+    }
+    const id = ++request.current;
+    CopyAddrControl.pending = true;
+    clearTimeout(timer.current);
+    setStatus("");
+    try {
+      await navigator.clipboard.writeText(addr);
+      if (id !== request.current) return;
+      setStatus("copied");
+      toast(I18N.t("WL_COPIED"), "good");
+      timer.current = setTimeout(() => {
+        if (id === request.current) setStatus("");
+      }, 1500);
+    } catch {
+      if (id === request.current) setStatus("manual");
+    } finally {
+      CopyAddrControl.pending = false;
+    }
+  }
   return (
-    <button className="btn ghost sm" onClick={() => {
-      navigator.clipboard && navigator.clipboard.writeText(addr).catch(() => { });
-      setDone(true); toast(I18N.t("WL_COPIED"), "good"); setTimeout(() => setDone(false), 1500);
-    }}>
-      <span className="mono" style={{ fontSize: 11 }}>{addr.slice(0, 8)}…{addr.slice(-6)}</span> · {done ? I18N.t("WL_COPIED") : I18N.t("WL_COPY")}
-    </button>
+    <span style={{ display: "inline-flex", maxWidth: "100%", minWidth: 0, flexDirection: "column", gap: 4 }}>
+      <button type="button" className="btn ghost sm" onClick={copy}>
+        <span className="mono" style={{ fontSize: 11 }}>{addr.slice(0, 8)}…{addr.slice(-6)}</span> · {I18N.t("WL_COPY")}
+      </button>
+      <span role="status">{status === "copied" ? I18N.t("WL_COPIED") : status === "manual" ? I18N.t("WL_COPY_MANUAL") : status === "waiting" ? I18N.t("WL_COPY_WAIT") : ""}</span>
+      {status === "manual" && <input className="field mono" style={{ width: "100%", minWidth: 0 }} aria-label={I18N.t("WL_COPY_MANUAL_VALUE")} readOnly value={addr}
+        onFocus={(event) => event.currentTarget.select()} onClick={(event) => event.currentTarget.select()} spellCheck={false} />}
+    </span>
   );
 }
 
@@ -2678,7 +2718,8 @@ function DepositModal({ onClose, initialAsset = null }) {
         } else {
           const messages = {
             already_used: "WL_DEP_ALREADY_USED",
-            wrong_recipient: "WL_DEP_WRONG_RECIPIENT",
+            wrong_recipient: "FB_DEP_WRONG_DESTINATION",
+            audit_unavailable: "WL_DEP_AUDIT_UNAVAILABLE",
             sender_unverified: "WL_DEP_SENDER_UNVERIFIED",
             sender_mismatch: "FB_DEP_SENDER_MISMATCH",
             tx_pending: "FB_DEP_TX_PENDING",
@@ -2701,7 +2742,13 @@ function DepositModal({ onClose, initialAsset = null }) {
       } else if (data.status === "already_used") {
         toast(I18N.t("WL_DEP_ALREADY_USED"), "bad");
       } else if (data.status === "wrong_recipient") {
-        toast(I18N.t("WL_DEP_WRONG_RECIPIENT"), "bad");
+        toast(I18N.t("WL_DEP_FA_ADDRESS_OR_SENDER"), "bad");
+      } else if (data.status === "invalid_amount") {
+        toast(I18N.t("WL_DEP_FA_INVALID_AMOUNT"), "bad");
+      } else if (data.status === "sender_ambiguous") {
+        toast(I18N.t("WL_DEP_FA_AMBIGUOUS"), "bad");
+      } else if (data.status === "audit_unavailable") {
+        toast(I18N.t("WL_DEP_AUDIT_UNAVAILABLE"), "bad");
       } else if (data.status === "sender_unverified") {
         toast(I18N.t("WL_DEP_SENDER_UNVERIFIED"), "bad");
       } else {
@@ -2728,10 +2775,11 @@ function DepositModal({ onClose, initialAsset = null }) {
         <p className="wallet-transfer-copy">{isFB ? I18N.t("FB_DEP_INFO") : I18N.t("WL_DEP_INFO")}</p>
         {isFB && minimum && <p className="wallet-transfer-note">{formatMinimum("FB_DEP_LIMIT", minimum)}</p>}
         <p className="wallet-transfer-note">{isFB ? I18N.t("FB_DEP_CONFIRMS") : I18N.t("WL_DEP_CONFIRMS")}</p>
+        {!isFB && <p className="wallet-transfer-note">{I18N.t("WL_DEP_FA_WHOLE_UNITS")}</p>}
         <div className="wallet-transfer-receipt">
           <div className="wallet-transfer-receipt-head">
             <strong>{isFB ? I18N.t("FB_DEP_ADDRESS") : I18N.t("WL_REWARD_POOL")}</strong>
-            {address && <CopyAddr addr={address} />}
+            {address && <CopyAddr addr={address} scope={asset} />}
           </div>
           {address ? <code>{address}</code> : (
             <p role="status">{I18N.t(fbState === undefined ? "WL_FB_ADDRESS_LOADING"
