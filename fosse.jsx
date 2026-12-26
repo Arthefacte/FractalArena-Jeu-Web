@@ -393,6 +393,14 @@ function Fosse() {
     if (ctx.i >= battle.events.length) { settleBattle(); return; }
     const ev = battle.events[ctx.i++];
     let delay = baseDelay / spd;
+    if (window.FA_SIGNATURES?.isSignature(ev)) {
+      if (ev.state) { setP1Live(ev.state.p1); setP2Live(ev.state.p2); }
+      log(window.FA_SIGNATURES.name(ev), "lc-purple", "special");
+      // Keep signature names readable even when ordinary attacks are sped up.
+      const duration = window.FA_SIGNATURES.start(boardRef.current, ev, {p1: p1Refs.current, p2: p2Refs.current}, Math.min(spd, 1.5), replay.current);
+      stepRef.current = replay.current.schedule(stepBattle, Math.max(delay, duration));
+      return;
+    }
     switch (ev.t) {
       case "round":
         setRound(ev.round);
