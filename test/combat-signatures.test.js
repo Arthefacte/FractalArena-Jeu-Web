@@ -75,15 +75,14 @@ test('Network first shows the old order and then reveals the authored new order,
  clock.dispose();
  assert.equal(arena.children.length,0);
 });
-test('only authoritative signatures are rendered and localized; Fosse unchanged',()=>{
+test('only authoritative signatures are rendered and localized; all visible battle modes',()=>{
  assert.equal(sig.isSignature({t:'sp',signature:'miner'}),false);
  assert.equal(sig.isSignature({type:'signature',signature:'constructor'}),false);
  assert.equal(sig.isSignature({type:'signature',signature:'miner'}),true);
  global.I18N={getLang:()=> 'ZH',t:key=>key};
  try {assert.equal(sig.name(event('ledger')),'反向记录');}
  finally {delete global.I18N;}
- for (const file of ['campaign.jsx','arene-battle.jsx']) assert.match(fs.readFileSync(file,'utf8'), /FA_SIGNATURES\.start/);
- assert.doesNotMatch(fs.readFileSync('fosse.jsx','utf8'), /FA_SIGNATURES/);
+ for (const file of ['campaign.jsx','arene-battle.jsx','fosse.jsx']) assert.match(fs.readFileSync(file,'utf8'), /FA_SIGNATURES\.start/);
 });
 test('Miner and Genesis source landmarks use displayed rank art and mirror horizontally',()=>{
  const miner='/assets/entities/original-ranks/miner-B.webp?v=605';
