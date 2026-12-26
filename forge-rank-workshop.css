@@ -117,3 +117,15 @@ body[data-fond="cite"] .modal.rank-confirm-modal {
   background:#071013df;
 }
 .overlay:has(> .rank-confirm-modal) .rank-confirm-modal {max-height:calc(100dvh - 24px);}
+
+/* Le menu mobile occupe le bas de l'écran sans réserver sa place.
+   DesignFrame n'a pas de footer : la dernière rangée de la collection reste
+   sinon derrière le menu au maximum du scroll (même correction que l'Arène). */
+@media (max-width:700px) {
+  .design-client .design-view.design-forge {
+    padding-block-end:calc(84px + env(safe-area-inset-bottom, 0px));
+  }
+  .rank-workshop :where(button, [tabindex], input) {
+    scroll-margin-block-end:calc(84px + env(safe-area-inset-bottom, 0px));
+  }
+}
