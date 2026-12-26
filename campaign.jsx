@@ -67,6 +67,12 @@ function WeeklyBadge({ state, preview }) {
 }
 
 // ---- petits visuels ----
+// Les six mondes partagent une source d'art sur la carte, le parcours et le débrief.
+function campaignWorldArt(type) {
+  return type === "MIX" ? window.FA_ASSET_URL("assets/expedition-sas/coeur.webp") : window.NewInterface.entityArt({type});
+}
+
+
 function Stars({ n, max, size }) {
   max = max || 3;
   const fs = size || 14;
@@ -571,7 +577,7 @@ function CampResultModal({ data, worldName, worldType, floorIndex, isBoss, onClo
     <Modal onClose={onClose} className={cx("camp-debrief", win ? "camp-debrief-win" : "camp-debrief-loss")}
       titleId="camp-debrief-title" closeLabel={I18N.t("CLOSE")} openSound={null}>
       <header className="camp-debrief-hero">
-        {!win && worldType && <img className="camp-debrief-world-art" src={worldType === "MIX" ? "assets/core-shard.webp" : window.NewInterface.entityArt({type: worldType})} alt="" />}
+        {!win && worldType && <img className="camp-debrief-world-art" data-world={worldType} src={campaignWorldArt(worldType)} alt="" />}
         {!win && <div className="camp-debrief-signal" aria-hidden="true"><i/><i/><i/></div>}
         <div className="camp-debrief-context"><span>{worldName}</span>
           <span>{I18N.t("CAMP_FLOOR_N", floorIndex + 1)}</span>
@@ -630,7 +636,7 @@ function FloorSelect({ worldIndex, onBack, onPickFloor }) {
 
   const nextFloor = stars.findIndex((n) => !(n > 0));
   const cleared = stars.filter(n => n > 0).length;
-  const worldArt = world.type === "MIX" ? "assets/core-shard.webp" : window.NewInterface.entityArt({type:world.type});
+  const worldArt = campaignWorldArt(world.type);
   return (
     <section className="camp-route" data-world={world.type} aria-labelledby="camp-route-title">
       <header className="camp-route-hero">
@@ -695,7 +701,7 @@ function WorldSelect({ onPickWorld }) {
           return <button type="button" className="world-item chronicle-world" key={w.id} data-world={w.type} disabled={!unlocked}
             aria-label={name+' · '+I18N.t(mark)+' · '+starLine} onClick={()=>onPickWorld(w.id)}>
             <span className="chronicle-world-top"><b>{String(i+1).padStart(2,'0')}</b><small>{I18N.t(mark)}</small></span>
-            <span className="chronicle-art"><img src={w.type==='MIX'?'assets/core-shard.webp':window.NewInterface.entityArt({type:w.type})} alt="" /></span>
+            <span className="chronicle-art"><img src={campaignWorldArt(w.type)} alt="" /></span>
             <span className="chronicle-caption"><strong>{name}</strong>
               <span className="world-state">{starLine}</span>
               <span className="chronicle-meter" aria-hidden="true"><i style={{width:Math.min(100,100*(unlocked?total/D.STARS_PER_WORLD:allStars/w.starsReq))+'%'}}/></span>

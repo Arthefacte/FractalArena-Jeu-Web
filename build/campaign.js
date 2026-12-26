@@ -89,6 +89,12 @@ function WeeklyBadge({
 }
 
 // ---- petits visuels ----
+// Les six mondes partagent une source d'art sur la carte, le parcours et le débrief.
+function campaignWorldArt(type) {
+  return type === "MIX" ? window.FA_ASSET_URL("assets/expedition-sas/coeur.webp") : window.NewInterface.entityArt({
+    type
+  });
+}
 function Stars({
   n,
   max,
@@ -950,9 +956,8 @@ function CampResultModal({
     className: "camp-debrief-hero"
   }, !win && worldType && /*#__PURE__*/React.createElement("img", {
     className: "camp-debrief-world-art",
-    src: worldType === "MIX" ? "assets/core-shard.webp" : window.NewInterface.entityArt({
-      type: worldType
-    }),
+    "data-world": worldType,
+    src: campaignWorldArt(worldType),
     alt: ""
   }), !win && /*#__PURE__*/React.createElement("div", {
     className: "camp-debrief-signal",
@@ -1075,9 +1080,7 @@ function FloorSelect({
   const campaignWeekly = g.campaignWeekly || {};
   const nextFloor = stars.findIndex(n => !(n > 0));
   const cleared = stars.filter(n => n > 0).length;
-  const worldArt = world.type === "MIX" ? "assets/core-shard.webp" : window.NewInterface.entityArt({
-    type: world.type
-  });
+  const worldArt = campaignWorldArt(world.type);
   return /*#__PURE__*/React.createElement("section", {
     className: "camp-route",
     "data-world": world.type,
@@ -1202,9 +1205,7 @@ function WorldSelect({
     }, /*#__PURE__*/React.createElement("b", null, String(i + 1).padStart(2, '0')), /*#__PURE__*/React.createElement("small", null, I18N.t(mark))), /*#__PURE__*/React.createElement("span", {
       className: "chronicle-art"
     }, /*#__PURE__*/React.createElement("img", {
-      src: w.type === 'MIX' ? 'assets/core-shard.webp' : window.NewInterface.entityArt({
-        type: w.type
-      }),
+      src: campaignWorldArt(w.type),
       alt: ""
     })), /*#__PURE__*/React.createElement("span", {
       className: "chronicle-caption"
