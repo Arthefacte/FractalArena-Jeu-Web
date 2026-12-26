@@ -3866,7 +3866,7 @@ function DeviceLinkClaimGate() {
   };
 
   return (
-    <window.Modal onClose={() => setCode(null)} accent="var(--elec)">
+    <window.Modal onClose={() => setCode(null)} accent="var(--elec)" className="fa-device-link-claim">
       <window.SectionHead eyebrow="📱 LINK" title={I18N.t("DEVLINK_CLAIM_TITLE")} />
       <div className="muted mono" style={{ fontSize: 13, marginBottom: 14 }}>
         {g.wallet ? I18N.t("DEVLINK_CLAIM_REPLACE", g.playerName || g.wallet) : I18N.t("DEVLINK_CLAIM_SUB")}
