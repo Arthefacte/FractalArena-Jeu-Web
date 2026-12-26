@@ -402,3 +402,25 @@
   .hdr-mtools { display: flex; }
   .hdr-mbtn.hdr-mcaret { display: grid; }
 }
+
+/* Le menu ci-dessous est fixe (64 px), alors que DesignFrame n'a pas de
+   pied de page. Réserver sa place une seule fois à la fin de chaque vue,
+   pour que les derniers contrôles (quêtes, inventaire, etc.) restent
+   accessibles même au maximum du défilement. Les vues déjà corrigées
+   peuvent garder leur réserve de même taille sans la doubler. */
+@media (max-width:700px) {
+  .design-client .design-view {
+    padding-block-end:calc(84px + env(safe-area-inset-bottom, 0px));
+  }
+  .design-client .design-view :where(button, [tabindex], input, select, textarea) {
+    scroll-margin-block-end:calc(84px + env(safe-area-inset-bottom, 0px));
+  }
+}
+/* Le sas Expéditions possède déjà sa réserve interne de 76 px sous 600 px.
+   Ne pas cumuler les deux marges sur cet écran. Au-delà, la règle partagée
+   couvre aussi la largeur où le menu fixe reste affiché. */
+@media (max-width:600px) {
+  .design-client .design-view.design-expeditions:has(.design-exp-layout) {
+    padding-block-end:0;
+  }
+}
