@@ -19,29 +19,25 @@ function tourErr(code) { return I18N.t(TOUR_ERRK[code] || "TOUR_ERR_GENERIC"); }
 function TourBeastTile({ beast, hpFrac, dead, selIdx, onToggle }) {
   const rc = D.RARITY_COLORS[beast.rarity];
   const POS = ["AV", "MI", "AR"];
+  const selected = selIdx >= 0;
+  const hpText = dead ? I18N.t("TOUR_DEAD_TAG") : Math.round(hpFrac * 100) + "%";
   return (
-    <button className="panel oct" disabled={dead} onClick={onToggle}
-      style={{
-        border: "1px solid " + (selIdx >= 0 ? "var(--elec)" : "var(--line)"),
-        padding: 8, minWidth: 0, textAlign: "center", cursor: dead ? "not-allowed" : "pointer",
-        opacity: dead ? 0.45 : 1, position: "relative",
-      }}>
-      {selIdx >= 0 && (
-        <span className="mono" style={{ position: "absolute", top: 4, left: 4, fontSize: 9, padding: "1px 5px", borderRadius: 4, background: "var(--elec)", color: "#03121a", fontWeight: 700 }}>
-          {POS[selIdx]}
-        </span>
-      )}
-      <div style={{ position: "relative", width: 56, maxWidth: "100%", aspectRatio: "1", margin: "0 auto", borderRadius: 8, overflow: "hidden", background: "#0b1020", border: "1px solid " + rc }}>
-        {D.ART[beast.image_key] && <img src={D.artFor(beast)} alt="" draggable="false" style={{ width: "100%", height: "100%", objectFit: "contain", filter: dead ? "grayscale(1)" : "none" }}
+    <button type="button" className="tower-run-card" disabled={dead} onClick={onToggle}
+      aria-pressed={selected} data-dead={dead} style={{ "--tower-card-rarity": rc }}>
+      {/* Emplacement et niveau disposent de leur propre rangée : jamais sous le portrait. */}
+      <span className="tower-run-card-meta">
+        {selected && POS[selIdx] && <span className="tower-run-slot mono">{POS[selIdx]}</span>}
+        <span className="tower-run-card-level mono">LV{beast.level}</span>
+      </span>
+      <span className="tower-run-card-art">
+        {D.ART[beast.image_key] && <img src={D.artFor(beast)} alt="" draggable="false" decoding="async" loading="lazy"
           onError={(e) => { const fb = D.ART[beast.image_key]; if (fb && !e.currentTarget.dataset.fb) { e.currentTarget.dataset.fb = "1"; e.currentTarget.src = fb; } }} />}
-        {dead && <span style={{ position: "absolute", inset: 0, display: "grid", placeItems: "center", fontSize: 22 }}>☠</span>}
-      </div>
-      <div className="mono" style={{ fontSize: 10, marginTop: 4, whiteSpace: "normal", overflowWrap: "anywhere", color: "var(--text-dim)" }}>
-        {D.displayName(beast)} · LV{beast.level}
-      </div>
-      <div style={{ marginTop: 3 }}><Bar frac={dead ? 0 : hpFrac} kind="hp" /></div>
-      <div className="mono" style={{ fontSize: 9, color: dead ? "var(--alert)" : "var(--text)" }}>
-        {dead ? I18N.t("TOUR_DEAD_TAG") : Math.round(hpFrac * 100) + "%"}
+        {dead && <span className="tower-run-card-dead" aria-hidden="true">☠</span>}
+      </span>
+      <strong className="tower-run-card-name">{D.displayName(beast)}</strong>
+      <div className="tower-run-card-hp">
+        <Bar frac={dead ? 0 : hpFrac} kind="hp" />
+        <span className="mono">{hpText}</span>
       </div>
     </button>
   );
@@ -512,15 +508,17 @@ function Tour() {
               (plus bas), où le choix part au combat suivant. */}
         </div>
       ) : (
-        <div className="panel oct" style={{ border: "1px solid var(--elec)", padding: 18, marginBottom: 14 }}>
-          <div className="flex between center wrap" style={{ marginBottom: 12, gap: 10 }}>
-            <span className="h2" style={{ fontSize: 18, color: "var(--elec)" }}>{I18N.t("TOUR_FLOOR", run.floor)}</span>
-            <span className="pill mono" style={{ fontSize: 11 }}>{I18N.t("TOUR_ALIVE", alive)}</span>
+        <section className="tower-run-panel" aria-labelledby="tower-run-title">
+          <header className="tower-run-header">
+            <div className="tower-run-status">
+              <h3 id="tower-run-title">{I18N.t("TOUR_FLOOR", run.floor)}</h3>
+              <span className="tower-run-alive mono">{I18N.t("TOUR_ALIVE", alive)}</span>
+            </div>
+            <button type="button" className="btn ghost sm tower-run-abandon" onClick={() => setShowAbandon(true)} disabled={busy || autoRunning}>{I18N.t("TOUR_ABANDON")}</button>
             {/* Le run gratuit s'arrête à l'étage 20 : autant l'annoncer pendant le run
                 plutôt que de laisser la fin surprendre (décision 19/10/2026). */}
-            {run.free && <span className="pill mono" style={{ fontSize: 11, color: "var(--gold)" }}>{I18N.t("TOUR_FREE_CAP_TAG")}</span>}
-            <button className="btn ghost sm" onClick={() => setShowAbandon(true)} disabled={busy || autoRunning}>{I18N.t("TOUR_ABANDON")}</button>
-          </div>
+            {run.free && <span className="tower-run-free mono">{I18N.t("TOUR_FREE_CAP_TAG")}</span>}
+          </header>
 
           <div className="tour-run-roster">
             {view.map(({ beast, hpFrac, dead }) => (
@@ -560,9 +558,9 @@ function Tour() {
               </div>
             </div>
           ) : (
-            <div className="flex between center wrap" style={{ gap: 12 }}>
+            <div className="tower-run-actions">
               <PostureSelect value={posture} onChange={setPosture} disabled={busy} />
-              <div className="flex gap8">
+              <div className="tower-run-fight-actions">
                 {TU.pickFittest3(g.roster, rosterState) && (
                   <button className="btn btn-elec lg" onClick={onAuto} disabled={busy}>{I18N.t("TOUR_AUTO")}</button>
                 )}
@@ -572,7 +570,7 @@ function Tour() {
               </div>
             </div>
           )}
-        </div>
+        </section>
       )}</window.DesignTower><TourMutatorBand mutators={st.mutators}/>
       <button type="button" className="btn tower-history-trigger" data-fa="tour-hist-open" aria-haspopup="dialog" onClick={() => setHistOpen(true)}>
         <window.IllustratedMark name="tour-trophy"/>

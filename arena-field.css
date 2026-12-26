@@ -370,3 +370,30 @@
 @media (prefers-reduced-motion:reduce) {
   .arene-defense-meter > span { transition:none; }
 }
+
+/* Mobile : le menu fixe ne doit jamais couvrir la dernière synergie ni les
+   commandes de l'Arène. DesignFrame ne rend pas le footer qui réservait
+   historiquement cet espace. 84 px = barre de 64 px + marge de lecture. */
+@media (max-width:700px) {
+  .design-client .design-view.design-arene {
+    padding-block-end:calc(84px + env(safe-area-inset-bottom, 0px));
+  }
+  .arene-defense-console :where(button, [tabindex]) {
+    scroll-margin-block-end:calc(84px + env(safe-area-inset-bottom, 0px));
+  }
+  .arene-defense-synergies {
+    margin-top:12px;
+    gap:6px;
+  }
+  .arene-defense-synergies .pill {
+    display:block;
+    box-sizing:border-box;
+    flex:1 1 100%;
+    min-width:0;
+    max-width:100%;
+    padding:9px 10px;
+    white-space:normal;
+    line-height:1.4;
+    border-radius:4px 9px;
+  }
+}
