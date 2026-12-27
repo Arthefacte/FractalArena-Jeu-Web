@@ -61,6 +61,7 @@
     points.forEach((p, index) => index ? ctx.lineTo(p.x, p.y) : ctx.moveTo(p.x, p.y));
   }
   function stroke(ctx, color, alpha, width) {
+    if (alpha <= 0) return;
     ctx.strokeStyle = `rgba(${color},${Math.max(0, Math.min(1, alpha))})`;
     ctx.lineWidth = width;
     ctx.stroke();
@@ -135,7 +136,7 @@
       s.enter * (.07 + s.charge * .09) * (1 - s.release), .8);
 
     // Wide, layered ribbons: broad translucent body, luminous spine and moving crest.
-    for (let i = 0; i < s.ribbonCount; i++) {
+    for (let i = 0; s.flow > 0 && i < s.ribbonCount; i++) {
       const lane = lanes[i];
       const head = fract(s.speed + lane.phase);
       const length = .26 + s.charge * .2;
@@ -156,13 +157,13 @@
     }
 
     // Hundreds of deterministic sparks travel with trails, in separate depth planes.
-    for (let i = 0; i < s.particleCount; i++) {
+    for (let i = 0; s.flow > 0 && i < s.particleCount; i++) {
       const p = motes[i], lane = lanes[p.lane];
       const progress = fract(p.phase + s.time * p.speed + s.charge * .43);
-      const pos = point(progress, lane, s, w, h, p.spread);
-      const trail = point(Math.max(0, progress - (.006 + p.depth * .026) * (1 + s.charge * 1.8)), lane, s, w, h, p.spread);
       const opacity = Math.sin(Math.PI * progress) * s.flow * (.24 + p.depth * .6);
       if (opacity <= .005) continue;
+      const pos = point(progress, lane, s, w, h, p.spread);
+      const trail = point(Math.max(0, progress - (.006 + p.depth * .026) * (1 + s.charge * 1.8)), lane, s, w, h, p.spread);
       ctx.beginPath();ctx.moveTo(trail.x, trail.y);ctx.lineTo(pos.x, pos.y);
       stroke(ctx, p.color, opacity * .27, p.size * (2.8 + p.depth * 2));
       stroke(ctx, p.color, opacity, Math.max(.65, p.size * (.55 + p.depth * .45)));
@@ -173,7 +174,7 @@
     }
 
     // Broken rings rotate around the actual arena, tightening under the charge.
-    for (let ring = 0; ring < s.ringCount; ring++) {
+    for (let ring = 0; s.ring > 0 && ring < s.ringCount; ring++) {
       const r = unit * (.08 + ring * .038) * (1.12 - s.charge * .22);
       const rotation = s.time * (.38 + ring * .14) * (ring % 2 ? -1 : 1) + ring * .72;
       const color = ring % 2 ? cyan : amber;
@@ -285,6 +286,7 @@
           flowLayoutDirty = false;
         };
         let disposed = false, dimensions = fit(0, 0), observer = null, paintTime = latest.current.time;
+        let mirrorClear = false;
         const paint = (nextTime = paintTime) => {
           if (disposed) return;
           paintTime = nextTime;
@@ -298,9 +300,9 @@
           for (const mirror of mirrors) {
             const size = mirror.dimensions, target = mirror.ctx;
             target.setTransform(size.dpr, 0, 0, size.dpr, 0, 0);
-            target.clearRect(0, 0, size.width, size.height);
+            if (state.active || !mirrorClear) target.clearRect(0, 0, size.width, size.height);
             const unit = Math.min(dimensions.width, dimensions.height);
-            if (unit > 0 && size.width > 0 && size.height > 0) {
+            if (state.active && unit > 0 && size.width > 0 && size.height > 0) {
               const scale = Math.min(size.width, size.height) / unit;
               const width = dimensions.width * scale, height = dimensions.height * scale;
               target.drawImage(canvas, size.width * state.originX - width * state.originX,
@@ -309,10 +311,11 @@
             mirror.canvas.dataset.energyPhase = state.phase;
             mirror.canvas.dataset.energyTime = state.time.toFixed(3);
           }
+          mirrorClear = !state.active;
           if (flow) {
             // Follow the moving composition during the approach, then only
             // remeasure on resize. Pulses share the existing 30 Hz idle clock.
-            if (flowLayoutDirty || paintTime <= duration) placeFlow();
+            if (state.ambient > 0 && (flowLayoutDirty || paintTime <= duration)) placeFlow();
             flow.style.opacity = String(state.ambient);
             flow.style.setProperty('--flow-travel', `${-(paintTime - 6.65) * 14}px`);
             flow.dataset.flowTime = state.time.toFixed(3);
@@ -321,6 +324,7 @@
         const resize = () => {
           if (disposed) return;
           flowLayoutDirty = true;
+          mirrorClear = false;
           const box = canvas.getBoundingClientRect();
           dimensions = fit(box.width, box.height, root.devicePixelRatio || 1);
           if (canvas.width !== dimensions.pixelWidth) canvas.width = dimensions.pixelWidth;

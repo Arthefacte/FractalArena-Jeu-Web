@@ -82,6 +82,25 @@ function sasEase(x) {
   const a = sasClamp(x);
   return a * a * (3 - 2 * a);
 }
+
+// Warm only the three actual cards and the chosen sector while the server
+// request is in flight. No simulated arrival or action; the server still decides.
+function warmSas(worldId, cards) {
+  if (typeof Image !== "function") return null;
+  const world = Object.hasOwn(SAS_DEPARTURES, worldId) ? worldId : "blocs";
+  const urls = [...new Set([`assets/expedition-sas/${world}.webp?v=1`, ...cards.map(b => window.NewInterface?.entityCardArt(b) || D.artFor(b)).filter(Boolean)])];
+  const images = urls.map(url => {
+    const img = new Image();
+    img.decoding = "async";
+    img.src = url;
+    return img;
+  });
+  const ready = Promise.allSettled(images.map(img => typeof img.decode === "function" ? img.decode() : Promise.resolve()));
+  return {
+    images,
+    ready
+  };
+}
 function ExpeditionSas({
   trip,
   returning = false,
@@ -116,6 +135,20 @@ function ExpeditionSas({
     const platform = deck.current;
     const soundtrack = audio.current;
     const slots = Array.from(platform.children);
+    const doors = Array.from(stage.querySelectorAll('.fa-sas-door'));
+    const rail = stage.querySelector('.fa-sas-rails');
+    const galleryPanel = stage.querySelector('.fa-sas-gallery');
+    const lights = [galleryPanel, stage.querySelector('.fa-sas-dock-light'), stage.querySelector('.fa-sas-frame-bar')];
+    // Do not invalidate the entire card subtree with unchanged inherited variables.
+    const lastStyle = new WeakMap();
+    const setCss = (node, key, value) => {
+      if (!node) return;
+      let prev = lastStyle.get(node);
+      if (!prev) lastStyle.set(node, prev = new Map());
+      if (prev.get(key) === value) return;
+      prev.set(key, value);
+      node.style.setProperty(key, value);
+    };
     const media = window.matchMedia("(prefers-reduced-motion: reduce)");
     if (media.matches || typeof modal.showModal !== "function") {
       onDone();
@@ -153,26 +186,27 @@ function ExpeditionSas({
       const closeAt = returning ? 2360 : 2245;
       const openness = sasEase((t - (returning ? 360 : 690)) / 460) * (1 - sasEase((t - closeAt) / 478));
       const descent = returning ? 1 - sasEase((t - 835) / 1120) : sasEase((t - 1440) / 790);
-      platform.style.setProperty("--deck-visible", returning ? sasEase((t - 760) / 255).toFixed(3) : "1");
+      setCss(platform, "--deck-visible", returning ? sasEase((t - 760) / 255).toFixed(3) : "1");
       let flashes = 0;
       slots.forEach((slot, i) => {
         const start = returning ? 1620 + i * 125 : 25 + i * 155;
         const seated = returning ? 1 : sasEase((t - start) / 255);
         const lock = Math.max(0, 1 - Math.abs(t - start - (returning ? 110 : 254)) / 105);
         flashes += lock;
-        slot.style.setProperty("--entry", seated.toFixed(3));
-        slot.style.setProperty("--lock", (.73 * lock).toFixed(3));
-        slot.style.setProperty("--coupled", seated >= .997 ? "1" : "0");
+        setCss(slot, "--entry", seated.toFixed(3));
+        setCss(slot, "--lock", (.73 * lock).toFixed(3));
+        setCss(slot, "--coupled", seated >= .997 ? "1" : "0");
       });
-      stage.style.setProperty("--opening", (openness * 111).toFixed(2) + "%");
-      stage.style.setProperty("--rail-show", openness.toFixed(3));
-      stage.style.setProperty("--gallery-dim", (.34 + .66 * openness).toFixed(3));
-      stage.style.setProperty("--power", (.24 + .44 * openness + .24 * sasClamp(flashes)).toFixed(3));
-      stage.style.setProperty("--down", descent.toFixed(3));
-      platform.style.setProperty("--journey", (travel * descent).toFixed(2) + "px");
-      sill.current.style.opacity = (sasEase((t - (returning ? 670 : 920)) / 240) * (1 - sasEase((t - closeAt) / 330))).toFixed(3);
-      destination.current.style.opacity = returning ? "0" : (sasEase((t - 980) / 210) * (1 - sasEase((t - 1835) / 285))).toFixed(3);
-      summary.current.style.opacity = returning ? "0" : sasEase((t - 2730) / 285).toFixed(3);
+      doors.forEach(door => setCss(door, "--opening", (openness * 111).toFixed(2) + "%"));
+      setCss(rail, "--rail-show", openness.toFixed(3));
+      setCss(galleryPanel, "--gallery-dim", (.34 + .66 * openness).toFixed(3));
+      const power = (.24 + .44 * openness + .24 * sasClamp(flashes)).toFixed(3);
+      lights.forEach(light => setCss(light, "--power", power));
+      setCss(platform, "--down", descent.toFixed(3));
+      setCss(platform, "--journey", (travel * descent).toFixed(2) + "px");
+      setCss(sill.current, "opacity", (sasEase((t - (returning ? 670 : 920)) / 240) * (1 - sasEase((t - closeAt) / 330))).toFixed(3));
+      setCss(destination.current, "opacity", returning ? "0" : (sasEase((t - 980) / 210) * (1 - sasEase((t - 1835) / 285))).toFixed(3));
+      setCss(summary.current, "opacity", returning ? "0" : sasEase((t - 2730) / 285).toFixed(3));
       const key = returning ? t < 360 ? "SIGNAL" : t < 835 ? "OPEN" : t < 2020 ? "ASCENT" : trip.success === false ? "RECOVERED" : "RETURNED" : t < 690 ? "DOCK" : t < 1440 ? "OPEN" : t < 2245 ? "DESCENT" : t < 2730 ? "CLOSE" : "SEALED";
       if (key !== lastPhase) {
         lastPhase = key;
@@ -184,17 +218,27 @@ function ExpeditionSas({
       if (disposed || begun) return;
       begun = true;
       clearTimeout(decodeLimit);
-      if (canPlaySound.current && !document.hidden) void soundtrack.play().catch(() => {});
-      const started = performance.now();
-      const step = now => {
+      // Give the decoded scene a presentation opportunity before starting the
+      // actual clock, so a cold raster/upload cannot skip the opening dock beat.
+      let started = null;
+      const step = () => {
         if (disposed) return;
+        const now = performance.now();
+        if (started === null) {
+          started = now;
+          clearTimeout(timeLimit);
+          timeLimit = setTimeout(onDone, SAS_DURATION + 200);
+          if (canPlaySound.current && !document.hidden) void soundtrack.play().catch(() => {});
+        }
         const elapsed = now - started;
         paint(Math.min(elapsed, SAS_DURATION));
         if (elapsed < SAS_DURATION) frame = requestAnimationFrame(step);else onDone();
       };
-      frame = requestAnimationFrame(step);
-      // A background tab can stop rAF; never leave the player behind an overlay.
-      timeLimit = setTimeout(onDone, SAS_DURATION + 200);
+      frame = requestAnimationFrame(() => {
+        if (!disposed) frame = requestAnimationFrame(step);
+      });
+      // A background tab can stop rAF before the first frame; keep a hard exit.
+      timeLimit = setTimeout(onDone, SAS_DURATION + 1400);
     };
     const reduce = () => {
       if (media.matches) onDone();
@@ -207,9 +251,9 @@ function ExpeditionSas({
     media.addEventListener("change", reduce);
     paint(0);
     // Decode just the selected illustration. The dock opens even on a slow/broken fetch.
-    decodeLimit = setTimeout(begin, 160);
+    decodeLimit = setTimeout(begin, 900);
     const images = [gallery.current, ...platform.querySelectorAll("img")].filter(Boolean);
-    Promise.allSettled(images.map(img => img.decode?.())).then(begin);
+    Promise.allSettled([...images.map(img => img.decode?.()), trip.warm?.ready]).then(begin);
     return () => {
       disposed = true;
       cancelAnimationFrame(frame);
@@ -447,6 +491,7 @@ function Expeditions() {
   async function launch() {
     if (busyCall || fxWorldRef.current || sel.length !== 3) return;
     const cards = cardsById(sel);
+    const warm = !reducedMotion() && !g.options?.reducedMotion ? warmSas(selWorld, cards) : null;
     setBusyCall(true);
     let r = await actions.expeditionsStart({
       destination: selWorld,
@@ -478,7 +523,8 @@ function Expeditions() {
     setFx({
       worldId: selWorld,
       cards,
-      endsAt: new Date(r.expedition.ends_at)
+      endsAt: new Date(r.expedition.ends_at),
+      warm
     });
   }
 
@@ -486,6 +532,7 @@ function Expeditions() {
   async function claim(e) {
     if (busyCall || claimLock.current || XU.statusOf(e, Date.now() + (g.expNowOffset || 0)) !== "ready") return;
     const cards = cardsById(e.beast_ids);
+    const warm = !reducedMotion() && !g.options?.reducedMotion ? warmSas(e.destination, cards) : null;
     claimLock.current = true;
     setBusyCall(true);
     setClaiming(true);
@@ -522,7 +569,8 @@ function Expeditions() {
       setRfx({
         worldId: e.destination,
         cards,
-        success: r.success !== false
+        success: r.success !== false,
+        warm
       });
     }
   }
