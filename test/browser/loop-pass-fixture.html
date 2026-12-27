@@ -1,0 +1,18 @@
+<!DOCTYPE html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"></head><body><div id="root"></div><script src="/vendor/react.production.min.js"></script><script src="/vendor/react-dom.production.min.js"></script><script src="/loop.js"></script><script>
+const ctx=React.createContext(null);
+window.useFA=()=>React.useContext(ctx);window.FA_I18N={t:(k,...args)=>k+(args.length?" "+args.join(" "):""),localizeServerError:x=>x};
+window.FA_DATA={ECON:{BET:{"":0,bronze:10,silver:25,gold:50},PAYOUT_MULT:1.7,LOOP_SILVER_MAX:50,LOOP_GOLD_MAX:50},displayName:b=>b.name,eff:()=>100,xpToNext:()=>100};
+window.FA_REPLAY={createReplayClock(){let t;return{schedule(fn,ms){clearTimeout(t);t=setTimeout(fn,Math.max(3,ms/50));return t},cancel(){clearTimeout(t)},dispose(){clearTimeout(t)}}}};
+window.CombatStage=()=>React.createElement("div",{id:"stage"},"Combat stage fixture");
+window.FA_SET_BUSY=()=>{};
+window.calls=[];window.purchaseCalls=0;window.resolves=0;window.toasts=[];
+function App(){
+ const [g,setG]=React.useState({wallet:"fixture",authToken:"fixture-token",view:"fosse",selected:["1","2","3"],roster:[{id:"1",name:"One"},{id:"2",name:"Two"},{id:"3",name:"Three"}],liquid:6000,locked:5000,freeFights:5,loopSilverToday:0,loopGoldToday:0,options:{speed:1},useLocked:false});
+ const [active,setActive]=React.useState(false),[session,setSession]=React.useState(null);
+ const sr=React.useRef(null),ar=React.useRef(false);ar.current=active;
+ const actions={setUseLocked:v=>setG(s=>({...s,useLocked:v})),callFight:async(x)=>{window.calls.push(x);return {ok:true,won:true,events:[],enemy:[],betTier:x.betTier,betAmount:10,fightRequest:{}};},resolveFight:()=>{window.resolves++;return {levelUps:[],rarityUps:[],xp:0};}};
+ const loopPass={status:{active,expires_at:"2027-01-26T20:00:00Z"},active,entitled:()=>ar.current,busy:()=>false,register:s=>{sr.current=s;setSession(s);},unregister:o=>{if(sr.current?.owner===o){sr.current=null;setSession(null);}},purchase:async()=>{window.purchaseCalls++;setActive(true);setG(s=>({...s,liquid:0,locked:1000}));return {ok:true,active:true};}};
+ window.setView=v=>setG(s=>({...s,view:v}));window.stop=()=>sr.current?.stop();
+ return React.createElement(ctx.Provider,{value:{g,actions,toast:(x)=>window.toasts.push(x),loopPass}},React.createElement("div",{},(g.view==="fosse"||(session&&active))&&React.createElement("div",{key:"fosse",hidden:g.view!=="fosse"},React.createElement(window.Fosse)),g.view!=="fosse"&&React.createElement("div",{id:"current-view"},g.view)));
+}
+</script><script src="/build/fosse.js"></script><script>ReactDOM.createRoot(document.getElementById("root")).render(React.createElement(App));</script></body></html>

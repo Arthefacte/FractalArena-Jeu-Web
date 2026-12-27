@@ -189,6 +189,41 @@ async function previewViews() {
   } finally { await context.close(); }
 }
 
+async function loopPassFixture() {
+  const fs = require('node:fs');
+  for (const width of [320,390,430]) {
+    const context = await newContext(width,'block');
+    try {
+      await context.route(base+'/loop-pass-fixture.html',route=>route.fulfill({contentType:'text/html',body:fs.readFileSync(path.join(ROOT,'test/browser/loop-pass-fixture.html'),'utf8')}));
+      const page = await context.newPage();watch(page,'loop-pass/'+width);
+      await page.goto(base+'/loop-pass-fixture.html');
+      await page.getByText('LP_LOOP_BUY',{exact:true}).click();
+      assert.equal(await page.evaluate(()=>window.purchaseCalls),0);
+      await page.getByText('LP_LOOP_CONFIRM',{exact:true}).click();
+      await page.waitForFunction(()=>window.purchaseCalls===1);
+      await page.locator('[data-guide="fosse-bet-bronze"]').click();
+      await page.locator('[data-guide="fosse-loop"]').click();
+      await page.waitForFunction(()=>window.calls.length>=1);
+      await page.evaluate(()=>window.setView('forge'));
+      await page.waitForFunction(()=>window.calls.some(c=>c.background===true),null,{timeout:10000});
+      assert.equal(await page.locator('#current-view').textContent(),'forge');
+      await page.evaluate(()=>window.setView('wallet'));
+      await page.waitForTimeout(300);
+      const paused=await page.evaluate(()=>window.calls.length);
+      await page.waitForTimeout(300);
+      assert.equal(await page.evaluate(()=>window.calls.length),paused);
+      await page.evaluate(()=>window.setView('forge'));
+      await page.waitForFunction(x=>window.calls.length>x,paused,{timeout:10000});
+      await page.evaluate(()=>window.stop());
+      await page.waitForTimeout(200);
+      const stopped=await page.evaluate(()=>window.calls.length);
+      await page.waitForTimeout(300);
+      assert.equal(await page.evaluate(()=>window.calls.length),stopped);
+      assert.equal(await page.evaluate(()=>window.purchaseCalls),1);
+      console.log('Fosse React fixture: confirmed purchase, Forge, Wallet pause, resume, stop',width,{paused,stopped});
+    } finally {await context.close();}
+  }
+}
 async function main() {
   // All assets are the committed build, never rebuilt inside the smoke. The
   // existing required Node suite remains responsible for source/build parity.
@@ -204,6 +239,7 @@ async function main() {
   ] });
   await startupAndPwa(v);
   await previewViews();
+  await loopPassFixture();
   assert.deepEqual(errors, [], 'uncaught browser JavaScript errors');
 }
 
@@ -215,3 +251,4 @@ main().catch(error => {
   await browser?.close();
   server?.kill();
 });
+

@@ -246,7 +246,7 @@ function PitReport({ g }) {
   </details>;
 }
 function Fosse() {
-  const { g, actions, toast } = useFA();
+  const { g, actions, toast, loopPass } = useFA();
   const [tutorialFirstWin, setTutorialFirstWin] = useState(() => window.FA_GUIDE_LOCK?.step === "d_win");
   useEffect(() => {
     const read = () => setTutorialFirstWin(window.FA_GUIDE_LOCK?.step === "d_win");
@@ -279,6 +279,27 @@ function Fosse() {
   const [round, setRound] = useState(0);
 
   const loopRef = useRef(false);
+  const loopOwner = useRef({});
+  const loopConfig = useRef(null);
+  const [confirmPass,setConfirmPass] = useState(false);
+  const [buyingPass,setBuyingPass] = useState(false);
+  const passPurchaseLock = useRef(false);
+  const passPurchaseId=useRef(null);
+  const livePass = useRef(loopPass); livePass.current=loopPass;
+  function stopLoop() {
+    loopRef.current=false; setLoop(false); loopConfig.current=null;
+    livePass.current?.unregister(loopOwner.current);
+  }
+  async function purchasePass() {
+    if(passPurchaseLock.current||!livePass.current?.status||playing||loopRef.current)return;
+    passPurchaseLock.current=true;setBuyingPass(true);
+    try {
+      const result=await livePass.current.purchase(passPurchaseId.current);
+      if(result?.ok && result.active){setConfirmPass(false);toast(I18N.t("LP_LOOP_PURCHASED"),"good");}
+      else toast(I18N.t(result?.error==="insufficient_funds"?"AR_INSUFF":"LP_LOOP_UNAVAILABLE"),"bad");
+    } finally {passPurchaseLock.current=false;setBuyingPass(false);}
+  }
+
   const runIdRef = useRef(0);
   const stepRef = useRef(null);
   const replay = useRef(null); if (!replay.current) replay.current = window.FA_REPLAY.createReplayClock();
@@ -308,13 +329,13 @@ function Fosse() {
   // drapeau `fa-busy` sur <body>), et on le retire aussi au démontage.
   useEffect(() => {
     const set = window.FA_SET_BUSY;
-    if (set) set("fosse", playing);
+    if (set) set("fosse", playing && g.view==="fosse");
     return () => { if (set) set("fosse", false); };
-  }, [playing]);
+  }, [playing,g.view]);
 
   // cleanup on unmount
   useEffect(() => () => {
-    loopRef.current = false; runIdRef.current++; if (stepRef.current) replay.current.cancel();
+    loopRef.current = false; livePass.current?.unregister(loopOwner.current); runIdRef.current++; if (stepRef.current) replay.current.cancel();
     // Quitter l'écran pendant un replay : le serveur a DÉJÀ réglé le combat (mise
     // prélevée, solde final dans serverFight) mais seul settleBattle applique ce
     // solde et libère serverFight. Sans ce règlement, le solde affiché reste faux
@@ -340,10 +361,31 @@ function Fosse() {
   // Begin one fight. Uses a setTimeout-driven stepper (robust under Babel transform).
   async function playFight(isLoopRun) {
     if (requestPendingRef.current || battleRef.current) return;
-    if (!ready) { toast(I18N.t("AR_NEED3"), "bad"); return; }
-    if (!g.wallet) { toast(I18N.t("OB_WALLET_REQUIRED"), "bad"); return; }
-
-    const free = betTier === "" && (g.freeFights > 0 || (tutorialFirstWin && !isLoopRun));
+    const fresh=gRef.current;
+    const background=!!fresh.view && fresh.view!=="fosse";
+    if(background){
+      const c=loopConfig.current, pass=livePass.current;
+      const decision=window.FA_LOOP.backgroundDecision({
+        running:!!(isLoopRun&&loopRef.current&&c),
+        entitled:!!pass?.entitled(),
+        sameSession:c?.wallet===fresh.wallet&&c?.token===fresh.authToken,
+        visible:!document.hidden,
+        sameTeam:c?.team===fresh.selected.join(",") && fresh.selected.length===3 &&
+          fresh.selected.every(id=>fresh.roster.some(b=>b.id===id)),
+        sameBet:c?.tier===betTier && c?.locked===fresh.useLocked,
+        foregroundBusy:!!pass?.busy(),view:fresh.view
+      });
+      if(decision==="stop"){stopLoop();return;}
+      if(decision==="pause"){
+        stepRef.current=replay.current.schedule(()=>{if(loopRef.current)playFight(true);},500);
+        return;
+      }
+    }
+    if (fresh.selected.length!==3) { stopLoop();toast(I18N.t("AR_NEED3"), "bad"); return; }
+    if (!fresh.wallet) { stopLoop();toast(I18N.t("OB_WALLET_REQUIRED"), "bad"); return; }
+    if (isLoopRun && !loopRef.current) return;
+    if (background && !loopDecision(fresh,betTier,D.ECON).go) {stopLoop();return;}
+    const free = betTier === "" && (fresh.freeFights > 0 || (tutorialFirstWin && !isLoopRun));
     if (betTier === "" && !free) { toast(I18N.t("AR_PICK_BET"), "bad"); return; }
 
     requestPendingRef.current = true;
@@ -351,7 +393,7 @@ function Fosse() {
     const requestRunId = runIdRef.current;
     let bet;
     try {
-      bet = await actions.callFight({ free, betTier, isLoop: isLoopRun });
+      bet = await actions.callFight({ free, betTier, isLoop: isLoopRun, background });
     } catch (e) {
       bet = {ok:false, reason:"Erreur réseau"};
     } finally { requestPendingRef.current = false; }
@@ -368,7 +410,7 @@ function Fosse() {
       setPlaying(false);
       // bete_en_expedition : garde serveur des Expéditions — code traduit, pas brut.
       const msg = bet.reason ? I18N.localizeServerError(bet.reason) : I18N.t("AR_INSUFF");
-      toast(msg, "bad"); if (isLoopRun) { loopRef.current = false; setLoop(false); } return;
+      toast(msg, "bad"); if (isLoopRun) { stopLoop(); } return;
     }
     if (bet.note) toast(bet.note, "info");
     const effTier = bet.betTier;
@@ -397,7 +439,7 @@ function Fosse() {
     else log(I18N.t("L_BET", I18N.t("AR_" + effTier.toUpperCase()), bet.betAmount), "lc-gold");
     log(I18N.t("L_START"), "lc-elec");
 
-    const spd = g.options.speed || 1;
+    const spd = gRef.current.options.speed || 1;
     const baseDelay = 165; // animations toujours actives : cadence plancher du déroulé de combat
     battleRef.current = { battle, i: 0, isLoopRun, free, effTier, bet, spd, baseDelay };
 
@@ -411,12 +453,13 @@ function Fosse() {
     const { battle, spd, baseDelay } = ctx;
     if (ctx.i >= battle.events.length) { settleBattle(); return; }
     const ev = battle.events[ctx.i++];
+    const hidden = gRef.current.view!=="fosse";
     let delay = baseDelay / spd;
     if (window.FA_SIGNATURES?.isSignature(ev)) {
       if (ev.state) { setP1Live(ev.state.p1); setP2Live(ev.state.p2); }
       log(window.FA_SIGNATURES.name(ev), "lc-purple", "special");
       // Keep signature names readable even when ordinary attacks are sped up.
-      const duration = window.FA_SIGNATURES.start(boardRef.current, ev, {p1: p1Refs.current, p2: p2Refs.current}, Math.min(spd, 1.5), replay.current);
+      const duration = hidden ? Math.max(1800,1280/Math.min(spd,1.5)) : window.FA_SIGNATURES.start(boardRef.current, ev, {p1: p1Refs.current, p2: p2Refs.current}, Math.min(spd, 1.5), replay.current);
       stepRef.current = replay.current.schedule(stepBattle, Math.max(delay, duration));
       return;
     }
@@ -433,7 +476,7 @@ function Fosse() {
         const aEl = (ev.side === "p1" ? p1Refs : p2Refs).current[ev.idx];
         const tEl = (ev.tside === "p1" ? p1Refs : p2Refs).current[ev.tidx];
         const tLive = (ev.tside === "p1" ? ev.state.p1 : ev.state.p2)[ev.tidx];
-        if (J) {
+        if (J && !hidden) {
           if (!window.FA_COMBAT_VISUALS?.attack(boardRef.current, ev, aEl, tEl, spd, replay.current)) J.lunge(aEl, ev.side);
           J.hit(tEl, { dmg: ev.dmg, maxHp: tLive ? tLive.maxHp : 0, kind: ev.t === "sp" ? "sp" : "atk", crit: ev.crit || ev.t === "crit", entity: aEl?.closest("[data-entity]")?.dataset.entity || ev.name, boardEl: boardRef.current });
         }
@@ -441,7 +484,7 @@ function Fosse() {
         const critical = ev.crit || ev.t === "crit";
         log(ev.name + " → " + ev.tname, critical ? "lc-gold" : ev.t === "sp" ? "lc-purple" : "lc-red",
           critical ? "crit" : ev.t === "sp" ? "special" : "hit", -ev.dmg);
-        if (ev.down) { if (J) J.ko(tEl); log(I18N.t("L_DOWN", ev.tname), "lc-yellow", "ko"); }
+        if (ev.down) { if (J && !hidden) J.ko(tEl); log(I18N.t("L_DOWN", ev.tname), "lc-yellow", "ko"); }
         // Cadence de combat (01/12/2026) : le plancher de 550 ms par attaque, posé avec le
         // design du 29/11, allongeait un combat de Fosse à 12-18 s (contre ~3 s avant).
         // 300 ms rend le déroulé lisible sans l'étirer : ~7 s par combat, et la vitesse ×2
@@ -451,7 +494,7 @@ function Fosse() {
         break;
       }
       case "corebuff": {
-        if(ev.core === "guardian_core") window.FA_SFX?.play("shield");
+        if(!hidden && ev.core === "guardian_core") window.FA_SFX?.play("shield");
         break;
       }
       case "miss":
@@ -460,7 +503,7 @@ function Fosse() {
         break;
       case "heal": {
         const hEl = (ev.side === "p1" ? p1Refs : p2Refs).current[ev.idx];
-        if (window.FA_JUICE) window.FA_JUICE.heal(hEl, { amount: ev.heal });
+        if (!hidden && window.FA_JUICE) window.FA_JUICE.heal(hEl, { amount: ev.heal });
         setP1Live(ev.state.p1); setP2Live(ev.state.p2);
         log(ev.name, "lc-green", "heal", ev.heal);
         delay = baseDelay * 0.5 / spd;
@@ -486,7 +529,7 @@ function Fosse() {
     log(win ? I18N.t("L_WIN") : I18N.t("L_LOSE"), win ? "lc-green" : "lc-red", win ? "victory" : "defeat");
 
     const summary = actions.resolveFight({ win, free, betTier: effTier, betAmount: bet.betAmount, fromLocked: bet.fromLocked, isLoop: isLoopRun, fightRequest: bet.fightRequest });
-    if (!summary) { battleRef.current=null;loopRef.current=false;setPlaying(false);setLoop(false);return; }
+    if (!summary) { battleRef.current=null;setPlaying(false);stopLoop();return; }
     // Fin du rejeu : c'est maintenant que le guide peut lire le parcours (et
     // encaisser une étape validée) — pas deux secondes après le lancement.
     if (window.FA_COMBAT_VU) window.FA_COMBAT_VU();
@@ -496,7 +539,7 @@ function Fosse() {
     // L'XP gagnée "pope" sur chaque carte de l'équipe — même langage visuel que
     // les dégâts, en boucle comprise (léger décalage carte par carte). Gardé
     // comme FA_FINISHER : juice.js absent ne doit rien casser.
-    if (win && summary.xp > 0 && window.FA_JUICE && window.FA_JUICE.xp) {
+    if (gRef.current.view==="fosse" && win && summary.xp > 0 && window.FA_JUICE && window.FA_JUICE.xp) {
       log(I18N.t("L_XP_GAIN", summary.xp), "lc-elec");
       p1Refs.current.forEach((el, i) => {
         if (el) setTimeout(() => window.FA_JUICE.xp(el, { amount: summary.xp }), (160 + i * 150) / spd);
@@ -509,20 +552,22 @@ function Fosse() {
     if (loopRef.current) {
       // Décision pure sur l'état FRAIS (gRef.current) — la closure de la boucle fige
       // `g`, donc lire `g` ici raterait la montée des compteurs de loop et du solde.
-      const dec = loopDecision(gRef.current, betTier, D.ECON);
+      // After a hidden result the React balance patch may not yet be rendered.
+      // Let the next tick evaluate the freshly applied balance before its request.
+      const dec = gRef.current.view!=="fosse" ? {go:true} : loopDecision(gRef.current, betTier, D.ECON);
       if (dec.go) {
         stepRef.current = replay.current.schedule(() => { if (loopRef.current) playFight(true); }, 640 / spd);
         return;
       }
       // Boucle terminée. On prévient quand c'est le plafond quotidien du tier qui
       // l'arrête (plus de repli auto sur Bronze) ; arrêt silencieux sinon (solde / gratuits).
-      loopRef.current = false; setLoop(false);
+      stopLoop();
       if (dec.reason === "cap") {
         toast(I18N.t(dec.tier === "gold" ? "AR_LOOP_END_GOLD" : "AR_LOOP_END_SILVER"), "info");
       }
       return;
     }
-    loopRef.current = false; setLoop(false);
+    stopLoop();
     if (!isLoopRun) {
       // Le finisher précède la modale ; le garde !isLoopRun le rend inatteignable
       // depuis la boucle (invariant verrouillé par test/finisher-hooks.test.js).
@@ -533,7 +578,7 @@ function Fosse() {
 
   function onFight() { if (playing || requestPendingRef.current || battleRef.current) return; setResult(null); playFight(false); }
   function onLoop() {
-    if (loop) { loopRef.current = false; setLoop(false); return; }
+    if (loop) { stopLoop(); return; }
     if (!ready) { toast(I18N.t("AR_NEED3"), "bad"); return; }
     // Même garde-fou qu'entre deux combats (settleBattle) : si le plafond du tier est
     // atteint (ou plus de gratuits / solde insuffisant), la boucle NE DÉMARRE PAS.
@@ -547,6 +592,9 @@ function Fosse() {
       return;
     }
     loopRef.current = true; setLoop(true);
+    const now=gRef.current;
+    loopConfig.current={owner:loopOwner.current,wallet:now.wallet,token:now.authToken,team:now.selected.join(","),tier:betTier,locked:now.useLocked,startNet:Number(now.session?.net)||0,stop:stopLoop};
+    if(livePass.current?.entitled())livePass.current.register(loopConfig.current);
     if (!playing) playFight(true);
   }
 
@@ -600,6 +648,17 @@ function Fosse() {
               <span aria-hidden="true">↻</span>{I18N.t(loop ? "PIT_LOOP_ACTIVE" : "PIT_LOOP")}</button>
           </div>
           {!ready && <p className="pit-warning">{I18N.t("AR_NEED3")}</p>}
+          {loopPass?.status && !tutorialFirstWin && <section style={{marginTop:14,padding:12,border:"1px solid #5b908e",borderRadius:8,background:"#15292e"}} aria-label={I18N.t("LP_LOOP_TITLE")}>
+            <strong style={{color:"#a6efe3"}}>{I18N.t("LP_LOOP_TITLE")}</strong>
+            <p style={{margin:"6px 0"}}>{loopPass.active ? I18N.t("LP_LOOP_ACTIVE",new Date(loopPass.status.expires_at).toLocaleDateString()) : I18N.t("LP_LOOP_PRICE")}</p>
+            <p style={{fontSize:12,margin:"6px 0"}}>{I18N.t("LP_LOOP_DESC")}</p>
+            {!loopPass.active && !confirmPass && <button type="button" className="btn btn-gold" disabled={playing||loop||buyingPass||(g.liquid+g.locked)<10000} onClick={()=>{passPurchaseId.current=globalThis.crypto?.randomUUID?.()||Array.from(globalThis.crypto.getRandomValues(new Uint8Array(16)),b=>b.toString(16).padStart(2,"0")).join("");setConfirmPass(true);}}>{I18N.t("LP_LOOP_BUY")}</button>}
+            {!loopPass.active && confirmPass && <div>
+              <p>{I18N.t("LP_LOOP_SPLIT",Math.min(g.liquid,10000),Math.max(0,10000-g.liquid))}</p>
+              <button type="button" className="btn btn-gold" disabled={playing||loop||buyingPass||(g.liquid+g.locked)<10000} onClick={purchasePass}>{I18N.t("LP_LOOP_CONFIRM")}</button>
+              <button type="button" className="btn" disabled={buyingPass} onClick={()=>setConfirmPass(false)}>{I18N.t("LP_LOOP_CANCEL")}</button>
+            </div>}
+          </section>}
         </section>
         <BoostPills />
         <PitReport g={g} />

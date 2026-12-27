@@ -493,6 +493,83 @@ function App() {
   const gRef = useRef(g);
   gRef.current = g;
   const fosseRequestRef = useRef(null); // synchronous lock across route mounts
+  // Session-only: never persisted, re-armed, or carried to another account.
+  const [loopPassState, setLoopPassState] = useState(null);
+  const [passSession, setPassSession] = useState(null);
+  const passSessionRef = useRef(null);
+  const passStateRef = useRef(null); passStateRef.current = loopPassState;
+  const foregroundBusy = useRef(0);
+  const viewSwitch = useRef(0);
+  const passPurchaseBusy = useRef(false);
+  const [, tickPass] = useState(0);
+  const passEntitled = () => LOOP.passActive(passStateRef.current, gRef.current.wallet, gRef.current.authToken);
+  function registerPassLoop(config) {
+    passSessionRef.current = config;
+    setPassSession(config);
+  }
+  function unregisterPassLoop(owner) {
+    if (passSessionRef.current?.owner !== owner) return;
+    passSessionRef.current = null; setPassSession(null);
+  }
+  async function waitFosseIdle(session) {
+    const until = Date.now() + 30000;
+    while (fosseRequestRef.current && Date.now() < until) {
+      if (gRef.current.wallet !== session.wallet || gRef.current.authToken !== session.token) return false;
+      await new Promise(resolve => setTimeout(resolve, 50));
+    }
+    return !fosseRequestRef.current && gRef.current.wallet === session.wallet && gRef.current.authToken === session.token;
+  }
+  useEffect(() => {
+    const wallet = g.wallet, token = g.authToken;
+    passSessionRef.current?.stop();
+    passSessionRef.current = null; setPassSession(null);
+    passStateRef.current = null; setLoopPassState(null);
+    if (!wallet || !token) return;
+    const controller = new AbortController();
+    fetch(`${API_URL}/fosse/loop-pass`, {headers:{Authorization:`Bearer ${token}`},signal:controller.signal})
+      .then(r=>r.ok?r.json():null).then(data=>{
+        if (!controller.signal.aborted && data?.ok && gRef.current.wallet===wallet && gRef.current.authToken===token) {
+          const state={wallet,token,data}; passStateRef.current=state; setLoopPassState(state);
+        }
+      }).catch(()=>{});
+    return ()=>controller.abort();
+  },[g.wallet,g.authToken]);
+  useEffect(()=>{
+    const expires=Date.parse(loopPassState?.data?.expires_at);
+    if (!Number.isFinite(expires)) return;
+    const delay=Math.max(0,expires-Date.now());
+    if (!loopPassState?.data?.active || delay===0) return;
+    let timer;
+    function later(){
+      const remaining=expires-Date.now();
+      if(remaining<=0){passSessionRef.current?.stop();tickPass(x=>x+1);return;}
+      timer=setTimeout(later,Math.min(remaining+5,2147483647));
+    }
+    later();return ()=>clearTimeout(timer);
+  },[loopPassState]);
+  useEffect(()=>{
+    const stop=()=>{if(document.hidden)passSessionRef.current?.stop();};
+    document.addEventListener("visibilitychange",stop);
+    return ()=>document.removeEventListener("visibilitychange",stop);
+  },[]);
+  async function buyLoopPass(purchaseId) {
+    const s=gRef.current, wallet=s.wallet, token=s.authToken;
+    if(!wallet||!token||passPurchaseBusy.current||fosseRequestRef.current||passSessionRef.current) return {ok:false,error:"busy"};
+    passPurchaseBusy.current=true; foregroundBusy.current++;
+    try {
+      const r=await fetch(`${API_URL}/fosse/loop-pass/purchase`,{
+        method:"POST",headers:{"Content-Type":"application/json",Authorization:`Bearer ${token}`},
+        body:JSON.stringify({confirm_price:10000,confirm_days:30,purchase_id:purchaseId})
+      });
+      const data=await r.json().catch(()=>({ok:false,error:"server"}));
+      if(!r.ok||!data.ok||gRef.current.wallet!==wallet||gRef.current.authToken!==token)return {ok:false,error:data.error||"auth"};
+      const state={wallet,token,data}; passStateRef.current=state; setLoopPassState(state);
+      setG(st=>st.wallet===wallet&&st.authToken===token?{...st,liquid:data.liquid,locked:data.locked}:st);
+      return data;
+    } catch {return {ok:false,error:"network"};}
+    finally {passPurchaseBusy.current=false;foregroundBusy.current--;}
+  }
+
   // Keep HBIT receipts out of the persisted save, and never reuse another wallet's response.
   const hbitReceiptSession = useRef(null);
   const [hbitReceiptView, setHbitReceiptView] = useState(null);
@@ -760,7 +837,7 @@ function App() {
         // creatures SERVER-OWNED : on adopte le roster faisant foi renvoyé par le serveur
         // (roster de départ généré serveur pour un nouveau joueur, resync sinon). Compare
         // par signature pour ne PAS reboucler l'autosave quand c'est déjà synchrone.
-        if (data && Array.isArray(data.creatures)) {
+        if (data && Array.isArray(data.creatures) && !passSessionRef.current && !fosseRequestRef.current) {
           const sig = (arr) => arr.map((b) => `${b.id}:${b.level}:${b.xp}:${b.rarity}`).join("|");
           setG((st) => (st.wallet !== s.wallet || st.authToken !== sentToken || sig(st.roster) === sig(data.creatures) ? st : { ...st, roster: data.creatures }));
         }
@@ -1023,6 +1100,17 @@ function App() {
       const lock = window.FA_GUIDE_LOCK;
       if (lock && lock.on && !(lock.views || []).includes(v)) {
         toast(I18N.t("GUIDE_LOCKED_TOAST", lock.label || ""), "info");
+        return;
+      }
+      const sequence=++viewSwitch.current;
+      const pendingFosse=fosseRequestRef.current;
+      const session=passSessionRef.current || (pendingFosse?.passLoop||pendingFosse?.background?pendingFosse:null);
+      if(session && ["wallet","arene","campaign","tour"].includes(v) && pendingFosse) {
+        foregroundBusy.current++;
+        void waitFosseIdle(session).then(ready=>{
+          if(sequence===viewSwitch.current && ready)setG(st=>({...st,view:v}));
+          else if(sequence===viewSwitch.current)toast(I18N.t("LP_LOOP_BUSY"),"info");
+        }).finally(()=>{foregroundBusy.current--;});
         return;
       }
       setG((s) => ({ ...s, view: v }));
@@ -1725,9 +1813,10 @@ function App() {
       return { ok: true, free: false, betTier: tier, betAmount: amount, fromLocked, note };
     },
 
-    async callFight({ free, betTier, isLoop }) {
+    async callFight({ free, betTier, isLoop, background = false }) {
       const s = gRef.current;
       if (fosseRequestRef.current) return { ok:false, reason:I18N.t("PIT_IN_FIGHT") };
+      if(background && (!isLoop || !passEntitled() || foregroundBusy.current>0 || document.hidden)) return {ok:false,reason:"loop_pass_expired"};
       // Tous les combats (gratuits ET payants) sont joués par le serveur
       //
       // On NE tente PAS de re-signer ici : en v111 cet appel partait vers
@@ -1749,6 +1838,7 @@ function App() {
       if (free && s.freeFights <= 0 && (isLoop || window.FA_GUIDE_LOCK?.step !== "d_win")) return { ok: false, reason: "Plus de combats gratuits" };
       let tier = betTier;
       if (!free) {
+        if (background && !LOOP.loopDecision(s,betTier,D.ECON).go) return {ok:false,reason:I18N.t("AR_INSUFF")};
         if (isLoop && tier === "silver" && s.loopSilverToday >= D.ECON.LOOP_SILVER_MAX) tier = "bronze";
         if (isLoop && tier === "gold" && s.loopGoldToday >= D.ECON.LOOP_GOLD_MAX) tier = "bronze";
         // Verrouillage ON : on refuse côté client si le verrouillé ne couvre plus la
@@ -1757,13 +1847,13 @@ function App() {
           return { ok: false, reason: I18N.t("AR_LOCKED_EMPTY") };
         }
       }
-      const fightRequest = { wallet:s.wallet, serverFight:null };
+      const fightRequest = { wallet:s.wallet, token:s.authToken, passLoop: passEntitled() && isLoop, background, serverFight:null };
       fosseRequestRef.current = fightRequest;
       try {
         const resp = await fetch(`${API_URL}/fight`, {
           method: "POST",
           headers: { "Content-Type": "application/json", "Authorization": `Bearer ${s.authToken}` },
-          body: JSON.stringify({ bet_tier: free ? "" : tier, is_free: free, selected: s.selected, use_locked: s.useLocked, is_loop: isLoop }),
+          body: JSON.stringify({ bet_tier: free ? "" : tier, is_free: free, selected: s.selected, use_locked: s.useLocked, is_loop: isLoop, background_loop: background }),
         });
         if (resp.status === 401) {
           // session expirée → tenter une re-signature silencieuse (1 clic UniSat)
@@ -3599,7 +3689,34 @@ function App() {
     },
   }), []);
 
-  const ctx = { g, actions, toast, equipSummonPhase: equipSummonTask && equipSessionMatches(equipSummonTask) ? equipSummonTask.phase : null };
+  // Background fights and foreground game writes must not overlap. The original
+  // handlers often re-read balances/roster after their network call; wait for
+  // the fight settlement and hold this gate through the complete mutation.
+  const guardedActions = useMemo(() => {const cached=new Map();return new Proxy(actions,{
+    get(target,name) {
+      const fn=target[name];
+      if(typeof fn!=="function" || !LOOP.isForegroundMutation(name)) return fn;
+      if(cached.has(name))return cached.get(name);
+      const wrapped=async (...args)=>{
+        const pending=fosseRequestRef.current;
+        const session=passSessionRef.current || (pending?.passLoop||pending?.background?pending:null);
+        if(!session || gRef.current.view==="fosse") return fn(...args);
+        foregroundBusy.current++;
+        try {
+          if(!await waitFosseIdle(session))return {ok:false,error:"fight_in_progress",reason:I18N.t("LP_LOOP_BUSY")};
+          return await fn(...args);
+        } finally {foregroundBusy.current--;}
+      };
+      cached.set(name,wrapped);return wrapped;
+    }
+  });},[actions]);
+  const loopPass = {
+    status:loopPassState && loopPassState.wallet===g.wallet && loopPassState.token===g.authToken ? loopPassState.data : null,
+    active:passEntitled(), register:registerPassLoop, unregister:unregisterPassLoop,
+    entitled:passEntitled, busy:()=>foregroundBusy.current>0, purchase:buyLoopPass,
+    isPaused:()=>foregroundBusy.current>0 || ["wallet","arene","campaign","tour"].includes(gRef.current.view),
+  };
+  const ctx = { g, actions:guardedActions, toast, loopPass, equipSummonPhase: equipSummonTask && equipSessionMatches(equipSummonTask) ? equipSummonTask.phase : null };
 
   if (!g.wallet) {
     if (!cineDone && Cinematique && !window.FA_LOCAL_CONNECTED) {
@@ -3668,7 +3785,16 @@ function App() {
         <Nav />
         {/* Guide de la première session : prochaine étape + élément surligné. */}
         {g.wallet && tutVu && <window.GuideBar />}
-        <window.NewFrame><div className={cx("view-anim", g.view === "minage" && "minage-view")} key={g.view}><View /></div></window.NewFrame>
+        {passSession && passEntitled() && g.view!=="fosse" && <div role="status" style={{position:"sticky",top:"env(safe-area-inset-top, 0px)",zIndex:65,display:"flex",alignItems:"center",justifyContent:"space-between",gap:10,padding:"8px 10px",maxWidth:"100%",margin:"0 auto 8px",background:"#142a30",border:"1px solid #79d8d1",borderRadius:8,color:"#d1f6ef",boxShadow:"0 6px 20px #0008"}}>
+          <span>{["wallet","arene","campaign","tour"].includes(g.view)?I18N.t("LP_LOOP_PAUSED"):I18N.t("LP_LOOP_RUNNING")}
+            <small style={{display:"block"}}>{I18N.t("LP_LOOP_STAKE",D.ECON.BET[passSession.tier]||0,fmt((Number(g.session?.net)||0)-passSession.startNet))}</small>
+          </span>
+          <button type="button" className="btn" onClick={()=>passSessionRef.current?.stop()}>{I18N.t("LP_LOOP_STOP")}</button>
+        </div>}
+        <window.NewFrame>
+          {(g.view==="fosse" || (passSession && passEntitled())) && <div className="view-anim" key="persistent-fosse" hidden={g.view!=="fosse"} aria-hidden={g.view!=="fosse"} style={g.view!=="fosse"?{display:"none"}:undefined}><Fosse key={g.wallet} /></div>}
+          {g.view!=="fosse" && <div className={cx("view-anim",g.view==="minage" && "minage-view")} key={g.view}><View /></div>}
+        </window.NewFrame>
       </div>
       {/* key={g.wallet} : un changement de compte (claim de liaison quand on est
           déjà connecté) remonte le ChatFab — sinon il garde l'historique de
