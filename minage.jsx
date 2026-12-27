@@ -16,6 +16,57 @@ function ChainCore() {
 }
 
 
+/* One replayable illustration of the actual tip. No invented heights or
+   predicted confirmations; the surrounding feed remains the source of truth. */
+const BIRTH_COPY = {
+  FR: { title:"Dernier bloc confirmé", newTitle:"Nouveau bloc confirmé", waiting:"Prochain bloc", pending:"En attente du réseau", offline:"Dernier bloc connu", replay:"Rejouer", visual:"Reconstitution visuelle", target:"Cible moyenne : ≈ 30 s", standby:"Flux de données illustratif", stopped:"Flux en pause" },
+  EN: { title:"Latest confirmed block", newTitle:"New confirmed block", waiting:"Next block", pending:"Waiting for the network", offline:"Last known block", replay:"Replay", visual:"Visual reconstruction", target:"Average target: ≈ 30 s", standby:"Illustrative data flow", stopped:"Feed paused" },
+  ZH: { title:"最新已确认区块", newTitle:"新确认区块", waiting:"下一个区块", pending:"等待网络确认", offline:"最后已知区块", replay:"重播", visual:"视觉重现", target:"平均目标：约 30 秒", standby:"数据流示意", stopped:"数据流已暂停" }
+};
+function BlockBirth({ block, lang, status, isNew }) {
+  const copy = BIRTH_COPY[lang] || BIRTH_COPY.FR;
+  const [scene, setScene] = React.useState(() => ({ mode:isNew ? "confirmed" : "waiting", seq:0 }));
+  const connected = status === "live" || status === "polling";
+  const phase = !connected ? "offline" : scene.mode;
+  React.useEffect(() => {
+    if (!connected) { setScene(s => s.mode === "waiting" ? s : { ...s, mode:"waiting" }); return; }
+    if (scene.mode === "waiting") return;
+    const timer=setTimeout(() => setScene(s => s.seq===scene.seq ? {...s, mode:"waiting"} : s), 3600);
+    return () => clearTimeout(timer);
+  }, [connected, scene.mode, scene.seq]);
+  const waiting = phase === "waiting", offline = phase === "offline";
+  const title = waiting ? copy.waiting : offline ? copy.offline : phase === "confirmed" ? copy.newTitle : copy.title;
+  return <section className="chain-birth" data-phase={phase} aria-label={title}>
+    <div className="chain-birth-header">
+      <div><span className="chain-birth-kicker">SHA-256 · {title}</span><strong>{waiting ? copy.pending : "#"+block.height}</strong></div>
+      {connected && <button type="button" className="chain-birth-replay" onClick={() => setScene(s => ({mode:"replay",seq:s.seq+1}))} aria-label={copy.replay}><span aria-hidden="true">↻</span> {copy.replay}</button>}
+    </div>
+    <svg key={block.id + ':' + phase + ':' + scene.seq} className="chain-birth-art" viewBox="0 0 480 224" fill="none" aria-hidden="true">
+      <defs>
+        <linearGradient id="fa-birth-top" x1="175" y1="70" x2="295" y2="125" gradientUnits="userSpaceOnUse"><stop stopColor="#b8f5e9"/><stop offset=".38" stopColor="#4a898d"/><stop offset="1" stopColor="#142d39"/></linearGradient>
+        <linearGradient id="fa-birth-front" x1="172" y1="90" x2="235" y2="173" gradientUnits="userSpaceOnUse"><stop stopColor="#2c6071"/><stop offset=".56" stopColor="#133748"/><stop offset="1" stopColor="#0a212d"/></linearGradient>
+        <linearGradient id="fa-birth-side" x1="231" y1="120" x2="309" y2="145" gradientUnits="userSpaceOnUse"><stop stopColor="#74492d"/><stop offset=".5" stopColor="#362f2e"/><stop offset="1" stopColor="#192a33"/></linearGradient>
+        <radialGradient id="fa-birth-halo"><stop stopColor="#6ce4f7" stopOpacity=".38"/><stop offset=".55" stopColor="#247e94" stopOpacity=".12"/><stop offset="1" stopColor="#103142" stopOpacity="0"/></radialGradient>
+        <linearGradient id="fa-birth-base" x1="133" y1="162" x2="344" y2="210" gradientUnits="userSpaceOnUse"><stop stopColor="#4d858d"/><stop offset=".55" stopColor="#112c36"/><stop offset="1" stopColor="#a36e43"/></linearGradient>
+      </defs>
+      <ellipse cx="240" cy="108" rx="154" ry="101" fill="url(#fa-birth-halo)" className="birth-halo"/>
+      <g className="birth-rails" stroke="#46757d" strokeWidth="1"><path d="M8 143h94l31 26h36m-161-48h76l36 28h38M472 143h-94l-31 26h-36m161-48h-76l-36 28h-38"/><path d="M18 72h78l42 35m324-35h-78l-42 35" strokeDasharray="3 5"/><path d="M240 16v22m-6-16h12M240 199v14"/></g>
+      <g className="birth-platform" strokeLinejoin="round"><path d="m127 178 113-64 113 64-113 40Z" fill="#071820" stroke="#1c4952"/><path d="m147 178 93-47 93 47-93 34Z" fill="url(#fa-birth-base)" stroke="#58959a" strokeWidth="1.3"/><path d="m159 178 81-40 81 40-81 29Z" fill="#0c202a" stroke="#c3915e"/><path d="m187 179 53-26 53 26-53 20Z" fill="#183942" stroke="#5d9ba4"/><path d="m147 178 93 34 93-34M240 212v6" stroke="#b3d4c9" strokeWidth=".9"/><path d="M154 183l32 12m108 0 32-12" stroke="#d8ad77" strokeWidth="2.5" strokeDasharray="8 5"/></g>
+      <g className="birth-orbit" stroke="#87faef" strokeWidth="1.4"><ellipse cx="240" cy="120" rx="105" ry="49" strokeDasharray="8 8"/><ellipse cx="240" cy="120" rx="126" ry="60" stroke="#e9b470" strokeDasharray="3 13"/></g>
+      <g className="birth-streams">{Array.from({length: 12}, (_,i) => {const left=i<6, row=i%6; return <g key={i} transform={`translate(${left ? 33 + row*5 : 437-row*5} ${67+row*18})`}><g style={{'--dx':left?'160px':'-160px','--dy':`${(2-row)*13}px`,'--delay':`${row * 80 + (left ? 0 : 90)}ms`}} className="birth-packet"><path d={left?'M-28 0H0':'M28 0H0'} stroke={left?'#54cce0':'#edb372'} strokeWidth="1.2"/><rect x="-2" y="-2" width="4" height="4" fill={left?'#d4fff8':'#ffe6ad'}/></g></g>})}</g>
+      <g className="birth-wire" stroke="#b2fff2" strokeWidth="1.4" strokeDasharray="5 5"><path d="m164 91 76-42 76 42v72l-76 42-76-42Zm0 0 76 43 76-43m-76 43v71"/></g>
+      <g className="birth-core">
+        <g className="birth-panel birth-panel-front" strokeLinejoin="round"><path d="m164 91 76 43v71l-76-42Z" fill="url(#fa-birth-front)" stroke="#7dc7cf" strokeWidth="2"/><path d="m172 103 59 34v54l-59-33Z" fill="#102935" stroke="#356d7d"/><path d="m184 123 34 19v27l-34-19Z" fill="#193e4a" stroke="#61b6c1"/><path d="m196 135 12 7v16l-12-7Z" fill="#91ffe6" stroke="#caffef"/><path d="m175 110 16 9m-17 42 21 12m17-35 15 9v32" stroke="#548b97" strokeWidth="1.8"/><path d="m177 151 7 4m34 20 9 5" stroke="#baf7f1" strokeWidth="2.6"/></g>
+        <g className="birth-panel birth-panel-side" strokeLinejoin="round"><path d="m240 134 76-43v72l-76 42Z" fill="url(#fa-birth-side)" stroke="#e5b07a" strokeWidth="2"/><path d="m249 138 59-34v54l-59 33Z" fill="#1c3038" stroke="#865e45"/><path d="m259 143 37-21v33l-37 21Z" fill="#413b31" stroke="#d2a16b"/><path d="m268 145 19-11v19l-19 11Z" fill="#ffc77e" stroke="#ffebbf"/><path d="m252 150 7-4m37-15 9-5m-8 39 8-5m-52 23 14-8" stroke="#f1bd86" strokeWidth="2"/></g>
+        <g className="birth-panel birth-panel-top" strokeLinejoin="round"><path d="m164 91 76-42 76 42-76 43Z" fill="url(#fa-birth-top)" stroke="#b7efe8" strokeWidth="2"/><path d="m181 91 59-32 59 32-59 33Z" fill="#163944" stroke="#78b8b7"/><path d="m196 91 44-23 44 23-44 24Z" fill="#29575e" stroke="#c7be9a" strokeWidth="1.5"/><path d="m214 91 26-14 26 14-26 15Z" fill="#142a31" stroke="#eace97" strokeWidth="1.6"/><path className="birth-heart" d="m227 91 13-7 13 7-13 7Z" fill="#d5fff2" stroke="#ffffff" strokeWidth="1.2"/><path d="m181 91 15 0m88 0 15 0m-59-32v9m0 47v9" stroke="#8ed8cc" strokeWidth="1.5"/></g>
+      </g>
+      <g className="birth-seal" stroke="#ffe0a2" strokeWidth="1.5"><ellipse cx="240" cy="129" rx="119" ry="66"/><path d="M240 31v-12m-5 5h10M107 129H94m13 0 5-5m-5 5 5 5m261-5h13m-13 0-5-5m5 5-5 5"/></g>
+      <g className="birth-lock" stroke="#d3fdf2" strokeWidth="1.5" strokeLinecap="round"><path d="M120 32h53m-53 0v30M307 32h53m0 0v30M120 190v22h53m187-22v22h-53"/><path d="m339 44 6 6 12-14" stroke="#ffc17e" strokeWidth="2.7"/></g>
+    </svg>
+    <div className="chain-birth-foot"><span><i aria-hidden="true"/>{waiting ? copy.standby : offline ? copy.stopped : copy.visual}</span>{waiting ? <b>{copy.target}</b> : <code>{block.id.slice(0,8)}…{block.id.slice(-8)}</code>}</div>
+  </section>;
+}
+
 function MiningHardware({ lang }) {
   const [hardware, setHardware] = React.useState(undefined);
   React.useEffect(() => {
@@ -64,9 +115,10 @@ function Minage() {
     let previousTip = null;
     return feed.subscribe(next => {
       const tip=next.blocks.at(-1);
-      if (previousTip && tip && tip.height > previousTip.height && next.newId===tip.id && next.status!=="offline") window.FA_SFX?.play("block");
+      const confirmed = Boolean(previousTip && tip && tip.height > previousTip.height && next.newId === tip.id && (next.status === "live" || next.status === "polling"));
+      if (confirmed) window.FA_SFX?.play("block");
       if (tip) previousTip=tip;
-      setData(next);
+      setData(s => ({...next, birthId:confirmed ? tip.id : s.birthId === tip?.id ? s.birthId : null}));
     });
   }, []);
   const lang = locale[g.lang] || locale.FR;
@@ -81,6 +133,7 @@ function Minage() {
           <div className="chain-observatory-name"><span>Fractal Bitcoin</span><h2 id="chain-observatory-title">{I18N.t("CHAIN_CREATION_TITLE")}</h2></div>
           <span className="chain-observatory-mode" data-state={data.status} role="status"><i aria-hidden="true"/>{I18N.t("CHAIN_" + data.status.toUpperCase())}</span>
         </header>
+        {tip && <BlockBirth key={tip.id} block={tip} lang={g.lang} status={data.status} isNew={data.birthId === tip.id} />}
         <div className="chain-observatory-track">
           {data.blocks.length > 0 ? (
             <>
