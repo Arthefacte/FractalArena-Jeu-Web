@@ -2719,10 +2719,6 @@ function App() {
         ok: false,
         reason: I18N.t("PIT_IN_FIGHT")
       };
-      if (background && (!isLoop || !passEntitled() || foregroundBusy.current > 0 || !!(equipSummonRef.current && equipSessionMatches(equipSummonRef.current)) || document.hidden)) return {
-        ok: false,
-        reason: "loop_pass_expired"
-      };
       // Tous les combats (gratuits ET payants) sont joués par le serveur
       //
       // On NE tente PAS de re-signer ici : en v111 cet appel partait vers
@@ -2744,6 +2740,10 @@ function App() {
           authReason: r
         };
       }
+      if (background && (!isLoop || !passEntitled() || foregroundBusy.current > 0 || !!(equipSummonRef.current && equipSessionMatches(equipSummonRef.current)) || document.hidden)) return {
+        ok: false,
+        reason: "loop_pass_expired"
+      };
       if (s.selected.length !== 3) return {
         ok: false,
         reason: "Sélectionne 3 entités"

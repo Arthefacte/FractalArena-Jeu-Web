@@ -69,7 +69,7 @@ function mount(code, { component = "DepositModal", props = {}, lang = "FR", resp
   const states = [], effects = [], requests = [], toasts = [], deposits = [], syncs = [];
   let cursor = 0, pendingEffects = [], closed = 0, tree;
   const context = {
-    window: browserWindow, Event, AbortController,
+    window: browserWindow, Event, AbortController, setInterval:()=>1, clearInterval:()=>{},
     React: { Fragment: "Fragment", createElement: (type, props, ...children) => ({ type, props, children }) },
     useState(initial) {
       const i = cursor++;
@@ -458,3 +458,4 @@ test("tous les nouveaux libellés de dépôt existent dans les trois langues", (
     assert.ok(context.window.FA_I18N.T[key]?.[lang]?.trim(), `${key}.${lang}`);
   }
 });
+

@@ -4959,7 +4959,7 @@ function FbShopPanel() {
     [loadState, setLoadState] = useState("loading"),
     [request, retry] = useState(0);
   const [confirm, setConfirm] = useState(null),
-    [busy, setBusy] = useState(false);
+    [busy, setPurchaseBusy] = useState(false);
   const purchaseLock = React.useRef(false),
     session = React.useRef(null);
   session.current = {
@@ -5008,7 +5008,7 @@ function FbShopPanel() {
       clearInterval(t);
     };
   }, [g.wallet, g.authToken, localCatalog, request]);
-  const fb = sats => sats == null ? "—" : (Number(sats) / 1e8).toFixed(8).replace(/\.?0+$/, "") + " FB";
+  const fb = sats => sats == null ? "—" : (Number(sats) / 1e8).toFixed(8).replace(/(\.\d{4,}?)0+$/, "$1") + " FB";
   const valid = n => Number.isSafeInteger(n) && n > 0;
   const format = (currency, n) => currency === "fa" ? fmt(n) + " FA" : fb(n);
   function select(it, currency) {
@@ -5027,7 +5027,7 @@ function FbShopPanel() {
     const order = confirm;
     const origin = session.current;
     purchaseLock.current = true;
-    setBusy(true);
+    setPurchaseBusy(true);
     try {
       const data = await actions.buyPremium(order);
       if (session.current.wallet !== origin.wallet || session.current.token !== origin.token) return;
@@ -5046,7 +5046,7 @@ function FbShopPanel() {
       toast(I18N.t("WL_NET_ERROR"), "bad");
     } finally {
       purchaseLock.current = false;
-      setBusy(false);
+      setPurchaseBusy(false);
     }
   }
   return /*#__PURE__*/React.createElement("div", {
@@ -5075,6 +5075,11 @@ function FbShopPanel() {
     style: {
       fontSize: 12,
       lineHeight: 1.5
+    }
+  }, I18N.t("SH_FB_INFO")), /*#__PURE__*/React.createElement("p", {
+    className: "muted",
+    style: {
+      fontSize: 12
     }
   }, I18N.t("PREMIUM_RATE_INFO")), /*#__PURE__*/React.createElement("p", {
     style: {
@@ -5159,7 +5164,7 @@ function FbShopPanel() {
         width: "20",
         height: "20",
         alt: ""
-      }), " ", valid(n) ? format(currency, n) : I18N.t("PREMIUM_RATE_UNAVAILABLE"));
+      }), " ", valid(n) ? I18N.t("FB_BUY", format(currency, n)) : I18N.t("PREMIUM_RATE_UNAVAILABLE"));
     })), selected && !it.owned && /*#__PURE__*/React.createElement("div", {
       className: "panel",
       style: {

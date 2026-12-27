@@ -1819,7 +1819,6 @@ function App() {
     async callFight({ free, betTier, isLoop, background = false }) {
       const s = gRef.current;
       if (fosseRequestRef.current) return { ok:false, reason:I18N.t("PIT_IN_FIGHT") };
-      if(background && (!isLoop || !passEntitled() || (foregroundBusy.current>0 || !!(equipSummonRef.current && equipSessionMatches(equipSummonRef.current))) || document.hidden)) return {ok:false,reason:"loop_pass_expired"};
       // Tous les combats (gratuits ET payants) sont joués par le serveur
       //
       // On NE tente PAS de re-signer ici : en v111 cet appel partait vers
@@ -1837,6 +1836,7 @@ function App() {
         const detail = r ? I18N.t(r.cle) : (ACC.estAppInstallee() ? I18N.t("AUTHDIAG_PENDING_APP") : "");
         return { ok: false, reason: detail ? `${I18N.t("AUTHDIAG_TITLE")} ${detail}` : I18N.t("AUTHDIAG_TITLE"), authReason: r };
       }
+      if(background && (!isLoop || !passEntitled() || (foregroundBusy.current>0 || !!(equipSummonRef.current && equipSessionMatches(equipSummonRef.current))) || document.hidden)) return {ok:false,reason:"loop_pass_expired"};
       if (s.selected.length !== 3) return { ok: false, reason: "Sélectionne 3 entités" };
       if (free && s.freeFights <= 0 && (isLoop || window.FA_GUIDE_LOCK?.step !== "d_win")) return { ok: false, reason: "Plus de combats gratuits" };
       let tier = betTier;

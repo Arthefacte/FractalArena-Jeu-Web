@@ -2604,7 +2604,7 @@ function FbCaseModal({ onClose }) {
 function FbShopPanel() {
   const { g, actions, toast } = useFA();
   const [info,setInfo]=useState(null), [loadState,setLoadState]=useState("loading"), [request,retry]=useState(0);
-  const [confirm,setConfirm]=useState(null),[busy,setBusy]=useState(false);
+  const [confirm,setConfirm]=useState(null),[busy,setPurchaseBusy]=useState(false);
   const purchaseLock=React.useRef(false), session=React.useRef(null);
   session.current={wallet:g.wallet,token:g.authToken};
   const localCatalog=window.FA_LOCAL_CONNECTED===true||window.FA_LOCAL_PREVIEW===true;
@@ -2618,24 +2618,24 @@ function FbShopPanel() {
     }catch(_){if(!ctrl.signal.aborted){setInfo(null);setLoadState("error");}}finally{inFlight=false;}}
     read();const t=localCatalog?null:setInterval(read,15000);return()=>{ctrl.abort();clearInterval(t)};
   },[g.wallet,g.authToken,localCatalog,request]);
-  const fb=sats=>sats==null?"—":(Number(sats)/1e8).toFixed(8).replace(/\.?0+$/,"")+" FB";
+  const fb=sats=>sats==null?"—":(Number(sats)/1e8).toFixed(8).replace(/(\.\d{4,}?)0+$/,"$1")+" FB";
   const valid=n=>Number.isSafeInteger(n)&&n>0;
   const format=(currency,n)=>currency==="fa"?fmt(n)+" FA":fb(n);
   function select(it,currency){const n=currency==="fa"?it.price_fa:it.price_sats;if(localCatalog||busy||it.owned||!valid(n))return;
     const purchase_id=globalThis.crypto?.randomUUID?.()||Array.from(globalThis.crypto.getRandomValues(new Uint8Array(16)),b=>b.toString(16).padStart(2,"0")).join("");
     setConfirm({item:it.id,currency,expected_amount:n,purchase_id});
   }
-  async function acheter(){if(localCatalog||!confirm||purchaseLock.current)return;const order=confirm; const origin=session.current;purchaseLock.current=true;setBusy(true);
+  async function acheter(){if(localCatalog||!confirm||purchaseLock.current)return;const order=confirm; const origin=session.current;purchaseLock.current=true;setPurchaseBusy(true);
     try{const data=await actions.buyPremium(order);if(session.current.wallet!==origin.wallet||session.current.token!==origin.token)return;
       if(data.ok){setConfirm(null);toast(I18N.t("FB_BUY_OK"),"good");retry(v=>v+1);}
       else if(data.status==="premium_price_changed"||data.status==="premium_rate_unavailable"){setConfirm(null);toast(I18N.t(data.status==="premium_price_changed"?"PREMIUM_PRICE_CHANGED":"PREMIUM_RATE_UNAVAILABLE"),"bad");retry(v=>v+1);}
       else {toast(I18N.localizeServerError(data.status||data.error),"bad");}
-    }catch(_){toast(I18N.t("WL_NET_ERROR"),"bad");}finally{purchaseLock.current=false;setBusy(false);}}
+    }catch(_){toast(I18N.t("WL_NET_ERROR"),"bad");}finally{purchaseLock.current=false;setPurchaseBusy(false);}}
   return <div className="fb-shop-panel">
     <div className="eyebrow" style={{color:"var(--gold)"}}>{I18N.t("FB_CASE")}</div>
     {localCatalog?<p className="fb-shop-notice">{I18N.t("FB_SHOP_LOCAL_VIEW")}</p>:<>
       {info&&<div className="h2" style={{margin:"4px 0 10px"}}>{I18N.t("FB_CASE_TITLE",formatFbBalance(info.fb_sats)+" FB")}</div>}
-      <div className="panel oct" style={{border:"1px solid var(--line)",padding:"12px 14px",marginBottom:14}}><p className="muted mono" style={{fontSize:12,lineHeight:1.5}}>{I18N.t("PREMIUM_RATE_INFO")}</p>
+      <div className="panel oct" style={{border:"1px solid var(--line)",padding:"12px 14px",marginBottom:14}}><p className="muted mono" style={{fontSize:12,lineHeight:1.5}}>{I18N.t("SH_FB_INFO")}</p><p className="muted" style={{fontSize:12}}>{I18N.t("PREMIUM_RATE_INFO")}</p>
         <p style={{fontSize:12}}>{info?.rate?I18N.t("PREMIUM_RATE",fb(info.rate.sats_per_fa),new Date(info.rate.updated_at).toLocaleTimeString()):I18N.t("PREMIUM_RATE_UNAVAILABLE")}</p>
         <button className="btn btn-elec block lg" onClick={()=>actions.setView("wallet")}>{I18N.t("SH_FB_WALLET")}</button></div></>}
     <h2 className="eyebrow" style={{color:"var(--gold)",margin:"20px 0 8px"}}>{I18N.t("FB_SHOP")}</h2>
@@ -2647,7 +2647,7 @@ function FbShopPanel() {
       const selected=confirm?.item===it.id;
       return <article key={it.id} className="fb-shop-item" style={{gridTemplateColumns:"minmax(0,1fr)"}}><div><h3>{T.name}</h3><div className="muted" style={{fontSize:12,lineHeight:1.5}}>{T.desc}</div>
         {!localCatalog&&it.owned&&it.expires_at&&<p className="mono" style={{color:"var(--success)"}}>{I18N.t("FB_UNTIL",new Date(it.expires_at).toLocaleDateString())}</p>}</div>
-        {it.owned&&!localCatalog?<span>{I18N.t("FB_OWNED")}</span>:<div style={{display:"grid",gridTemplateColumns:"repeat(2,minmax(0,1fr))",gap:8}}>{["fa","fb"].map(currency=>{const n=currency==="fa"?it.price_fa:it.price_sats;const balance=currency==="fa"?Number(g.liquid)+Number(g.locked):Number(info.fb_sats);return <button key={currency} type="button" className={"btn "+(currency==="fa"?"btn-gold":"btn-elec")} style={{minHeight:48,whiteSpace:"normal",overflowWrap:"anywhere"}} disabled={localCatalog||busy||!valid(n)||balance<n} onClick={()=>select(it,currency)}><img src={`assets/${currency}-badge.webp`} width="20" height="20" alt=""/> {valid(n)?format(currency,n):I18N.t("PREMIUM_RATE_UNAVAILABLE")}</button>})}</div>}
+        {it.owned&&!localCatalog?<span>{I18N.t("FB_OWNED")}</span>:<div style={{display:"grid",gridTemplateColumns:"repeat(2,minmax(0,1fr))",gap:8}}>{["fa","fb"].map(currency=>{const n=currency==="fa"?it.price_fa:it.price_sats;const balance=currency==="fa"?Number(g.liquid)+Number(g.locked):Number(info.fb_sats);return <button key={currency} type="button" className={"btn "+(currency==="fa"?"btn-gold":"btn-elec")} style={{minHeight:48,whiteSpace:"normal",overflowWrap:"anywhere"}} disabled={localCatalog||busy||!valid(n)||balance<n} onClick={()=>select(it,currency)}><img src={`assets/${currency}-badge.webp`} width="20" height="20" alt=""/> {valid(n)?I18N.t("FB_BUY",format(currency,n)):I18N.t("PREMIUM_RATE_UNAVAILABLE")}</button>})}</div>}
         {selected&&!it.owned&&<div className="panel" style={{padding:10}}><p>{I18N.t("PREMIUM_CONFIRM",format(confirm.currency,confirm.expected_amount))}</p>{confirm.currency==="fa"&&<p>{I18N.t("LP_LOOP_SPLIT",Math.min(g.liquid,confirm.expected_amount),Math.max(0,confirm.expected_amount-g.liquid))}</p>}
         <div style={{display:"flex",flexWrap:"wrap",gap:8}}><button type="button" className="btn btn-success" disabled={busy} onClick={acheter}>{I18N.t("PREMIUM_CONFIRM_BUTTON")}</button><button type="button" className="btn" disabled={busy} onClick={()=>setConfirm(null)}>{I18N.t("LP_LOOP_CANCEL")}</button></div></div>}
       </article>})}</div>

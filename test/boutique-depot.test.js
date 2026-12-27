@@ -25,7 +25,7 @@ for (const file of ["screens.jsx", "build/screens.js"]) {
     const destinations = [];
     const context = {
       window: {},
-      React: { createElement: (type, props, ...children) => ({ type, props, children }) },
+      React: { useRef: current => ({current}), createElement: (type, props, ...children) => ({ type, props, children }) },
       useFA: () => ({ g: {}, actions: { setView: (view) => destinations.push(view) } }),
       useState: (initial) => [initial, () => {}],
       useEffect: () => {},
@@ -48,10 +48,10 @@ for (const file of ["screens.jsx", "build/screens.js"]) {
     assert.deepEqual(destinations, ["wallet"]);
   });
 
-  test(`${file} : solde serveur, explication et achat permanent conserves`, () => {
+  test(`${file} : solde serveur, explication et achat à durée conservés`, () => {
     for (const required of [/\/fb\?wallet=/, /g\.authToken/, /info\.fb_sats/,
-      /(?:FB_CASE_INFO|SH_FB_INFO)/, /\/fb\/buy/, /function acheter\(/, /setAchat/,
-      /it\.owned/, /it\.price_sats/, /fa:fb-liquidity/]) {
+      /(?:FB_CASE_INFO|SH_FB_INFO)/, /actions\.buyPremium/, /function acheter\(/, /setPurchaseBusy/,
+      /it\.owned/, /it\.price_sats/, /it\.price_fa/, /PREMIUM_CONFIRM/]) {
       assert.ok(required.test(panel), `${file} : fonctionnalite manquante (${required})`);
     }
   });
@@ -68,3 +68,6 @@ test("le bouton vers le Wallet est traduit en FR, EN et ZH", () => {
     assert.ok(context.window.FA_I18N.T.SH_FB_INFO?.[lang]?.trim(), `explication ${lang}`);
   }
 });
+
+test('la transaction premium authentifiée actualise le solde FB',()=>{const app=read('app.jsx');assert.match(app,/\/fb\/premium\/buy/);assert.match(app,/fa:fb-liquidity/);assert.match(app,/buyPremium/);});
+

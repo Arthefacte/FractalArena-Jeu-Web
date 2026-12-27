@@ -201,12 +201,12 @@ async function loopPassFixture() {
       await page.goto(base+'/loop-pass-fixture.html');
       await page.getByText('PREMIUM_OPEN',{exact:true}).click();
       const card=page.locator('.fb-shop-item').filter({hasText:'LP_LOOP_TITLE'});
-      await card.getByRole('button',{name:'1.36 FB',exact:false}).click();
+      await card.getByRole('button',{name:'1.3600 FB',exact:false}).click();
       assert.equal(await page.evaluate(()=>window.purchaseCalls),0);
       await page.evaluate(()=>window.currentRate=14000);
       await card.getByText('PREMIUM_CONFIRM_BUTTON',{exact:true}).click();
       await page.waitForFunction(()=>window.purchaseCalls===1);
-      await card.getByRole('button',{name:'1.4 FB',exact:false}).waitFor();
+      await card.getByRole('button',{name:'1.4000 FB',exact:false}).waitFor();
       assert.equal(await page.evaluate(()=>window.balance().liquid),6000,'no debit on price change');
       await card.getByRole('button',{name:'10000 FA',exact:false}).click();
       await card.getByText('PREMIUM_CONFIRM_BUTTON',{exact:true}).click();
