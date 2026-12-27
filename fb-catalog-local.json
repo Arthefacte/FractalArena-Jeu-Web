@@ -9,8 +9,8 @@
     {
       "id": "fosse_team2_30d",
       "label": "2e équipe de Fosse — 30 jours",
-      "price_sats": 1000000000,
-      "duration_days": 30
+      "duration_days": 30,
+      "price_fa": 5000
     },
     {
       "id": "loop_pass_30d",
