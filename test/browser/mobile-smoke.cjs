@@ -1,0 +1,217 @@
+'use strict';
+// Browser smoke of the real committed web build. No wallet, no API credentials,
+// no account creation, and no blockchain or production service communication.
+const assert = require('node:assert/strict');
+const path = require('node:path');
+const { spawn } = require('node:child_process');
+const { chromium } = require('playwright');
+
+const ROOT = path.resolve(__dirname, '../..');
+const base = 'http://127.0.0.1:8137';
+const sleep = ms => new Promise(resolve => setTimeout(resolve, ms));
+const timeout = 120000;
+const errors = [];
+let server, browser;
+
+async function waitServer() {
+  const end = Date.now() + 15000;
+  while (Date.now() < end) {
+    if (server.exitCode !== null) throw Error('Preview server stopped: ' + server.exitCode);
+    try {
+      const r = await fetch(base + '/version.json', { signal: AbortSignal.timeout(1000) });
+      if (r.ok) return await r.json();
+    } catch {}
+    await sleep(100);
+  }
+  throw Error('Local preview server did not start');
+}
+
+async function newContext(width, serviceWorkers) {
+  const context = await browser.newContext({
+    viewport: { width, height: 844 },
+    deviceScaleFactor: 2, isMobile: true, hasTouch: true,
+    locale: 'fr-FR', reducedMotion: 'reduce', serviceWorkers,
+  });
+  // Only test-local traffic is allowed. Preview itself has an API guard;
+  // this also intercepts attempted external resources (including public APIs).
+  // Chromium gets a DNS-deny-all rule below as defense in depth, including SW.
+  await context.route('**/*', route => {
+    const u = new URL(route.request().url());
+    const local = u.origin === base && ['GET', 'HEAD'].includes(route.request().method());
+    return local ? route.continue() : route.abort('blockedbyclient');
+  });
+  return context;
+}
+
+function watch(page, label) {
+  page.on('pageerror', err => errors.push(label + ': ' + err.message));
+  page.on('console', msg => {
+    if (msg.type() === 'warning' && /Static preparation failed/.test(msg.text()))
+      console.warn(label, msg.text());
+  });
+}
+
+async function insideViewport(locator, label) {
+  await locator.waitFor({ state: 'visible', timeout: 10000 });
+  const box = await locator.boundingBox();
+  assert.ok(box && box.width > 0 && box.height > 0, label + ' has no visible hit target');
+  const width = await locator.page().evaluate(() => innerWidth);
+  assert.ok(box.x >= -1 && box.x + box.width <= width + 1,
+    label + ' clipped horizontally: ' + JSON.stringify({ box, width }));
+}
+
+async function entry(page, version, label) {
+  const start = Date.now();
+  await page.goto(base + '/?ouvert=1&lang=FR', { waitUntil: 'domcontentloaded', timeout });
+  await page.locator('.entry-screen').waitFor({ state: 'visible', timeout });
+  await page.locator('#fa-startup').waitFor({ state: 'detached', timeout });
+  const data = await page.evaluate(async () => {
+    const load = window.FA_PAGE_LOAD;
+    if (!load || typeof load.then !== 'function') throw Error('Actual startup gate is absent');
+    await load;
+    const profile = matchMedia('(min-width: 800px) and (hover: hover) and (pointer: fine)').matches
+      ? 'desktop' : 'mobile';
+    const list = window.FA_RUNTIME_ASSETS.filter(f => f[3] === 'all' || f[3] === profile);
+    const cache = await caches.open('fa-runtime-assets-v1');
+    const present = new Set((await cache.keys()).map(req => req.url));
+    return {
+      profile, expected: list.length,
+      missing: list.filter(([p, , stamp]) => !present.has(new URL(p + '?fa-asset=' + stamp, location.origin).href))
+        .map(row => row[0]),
+      controlled: !!navigator.serviceWorker.controller,
+      inert: document.getElementById('root').inert,
+      cacheNames: await caches.keys(),
+      appVersion: window.FA_ASSET_V,
+    };
+  });
+  assert.equal(data.profile, 'mobile');
+  assert.equal(data.controlled, true, 'real PWA service worker did not activate');
+  assert.equal(data.inert, false, 'startup overlay left root inert');
+  assert.ok(data.expected > 0, 'manifest is empty');
+  assert.deepEqual(data.missing, [], 'incomplete static asset preparation');
+  assert.ok(!data.cacheNames.includes('fa-v1'), 'obsolete FA cache remained');
+  assert.ok(data.cacheNames.includes('ci-unrelated-cache'), 'unrelated cache was purged');
+  await insideViewport(page.locator('.entry-create button'), label + ' play');
+  await insideViewport(page.locator('.entry-recovery button'), label + ' account recovery');
+  console.log(label, { version, pixels: page.viewportSize().width, assets: data.expected, ms: Date.now() - start });
+}
+
+async function startupAndPwa(version) {
+  const context = await newContext(320, 'allow');
+  try {
+    const page = await context.newPage();
+    watch(page, 'startup/PWA');
+    // We're in a fresh temporary profile. Create only synthetic caches to test
+    // activation cleanup (no existing user cache can be touched).
+    await page.goto(base + '/version.json');
+    await page.evaluate(async () => {
+      await caches.open('fa-v1');
+      await caches.open('ci-unrelated-cache');
+    });
+    await entry(page, version, 'cold entry');
+    // Exercise the real recovery panel without typing or submitting a code.
+    await page.locator('.entry-recovery button').click();
+    await page.locator('.acc-qr-toggle').waitFor({ state: 'visible' });
+    assert.equal(await page.locator('.overlay input.field').isVisible(), true);
+    assert.equal(await page.locator('.overlay .btn-gold').isEnabled(), false,
+      'empty recovery code must not be submittable');
+    // Re-enter with the same service worker/cache; this is not an FPS claim.
+    await entry(page, version, 'warm entry');
+    // Validate the actual active worker caches a network-first document and
+    // reuses it offline. Use version.json, not game or account data.
+    await page.goto(base + '/version.json');
+    await page.waitForFunction(async v => {
+      const c = await caches.open('fa-v' + v);
+      return !!await c.match(new URL('/version.json', location.origin).href);
+    }, version, { timeout: 20000 });
+    await context.setOffline(true);
+    await page.reload({ waitUntil: 'domcontentloaded', timeout: 15000 });
+    assert.equal(JSON.parse(await page.locator('body').innerText()).v, version);
+    await context.setOffline(false);
+    console.log('PWA: cache activation, cold/warm startup and offline static document passed');
+    // Manifest icons must exist and the install configuration must stay intact.
+    const manifestResponse = await context.request.get(base + '/manifest.webmanifest');
+    assert.equal(manifestResponse.ok(), true);
+    const manifest = await manifestResponse.json();
+    assert.equal(manifest.display, 'standalone');
+    for (const icon of manifest.icons) {
+      const u = new URL(icon.src, base);
+      assert.equal(u.origin, base);
+      const response = await context.request.get(u.href);
+      assert.equal(response.ok(), true, 'missing manifest icon ' + icon.src);
+    }
+  } finally { await context.close(); }
+}
+
+async function layout(page, view, width) {
+  await page.locator('.design-view.design-' + view).waitFor({ state: 'visible' });
+  await insideViewport(page.locator('.mobile-nav'), width + '/' + view + ' bottom navigation');
+  await insideViewport(page.locator('#main .page-heading h1'), width + '/' + view + ' heading');
+  const measured = await page.evaluate(() => {
+    const nav = document.querySelector('.mobile-nav');
+    const box = nav.getBoundingClientRect();
+    const view = document.querySelector('.design-view');
+    return { position: getComputedStyle(nav).position, navHeight: box.height,
+      navBottom: box.bottom, height: innerHeight,
+      reserve: parseFloat(getComputedStyle(view).paddingBottom) };
+  });
+  assert.equal(measured.position, 'fixed', 'mobile navigation is not fixed');
+  assert.ok(Math.abs(measured.navBottom - measured.height) < 3,
+    'mobile navigation no longer sits on the viewport bottom ' + JSON.stringify(measured));
+  assert.ok(measured.reserve >= measured.navHeight + 8,
+    'last controls may be hidden below navigation ' + JSON.stringify(measured));
+}
+
+async function previewViews() {
+  const context = await newContext(390, 'block');
+  try {
+    // The entire production entry preloader is already exercised above.
+    // The catalogue's separate local-only asset loader depends on a local
+    // asset-stamp server, so skip that one script ONLY in this isolated UI run.
+    // The actual committed game bundle, navigation and CSS are not replaced.
+    await context.route('**/preview-preload.js?*', route =>
+      route.fulfill({ contentType: 'text/javascript', body: '/* UI smoke fixture: no catalogue preload */' }));
+    const page = await context.newPage();
+    watch(page, 'catalogue/mobile');
+    await page.goto(base + '/?preview=1&view=team&lang=FR', { waitUntil: 'domcontentloaded' });
+    for (const width of [320, 390, 430]) {
+      await page.setViewportSize({ width, height: 844 });
+      for (const view of ['team', 'forge', 'campaign']) {
+        await page.locator('.mobile-nav [data-guide="nav-' + view + '"]').click();
+        await layout(page, view, width);
+      }
+      // Real mobile directory and navigation handlers. No market transaction.
+      await page.locator('.mobile-nav button').last().click();
+      await page.locator('.navigation-menu-modal [data-guide="nav-market"]').click();
+      await layout(page, 'market', width);
+      console.log('actual preview UI passed at width', width);
+    }
+  } finally { await context.close(); }
+}
+
+async function main() {
+  // All assets are the committed build, never rebuilt inside the smoke. The
+  // existing required Node suite remains responsible for source/build parity.
+  server = spawn(process.execPath, ['tools/preview-server.mjs'], {
+    cwd: ROOT, env: { PATH: process.env.PATH, FA_PREVIEW_PORT: '8137' },
+    stdio: ['ignore', 'inherit', 'inherit'],
+  });
+  const { v } = await waitServer();
+  assert.ok(Number.isInteger(v) && v > 1, 'version.json not a real release');
+  browser = await chromium.launch({ headless: true, args: [
+    '--disable-background-networking', '--no-proxy-server',
+    '--host-resolver-rules=MAP * ~NOTFOUND, EXCLUDE 127.0.0.1, EXCLUDE localhost',
+  ] });
+  await startupAndPwa(v);
+  await previewViews();
+  assert.deepEqual(errors, [], 'uncaught browser JavaScript errors');
+}
+
+main().catch(error => {
+  console.error(error);
+  if (errors.length) console.error('Browser uncaught errors:', errors);
+  process.exitCode = 1;
+}).finally(async () => {
+  await browser?.close();
+  server?.kill();
+});

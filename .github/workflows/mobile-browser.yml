@@ -1,0 +1,61 @@
+name: Mobile browser smoke (local fixtures)
+
+# Run the real browser only for relevant front-end changes; leave the standard
+# required Node tests intact. The browser has no account and no production API.
+on:
+  pull_request:
+    paths:
+      - 'index.html'
+      - 'opening*.html'
+      - 'opening*.js'
+      - 'startup-progress.js'
+      - 'runtime-*.js'
+      - 'preview-*.js'
+      - 'sw*.js'
+      - 'manifest.webmanifest'
+      - 'mobile.css'
+      - 'styles.css'
+      - 'design-*.jsx'
+      - 'design-*.css'
+      - 'app.jsx'
+      - 'account.jsx'
+      - 'interface.jsx'
+      - 'market.jsx'
+      - 'expeditions.jsx'
+      - 'expedition-dock.css'
+      - 'forge*.jsx'
+      - 'build/*.js'
+      - 'tools/preview-server.mjs'
+      - 'test/browser/**'
+      - '.github/workflows/mobile-browser.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: mobile-browser-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  mobile-browser:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+      # Isolated from the application's lockfile and dependencies. This exact
+      # Playwright version is also used in our current local browser runtime.
+      - name: Install pinned Chromium test tooling
+        shell: bash
+        run: |
+          npm install --prefix "$RUNNER_TEMP/fa-browser" --no-save --package-lock=false playwright@1.62.1
+          "$RUNNER_TEMP/fa-browser/node_modules/.bin/playwright" install --with-deps chromium
+      - name: Local-only browser smoke
+        shell: bash
+        run: |
+          NODE_PATH="$RUNNER_TEMP/fa-browser/node_modules" node test/browser/mobile-smoke.cjs
