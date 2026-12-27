@@ -200,7 +200,8 @@ async function loopPassFixture() {
       await page.getByText('LP_LOOP_BUY',{exact:true}).click();
       assert.equal(await page.evaluate(()=>window.purchaseCalls),0);
       await page.getByText('LP_LOOP_CONFIRM',{exact:true}).click();
-      await page.waitForFunction(()=>window.purchaseCalls===1);
+      await page.waitForFunction(()=>window.purchaseCalls===1 && window.balance().liquid===0 && window.balance().locked===1000);
+      assert.equal(await page.evaluate(()=>window.calls.length),0,'an entitlement purchase must not start a fight');
       await page.locator('[data-guide="fosse-bet-bronze"]').click();
       await page.locator('[data-guide="fosse-loop"]').click();
       await page.waitForFunction(()=>window.calls.length>=1);
@@ -220,6 +221,7 @@ async function loopPassFixture() {
       await page.waitForTimeout(300);
       assert.equal(await page.evaluate(()=>window.calls.length),stopped);
       assert.equal(await page.evaluate(()=>window.purchaseCalls),1);
+      assert.equal(await page.evaluate(()=>window.resolves),stopped,'every submitted mock fight settles once');
       console.log('Fosse React fixture: confirmed purchase, Forge, Wallet pause, resume, stop',width,{paused,stopped});
     } finally {await context.close();}
   }
