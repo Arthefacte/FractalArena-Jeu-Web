@@ -1,1 +1,22 @@
-{"items":[{"id":"xp2_30d","label":"XP ×2 — 30 jours","price_sats":1000000000,"duration_days":30},{"id":"fosse_team2_30d","label":"2e équipe de Fosse — 30 jours","price_sats":1000000000,"duration_days":30},{"id":"loop_pass_30d","label":"Pass Boucle continue — 30 jours","price_fa":10000,"duration_days":30}]}
+{
+  "items": [
+    {
+      "id": "xp2_30d",
+      "label": "XP ×2 — 30 jours",
+      "duration_days": 30,
+      "price_fa": 5000
+    },
+    {
+      "id": "fosse_team2_30d",
+      "label": "2e équipe de Fosse — 30 jours",
+      "price_sats": 1000000000,
+      "duration_days": 30
+    },
+    {
+      "id": "loop_pass_30d",
+      "label": "Pass Boucle continue — 30 jours",
+      "price_fa": 10000,
+      "duration_days": 30
+    }
+  ]
+}
