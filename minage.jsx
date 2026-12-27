@@ -115,7 +115,7 @@ function Minage() {
     let previousTip = null;
     return feed.subscribe(next => {
       const tip=next.blocks.at(-1);
-      const confirmed = Boolean(previousTip && tip && tip.height > previousTip.height && next.newId === tip.id && (next.status === "live" || next.status === "polling"));
+      const confirmed = Boolean(previousTip && tip && tip.height > previousTip.height && next.newId===tip.id && (next.status === "live" || next.status === "polling"));
       if (confirmed) window.FA_SFX?.play("block");
       if (tip) previousTip=tip;
       setData(s => ({...next, birthId:confirmed ? tip.id : s.birthId === tip?.id ? s.birthId : null}));
