@@ -17,7 +17,7 @@ test('the public progress total accounts for the CSS and scripts actually loaded
   assert.ok(body.indexOf('id="fa-startup"') < body.indexOf('vendor/react.production.min.js'));
 });
 
-function simulate({preview = false, warm, hash = '', search = '', pending = !!warm, available = true} = {}) {
+function simulate({preview = false, warm, hash = '', search = '', pending = !!warm, available = true, prepareVisuals = async () => {}} = {}) {
   const nodes = {
     h1: {}, output: {}, progress: {value: 0}, '[data-fa-boot-error]': {hidden: true},
     button: {hidden: true, addEventListener() {}}, '[data-fa-full-preload]': {hidden:true, addEventListener(type, cb) { this[type]=cb; }}
@@ -30,7 +30,7 @@ function simulate({preview = false, warm, hash = '', search = '', pending = !!wa
     getElementById(id) { return id === 'fa-startup' ? shell : this.root; },
     addEventListener(type, cb) { handlers[type] = cb; }, removeEventListener() {}
   };
-  const window = {FA_LOCAL_PREVIEW: preview, FA_RUNTIME_PRELOAD: {warm, available:()=>available}};
+  const window = {FA_LOCAL_PREVIEW: preview, FA_RUNTIME_PRELOAD: {warm, prepareVisuals, available:()=>available}};
   let inspect;
   vm.runInNewContext(read('startup-progress.js'), {
     window, document, navigator:{language:'fr-FR'}, location:{search,hash,href:'https://game.test/'+search+hash,assign(url){window.assigned=url;}}, URLSearchParams, URL,
@@ -103,7 +103,7 @@ test('starts the cinematic only after its required bytes have been stored', asyn
   assert.equal(n.nodes.progress.value,99);
   assert.equal(n.timers.some(x=>x.ms===230),false);
   done();
-  await Promise.resolve();
+  await new Promise(setImmediate);
   assert.equal(n.nodes.progress.value,100);
   n.timers.find(x=>x.ms===230).cb();
   await n.window.FA_PAGE_LOAD;
@@ -122,7 +122,7 @@ test('a short-lived device login can be confirmed while full loading keeps the g
   n.document.root.querySelector=()=>null;
   n.inspect();
   assert.equal(n.document.root.inert,true);
-  done();await Promise.resolve();
+  done();await new Promise(setImmediate);
   n.timers.find(x=>x.ms===230).cb();
   assert.equal(n.shell.removed,true);
   assert.equal(n.document.root.inert,false);
@@ -137,7 +137,7 @@ test('an interrupted asset warm-up cannot reach 100% and displays Retry', async 
   n.handlers.load({target:n.script,type:'load'});
   tick(52,100);
   fail(Error('mock asset unavailable'));
-  await Promise.resolve();
+  await new Promise(setImmediate);
   assert.equal(n.nodes.progress.value,61);
   assert.equal(n.nodes.button.hidden,false);
   assert.equal(n.timers.some(x=>x.ms===230),false);
@@ -166,7 +166,7 @@ for (const search of ['?ouvert=1','?preload=opening','?preload=full','']) {
     assert.equal(scope,'full');
     assert.equal(n.shell.removed,undefined);
     assert.equal(n.document.root.inert,true);
-    finish();await Promise.resolve();
+    finish();await new Promise(setImmediate);
     n.timers.find(x=>x.ms===230).cb();
     assert.equal(n.shell.removed,true);
     assert.equal(n.document.root.inert,false);
@@ -181,6 +181,36 @@ test('an environment without a service worker still waits for the HTTP preload f
   assert.equal(n.nodes.progress.value,20);
   assert.equal(n.shell.removed,undefined);
   assert.equal(n.nodes.button.hidden,true);
-  finish();await Promise.resolve();
+  finish();await new Promise(setImmediate);
   assert.equal(n.nodes.progress.value,100);
+});
+
+test('returning game waits for actual decoded visual preparation at 99%', async () => {
+  let completeVisuals, prepCalls=0;
+  const n=simulate({warm:cb=>{cb(100,100);return Promise.resolve();},
+    prepareVisuals:()=>{prepCalls++;return new Promise(r=>{completeVisuals=r;});}});
+  n.document.root.firstElementChild={hasAttribute:()=>false};
+  n.handlers.load({target:n.css,type:'load'});
+  n.handlers.load({target:n.script,type:'load'});
+  await new Promise(setImmediate);
+  assert.equal(prepCalls,1);
+  assert.equal(n.nodes.h1.textContent,'Préparation des visuels');
+  assert.equal(n.nodes.progress.value,99);
+  assert.equal(n.document.root.inert,true);
+  assert.equal(n.timers.some(x=>x.ms===230),false);
+  completeVisuals();await new Promise(setImmediate);
+  assert.equal(n.nodes.progress.value,100);
+  n.timers.find(x=>x.ms===230).cb();
+  assert.equal(n.shell.removed,true);
+});
+
+test('decode error never reports ready and shows retry', async () => {
+  const n=simulate({warm:cb=>{cb(100,100);return Promise.resolve();},prepareVisuals:()=>Promise.reject(Error('decode'))});
+  n.document.root.firstElementChild={hasAttribute:()=>false};
+  n.handlers.load({target:n.css,type:'load'});
+  n.handlers.load({target:n.script,type:'load'});
+  await new Promise(setImmediate);
+  assert.equal(n.nodes.progress.value,99);
+  assert.equal(n.nodes.button.hidden,false);
+  assert.equal(n.timers.some(x=>x.ms===230),false);
 });

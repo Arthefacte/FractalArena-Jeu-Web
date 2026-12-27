@@ -7,9 +7,9 @@
   const warmEnabled = online && document.currentScript?.hasAttribute("data-full-preload");
   const scope = "full";
   const langs = {
-    FR: ['Chargement du jeu', 'Le chargement est interrompu.', 'Réessayer', 'Préparation de la cinématique', 'Chargement complet du jeu'],
-    EN: ['Loading the game', 'Loading was interrupted.', 'Try again', 'Preparing the cinematic', 'Downloading all game assets'],
-    ZH: ['正在加载游戏', '加载已中断。', '重试', '正在准备开场动画', '正在加载全部游戏资源']
+    FR: ['Chargement du jeu', 'Le chargement est interrompu.', 'Réessayer', 'Préparation de la cinématique', 'Chargement complet du jeu', 'Préparation des visuels'],
+    EN: ['Loading the game', 'Loading was interrupted.', 'Try again', 'Preparing the cinematic', 'Downloading all game assets', 'Preparing visuals'],
+    ZH: ['正在加载游戏', '加载已中断。', '重试', '正在准备开场动画', '正在加载全部游戏资源', '正在准备画面']
   };
   const displayLang = new URLSearchParams(location.search).get('lang');
   // Let the QR confirmation modal appear above the loading screen; the
@@ -91,7 +91,15 @@
         warming = true;
         title.textContent = labels[4];
         clearTimeout(timer);
-        preloader.warm((n, full) => { downloaded = n; bytesTotal = full; inspect(); }, {scope}).then(finish, e => {
+        preloader.warm((n, full) => { downloaded = n; bytesTotal = full; inspect(); }, {scope}).then(async () => {
+          // The separate intro has its own live GPU readiness gate. Do not warm
+          // pixels in a document that is about to be discarded on navigation.
+          if (!root?.firstElementChild?.hasAttribute('data-fa-opening-pending')) {
+            title.textContent = labels[5];
+            await preloader.prepareVisuals(root);
+          }
+          finish();
+        }).catch(e => {
           console.warn("[Fractal Arena] Static preparation failed:", e?.message);
           failed = true; showError();
         });

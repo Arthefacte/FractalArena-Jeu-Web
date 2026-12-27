@@ -116,5 +116,49 @@
     if(completed!==total)throw Error('Static asset warm-up incomplete');
 
   }
-  window.FA_RUNTIME_PRELOAD={warm, available};
+  // Cache Storage contains encoded files, not decoded pixels. Prepare only
+  // immediately useful visual assets so mobile does not exhaust its memory.
+  const visualImages=new Map();
+  const VISUAL_BUDGET=36*1024*1024;
+  let visualBytes=0;
+  let visualSerial=Promise.resolve();
+  function prepareVisuals(root) {
+    const run=async()=>{
+      const allowed=new Set((window.FA_RUNTIME_ASSETS||[]).filter(f=>f[0].startsWith('/assets/') && /\.(webp|avif|png|jpe?g)$/i.test(f[0])).map(f=>f[0]));
+      const localUrl=raw=>{
+        try {
+          const u=new URL(raw,location.href);
+          return u.origin===location.origin && allowed.has(decodeURIComponent(u.pathname)) && ![...u.searchParams.keys()].some(k=>k!=='v') ? u.href : null;
+        } catch(e) { return null; }
+      };
+      const sectors=['blocs','mines','registre','reseau','genesis','coeur'].map(w=>'/assets/expedition-sas/'+w+'.webp?v=1');
+      // Keep six gallery illustrations plus at most six visible card artworks.
+      // Other static resources are already verified and stored in the byte cache.
+      const cardUrls=Array.from(root?.querySelectorAll?.('.card img, .design-entity-card img')||[]).map(el=>el.currentSrc||el.src).filter(Boolean);
+      const urls=[...new Set([...sectors,...cardUrls].map(localUrl).filter(Boolean))].slice(0,12);
+      const started=Date.now();
+      for(const src of urls) {
+        if(visualImages.has(src))continue;
+        if(Date.now()-started>12000)throw Error('Visual preparation timed out');
+        const image=new Image();
+        image.decoding='async';image.src=src;
+        let timer;
+        try {
+          await Promise.race([image.decode(),new Promise((_,reject)=>{timer=setTimeout(()=>reject(Error('Visual unavailable: '+new URL(src).pathname)),Math.max(1,12000-(Date.now()-started)));})]);
+        } finally {clearTimeout(timer);}
+        const bytes=image.naturalWidth*image.naturalHeight*4;
+        if(!bytes)throw Error('Visual preparation incomplete');
+        if(bytes>VISUAL_BUDGET)continue;
+        while(visualBytes+bytes>VISUAL_BUDGET && visualImages.size) {
+          const first=visualImages.keys().next().value;
+          visualBytes-=visualImages.get(first).bytes;visualImages.delete(first);
+        }
+        visualImages.set(src,{image,bytes});visualBytes+=bytes;
+      }
+      return {prepared:urls.length,retained:visualImages.size,decodedBytes:visualBytes};
+    };
+    const result=visualSerial.then(run);visualSerial=result.catch(()=>{});return result;
+  }
+
+  window.FA_RUNTIME_PRELOAD={warm, available, prepareVisuals};
 })();

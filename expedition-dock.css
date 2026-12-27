@@ -339,3 +339,6 @@
   .design-client .design-exp-layout {padding-block-end:calc(76px + env(safe-area-inset-bottom, 0px))}
   .design-client .design-exp-layout .exq-launch {scroll-margin-block-end:calc(76px + env(safe-area-inset-bottom, 0px))}
 }
+/* The journey moves composited layers, not a fully restyled scene per frame. */
+.fa-sas-scene :is(.fa-sas-door,.fa-sas-deck,.fa-sas-card-shell){will-change:transform;}
+.fa-sas-scene :is(.fa-sas-gallery,.fa-sas-deep-seuil,.fa-sas-ready-note,.fa-sas-end-card){will-change:opacity;}

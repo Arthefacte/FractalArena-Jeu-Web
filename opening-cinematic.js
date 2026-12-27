@@ -1302,7 +1302,7 @@ function Cinematique(props) {
           window.FA_DIAG && window.FA_DIAG.marque("emblème-charge");
         }
         const clock = new THREE.Clock();
-        let lastRenderFrame = -1;
+        let lastRenderFrame = -1, lastMirrorFrame = -1;
         if (window.ResizeObserver) {
           resizeObserver = new ResizeObserver(invalidateSize);
           resizeObserver.observe(canvas);
@@ -1312,12 +1312,12 @@ function Cinematique(props) {
           raf = 0;
           if (disposed) return;
           if (awakening && document.hidden) { raf = requestAnimationFrame(render); return; }
-          const renderFrame = Math.floor(now * (fullQuality ? 60 : 30) / 1000);
+          const renderFrame = Math.floor(now * (fullQuality || tRef.current < duration ? 60 : 30) / 1000);
           if (renderFrame === lastRenderFrame) { raf = requestAnimationFrame(render); return; }
           lastRenderFrame = renderFrame;
           window.FA_DIAG && window.FA_DIAG.marque('1re-image');
           if (sizeDirty) {
-            sizeDirty = false;
+            sizeDirty = false; lastMirrorFrame = -1;
             stageWidth = canvas.clientWidth; stageHeight = canvas.clientHeight;
             if (stageWidth && stageHeight) {
               // Three floors the physical size. Comparing to a rounded size
@@ -1367,13 +1367,14 @@ function Cinematique(props) {
           renderer.render(scene, camera);
           // Copy immediately while the WebGL frame is available. Each pillar
           // shows the same original masters, without another 3D scene/upload.
-          if (w > 0 && h > 0) for (const mirror of logoMirrors) {
+          const mirrorFrame = Math.floor(now * (fullQuality ? 60 : 30) / 1000);
+          if (w > 0 && h > 0 && mirrorFrame !== lastMirrorFrame) { lastMirrorFrame=mirrorFrame; for (const mirror of logoMirrors) {
             const node = mirror.canvas, width = node.width, height = node.height;
             mirror.context.clearRect(0, 0, width, height);
             mirror.context.drawImage(canvas, 0, 0, width, height);
             node.dataset.logoTime = tRef.current.toFixed(3);
             if (brandLease) node.dataset.modelQuality = 'original-2k-4k';
-          }
+          }}
           // Le même temps zéro reste affiché pendant l'upload et la compilation GPU.
           // La séquence démarre seulement après un rendu du modèle éclairé.
           if (awakening && environmentReady && group.children.length && !visualReported) {
