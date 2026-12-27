@@ -552,22 +552,24 @@ function App() {
     document.addEventListener("visibilitychange",stop);
     return ()=>document.removeEventListener("visibilitychange",stop);
   },[]);
-  async function buyLoopPass(purchaseId) {
-    const s=gRef.current, wallet=s.wallet, token=s.authToken;
-    if(!wallet||!token||passPurchaseBusy.current||fosseRequestRef.current||passSessionRef.current) return {ok:false,error:"busy"};
+  // Shared shop payment path; guarded against an in-flight Fosse replay.
+  async function buyPremium(order) {
+    const s=gRef.current,wallet=s.wallet,token=s.authToken;
+    if(!wallet||!token||passPurchaseBusy.current||fosseRequestRef.current||(equipSummonRef.current&&equipSessionMatches(equipSummonRef.current)))return {ok:false,status:"premium_busy"};
     passPurchaseBusy.current=true; foregroundBusy.current++;
     try {
-      const r=await fetch(`${API_URL}/fosse/loop-pass/purchase`,{
-        method:"POST",headers:{"Content-Type":"application/json",Authorization:`Bearer ${token}`},
-        body:JSON.stringify({confirm_price:10000,confirm_days:30,purchase_id:purchaseId})
-      });
-      const data=await r.json().catch(()=>({ok:false,error:"server"}));
-      if(!r.ok||!data.ok||gRef.current.wallet!==wallet||gRef.current.authToken!==token)return {ok:false,error:data.error||"auth"};
-      const state={wallet,token,data}; passStateRef.current=state; setLoopPassState(state);
+      const r=await fetch(`${API_URL}/fb/premium/buy`,{method:"POST",headers:{"Content-Type":"application/json",Authorization:`Bearer ${token}`},body:JSON.stringify(order)});
+      const data=await r.json().catch(()=>({ok:false,status:"premium_unavailable"}));
+      if(gRef.current.wallet!==wallet||gRef.current.authToken!==token)return {ok:false,status:"auth"};
+      if(!r.ok||!data.ok)return data;
       setG(st=>st.wallet===wallet&&st.authToken===token?{...st,liquid:data.liquid,locked:data.locked}:st);
+      if(data.item==="loop_pass_30d"){
+        const state={wallet,token,data:{ok:true,active:Date.parse(data.expires_at)>Date.now(),expires_at:data.expires_at}};passStateRef.current=state;setLoopPassState(state);
+      }
+      window.dispatchEvent(new Event("fa:fb-liquidity"));
       return data;
-    } catch {return {ok:false,error:"network"};}
-    finally {passPurchaseBusy.current=false;foregroundBusy.current--;}
+    } catch {return {ok:false,status:"network"};}
+    finally{passPurchaseBusy.current=false;foregroundBusy.current--;}
   }
 
   // Keep HBIT receipts out of the persisted save, and never reuse another wallet's response.
@@ -1079,6 +1081,7 @@ function App() {
   }
 
   const actions = useMemo(() => ({
+    buyPremium,
     retryEquipmentSummonSync() {
       const task = equipSummonRef.current;
       if (task?.phase !== "retry" || !equipSessionMatches(task)) return;
@@ -1816,7 +1819,7 @@ function App() {
     async callFight({ free, betTier, isLoop, background = false }) {
       const s = gRef.current;
       if (fosseRequestRef.current) return { ok:false, reason:I18N.t("PIT_IN_FIGHT") };
-      if(background && (!isLoop || !passEntitled() || foregroundBusy.current>0 || document.hidden)) return {ok:false,reason:"loop_pass_expired"};
+      if(background && (!isLoop || !passEntitled() || (foregroundBusy.current>0 || !!(equipSummonRef.current && equipSessionMatches(equipSummonRef.current))) || document.hidden)) return {ok:false,reason:"loop_pass_expired"};
       // Tous les combats (gratuits ET payants) sont joués par le serveur
       //
       // On NE tente PAS de re-signer ici : en v111 cet appel partait vers
@@ -1868,7 +1871,7 @@ function App() {
         const data = await resp.json();
         // A response for an account left during the request must not overwrite
         // a newly signed-in account; the original server balance is authoritative.
-        if (gRef.current.wallet !== s.wallet) return {ok:false, reason:I18N.t("AUTH_EXPIRED")};
+        if (gRef.current.wallet !== s.wallet || gRef.current.authToken !== s.authToken) return {ok:false, reason:I18N.t("AUTH_EXPIRED")};
         fightRequest.serverFight = data;
         // Solde + résultat serveur (events + enemy pour le replay côté client)
         setG((st) => {
@@ -1915,7 +1918,7 @@ function App() {
       // A token from this exact successful request makes settlement safe even
       // if React has not yet rendered the response or the Fosse unmounted.
       if (fightRequest && fosseRequestRef.current !== fightRequest) return null;
-      if (fightRequest && gRef.current.wallet !== fightRequest.wallet) {
+      if (fightRequest && (gRef.current.wallet !== fightRequest.wallet || gRef.current.authToken !== fightRequest.token)) {
         fosseRequestRef.current = null;
         return null;
       }
@@ -3700,7 +3703,7 @@ function App() {
       const wrapped=async (...args)=>{
         const pending=fosseRequestRef.current;
         const session=passSessionRef.current || (pending?.passLoop||pending?.background?pending:null);
-        if(!session || gRef.current.view==="fosse") return fn(...args);
+        if(!session) return fn(...args);
         foregroundBusy.current++;
         try {
           if(!await waitFosseIdle(session))return {ok:false,error:"fight_in_progress",reason:I18N.t("LP_LOOP_BUSY")};
@@ -3713,7 +3716,7 @@ function App() {
   const loopPass = {
     status:loopPassState && loopPassState.wallet===g.wallet && loopPassState.token===g.authToken ? loopPassState.data : null,
     active:passEntitled(), register:registerPassLoop, unregister:unregisterPassLoop,
-    entitled:passEntitled, busy:()=>foregroundBusy.current>0, purchase:buyLoopPass,
+    entitled:passEntitled, busy:()=>foregroundBusy.current>0 || !!(equipSummonRef.current && equipSessionMatches(equipSummonRef.current)),
     isPaused:()=>foregroundBusy.current>0 || ["wallet","arene","campaign","tour"].includes(gRef.current.view),
   };
   const ctx = { g, actions:guardedActions, toast, loopPass, equipSummonPhase: equipSummonTask && equipSessionMatches(equipSummonTask) ? equipSummonTask.phase : null };

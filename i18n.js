@@ -18,9 +18,16 @@
     // nav
     NAV_TEAM: { FR: "Équipe", EN: "Team", ZH: "队伍" },
     LP_LOOP_TITLE: { FR: "Pass Boucle continue", EN: "Continuous loop pass", ZH: "持续循环通行证" },
+    PREMIUM_OPEN: { FR: "Voir dans la boutique FB/FA", EN: "Open FB/FA shop", ZH: "打开 FB/FA 商店" },
+    PREMIUM_RATE_INFO: { FR: "Prix équivalents selon le cours InSwap courant. Soldes séparés. En FA : liquide d’abord, puis verrouillé. Aucun renouvellement automatique.", EN: "Equivalent prices use the current InSwap rate. Separate balances. FA: liquid first, then locked. No automatic renewal.", ZH: "等价价格按 InSwap 当前汇率计算。余额独立。FA 优先扣流动余额，再扣锁定余额。不自动续订。" },
+    PREMIUM_RATE: { FR: "1 FA = %s · prix vérifié à %s", EN: "1 FA = %s · quote checked at %s", ZH: "1 FA = %s · 报价时间 %s" },
+    PREMIUM_RATE_UNAVAILABLE: { FR: "Cours indisponible", EN: "Rate unavailable", ZH: "汇率暂不可用" },
+    PREMIUM_PRICE_CHANGED: { FR: "Le cours a changé. Vérifie le nouveau prix avant de confirmer.", EN: "The rate changed. Review the new price before confirming.", ZH: "汇率已变化。请确认新价格。" },
+    PREMIUM_CONFIRM: { FR: "Confirmer l’achat pour %s ?", EN: "Confirm purchase for %s?", ZH: "确认支付 %s？" },
+    PREMIUM_CONFIRM_BUTTON: { FR: "Confirmer l’achat", EN: "Confirm purchase", ZH: "确认购买" },
     LP_LOOP_ACTIVE: { FR: "Actif jusqu’au %s", EN: "Active until %s", ZH: "有效期至 %s" },
     LP_LOOP_PRICE: { FR: "10 000 FA · 30 jours · sans renouvellement automatique", EN: "10,000 FA · 30 days · no automatic renewal", ZH: "10,000 FA · 30天 · 不自动续订" },
-    LP_LOOP_DESC: { FR: "La boucle reste active entre les onglets du jeu. Pause pendant les opérations portefeuille et les autres modes de combat. Les mises et quotas habituels restent applicables.", EN: "The loop continues between in-game tabs. Pauses in the wallet and other combat modes. Normal stakes and limits still apply.", ZH: "在游戏标签页之间继续循环；钱包和其他战斗模式暂停。原有投入和限额保持不变。" },
+    LP_LOOP_DESC: { FR: "30 jours. La boucle reste active entre les onglets tant que le jeu est ouvert. Pause dans le portefeuille et les autres modes de combat. Arrêt si tu quittes l’application. Les mises et quotas habituels restent applicables.", EN: "30 days. The loop continues between in-game tabs while the game stays open. Pauses in wallet and other combat modes. Stops when you leave the app. Normal stakes and limits still apply.", ZH: "30天。游戏打开时在标签页之间继续循环；钱包和其他战斗模式暂停，离开应用时停止。原有投入和限额保持不变。" },
     LP_LOOP_BUY: { FR: "Acheter le pass", EN: "Buy pass", ZH: "购买通行证" },
     LP_LOOP_SPLIT: { FR: "Débit : %s FA liquides + %s FA verrouillés.", EN: "Debit: %s liquid FA + %s locked FA.", ZH: "扣除：%s 流动 FA + %s 锁定 FA。" },
     LP_LOOP_CONFIRM: { FR: "Confirmer 10 000 FA", EN: "Confirm 10,000 FA", ZH: "确认 10,000 FA" },
@@ -1208,7 +1215,7 @@
     // boutique — le même écran sert les deux monnaies, en deux onglets
     BO_TITLE: { FR: "Boutique", EN: "Shop", ZH: "商店" },
     SH_TAB_FA: { FR: "Achat en FA", EN: "Buy with FA", ZH: "用 FA 购买" },
-    SH_TAB_FB: { FR: "Achat en FB", EN: "Buy with FB", ZH: "用 FB 购买" },
+    SH_TAB_FB: { FR: "Abonnements FB/FA", EN: "FB/FA subscriptions", ZH: "FB/FA 订阅" },
     // La Boutique DÉPENSE le FB ; le dépôt n'a qu'une porte, l'écran Wallet. Ces deux clés
     // portent le renvoi : sans elles, le joueur qui n'a pas encore de FB ne sait pas où aller.
     SH_FB_WALLET: { FR: "Déposer du FB depuis le Wallet", EN: "Deposit FB from the Wallet", ZH: "前往钱包充值 FB" },
@@ -1350,7 +1357,7 @@
     FB_SHOP_LOCAL_VIEW: { FR: "Catalogue en consultation. Les achats en FB sont désactivés dans cette version locale.", EN: "Browse the catalogue. FB purchases are disabled in this local build.", ZH: "仅可浏览商品。本地版本不支持 FB 购买。" },
     FB_SHOP_UNAVAILABLE: { FR: "Le catalogue FB n’est pas disponible pour le moment.", EN: "The FB catalogue is temporarily unavailable.", ZH: "FB 商店暂时无法加载。" },
     FB_SHOP_EMPTY: { FR: "Aucun objet FB disponible pour le moment.", EN: "No FB items are currently available.", ZH: "目前没有可用的 FB 商品。" },
-    FB_SHOP: { FR: "Boutique FB", EN: "FB shop", ZH: "FB 商店" },
+    FB_SHOP: { FR: "Boutique FB/FA", EN: "FB/FA shop", ZH: "FB/FA 商店" },
     // Boutique FB du 31/10/2026 : DEUX objets à 30 jours, chacun son texte (voir FbShopPanel).
     FB_ITEM_XP2_30D: { FR: "XP ×2 — 30 jours", EN: "XP ×2 — 30 days", ZH: "双倍经验 — 30 天" },
     FB_ITEM_XP2_30D_DESC: { FR: "L'XP de tes victoires est doublée pendant 30 jours. Cumulable avec une charge du pack XP ×2 : quand tu l'armes, les deux ×2 s'additionnent (×4 tant qu'il te reste des charges).", EN: "Victory XP is doubled for 30 days. Stacks with an XP ×2 pack charge: arm one and both ×2 apply (×4 while charges last).", ZH: "30 天内胜场经验翻倍。可与经验卡叠加：启用一张卡时两个 ×2 同时生效（有卡时 ×4）。" },
@@ -2774,6 +2781,9 @@
     etape_non_courante: "GUIDE_ERR_non_courante",
     deja_passee: "GUIDE_ERR_deja_passee",
     // Économie / arène / retraits
+    premium_price_changed: "PREMIUM_PRICE_CHANGED",
+    premium_rate_unavailable: "PREMIUM_RATE_UNAVAILABLE",
+    premium_busy: "LP_LOOP_BUSY",
     loop_pass_expired: "LP_LOOP_EXPIRED",
     loop_pass_requires_loop: "LP_LOOP_UNAVAILABLE",
     loop_cap_reached: "LP_LOOP_CAP",

@@ -489,10 +489,6 @@ function Fosse() {
   const loopRef = useRef(false);
   const loopOwner = useRef({});
   const loopConfig = useRef(null);
-  const [confirmPass, setConfirmPass] = useState(false);
-  const [buyingPass, setBuyingPass] = useState(false);
-  const passPurchaseLock = useRef(false);
-  const passPurchaseId = useRef(null);
   const livePass = useRef(loopPass);
   livePass.current = loopPass;
   function stopLoop() {
@@ -500,21 +496,6 @@ function Fosse() {
     setLoop(false);
     loopConfig.current = null;
     livePass.current?.unregister(loopOwner.current);
-  }
-  async function purchasePass() {
-    if (passPurchaseLock.current || !livePass.current?.status || playing || loopRef.current) return;
-    passPurchaseLock.current = true;
-    setBuyingPass(true);
-    try {
-      const result = await livePass.current.purchase(passPurchaseId.current);
-      if (result?.ok && result.active) {
-        setConfirmPass(false);
-        toast(I18N.t("LP_LOOP_PURCHASED"), "good");
-      } else toast(I18N.t(result?.error === "insufficient_funds" ? "AR_INSUFF" : "LP_LOOP_UNAVAILABLE"), "bad");
-    } finally {
-      passPurchaseLock.current = false;
-      setBuyingPass(false);
-    }
   }
   const runIdRef = useRef(0);
   const stepRef = useRef(null);
@@ -628,6 +609,12 @@ function Fosse() {
     if (requestPendingRef.current || battleRef.current) return;
     const fresh = gRef.current;
     const background = !!fresh.view && fresh.view !== "fosse";
+    if (!background && livePass.current?.entitled() && livePass.current?.busy()) {
+      if (isLoopRun && loopRef.current) stepRef.current = replay.current.schedule(() => {
+        if (loopRef.current) playFight(true);
+      }, 500);else toast(I18N.t("LP_LOOP_BUSY"), "info");
+      return;
+    }
     if (background) {
       const c = loopConfig.current,
         pass = livePass.current;
@@ -1133,25 +1120,15 @@ function Fosse() {
       fontSize: 12,
       margin: "6px 0"
     }
-  }, I18N.t("LP_LOOP_DESC")), !loopPass.active && !confirmPass && /*#__PURE__*/React.createElement("button", {
+  }, I18N.t("LP_LOOP_DESC")), !loopPass.active && /*#__PURE__*/React.createElement("button", {
     type: "button",
     className: "btn btn-gold",
-    disabled: playing || loop || buyingPass || g.liquid + g.locked < 10000,
+    disabled: playing || loop,
     onClick: () => {
-      passPurchaseId.current = globalThis.crypto?.randomUUID?.() || Array.from(globalThis.crypto.getRandomValues(new Uint8Array(16)), b => b.toString(16).padStart(2, "0")).join("");
-      setConfirmPass(true);
+      window.FA_OPEN_PREMIUM = true;
+      actions.setView("boosts");
     }
-  }, I18N.t("LP_LOOP_BUY")), !loopPass.active && confirmPass && /*#__PURE__*/React.createElement("div", null, /*#__PURE__*/React.createElement("p", null, I18N.t("LP_LOOP_SPLIT", Math.min(g.liquid, 10000), Math.max(0, 10000 - g.liquid))), /*#__PURE__*/React.createElement("button", {
-    type: "button",
-    className: "btn btn-gold",
-    disabled: playing || loop || buyingPass || g.liquid + g.locked < 10000,
-    onClick: purchasePass
-  }, I18N.t("LP_LOOP_CONFIRM")), /*#__PURE__*/React.createElement("button", {
-    type: "button",
-    className: "btn",
-    disabled: buyingPass,
-    onClick: () => setConfirmPass(false)
-  }, I18N.t("LP_LOOP_CANCEL"))))), /*#__PURE__*/React.createElement(BoostPills, null), /*#__PURE__*/React.createElement(PitReport, {
+  }, I18N.t("PREMIUM_OPEN")))), /*#__PURE__*/React.createElement(BoostPills, null), /*#__PURE__*/React.createElement(PitReport, {
     g: g
   }))), /*#__PURE__*/React.createElement(FosseTeam2Panel, null), /*#__PURE__*/React.createElement(CombatJournal, {
     entries: logLines
