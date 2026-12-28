@@ -13,11 +13,12 @@ window.CombatJournal=()=>React.createElement("div",null,"journal");
 window.FA_API_URL=location.origin+"/fixture-api";
 const API_URL=window.FA_API_URL, I18N=window.FA_I18N,fmt=String,formatFbBalance=n=>String(n/1e8);
 const {useState,useEffect}=React;
-window.currentRate=13600;window.mockOwned=false;
+window.currentRate=13600;window.mockOwned=false;window.mockLegacy=true;window.mockOracleDisabled=false;
 window.fetch=async (url,options={})=>{
  if(String(url).endsWith("/fosse/team2/state") && (!options.method||options.method==="GET"))
   return new Response(JSON.stringify({subscribed:false}),{status:200});
- if(String(url).includes("/fb?wallet=fixture&premium=1"))return new Response(JSON.stringify({fb_sats:200000000,rate:{sats_per_fa:window.currentRate,updated_at:Date.now()},items:[{id:"xp2_30d",price_sats:window.currentRate*5000,price_fa:5000},{id:"fosse_team2_30d",price_sats:window.currentRate*5000,price_fa:5000},{id:"loop_pass_30d",price_sats:window.currentRate*7500,price_fa:7500,owned:window.mockOwned,expires_at:"2027-01-26T20:00:00Z"}]}),{status:200});
+ if(String(url).includes("/fb?wallet=fixture&premium=1")&&window.mockLegacy)return new Response(JSON.stringify({fb_sats:200000000,items:[{id:"xp2_30d",price_sats:1000000000}]}),{status:200});
+ if(String(url).includes("/fb?wallet=fixture&premium=1"))return new Response(JSON.stringify({premium_catalog_version:1,fb_sats:200000000,rate:window.mockOracleDisabled?null:{sats_per_fa:window.currentRate,updated_at:Date.now()},items:[{id:"xp2_30d",price_sats:window.mockOracleDisabled?null:window.currentRate*5000,price_fa:5000},{id:"fosse_team2_30d",price_sats:window.mockOracleDisabled?null:window.currentRate*5000,price_fa:5000},{id:"loop_pass_30d",price_sats:window.mockOracleDisabled?null:window.currentRate*7500,price_fa:7500,owned:window.mockOwned,expires_at:"2027-01-26T20:00:00Z"}]}),{status:200});
  throw Error("Unexpected fixture API request");
 };
 window.FA_DATA={ECON:{BET:{"":0,bronze:10,silver:25,gold:50},PAYOUT_MULT:1.7,LOOP_SILVER_MAX:50,LOOP_GOLD_MAX:50,MILESTONE_EVERY:100},displayName:b=>b.name,eff:()=>100,xpToNext:()=>100};

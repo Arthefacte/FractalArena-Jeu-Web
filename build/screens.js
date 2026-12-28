@@ -4987,7 +4987,7 @@ function FbShopPanel() {
           cache: "no-store"
         });
         const d = await r.json();
-        if (!r.ok || !Array.isArray(d?.items)) throw Error("shop_unavailable");
+        if (!r.ok || !Array.isArray(d?.items) || !localCatalog && d.premium_catalog_version !== 1) throw Error("shop_unavailable");
         if (!ctrl.signal.aborted) {
           setInfo(d);
           setLoadState("ready");
@@ -4995,6 +4995,7 @@ function FbShopPanel() {
       } catch (_) {
         if (!ctrl.signal.aborted) {
           setInfo(null);
+          setConfirm(null);
           setLoadState("error");
         }
       } finally {

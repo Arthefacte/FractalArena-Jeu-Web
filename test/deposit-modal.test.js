@@ -415,7 +415,7 @@ for (const file of ["screens.jsx", "build/screens.js"]) {
   test(`${file} : la Boutique affiche aussi le petit solde FB sans changer les prix`, async () => {
     for (const [fb_sats, expected] of [[855, "0.00000855 FB"], [123456789, "1.2346 FB"]]) {
       const h = mount(code, { component: "FbShopPanel", fetcher: async () => ({
-        ok: true, json: async () => ({ fb_sats, items: [{ id: "xp2_30d", price_sats: 400000000 }] }),
+        ok: true, json: async () => ({ premium_catalog_version: 1, fb_sats, items: [{ id: "xp2_30d", price_sats: 400000000 }] }),
       }) });
       await flush(); h.render();
       assert.ok(visibleText(h.tree).includes(h.context.I18N.t("FB_CASE_TITLE", expected)));

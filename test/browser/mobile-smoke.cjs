@@ -200,6 +200,17 @@ async function loopPassFixture() {
       const page = await context.newPage();watch(page,'loop-pass/'+width);
       await page.goto(base+'/loop-pass-fixture.html');
       await page.getByText('PREMIUM_OPEN',{exact:true}).click();
+      await page.getByText('FB_SHOP_UNAVAILABLE',{exact:true}).waitFor();
+      assert.equal(await page.locator('.fb-shop-item').count(),0,'legacy catalogue rejected, no old price');
+      await page.evaluate(()=>{window.mockLegacy=false;window.mockOracleDisabled=true;});
+      await page.getByText('ACADEMY_RETRY',{exact:true}).click();
+      const disabledCard=page.locator('.fb-shop-item').filter({hasText:'LP_LOOP_TITLE'});
+      await disabledCard.getByRole('button',{name:'7500 FA',exact:false}).waitFor();
+      assert.equal(await disabledCard.getByRole('button',{name:'7500 FA',exact:false}).isEnabled(),true);
+      assert.equal(await disabledCard.getByRole('button',{name:'PREMIUM_RATE_UNAVAILABLE',exact:true}).isEnabled(),false);
+      await page.evaluate(()=>window.mockOracleDisabled=false);
+      await page.locator('#fixture-fosse').click();
+      await page.getByText('PREMIUM_OPEN',{exact:true}).click();
       const xp=page.locator('.fb-shop-item').filter({hasText:'FB_ITEM_XP2_30D'});
       await xp.getByRole('button',{name:'5000 FA',exact:false}).waitFor();
       await xp.getByRole('button',{name:'0.6800 FB',exact:false}).waitFor();

@@ -2613,9 +2613,9 @@ function FbShopPanel() {
     setInfo(null);setLoadState("loading");setConfirm(null);
     async function read(){if(inFlight||ctrl.signal.aborted)return;inFlight=true;try{
       const r=localCatalog?await fetch("fb-catalog-local.json",{signal:ctrl.signal}):await fetch(`${API_URL}/fb?wallet=${encodeURIComponent(g.wallet)}&premium=1`,{headers:{Authorization:`Bearer ${g.authToken}`},signal:ctrl.signal,cache:"no-store"});
-      const d=await r.json();if(!r.ok||!Array.isArray(d?.items))throw Error("shop_unavailable");
+      const d=await r.json();if(!r.ok||!Array.isArray(d?.items)||(!localCatalog&&d.premium_catalog_version!==1))throw Error("shop_unavailable");
       if(!ctrl.signal.aborted){setInfo(d);setLoadState("ready");}
-    }catch(_){if(!ctrl.signal.aborted){setInfo(null);setLoadState("error");}}finally{inFlight=false;}}
+    }catch(_){if(!ctrl.signal.aborted){setInfo(null);setConfirm(null);setLoadState("error");}}finally{inFlight=false;}}
     read();const t=localCatalog?null:setInterval(read,15000);return()=>{ctrl.abort();clearInterval(t)};
   },[g.wallet,g.authToken,localCatalog,request]);
   const fb=sats=>sats==null?"—":(Number(sats)/1e8).toFixed(8).replace(/(\.\d{4,}?)0+$/,"$1")+" FB";
