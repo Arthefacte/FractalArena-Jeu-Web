@@ -6563,37 +6563,15 @@ function App() {
   }, /*#__PURE__*/React.createElement(window.MiseAJourBanner, null), /*#__PURE__*/React.createElement(Header, {
     liquidPop: liquidPop,
     lockedPop: lockedPop
+  }), passSession && passEntitled() && g.view !== "fosse" && /*#__PURE__*/React.createElement(LoopMonitor, {
+    paused: ["wallet", "arene", "campaign", "tour"].includes(g.view),
+    stake: D.ECON.BET[passSession.tier] || 0,
+    net: (Number(g.session?.net) || 0) - passSession.startNet,
+    onStop: () => passSessionRef.current?.stop()
   }), g.wallet && !accSecrets && tutVu && /*#__PURE__*/React.createElement(LockedBanner, null), g.wallet && /*#__PURE__*/React.createElement(window.PwaInstallBanner, {
     prompt: pwaPrompt,
     onInstalled: () => setPwaPrompt(null)
-  }), /*#__PURE__*/React.createElement(PoolsFold, null, /*#__PURE__*/React.createElement(BuybackTicker, null), /*#__PURE__*/React.createElement(window.QuizTicker, null), /*#__PURE__*/React.createElement(window.DexBuysTicker, null)), /*#__PURE__*/React.createElement(Nav, null), g.wallet && tutVu && /*#__PURE__*/React.createElement(window.GuideBar, null), passSession && passEntitled() && g.view !== "fosse" && /*#__PURE__*/React.createElement("div", {
-    role: "status",
-    style: {
-      position: "sticky",
-      top: "env(safe-area-inset-top, 0px)",
-      zIndex: 65,
-      display: "flex",
-      alignItems: "center",
-      justifyContent: "space-between",
-      gap: 10,
-      padding: "8px 10px",
-      maxWidth: "100%",
-      margin: "0 auto 8px",
-      background: "#142a30",
-      border: "1px solid #79d8d1",
-      borderRadius: 8,
-      color: "#d1f6ef",
-      boxShadow: "0 6px 20px #0008"
-    }
-  }, /*#__PURE__*/React.createElement("span", null, ["wallet", "arene", "campaign", "tour"].includes(g.view) ? I18N.t("LP_LOOP_PAUSED") : I18N.t("LP_LOOP_RUNNING"), /*#__PURE__*/React.createElement("small", {
-    style: {
-      display: "block"
-    }
-  }, I18N.t("LP_LOOP_STAKE", D.ECON.BET[passSession.tier] || 0, fmt((Number(g.session?.net) || 0) - passSession.startNet)))), /*#__PURE__*/React.createElement("button", {
-    type: "button",
-    className: "btn",
-    onClick: () => passSessionRef.current?.stop()
-  }, I18N.t("LP_LOOP_STOP"))), /*#__PURE__*/React.createElement(window.NewFrame, null, (g.view === "fosse" || passSession && passEntitled()) && /*#__PURE__*/React.createElement("div", {
+  }), /*#__PURE__*/React.createElement(PoolsFold, null, /*#__PURE__*/React.createElement(BuybackTicker, null), /*#__PURE__*/React.createElement(window.QuizTicker, null), /*#__PURE__*/React.createElement(window.DexBuysTicker, null)), /*#__PURE__*/React.createElement(Nav, null), g.wallet && tutVu && /*#__PURE__*/React.createElement(window.GuideBar, null), /*#__PURE__*/React.createElement(window.NewFrame, null, (g.view === "fosse" || passSession && passEntitled()) && /*#__PURE__*/React.createElement("div", {
     className: "view-anim",
     key: "persistent-fosse",
     hidden: g.view !== "fosse",

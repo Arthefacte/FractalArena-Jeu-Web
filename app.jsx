@@ -3771,6 +3771,11 @@ function App() {
             affiche a 10 000 dans le navigateur de l'app UniSat, 20 000 cote serveur). */}
         <window.MiseAJourBanner />
         <Header liquidPop={liquidPop} lockedPop={lockedPop} />
+        {passSession && passEntitled() && g.view!=="fosse" && <LoopMonitor
+          paused={["wallet","arene","campaign","tour"].includes(g.view)}
+          stake={D.ECON.BET[passSession.tier]||0}
+          net={(Number(g.session?.net)||0)-passSession.startNet}
+          onStop={()=>passSessionRef.current?.stop()}/>}
         {/* Contrepartie économique du compte sans wallet : doit être vue, pas juste exister.
             Rendu ICI (dans .app-shell, sous le Header) plutôt qu'en frère du shell — sinon
             elle atterrit tout en bas du document (.app-shell fait min-height: 100vh) et,
@@ -3792,12 +3797,6 @@ function App() {
         <Nav />
         {/* Guide de la première session : prochaine étape + élément surligné. */}
         {g.wallet && tutVu && <window.GuideBar />}
-        {passSession && passEntitled() && g.view!=="fosse" && <div role="status" style={{position:"sticky",top:"env(safe-area-inset-top, 0px)",zIndex:65,display:"flex",alignItems:"center",justifyContent:"space-between",gap:10,padding:"8px 10px",maxWidth:"100%",margin:"0 auto 8px",background:"#142a30",border:"1px solid #79d8d1",borderRadius:8,color:"#d1f6ef",boxShadow:"0 6px 20px #0008"}}>
-          <span>{["wallet","arene","campaign","tour"].includes(g.view)?I18N.t("LP_LOOP_PAUSED"):I18N.t("LP_LOOP_RUNNING")}
-            <small style={{display:"block"}}>{I18N.t("LP_LOOP_STAKE",D.ECON.BET[passSession.tier]||0,fmt((Number(g.session?.net)||0)-passSession.startNet))}</small>
-          </span>
-          <button type="button" className="btn" onClick={()=>passSessionRef.current?.stop()}>{I18N.t("LP_LOOP_STOP")}</button>
-        </div>}
         <window.NewFrame>
           {(g.view==="fosse" || (passSession && passEntitled())) && <div className="view-anim" key="persistent-fosse" hidden={g.view!=="fosse"} aria-hidden={g.view!=="fosse"} style={g.view!=="fosse"?{display:"none"}:undefined}><Fosse key={g.wallet} /></div>}
           {g.view!=="fosse" && <div className={cx("view-anim",g.view==="minage" && "minage-view")} key={g.view}><View /></div>}
