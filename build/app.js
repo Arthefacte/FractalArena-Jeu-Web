@@ -566,7 +566,7 @@ function loadState() {
     const raw = localStorage.getItem(SAVE_KEY);
     if (!raw) return null;
     const s = JSON.parse(raw);
-    return Object.assign(freshState(), s, {
+    const restored = Object.assign(freshState(), s, {
       view: "team",
       // Ce bit décrit uniquement le /save de la session en cours : le cache local
       // ne peut jamais servir de preuve que l'ui_state du compte est à jour.
@@ -610,6 +610,7 @@ function loadState() {
         catalyst: false
       }, s.boostsArmed || {})
     });
+    return restored.championBorrow ? window.FA_CHAMPION_UI.leaveBorrowView(restored, "team") : restored;
   } catch (e) {
     return null;
   }
@@ -1562,19 +1563,19 @@ function App() {
       if (session && ["wallet", "arene", "campaign", "tour"].includes(v) && pendingFosse) {
         foregroundBusy.current++;
         void waitFosseIdle(session).then(ready => {
-          if (sequence === viewSwitch.current && ready) setG(st => ({
+          if (sequence === viewSwitch.current && ready) setG(st => st.championBorrow ? window.FA_CHAMPION_UI.leaveBorrowView(st, v) : {
             ...st,
             view: v
-          }));else if (sequence === viewSwitch.current) toast(I18N.t("LP_LOOP_BUSY"), "info");
+          });else if (sequence === viewSwitch.current) toast(I18N.t("LP_LOOP_BUSY"), "info");
         }).finally(() => {
           foregroundBusy.current--;
         });
         return;
       }
-      setG(s => ({
+      setG(s => s.championBorrow ? window.FA_CHAMPION_UI.leaveBorrowView(s, v) : {
         ...s,
         view: v
-      }));
+      });
     },
     // Révélation d'un palier (après la cinématique). Écrit serveur, puis MAJ g.totem.
     async invokeTotem(tier) {

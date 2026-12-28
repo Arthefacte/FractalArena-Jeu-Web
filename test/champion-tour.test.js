@@ -81,3 +81,12 @@ test("Tour manuel : dixième combat préserve le replay emprunté et rétablit l
  await vm.runInNewContext(SRC.slice(SRC.indexOf("async function onFight"),SRC.indexOf("function sleep"))+"\nonFight()",ctx);
  assert.deepEqual(Array.from(battle.p1Team,b=>b.id),["A","B","CH"]);assert.deepEqual(live.selected,["A","B","C"]);
 });
+
+test("Tour : défaite / fin de run avant le dixième, puis Fosse conserve les trois entités",async()=>{
+ const roster=["A","B","C"].map(id=>({id})),champ={owner_id:"op_test",name:"Test",beast:{id:"CH"}};
+ const g=CU.pickBorrowState({roster,selected:["A","B","C"],view:"tour"},champ);let live=g;
+ const ctx={g,champ,CU,run:{floor:10},engage:{ok:true},ownNeeded:2,selectedBeasts:roster.slice(0,2),rosterState:{},posture:"equilibre",busy:false,setBusy(){},setBattle(){},setResult(){},setSt(){},refresh(){},toast(){},I18N:{t:k=>k},
+  actions:{async towerFight(){return {ok:true,won:false,events:[],enemy:[],floor:null,bestFloor:10,rosterState:{C:{dead:true}},runOver:true,rewards:{tiers:[]},champion:{commission:0,epuise:false}}},championClearBorrow(...args){live=CU.clearBorrowState(live,...args)},championsList(){} }};
+ await vm.runInNewContext(SRC.slice(SRC.indexOf("async function onFight"),SRC.indexOf("function sleep"))+"\nonFight()",ctx);
+ assert.equal(live.championBorrow,null);assert.deepEqual(CU.leaveBorrowView(live,"fosse").selected,["A","B","C"]);
+});

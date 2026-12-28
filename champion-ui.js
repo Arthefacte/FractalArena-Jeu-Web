@@ -68,7 +68,13 @@
     const owner = st.championBorrow.owner_id || st.championBorrow.owner_wallet;
     const list = exhausted ? (st.championsList || []).map(c=>(c.owner_id||c.owner_wallet)===owner
       ? {...c,epuise:true} : c) : st.championsList;
-    return {...st,championBorrow:null,championReplacedId:null,championsList:list,selected:restoreBorrowSelection(st,runState)};
+    return {...st,championBorrow:null,championReplacedId:null,championsList:list,selected:restoreBorrowSelection(st)}; // Tour fatigue never applies to the Fosse selection.
+  }
+
+  function leaveBorrowView(st, view) {
+    // Champions are supported only in Tour/Campagne. Leaving either must never
+    // leave the shared Fosse/Equipe selection truncated to two.
+    return {...(!["tour","campaign"].includes(view) ? clearBorrowState(st) : st),view};
   }
 
   // Jours a afficher : les agregats serveur (exhaustifs, /champion/uses days[])
@@ -82,5 +88,5 @@
       points: d.points, names: names.get(d.day) || [] }));
   }
 
-  window.FA_CHAMPION_UI = { CHAMPION_SLOT, requiredOwnCount, championRunState, aggregateUsesByDay, mergeDays, borrowExpire, sameBorrow, pickBorrowState, restoreBorrowSelection, clearBorrowState };
+  window.FA_CHAMPION_UI = { CHAMPION_SLOT, requiredOwnCount, championRunState, aggregateUsesByDay, mergeDays, borrowExpire, sameBorrow, pickBorrowState, restoreBorrowSelection, clearBorrowState, leaveBorrowView };
 })();

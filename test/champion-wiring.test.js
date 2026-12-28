@@ -55,3 +55,5 @@ test("freshState declare l etat champion, et championUses est amorce a la connex
   }
   assert.match(SRC, /g\.authToken\)\s*actions\.championUses\(\)/);
 });
+
+test("navigation et rechargement passent par le retour à l'équipe propre",()=>{assert.match(SRC,/leaveBorrowView\(restored,"team"\)/);const nav=bloc("    setView(v)",1900);assert.match(nav,/leaveBorrowView\(st,v\)/);assert.match(nav,/leaveBorrowView\(s,v\)/);});

@@ -618,8 +618,8 @@ function Tour() {
     actions.championsList();
   }, []);
   useEffect(() => {
-    if (st.run && g.championBorrow && window.FA_CHAMPION_UI.championRunState(st.run.roster_state, g.championBorrow.beast.id).dead) actions.championClearBorrow(g.championBorrow, st.run.roster_state);
-  }, [st.run, g.championBorrow]);
+    if (g.championBorrow && !st.loading && !st.error && st.score && (!st.run || window.FA_CHAMPION_UI.championRunState(st.run.roster_state, g.championBorrow.beast.id).dead)) actions.championClearBorrow(g.championBorrow, st.run?.roster_state);
+  }, [st.run, st.loading, st.error, st.score, g.championBorrow]);
   // Historique des récompenses de Tour (25/10/2026) : la route /tower/prizes ne renvoie que
   // les prix NON VUS, donc le bouton n'aurait aucun compteur sans ce chargement.
   useEffect(() => {
@@ -768,7 +768,7 @@ function Tour() {
         claimed_tiers: Array.from(new Set([...(s.score.claimed_tiers || []), ...r.rewards.tiers]))
       }
     }));
-    if (champ && (r.champion?.epuise === true || CU.championRunState(r.rosterState, champ.beast.id).dead)) {
+    if (champ && (r.runOver || r.champion?.epuise === true || CU.championRunState(r.rosterState, champ.beast.id).dead)) {
       actions.championClearBorrow(champ, r.rosterState, r.champion?.epuise === true);
       if (r.champion?.epuise === true) actions.championsList();
     }
@@ -845,7 +845,7 @@ function Tour() {
         }
         if (r.champion && r.champion.commission > 0) sCommission += r.champion.commission;
         const nextState = r.rosterState || {};
-        if (curChamp && (r.champion?.epuise === true || CU.championRunState(nextState, curChamp.beast.id).dead)) {
+        if (curChamp && (r.runOver || r.champion?.epuise === true || CU.championRunState(nextState, curChamp.beast.id).dead)) {
           champRef.current = null;
           actions.championClearBorrow(curChamp, nextState, r.champion?.epuise === true);
           if (r.champion?.epuise === true) actions.championsList();
@@ -905,7 +905,7 @@ function Tour() {
     setShowAbandon(false);
     if (!r.ok) {
       toast(tourErr(r.reason), "bad");
-    }
+    } else if (g.championBorrow) actions.championClearBorrow(g.championBorrow, rosterState);
     refresh();
   }
   return /*#__PURE__*/React.createElement("div", {
