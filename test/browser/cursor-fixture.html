@@ -1,0 +1,9 @@
+<!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>FA cursor test</title><link rel="stylesheet" href="../../styles.css"><link rel="stylesheet" href="../../market-archive.css"><link rel="stylesheet" href="../../tower-station.css"><link rel="stylesheet" href="../../preview-citadelle.css"></head><body class="new-interface"><main id="root" style="padding:24px;min-height:500px">
+<p id="navigation">Formation</p>
+<button id="action" class="btn" type="button">Lancer le combat</button>
+<button id="target" class="tower-run-card" type="button" style="display:block;width:120px;height:60px">Network</button>
+<button id="blocked" disabled class="tower-run-card" type="button">Indisponible</button>
+<input id="editor" type="text" value="Message">
+<div class="market-display-model" style="position:relative;inset:auto;width:120px;height:60px"><canvas id="drag" width="100" height="50"></canvas></div>
+<div class="card selectable" id="card" style="width:120px;height:60px"><button type="button" id="inspect" class="entity-skin-inspect">Inspecter</button></div>
+</main><script>window.clicks=0;document.querySelector('#action').onclick=()=>window.clicks++;</script></body></html>

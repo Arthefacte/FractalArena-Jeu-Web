@@ -261,6 +261,45 @@ async function loopPassFixture() {
     } finally {await context.close();}
   }
 }
+
+async function cursorFixture() {
+  const fs = require('node:fs');
+  for (const [mode,opts] of [
+    ['desktop',{viewport:{width:1366,height:768}}],
+    ['touch',{viewport:{width:390,height:844},isMobile:true,hasTouch:true}],
+    ['contrast',{viewport:{width:1366,height:768},forcedColors:'active'}],
+  ]) {
+    const context=await browser.newContext({...opts,serviceWorkers:'block'});
+    try {
+      await context.route('**/*',route=>{
+        const u=new URL(route.request().url());
+        if(u.origin!==base||route.request().method()!=='GET')return route.abort();
+        if(u.pathname==='/test/browser/cursor-fixture.html')return route.fulfill({contentType:'text/html',body:fs.readFileSync(path.join(ROOT,'test/browser/cursor-fixture.html'),'utf8')});
+        return route.continue();
+      });
+      const page=await context.newPage();watch(page,'cursor/'+mode);
+      await page.goto(base+'/test/browser/cursor-fixture.html');
+      const read=id=>page.locator('#'+id).evaluate(el=>getComputedStyle(el).cursor);
+      if(mode==='desktop'){
+        assert.match(await read('navigation'),/data-citadel-nav\.png.*3 2, auto/);
+        assert.match(await read('action'),/data-citadel-action\.png.*3 2, pointer/);
+        assert.match(await read('target'),/data-citadel-target\.png.*16 16, crosshair/);
+        assert.match(await read('card'),/data-citadel-target\.png/);
+        assert.match(await read('inspect'),/data-citadel-action\.png/);
+        assert.equal(await read('blocked'),'not-allowed');
+        assert.equal(await read('editor'),'text');
+        assert.equal(await read('drag'),'grab');
+        assert.deepEqual(await page.evaluate(async()=>Promise.all(['nav','action','target'].map(async name=>{const img=new Image();img.src='/assets/cursors/data-citadel-'+name+'.png';await img.decode();return [img.naturalWidth,img.naturalHeight];}))),[[32,32],[32,32],[32,32]]);
+      } else {
+        for(const id of ['navigation','action','target','inspect'])assert.doesNotMatch(await read(id),/data-citadel-/);
+      }
+      await page.locator('#action').click();
+      assert.equal(await page.evaluate(()=>window.clicks),1,'native cursor did not affect click target');
+    } finally { await context.close(); }
+  }
+  console.log('Cursor: desktop, touch and forced-colors passed');
+}
+
 async function main() {
   // All assets are the committed build, never rebuilt inside the smoke. The
   // existing required Node suite remains responsible for source/build parity.
@@ -277,6 +316,7 @@ async function main() {
   await startupAndPwa(v);
   await previewViews();
   await loopPassFixture();
+  await cursorFixture();
   assert.deepEqual(errors, [], 'uncaught browser JavaScript errors');
 }
 
