@@ -49,6 +49,85 @@ function typeMeta(type) {
     rgb: "0,240,255"
   };
 }
+// Range, rarete et disponibilite sont trois informations independantes.
+function ExpeditionRosterCard({
+  b,
+  isTired,
+  isBusy,
+  selected,
+  activeTeam,
+  citadelle,
+  ready3,
+  toggle
+}) {
+  const tm = typeMeta(b.type);
+  const rank = D.RANK_LIST.includes(b.rank) ? b.rank : "C";
+  const knownRarity = Object.hasOwn(D.RARITY_ORDER, b.rarity);
+  const rarityText = knownRarity ? window.rarityLabel(b.rarity) : I18N.t("DA_RARITY") + " —";
+  const facets = knownRarity ? D.RARITY_ORDER[b.rarity] + 1 : 0;
+  return /*#__PURE__*/React.createElement("button", {
+    className: "exq-beast",
+    onClick: toggle,
+    "aria-pressed": selected,
+    disabled: citadelle && (isBusy || !selected && ready3),
+    style: {
+      "--entity-tone": tm.color,
+      border: "1px solid " + (selected ? "var(--fire)" : isBusy ? "var(--line-soft)" : "var(--line)"),
+      boxShadow: selected ? "0 0 12px rgba(247,147,26,.4)" : "none",
+      cursor: isBusy ? "not-allowed" : "pointer"
+    }
+  }, /*#__PURE__*/React.createElement("span", {
+    className: "exq-beastart",
+    style: {
+      background: `linear-gradient(150deg, rgba(${tm.rgb},.14), rgba(6,9,18,.6))`,
+      opacity: isBusy ? 0.4 : 1,
+      filter: isBusy ? "grayscale(.85)" : "none"
+    }
+  }, /*#__PURE__*/React.createElement("img", {
+    src: citadelle ? window.NewInterface.entityCardArt(b) : window.NewInterface.entityArt(b),
+    alt: "",
+    draggable: "false"
+  }), /*#__PURE__*/React.createElement("span", {
+    className: "exq-lvl exq-mono"
+  }, "N", b.level), selected && /*#__PURE__*/React.createElement("span", {
+    className: "exq-check"
+  }, "\u2713")), /*#__PURE__*/React.createElement("span", {
+    className: "exq-rank exq-mono",
+    "data-rank": rank,
+    style: {
+      "--rank-tone": D.RANK_COLORS[rank]
+    },
+    title: I18N.t("FG_RANK") + " " + rank
+  }, /*#__PURE__*/React.createElement("span", {
+    className: "exq-rank-label"
+  }, I18N.t("FG_RANK")), rank), /*#__PURE__*/React.createElement("span", {
+    className: "exq-beastname",
+    style: {
+      color: isBusy ? "var(--text-dim)" : "var(--text)"
+    }
+  }, D.displayName(b)), /*#__PURE__*/React.createElement("span", {
+    className: "exq-rarity",
+    "data-rarity": knownRarity ? b.rarity : "unknown",
+    style: {
+      "--rarity-tone": knownRarity ? D.RARITY_COLORS[b.rarity] : "#9ca3af"
+    },
+    "aria-label": I18N.t("DA_RARITY") + ": " + rarityText
+  }, /*#__PURE__*/React.createElement("span", {
+    className: "exq-rarity-facets",
+    "aria-hidden": "true"
+  }, Array.from({
+    length: facets
+  }, (_, i) => /*#__PURE__*/React.createElement("i", {
+    key: i
+  }))), /*#__PURE__*/React.createElement("span", {
+    className: "exq-rarity-name"
+  }, rarityText)), /*#__PURE__*/React.createElement("span", {
+    className: "exq-mono exq-beasttag",
+    style: {
+      color: isTired ? "var(--alert)" : isBusy ? "var(--text-dim)" : activeTeam ? "var(--fire)" : "var(--text-dim)"
+    }
+  }, isTired ? I18N.t("EXP_EXHAUSTED_TAG") : isBusy ? I18N.t("EXP_IN_EXPEDITION") : activeTeam ? I18N.t("EXP_ACTIVE_TEAM") : b.type));
+}
 function fmtClock(d, locale = []) {
   try {
     return d.toLocaleTimeString(locale, {
@@ -816,59 +895,21 @@ function Expeditions() {
       const isTired = exhaustedIds.has(b.id);
       const isBusy = busyIds.has(b.id) || isTired;
       const selected = sel.includes(b.id);
-      const tm = typeMeta(b.type);
-      const rank = D.RANK_LIST.includes(b.rank) ? b.rank : "C";
       const toggle = () => {
         if (isBusy) return;
         setSel(s => s.includes(b.id) ? s.filter(x => x !== b.id) : s.length < 3 ? [...s, b.id] : s);
       };
-      return /*#__PURE__*/React.createElement("button", {
+      return /*#__PURE__*/React.createElement(ExpeditionRosterCard, {
         key: b.id,
-        className: "exq-beast",
-        onClick: toggle,
-        "aria-pressed": selected,
-        disabled: citadelle && (isBusy || !selected && ready3),
-        style: {
-          "--entity-tone": tm.color,
-          border: "1px solid " + (selected ? "var(--fire)" : isBusy ? "var(--line-soft)" : "var(--line)"),
-          boxShadow: selected ? "0 0 12px rgba(247,147,26,.4)" : "none",
-          cursor: isBusy ? "not-allowed" : "pointer"
-        }
-      }, /*#__PURE__*/React.createElement("span", {
-        className: "exq-beastart",
-        style: {
-          background: `linear-gradient(150deg, rgba(${tm.rgb},.14), rgba(6,9,18,.6))`,
-          opacity: isBusy ? 0.4 : 1,
-          filter: isBusy ? "grayscale(.85)" : "none"
-        }
-      }, /*#__PURE__*/React.createElement("img", {
-        src: citadelle ? window.NewInterface.entityCardArt(b) : window.NewInterface.entityArt(b),
-        alt: "",
-        draggable: "false"
-      }), /*#__PURE__*/React.createElement("span", {
-        className: "exq-lvl exq-mono"
-      }, "N", b.level), selected && /*#__PURE__*/React.createElement("span", {
-        className: "exq-check"
-      }, "\u2713")), /*#__PURE__*/React.createElement("span", {
-        className: "exq-rank exq-mono",
-        "data-rank": rank,
-        style: {
-          "--rank-tone": D.RANK_COLORS[rank]
-        },
-        title: I18N.t("FG_RANK") + " " + rank
-      }, /*#__PURE__*/React.createElement("span", {
-        className: "exq-rank-label"
-      }, I18N.t("FG_RANK"), " "), rank), /*#__PURE__*/React.createElement("span", {
-        className: "exq-beastname",
-        style: {
-          color: isBusy ? "var(--text-dim)" : "var(--text)"
-        }
-      }, D.displayName(b)), /*#__PURE__*/React.createElement("span", {
-        className: "exq-mono exq-beasttag",
-        style: {
-          color: isTired ? "var(--alert)" : isBusy ? "var(--text-dim)" : (g.selected || []).includes(b.id) ? "var(--fire)" : "var(--text-dim)"
-        }
-      }, isTired ? I18N.t("EXP_EXHAUSTED_TAG") : isBusy ? I18N.t("EXP_IN_EXPEDITION") : (g.selected || []).includes(b.id) ? I18N.t("EXP_ACTIVE_TEAM") : citadelle ? window.rarityLabel(b.rarity) : b.type + " · " + b.rarity));
+        b: b,
+        isTired: isTired,
+        isBusy: isBusy,
+        selected: selected,
+        activeTeam: (g.selected || []).includes(b.id),
+        citadelle: citadelle,
+        ready3: ready3,
+        toggle: toggle
+      });
     })), warnTeam && /*#__PURE__*/React.createElement("div", {
       className: "exq-warn"
     }, /*#__PURE__*/React.createElement("span", {

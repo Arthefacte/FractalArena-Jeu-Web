@@ -51,7 +51,7 @@
 /* Le rang reste lisible même si le portrait est grisé ou la carte sélectionnée. */
 .exq-beast > .exq-rank {
   position:absolute;z-index:3;inset:7px 7px auto auto;
-  display:grid;place-items:center;min-width:28px;height:26px;padding-inline:5px;
+  display:flex;align-items:center;justify-content:center;gap:4px;min-width:43px;min-height:26px;padding:3px 6px;
   pointer-events:none;box-sizing:border-box;
   color:var(--rank-tone);border:1px solid var(--rank-tone);
   border-radius:3px 7px 3px 3px;
@@ -63,11 +63,10 @@
   box-shadow:inset 0 0 0 2px #facc1528,0 2px 6px #03070bba;
 }
 .exq-rank-label {
-  position:absolute;width:1px;height:1px;padding:0;overflow:hidden;
-  clip-path:inset(50%);white-space:nowrap;
+  font:700 8px/1 var(--font-mono,monospace);text-transform:uppercase;letter-spacing:.025em;white-space:nowrap;
 }
 @media (max-width:480px) {
-  .exq-beast > .exq-rank {inset:5px 5px auto auto;min-width:23px;height:22px;font-size:14px}
+  .exq-beast > .exq-rank {inset:5px 5px auto auto;min-width:35px;min-height:22px;gap:3px;padding-inline:4px;font-size:13px}
 }
 .design-client .design-exp-layout .exq-beastname {font-weight:700;font-size:clamp(12px,1.35vw,17px);overflow-wrap:anywhere}
 .design-client .design-exp-layout .exq-beasttag {font-size:9px}
@@ -342,3 +341,22 @@
 /* The journey moves composited layers, not a fully restyled scene per frame. */
 .fa-sas-scene :is(.fa-sas-door,.fa-sas-deck,.fa-sas-card-shell){will-change:transform;}
 .fa-sas-scene :is(.fa-sas-gallery,.fa-sas-deep-seuil,.fa-sas-ready-note,.fa-sas-end-card){will-change:opacity;}
+
+/* Le rang garde son sceau angulaire. La rareté reste lisible sur une plaque
+   distincte, y compris si l'entité est occupée ou déjà dans l'équipe active. */
+.exq-beast > .exq-rarity {
+  display:flex;align-items:center;flex-wrap:wrap;gap:3px 6px;width:100%;min-width:0;
+  box-sizing:border-box;padding:5px 6px;margin:2px 0 1px;
+  color:color-mix(in srgb,var(--rarity-tone) 56%,#fff);
+  background:linear-gradient(110deg,color-mix(in srgb,var(--rarity-tone) 17%,#0d1d25),#0e1b23 90%);
+  border:1px solid color-mix(in srgb,var(--rarity-tone) 67%,#465760);
+  border-left:3px solid var(--rarity-tone);border-radius:3px 7px 3px 3px;
+  font:700 clamp(10px,1.15vw,12px)/1.18 var(--font-display,'Chakra Petch',system-ui,sans-serif);
+  text-align:left;overflow-wrap:anywhere;white-space:normal;
+}
+.exq-rarity-facets{display:inline-flex;align-items:center;gap:3px;flex:none}
+.exq-rarity-facets i{display:block;width:5px;height:5px;background:var(--rarity-tone);border:1px solid color-mix(in srgb,var(--rarity-tone) 60%,#fff);transform:rotate(45deg);box-sizing:border-box}
+.exq-rarity-name{min-width:0;white-space:normal;overflow-wrap:anywhere}
+.exq-beast > .exq-rarity[data-rarity="Legendary"]{box-shadow:inset 0 1px #ffc36b35}
+.design-client .design-exp-layout .exq-beasttag{white-space:normal;overflow-wrap:anywhere}
+@media(max-width:480px){.exq-beast > .exq-rarity{padding:4px 4px;gap:3px 4px}.exq-rarity-facets{gap:2px}.exq-rarity-facets i{width:4px;height:4px}.exq-rank-label{font-size:7px}}
