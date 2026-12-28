@@ -269,6 +269,11 @@ function Fosse() {
   const [betTier, setBetTier] = useState("");
   const [playing, setPlaying] = useState(false);
   const [loop, setLoop] = useState(false);
+  const [pcBudget,setPcBudget]=useState("");
+  const [pcMinutes,setPcMinutes]=useState("");
+  const [pcStopReason,setPcStopReason]=useState("");
+  const nextLoopTimer=useRef(null);
+  const pcEligible=!!(loopPass?.active && window.FA_LOOP.desktopBackgroundAllowed(navigator,window.matchMedia("(hover:hover) and (pointer:fine)")));
   const [p1Live, setP1Live] = useState(null);
   const [p2Live, setP2Live] = useState(null);
   const [p1Meta, setP1Meta] = useState(() => selectedBeasts.map(b => beastMeta(b, g.rarityXpV2)));
@@ -282,7 +287,9 @@ function Fosse() {
   const loopOwner = useRef({});
   const loopConfig = useRef(null);
   const livePass = useRef(loopPass); livePass.current=loopPass;
-  function stopLoop() {
+  function stopLoop(reason) {
+    if(nextLoopTimer.current!==null){clearTimeout(nextLoopTimer.current);nextLoopTimer.current=null;}
+    if(loopConfig.current?.limit) setPcStopReason(typeof reason==="string"?reason:I18N.t("LP_PC_STOPPED"));
     loopRef.current=false; setLoop(false); loopConfig.current=null;
     livePass.current?.unregister(loopOwner.current);
   }
@@ -296,6 +303,22 @@ function Fosse() {
   const p1Refs = useRef([]);
   const p2Refs = useRef([]);
   const boardRef = useRef(null);
+  function scheduleLoop(ms) {
+    if(loopConfig.current?.limit) {
+      if(nextLoopTimer.current!==null)clearTimeout(nextLoopTimer.current);
+      nextLoopTimer.current=setTimeout(()=>{nextLoopTimer.current=null;if(loopRef.current)playFight(true);},ms);
+    } else stepRef.current=replay.current.schedule(()=>{if(loopRef.current)playFight(true);},ms);
+  }
+  // An already-settled server result needs no animation in a hidden PC window.
+  const visibilitySettleRef=useRef(null);
+  visibilitySettleRef.current=()=>{
+    if(document.hidden && loopConfig.current?.limit && battleRef.current){stopBattle();settleBattle();}
+  };
+  useEffect(()=>{
+    const onVisibility=()=>visibilitySettleRef.current?.();
+    document.addEventListener("visibilitychange",onVisibility);
+    return ()=>document.removeEventListener("visibilitychange",onVisibility);
+  },[]);
 
   function beastMeta(b, rarityXpV2) {
     // xp/xpMax : la jauge d'XP des cartes joueur — resynchronisée à chaque combat
@@ -322,7 +345,7 @@ function Fosse() {
 
   // cleanup on unmount
   useEffect(() => () => {
-    loopRef.current = false; livePass.current?.unregister(loopOwner.current); runIdRef.current++; if (stepRef.current) replay.current.cancel();
+    loopRef.current = false; if(nextLoopTimer.current!==null)clearTimeout(nextLoopTimer.current); livePass.current?.unregister(loopOwner.current); runIdRef.current++; if (stepRef.current) replay.current.cancel();
     // Quitter l'écran pendant un replay : le serveur a DÉJÀ réglé le combat (mise
     // prélevée, solde final dans serverFight) mais seul settleBattle applique ce
     // solde et libère serverFight. Sans ce règlement, le solde affiché reste faux
@@ -349,9 +372,19 @@ function Fosse() {
   async function playFight(isLoopRun) {
     if (requestPendingRef.current || battleRef.current) return;
     const fresh=gRef.current;
-    const background=!!fresh.view && fresh.view!=="fosse";
+    const opted=!!(isLoopRun && loopConfig.current?.limit);
+    const background=(!!fresh.view && fresh.view!=="fosse") || (typeof document!=="undefined" && document.hidden && opted);
+    if(opted){
+      const c=loopConfig.current, stake=D.ECON.BET[betTier]||0;
+      const limit=window.FA_LOOP.limitDecision(c.limit,stake);
+      if(limit!=="go"){stopLoop(I18N.t(limit==="duration"?"LP_PC_STOP_TIME":"LP_PC_STOP_LIMIT"));return;}
+      if(!livePass.current?.entitled() || c.wallet!==fresh.wallet || c.token!==fresh.authToken ||
+        c.team!==fresh.selected.join(",") || c.tier!==betTier || c.locked!==fresh.useLocked){
+        stopLoop(I18N.t("LP_PC_STOP_CHANGED"));return;
+      }
+    }
     if(!background && livePass.current?.entitled() && livePass.current?.busy()) {
-      if(isLoopRun && loopRef.current) stepRef.current=replay.current.schedule(()=>{if(loopRef.current)playFight(true);},500);
+      if(isLoopRun && loopRef.current) scheduleLoop(500);
       else toast(I18N.t("LP_LOOP_BUSY"),"info");
       return;
     }
@@ -361,7 +394,7 @@ function Fosse() {
         running:!!(isLoopRun&&loopRef.current&&c),
         entitled:!!pass?.entitled(),
         sameSession:c?.wallet===fresh.wallet&&c?.token===fresh.authToken,
-        visible:!document.hidden,
+        visible:!document.hidden, allowHidden:opted && window.FA_LOOP.desktopBackgroundAllowed(navigator,window.matchMedia("(hover:hover) and (pointer:fine)")),
         sameTeam:c?.team===fresh.selected.join(",") && fresh.selected.length===3 &&
           fresh.selected.every(id=>fresh.roster.some(b=>b.id===id)),
         sameBet:c?.tier===betTier && c?.locked===fresh.useLocked,
@@ -369,14 +402,14 @@ function Fosse() {
       });
       if(decision==="stop"){stopLoop();return;}
       if(decision==="pause"){
-        stepRef.current=replay.current.schedule(()=>{if(loopRef.current)playFight(true);},500);
+        scheduleLoop(500);
         return;
       }
     }
     if (fresh.selected.length!==3) { stopLoop();toast(I18N.t("AR_NEED3"), "bad"); return; }
     if (!fresh.wallet) { stopLoop();toast(I18N.t("OB_WALLET_REQUIRED"), "bad"); return; }
     if (isLoopRun && !loopRef.current) return;
-    if (background && !loopDecision(fresh,betTier,D.ECON).go) {stopLoop();return;}
+    if ((background || opted) && !loopDecision(fresh,betTier,D.ECON).go) {stopLoop(I18N.t("AR_INSUFF"));return;}
     const free = betTier === "" && (fresh.freeFights > 0 || (tutorialFirstWin && !isLoopRun));
     if (betTier === "" && !free) { toast(I18N.t("AR_PICK_BET"), "bad"); return; }
 
@@ -402,7 +435,7 @@ function Fosse() {
       setPlaying(false);
       // bete_en_expedition : garde serveur des Expéditions — code traduit, pas brut.
       const msg = bet.reason ? I18N.localizeServerError(bet.reason) : I18N.t("AR_INSUFF");
-      toast(msg, "bad"); if (isLoopRun) { stopLoop(); } return;
+      toast(msg, "bad"); if (isLoopRun) { stopLoop(msg); } return;
     }
     if (bet.note) toast(bet.note, "info");
     const effTier = bet.betTier;
@@ -436,6 +469,7 @@ function Fosse() {
     battleRef.current = { battle, i: 0, isLoopRun, free, effTier, bet, spd, baseDelay };
 
     stopBattle();
+    if(opted && document.hidden){settleBattle();return;}
     stepRef.current = replay.current.schedule(stepBattle, 220 / spd);
   }
 
@@ -445,7 +479,7 @@ function Fosse() {
     const { battle, spd, baseDelay } = ctx;
     if (ctx.i >= battle.events.length) { settleBattle(); return; }
     const ev = battle.events[ctx.i++];
-    const hidden = gRef.current.view!=="fosse";
+    const hidden = gRef.current.view!=="fosse" || document.hidden;
     let delay = baseDelay / spd;
     if (window.FA_SIGNATURES?.isSignature(ev)) {
       if (ev.state) { setP1Live(ev.state.p1); setP2Live(ev.state.p2); }
@@ -531,7 +565,7 @@ function Fosse() {
     // L'XP gagnée "pope" sur chaque carte de l'équipe — même langage visuel que
     // les dégâts, en boucle comprise (léger décalage carte par carte). Gardé
     // comme FA_FINISHER : juice.js absent ne doit rien casser.
-    if (gRef.current.view==="fosse" && win && summary.xp > 0 && window.FA_JUICE && window.FA_JUICE.xp) {
+    if (gRef.current.view==="fosse" && !document.hidden && win && summary.xp > 0 && window.FA_JUICE && window.FA_JUICE.xp) {
       log(I18N.t("L_XP_GAIN", summary.xp), "lc-elec");
       p1Refs.current.forEach((el, i) => {
         if (el) setTimeout(() => window.FA_JUICE.xp(el, { amount: summary.xp }), (160 + i * 150) / spd);
@@ -546,9 +580,15 @@ function Fosse() {
       // `g`, donc lire `g` ici raterait la montée des compteurs de loop et du solde.
       // After a hidden result the React balance patch may not yet be rendered.
       // Let the next tick evaluate the freshly applied balance before its request.
-      const dec = gRef.current.view!=="fosse" ? {go:true} : loopDecision(gRef.current, betTier, D.ECON);
+      const limited=loopConfig.current?.limit;
+      if(limited){
+        const reason=window.FA_LOOP.limitDecision(limited,D.ECON.BET[betTier]||0);
+        if(reason!=="go"){stopLoop(I18N.t(reason==="duration"?"LP_PC_STOP_TIME":"LP_PC_STOP_LIMIT"));return;}
+      }
+      // For opted sessions, wait for the authoritative balance to be rendered, then preflight.
+      const dec = limited || gRef.current.view!=="fosse" ? {go:true} : loopDecision(gRef.current, betTier, D.ECON);
       if (dec.go) {
-        stepRef.current = replay.current.schedule(() => { if (loopRef.current) playFight(true); }, 640 / spd);
+        scheduleLoop(limited && document.hidden ? 20_000 : 640 / spd);
         return;
       }
       // Boucle terminée. On prévient quand c'est le plafond quotidien du tier qui
@@ -568,10 +608,15 @@ function Fosse() {
     }
   }
 
-  function onFight() { if (playing || requestPendingRef.current || battleRef.current) return; setResult(null); playFight(false); }
-  function onLoop() {
-    if (loop) { stopLoop(); return; }
+  function onFight() { if (playing || requestPendingRef.current || battleRef.current || (loopRef.current && loopConfig.current?.limit)) return; setResult(null); playFight(false); }
+  function onLoop(pcMode=false) {
+    if (loop || loopRef.current) { stopLoop(); return; }
     if (!ready) { toast(I18N.t("AR_NEED3"), "bad"); return; }
+    const now=gRef.current;
+    const limit=pcMode && pcEligible && !playing && !requestPendingRef.current && !battleRef.current &&
+      window.FA_LOOP.createBackgroundLimit(Number(pcBudget),Number(pcMinutes),D.ECON.BET[betTier]||0);
+    if(pcMode&&!limit){setPcStopReason(I18N.t("LP_PC_INVALID"));return;}
+    setPcStopReason("");
     // Même garde-fou qu'entre deux combats (settleBattle) : si le plafond du tier est
     // atteint (ou plus de gratuits / solde insuffisant), la boucle NE DÉMARRE PAS.
     // Sans ça, le 1er combat partait quand même (rabattu sur Bronze, ponctionnant la
@@ -584,8 +629,7 @@ function Fosse() {
       return;
     }
     loopRef.current = true; setLoop(true);
-    const now=gRef.current;
-    loopConfig.current={owner:loopOwner.current,wallet:now.wallet,token:now.authToken,team:now.selected.join(","),tier:betTier,locked:now.useLocked,startNet:Number(now.session?.net)||0,stop:stopLoop};
+    loopConfig.current={limit:limit||null,owner:loopOwner.current,wallet:now.wallet,token:now.authToken,team:now.selected.join(","),tier:betTier,locked:now.useLocked,startNet:Number(now.session?.net)||0,stop:stopLoop};
     if(livePass.current?.entitled())livePass.current.register(loopConfig.current);
     if (!playing) playFight(true);
   }
@@ -623,7 +667,7 @@ function Fosse() {
             {[{k:"",c:"#88ddd2"}, ...betTiers].map(t => (
               <button type="button" key={t.k} className="pit-stake"
                 data-guide={t.k === "" ? "fosse-bet-free" : t.k === "bronze" ? "fosse-bet-bronze" : undefined}
-                aria-pressed={betTier === t.k} style={{ "--stake-ink":t.c }} disabled={playing} onClick={() => setBetTier(t.k)}>
+                aria-pressed={betTier === t.k} style={{ "--stake-ink":t.c }} disabled={playing||!!(loop&&loopConfig.current?.limit)} onClick={() => setBetTier(t.k)}>
                 <span className="pit-stake-mark" aria-hidden="true" />
                 <span>{I18N.t(t.k ? "AR_" + t.k.toUpperCase() : "AR_FREE")}</span>
                 <b>{t.k ? <>{D.ECON.BET[t.k]} <TokenIcon s={12} /></> : "0"}<span>FA</span></b>
@@ -632,19 +676,41 @@ function Fosse() {
           </div>
           {betTier && <div className="pit-win-quote" role="status"><span>{I18N.t("PIT_WIN_NET")}</span><b>+{netGain} FA</b><small>×{payoutMult}</small></div>}
           {pot && <PitPotCard etat={pot} />}
-          <button type="button" role="switch" aria-checked={!!g.useLocked} className="pit-locked" onClick={() => actions.setUseLocked(!g.useLocked)}>
+          <button type="button" role="switch" aria-checked={!!g.useLocked} className="pit-locked" disabled={!!(loop&&loopConfig.current?.limit)} onClick={() => actions.setUseLocked(!g.useLocked)}>
             <span>{I18N.t("PIT_LOCKED")}{betTier && <small>{I18N.t(g.useLocked ? "PIT_LOCKED_ONLY" : "PIT_LIQUID_FIRST")}</small>}</span><i aria-hidden="true" /></button>
           <div className="pit-start">
-            <button type="button" className="btn btn-success pit-fight" data-guide="fosse-fight" disabled={playing || !ready} onClick={onFight}>{I18N.t(playing ? "PIT_IN_FIGHT" : "PIT_START")}</button>
-            <button type="button" className="btn pit-loop" data-guide="fosse-loop" aria-pressed={loop} disabled={!ready} onClick={onLoop}>
+            <button type="button" className="btn btn-success pit-fight" data-guide="fosse-fight" disabled={playing || !ready || !!(loop&&loopConfig.current?.limit)} onClick={onFight}>{I18N.t(playing ? "PIT_IN_FIGHT" : "PIT_START")}</button>
+            <button type="button" className="btn pit-loop" data-guide="fosse-loop" aria-pressed={loop} disabled={!ready&&!loop} onClick={()=>onLoop(false)}>
               <span aria-hidden="true">↻</span>{I18N.t(loop ? "PIT_LOOP_ACTIVE" : "PIT_LOOP")}</button>
           </div>
           {!ready && <p className="pit-warning">{I18N.t("AR_NEED3")}</p>}
-          {loopPass?.status && !tutorialFirstWin && <section style={{marginTop:14,padding:12,border:"1px solid #5b908e",borderRadius:8,background:"#15292e"}} aria-label={I18N.t("LP_LOOP_TITLE")}>
-            <strong style={{color:"#a6efe3"}}>{I18N.t("LP_LOOP_TITLE")}</strong>
-            <p style={{margin:"6px 0"}}>{loopPass.active ? I18N.t("LP_LOOP_ACTIVE",new Date(loopPass.status.expires_at).toLocaleDateString()) : I18N.t("LP_LOOP_PRICE")}</p>
-            <p style={{fontSize:12,margin:"6px 0"}}>{I18N.t("LP_LOOP_DESC")}</p>
-            {!loopPass.active && <button type="button" className="btn btn-gold" disabled={playing||loop} onClick={()=>{window.FA_OPEN_PREMIUM=true;actions.setView("boosts");}}>{I18N.t("PREMIUM_OPEN")}</button>}
+          {loopPass?.status && !tutorialFirstWin && <section className="pit-pass-card" data-active={!!loopPass.active} aria-label={I18N.t("LP_LOOP_TITLE")}>
+            <header className="pit-pass-head">
+              <span className="pit-pass-emblem" aria-hidden="true"><svg viewBox="0 0 32 32" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round"><path d="M25.2 11A10.4 10.4 0 0 0 8 7L4 11m0-6v6h6M6.8 21A10.4 10.4 0 0 0 24 25l4-4m0 6v-6h-6"/><path d="m16 10 5 6-5 6-5-6Z"/></svg></span>
+              <div><h3>{I18N.t("LP_LOOP_TITLE")}</h3><span className="pit-pass-state"><i aria-hidden="true"/>{loopPass.active ? I18N.t("LP_LOOP_ACTIVE",new Date(loopPass.status.expires_at).toLocaleDateString()) : I18N.t("LP_LOOP_PRICE")}</span></div>
+            </header>
+            {!pcEligible&&<p className="pit-pass-desc">{I18N.t("LP_LOOP_DESC")}</p>}
+            {pcEligible && !tutorialFirstWin && <div className="pit-pc-limits" data-running={!!(loop&&loopConfig.current?.limit)}>
+              <div className="pit-pc-head">
+                <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"><rect x="3" y="3" width="18" height="13" rx="1"/><path d="M8 21h8m-4-5v5M7 9h3l2 3 2-6 2 3h1"/></svg>
+                <strong>{I18N.t("LP_PC_TITLE")}</strong>
+              </div>
+              <p className="pit-pc-help">{I18N.t("LP_PC_HELP")}</p>
+              <div className="pit-pc-fields">
+                <label><span>{I18N.t("LP_PC_BUDGET")}</span><input type="number" min={D.ECON.BET[betTier]||1} step="1" value={pcBudget} disabled={loop||playing} onChange={e=>setPcBudget(e.target.value)}/></label>
+                <label><span>{I18N.t("LP_PC_TIME")}</span><input type="number" min="1" max="120" step="1" value={pcMinutes} disabled={loop||playing} onChange={e=>setPcMinutes(e.target.value)}/></label>
+              </div>
+              {loop&&loopConfig.current?.limit ? <>
+                <div className="pit-pc-reserve">
+                  <p role="status">{I18N.t("LP_PC_REMAINING",Math.max(0,loopConfig.current.limit.budget-loopConfig.current.limit.spent),new Date(loopConfig.current.limit.deadline).toLocaleTimeString())}</p>
+                  <progress aria-label={I18N.t("LP_PC_BUDGET")} max={loopConfig.current.limit.budget} value={Math.max(0,loopConfig.current.limit.budget-loopConfig.current.limit.spent)}/>
+                </div>
+                <button type="button" className="btn fa-loop-stop" onClick={()=>stopLoop()}><span aria-hidden="true"/>{I18N.t("LP_LOOP_STOP")}</button>
+              </> :
+              <button type="button" className="btn pit-pc-start" disabled={loop||playing||!ready||!betTier||!pcBudget||!pcMinutes} onClick={()=>onLoop(true)}><svg aria-hidden="true" viewBox="0 0 18 18" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinejoin="round"><path d="m6 3 9 6-9 6Z"/></svg>{I18N.t("LP_PC_START")}</button>}
+            </div>}
+            {pcStopReason&&<p className="pit-pc-notice" role="status">{pcStopReason}</p>}
+            {!loopPass.active && <button type="button" className="btn btn-gold pit-pass-shop" disabled={playing||loop} onClick={()=>{window.FA_OPEN_PREMIUM=true;actions.setView("boosts");}}>{I18N.t("PREMIUM_OPEN")}</button>}
           </section>}
         </section>
         <BoostPills />

@@ -761,10 +761,18 @@ function App() {
   }, [loopPassState]);
   useEffect(() => {
     const stop = () => {
-      if (document.hidden) passSessionRef.current?.stop();
+      const session = passSessionRef.current;
+      if (document.hidden && !(session?.limit && passEntitled() && LOOP.desktopBackgroundAllowed(navigator, window.matchMedia("(hover:hover) and (pointer:fine)")))) session?.stop();
     };
+    const stopOnExit = () => passSessionRef.current?.stop();
     document.addEventListener("visibilitychange", stop);
-    return () => document.removeEventListener("visibilitychange", stop);
+    document.addEventListener("freeze", stopOnExit);
+    window.addEventListener("pagehide", stopOnExit);
+    return () => {
+      document.removeEventListener("visibilitychange", stop);
+      document.removeEventListener("freeze", stopOnExit);
+      window.removeEventListener("pagehide", stopOnExit);
+    };
   }, []);
   // Shared shop payment path; guarded against an in-flight Fosse replay.
   async function buyPremium(order) {
@@ -2743,9 +2751,19 @@ function App() {
           authReason: r
         };
       }
-      if (background && (!isLoop || !passEntitled() || foregroundBusy.current > 0 || !!(equipSummonRef.current && equipSessionMatches(equipSummonRef.current)) || document.hidden)) return {
+      const limitedSession = isLoop && passSessionRef.current?.limit ? passSessionRef.current : null;
+      const hiddenAllowed = !!(limitedSession && passEntitled() && LOOP.desktopBackgroundAllowed(navigator, window.matchMedia("(hover:hover) and (pointer:fine)")));
+      if (typeof document !== "undefined" && document.hidden && isLoop && !hiddenAllowed) return {
         ok: false,
         reason: "loop_pass_expired"
+      };
+      if (background && (!isLoop || !passEntitled() || foregroundBusy.current > 0 || !!(equipSummonRef.current && equipSessionMatches(equipSummonRef.current)) || document.hidden && !hiddenAllowed)) return {
+        ok: false,
+        reason: "loop_pass_expired"
+      };
+      if (limitedSession && (!passEntitled() || limitedSession.wallet !== s.wallet || limitedSession.token !== s.authToken || limitedSession.team !== s.selected.join(",") || limitedSession.tier !== betTier || limitedSession.locked !== s.useLocked || free)) return {
+        ok: false,
+        reason: I18N.t("LP_PC_STOP_CHANGED")
       };
       if (s.selected.length !== 3) return {
         ok: false,
@@ -2771,6 +2789,17 @@ function App() {
             reason: I18N.t("AR_LOCKED_EMPTY")
           };
         }
+      }
+      if (limitedSession) {
+        const stake = D.ECON.BET[tier] || 0;
+        if (tier !== betTier || !LOOP.loopDecision(s, betTier, D.ECON).go) return {
+          ok: false,
+          reason: I18N.t("AR_INSUFF")
+        };
+        if (!LOOP.reserveLimitedStake(limitedSession.limit, stake)) return {
+          ok: false,
+          reason: I18N.t("LP_PC_STOP_LIMIT")
+        };
       }
       const fightRequest = {
         wallet: s.wallet,
@@ -6566,6 +6595,7 @@ function App() {
   }), passSession && passEntitled() && g.view !== "fosse" && /*#__PURE__*/React.createElement(LoopMonitor, {
     paused: ["wallet", "arene", "campaign", "tour"].includes(g.view),
     stake: D.ECON.BET[passSession.tier] || 0,
+    limit: passSession.limit,
     net: (Number(g.session?.net) || 0) - passSession.startNet,
     onStop: () => passSessionRef.current?.stop()
   }), g.wallet && !accSecrets && tutVu && /*#__PURE__*/React.createElement(LockedBanner, null), g.wallet && /*#__PURE__*/React.createElement(window.PwaInstallBanner, {

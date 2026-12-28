@@ -67,17 +67,41 @@
       status.data?.active === true && Date.parse(status.data.expires_at) > now);
   }
   function backgroundDecision(input) {
-    if (!input.running || !input.entitled || !input.sameSession || !input.visible) return "stop";
+    if (!input.running || !input.entitled || !input.sameSession || (!input.visible && input.allowHidden !== true)) return "stop";
     if (!input.sameTeam || !input.sameBet) return "stop";
     if (input.foregroundBusy || ["wallet","arene","campaign","tour"].includes(input.view)) return "pause";
     return "go";
+  }
+  // The user explicitly opts in for a bounded PC session; no saved or auto-started consent.
+  function desktopBackgroundAllowed(nav, media) {
+    return !!(media?.matches && nav && nav.userAgentData?.mobile !== true &&
+      !/Android|iPhone|iPad|iPod|Mobile/i.test(nav.userAgent || "") &&
+      !(nav.platform === "MacIntel" && nav.maxTouchPoints > 1));
+  }
+  function createBackgroundLimit(budget, minutes, stake, now = Date.now()) {
+    if (!Number.isSafeInteger(budget) || !Number.isSafeInteger(minutes) ||
+        !Number.isSafeInteger(stake) || stake <= 0 || budget < stake ||
+        minutes < 1 || minutes > 120 || !Number.isFinite(now)) return null;
+    return { budget, spent: 0, deadline: now + minutes * 60_000 };
+  }
+  function limitDecision(limit, stake, now = Date.now()) {
+    if (!limit || !Number.isSafeInteger(limit.budget) || !Number.isSafeInteger(limit.spent) ||
+        limit.spent < 0 || !Number.isSafeInteger(stake) || stake <= 0) return "invalid";
+    if (!Number.isFinite(limit.deadline) || now >= limit.deadline) return "duration";
+    if (stake > limit.budget - limit.spent) return "budget";
+    return "go";
+  }
+  function reserveLimitedStake(limit, stake, now = Date.now()) {
+    if (limitDecision(limit, stake, now) !== "go") return false;
+    limit.spent += stake; // reserve before the request; ambiguous replies never rearm
+    return true;
   }
   const MUTATIONS = new Set((
     "buyPremium retryEquipmentSummonSync buyBoost toggleBoost rarityXp fuse rankFuse specialize reroll rerollConfirm rerollDiscard summon relicSummon relicEquip coreSummon relicFuse relicUpgrade coreUpgrade coreFuse equipDisenchant coreEquip expeditionsStart expeditionsClaim expeditionsRecall expeditionsCraftRelic expeditionsCraftCore chooseTalent claimQuest answerQuiz donateQuiz claimDiscovery submitDustTxid claimLoginReward rename setTitle saveOrdinalName campaignFight towerStart towerFight towerAbandon championSet pvpSetDefense pvpHeal pvpAttack marketList marketBuy marketCancel invokeTotem verifyOnchain claimAirdropIfNew linkWallet refreshLp resyncSave"
   ).split(" "));
   function isForegroundMutation(name) { return MUTATIONS.has(name); }
 
-  const api = { loopDecision, resolveDaily, passActive, backgroundDecision, isForegroundMutation };
+  const api = { loopDecision, resolveDaily, passActive, backgroundDecision, desktopBackgroundAllowed, createBackgroundLimit, limitDecision, reserveLimitedStake, isForegroundMutation };
   if (typeof window !== "undefined") window.FA_LOOP = api;
   if (typeof module !== "undefined" && module.exports) module.exports = api;
 })();

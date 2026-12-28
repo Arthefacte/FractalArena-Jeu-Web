@@ -150,3 +150,43 @@ body .modal.pit-debrief-win { --debrief-ink:#a7ebd1; --debrief-rgb:167,235,209; 
 @media (max-width:370px) {
  .pit-debrief-metrics > :nth-child(3):last-child {grid-column:1 / -1;}
 }
+
+/* Pass premium : plaque Data Citadel et instrumentation de session PC. */
+.pit-console .pit-pass-card {
+  position:relative;display:grid;gap:10px;min-width:0;margin-top:12px;padding:12px;
+  overflow:hidden;border:1px solid #6b7774;border-top-color:#d1af84;border-radius:4px 13px;
+  background:radial-gradient(ellipse at 10% 0,#6a4d3155,transparent 58%),linear-gradient(145deg,#21383e,#101f29 72%);
+  box-shadow:inset 0 1px #e6ca9526,0 6px 12px #07111660;
+}
+.pit-console .pit-pass-card::before{content:"";position:absolute;inset:0 auto auto 0;width:54px;height:2px;background:#d3ad79;pointer-events:none}
+.pit-pass-head{display:grid;grid-template-columns:44px minmax(0,1fr);align-items:center;gap:10px;min-width:0;padding-bottom:9px;border-bottom:1px solid #54717488}
+.pit-pass-emblem{display:grid;place-items:center;width:42px;height:42px;color:#edc590;background:linear-gradient(140deg,#514535,#182a31);border:1px solid #a68b66;border-radius:5px 12px;box-shadow:inset 0 0 0 3px #152b30,inset 0 0 18px #d2a76f35}
+.pit-pass-emblem svg{width:29px;height:29px}
+.pit-console .pit-pass-head h3{margin:0;color:#ffedd5;font:700 19px/1.05 var(--font-display,Rajdhani,sans-serif);overflow-wrap:anywhere}
+.pit-pass-state{display:flex;align-items:center;gap:6px;margin-top:5px;font:600 11px/1.35 var(--font-mono,monospace);color:#e1c49b;overflow-wrap:anywhere}
+.pit-pass-state i{width:7px;height:7px;flex:none;border:1px solid currentColor;transform:rotate(45deg)}
+.pit-pass-card[data-active=true] .pit-pass-state{color:#a6e9d8}
+.pit-pass-card[data-active=true] .pit-pass-state i{background:currentColor;box-shadow:0 0 9px #79efd080}
+.pit-console .pit-pass-desc,.pit-console .pit-pc-help{margin:0;color:#bdcdd0;font-size:12px;line-height:1.55;overflow-wrap:break-word}
+.pit-pc-limits{display:grid;min-width:0;gap:10px;padding:12px;border:1px solid #50777a;border-radius:4px 10px;background:linear-gradient(155deg,#173b42,#0d202a 62%);box-shadow:inset 0 0 0 3px #152c325e}
+.pit-pc-limits[data-running=true]{border-color:#9cddce;box-shadow:inset 0 0 0 3px #183e3c}
+.pit-pc-head{display:flex;align-items:center;gap:8px;color:#c0f1e7;min-width:0}
+.pit-pc-head svg{width:22px;height:22px;flex:none;color:#84cfc9}
+.pit-pc-head strong{font:700 16px/1.2 var(--font-display,Rajdhani,sans-serif)}
+.pit-pc-fields{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,122px),1fr));gap:7px;min-width:0}
+.pit-pc-fields label{position:relative;display:grid;grid-template-rows:minmax(28px,auto) 1fr;gap:5px;min-width:0;padding:9px 8px;background:#0f2730;border:1px solid #4d7278;border-radius:3px 8px;box-shadow:inset 2px 0 #72babb}
+.pit-pc-fields label::before{content:"";position:absolute;inset:0 0 auto auto;width:15px;height:1px;background:#90d3ca}
+.pit-pc-fields label>span{font:600 11px/1.25 var(--font-mono,monospace);color:#b4d7d9;overflow-wrap:break-word}
+.pit-pc-fields input{width:100%;min-width:0;box-sizing:border-box;min-height:42px;padding:6px 7px;border:1px solid #527b80;border-radius:3px;background:#081b23;color:#c7f5ea;font:700 18px/1.2 var(--font-mono,monospace)}
+.pit-pc-fields input:disabled{opacity:.75}
+.pit-pc-fields input:focus-visible{outline:2px solid #a1e9db;outline-offset:2px}
+.pit-console .pit-pc-start,.pit-console .pit-pc-limits .fa-loop-stop,.pit-console .pit-pass-shop{display:flex;align-items:center;justify-content:center;gap:7px;width:100%;min-height:44px;min-width:0;padding:8px 10px;white-space:normal;text-align:center;line-height:1.22;border-radius:3px 8px}
+.pit-console .pit-pc-start{border:1px solid #83c8c0;background:linear-gradient(150deg,#2c5e5e,#193c43);color:#d7f6ec;font:700 12px/1.2 var(--font-display,Rajdhani,sans-serif);box-shadow:inset 0 1px #c5f6df45}
+.pit-pc-start svg{width:16px;height:16px;flex:none}
+.pit-console .pit-pc-start:not(:disabled):hover{background:#356e6c}
+.pit-pc-reserve{padding:9px;background:#0e2029;border:1px solid #577f7b;border-radius:3px 8px;display:grid;gap:8px}
+.pit-pc-reserve p{font:600 12px/1.4 var(--font-mono,monospace);margin:0;color:#b9eddf;overflow-wrap:break-word}
+.pit-pc-reserve progress{width:100%;height:8px;border:0;border-radius:0;background:#24363d;accent-color:#92dfc5}
+.pit-pc-reserve progress::-webkit-progress-bar{background:#253940}
+.pit-pc-reserve progress::-webkit-progress-value{background:linear-gradient(90deg,#559b9b,#9be3cb)}
+.pit-pc-notice{margin:0;padding:9px;border-left:2px solid #c9a477;background:#342e28;color:#f1d0a6;font-size:12px;line-height:1.4}

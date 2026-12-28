@@ -262,6 +262,47 @@ async function loopPassFixture() {
   }
 }
 
+async function pcBackgroundFixture() {
+  const fs=require('node:fs');const context=await browser.newContext({viewport:{width:1366,height:900},serviceWorkers:'block'});
+  try {
+    await context.route('**/*',route=>{
+      const u=new URL(route.request().url());if(u.origin!==base||route.request().method()!=='GET')return route.abort('blockedbyclient');
+      if(u.pathname==='/loop-pass-fixture.html')return route.fulfill({contentType:'text/html',body:fs.readFileSync(path.join(ROOT,'test/browser/loop-pass-fixture.html'),'utf8')});
+      const names={'/fixture-shop.js':['screens','function FbShopPanel()','function DepositModal','window.FixtureFbShop=FbShopPanel;'],'/fixture-loop-monitor.js':['components','function LoopMonitor(','Object.assign(window,','window.FixtureLoopMonitor=LoopMonitor;']};
+      if(names[u.pathname]){const [file,start,end,exportName]=names[u.pathname];const code=fs.readFileSync(path.join(ROOT,'build/'+file+'.js'),'utf8');const a=code.indexOf(start),b=code.indexOf(end,a);assert.ok(a>=0&&b>a);return route.fulfill({contentType:'text/javascript',body:code.slice(a,b)+'\n'+exportName});}
+      return route.continue();
+    });
+    const page=await context.newPage();watch(page,'pc-background');
+    const start=async budget=>{
+      await page.goto(base+'/loop-pass-fixture.html?pc-pass');await page.locator('.pit-pc-limits').waitFor();
+      assert.equal(await page.evaluate(()=>window.calls.length),0);
+      await page.locator('[data-guide="fosse-bet-bronze"]').click();
+      await page.locator('.pit-pc-fields input').nth(0).fill(String(budget));
+      await page.locator('.pit-pc-fields input').nth(1).fill('5');
+      await page.evaluate(()=>window.holdFight=true);
+      await page.locator('.pit-pc-limits .btn').click();
+      await page.waitForFunction(()=>window.calls.length===1&&typeof window.pendingRelease==='function');
+    };
+    await start(20);
+    await page.evaluate(()=>{window.fixtureHide(true);window.holdFight=false;window.pendingRelease();});
+    await page.waitForFunction(()=>window.calls.length===2&&window.resolves===2&&document.querySelector('[data-guide="fosse-loop"]').getAttribute('aria-pressed')==='false');
+    assert.equal(await page.evaluate(()=>window.calls[1].background),true);
+    await page.evaluate(()=>window.fixtureHide(false));await page.waitForTimeout(300);
+    assert.equal(await page.evaluate(()=>window.calls.length),2);
+    await page.getByText('LP_PC_STOP_LIMIT',{exact:true}).waitFor();
+    await start(30);
+    await page.evaluate(()=>{window.fixtureHide(true);window.fixtureHide(false);});
+    await page.locator('.pit-pc-limits .fa-loop-stop').click();
+    await page.evaluate(()=>{window.holdFight=false;window.pendingRelease();});
+    await page.waitForFunction(()=>window.resolves===1);await page.waitForTimeout(300);
+    assert.equal(await page.evaluate(()=>window.calls.length),1);
+    await page.goto(base+'/loop-pass-fixture.html?pc-pass&no-pass');
+    await page.locator('[data-guide="fosse-loop"]').waitFor();assert.equal(await page.locator('.pit-pc-limits').count(),0);
+    assert.equal(await page.evaluate(()=>window.calls.length),0);
+    console.log('PC pass: hidden mock, capped budget, stop with reply in flight, non-subscriber');
+  } finally {await context.close();}
+}
+
 async function cursorFixture() {
   const fs = require('node:fs');
   for (const [mode,opts] of [
@@ -316,6 +357,7 @@ async function main() {
   await startupAndPwa(v);
   await previewViews();
   await loopPassFixture();
+  await pcBackgroundFixture();
   await cursorFixture();
   assert.deepEqual(errors, [], 'uncaught browser JavaScript errors');
 }

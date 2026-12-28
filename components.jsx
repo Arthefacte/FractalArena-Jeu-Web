@@ -545,7 +545,7 @@ function CombatJournal({ entries }) {
 }
 
 // Header telemetry for an active continuous-loop session. Presentation only.
-function LoopMonitor({ paused, stake, net, onStop }) {
+function LoopMonitor({ paused, stake, net, onStop, limit }) {
   return <div className="fa-loop-rail">
     <section className="fa-loop-monitor" data-state={paused ? "paused" : "running"} aria-label={I18N.t("LP_LOOP_TITLE")}>
       <span className="fa-loop-emblem" aria-hidden="true">
@@ -556,6 +556,7 @@ function LoopMonitor({ paused, stake, net, onStop }) {
       <div className="fa-loop-readout">
         <strong role="status" className="fa-loop-state"><i aria-hidden="true"/>{I18N.t(paused ? "LP_LOOP_PAUSED" : "LP_LOOP_RUNNING")}</strong>
         <span className="fa-loop-metrics">{I18N.t("LP_LOOP_STAKE", stake, fmt(net))}</span>
+        {limit&&<span className="fa-loop-metrics">{I18N.t("LP_PC_REMAINING",Math.max(0,limit.budget-limit.spent),new Date(limit.deadline).toLocaleTimeString())}</span>}
       </div>
       <button type="button" className="fa-loop-stop" onClick={onStop}><span aria-hidden="true"/> {I18N.t("LP_LOOP_STOP")}</button>
     </section>
