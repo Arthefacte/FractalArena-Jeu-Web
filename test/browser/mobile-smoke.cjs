@@ -197,6 +197,9 @@ async function loopPassFixture() {
       await context.route(base+'/loop-pass-fixture.html',route=>route.fulfill({contentType:'text/html',body:fs.readFileSync(path.join(ROOT,'test/browser/loop-pass-fixture.html'),'utf8')}));
       const code=fs.readFileSync(path.join(ROOT,'build/screens.js'),'utf8');const a=code.indexOf('function FbShopPanel()'),b=code.indexOf('function DepositModal',a);assert.ok(a>=0&&b>a);
       await context.route(base+'/fixture-shop.js',route=>route.fulfill({contentType:'text/javascript',body:code.slice(a,b)+'\nwindow.FixtureFbShop=FbShopPanel;'}));
+      const monitor=fs.readFileSync(path.join(ROOT,'build/components.js'),'utf8');
+      const ma=monitor.indexOf('function LoopMonitor('),mb=monitor.indexOf('Object.assign(window,',ma);assert.ok(ma>=0&&mb>ma);
+      await context.route(base+'/fixture-loop-monitor.js',route=>route.fulfill({contentType:'text/javascript',body:monitor.slice(ma,mb)+'\nwindow.FixtureLoopMonitor=LoopMonitor;'}));
       const page = await context.newPage();watch(page,'loop-pass/'+width);
       await page.goto(base+'/loop-pass-fixture.html');
       await page.getByText('PREMIUM_OPEN',{exact:true}).click();
@@ -243,11 +246,13 @@ async function loopPassFixture() {
       const paused=await page.evaluate(()=>window.calls.length);
       await page.waitForTimeout(300);
       assert.equal(await page.evaluate(()=>window.calls.length),paused);
-      await page.evaluate(()=>window.setView('forge'));
-      await page.waitForFunction(x=>window.calls.length>x,paused,{timeout:10000});
-      await page.locator('#fixture-stop').click();
-      await page.waitForTimeout(200);
+      await page.evaluate(()=>{window.holdFight=true;window.setView('forge');});
+      await page.waitForFunction(()=>typeof window.pendingRelease==="function",null,{timeout:10000});
       const stopped=await page.evaluate(()=>window.calls.length);
+      await page.locator('.fa-loop-stop').click();
+      await page.locator('.fa-loop-monitor').waitFor({state:'detached'});
+      await page.evaluate(()=>{window.holdFight=false;window.pendingRelease();});
+      await page.waitForFunction(n=>window.resolves===n,stopped,{timeout:10000});
       await page.waitForTimeout(300);
       assert.equal(await page.evaluate(()=>window.calls.length),stopped);
       assert.equal(await page.evaluate(()=>window.purchaseCalls),2);

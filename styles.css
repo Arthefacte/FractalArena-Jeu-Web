@@ -3447,3 +3447,46 @@ button.forge-gear-vault-card:focus-visible {outline:2px solid #a9ecf4;outline-of
 }
 .prize-recap__footer { display: grid; gap: 7px; text-align: center; }
 .prize-recap__footer .btn { min-height: 44px; }
+
+/* Continuous-loop monitor: docked to the right of the navigation, never an overlay. */
+.fa-loop-rail {
+  box-sizing:border-box; display:flex; justify-content:flex-end; align-items:center;
+  width:100%; min-width:0; max-width:1640px; margin:4px auto 0;
+  padding-inline:clamp(12px,4.1vw,56px); flex:none;
+}
+.fa-loop-monitor {
+  --loop-accent:#a3e6dc; --loop-metal:#436e73;
+  box-sizing:border-box; display:grid; grid-template-columns:38px minmax(0,1fr) auto;
+  align-items:center; gap:11px; width:max-content; max-width:100%;
+  min-width:0; padding:7px 8px 7px 12px; color:#e4f6f1;
+  background:linear-gradient(112deg,#24454b 0%,#13262c 33%,#101d23 100%);
+  border:1px solid var(--loop-metal); border-left:3px solid var(--loop-accent);
+  border-radius:3px 12px 3px 3px; box-shadow:inset 0 1px 0 #b6efed16,0 2px 6px #0003;
+}
+.fa-loop-monitor[data-state="paused"] { --loop-accent:#edc18b; --loop-metal:#826847; background:linear-gradient(112deg,#413728,#17272b 42%,#101d23); }
+.fa-loop-emblem {
+  width:38px; height:38px; display:grid; place-items:center; color:var(--loop-accent);
+  border:1px solid var(--loop-metal); background:#0b1c22; border-radius:7px 2px 7px 2px;
+}
+.fa-loop-emblem svg { width:22px; height:22px; }
+.fa-loop-readout { display:grid; gap:3px; min-width:0; }
+.fa-loop-state { display:flex; align-items:center; gap:6px; font:700 14px/1.2 Rajdhani,system-ui,sans-serif; color:var(--loop-accent); overflow-wrap:anywhere; }
+.fa-loop-state i { background:var(--loop-accent); box-shadow:0 0 6px var(--loop-accent); width:6px; height:6px; flex:0 0 6px; border-radius:50%; }
+.fa-loop-metrics { color:#b8cbd0; font:500 11px/1.3 Plex,system-ui,sans-serif; font-variant-numeric:tabular-nums; overflow-wrap:anywhere; }
+.fa-loop-stop {
+  display:inline-flex; align-items:center; justify-content:center; gap:7px; min-height:44px;
+  padding:0 11px; align-self:stretch; background:#392927; border:1px solid #855b4f;
+  border-radius:3px 8px 3px 3px; color:#f8cdc0; cursor:pointer;
+  font:700 11px/1.1 Plex,system-ui,sans-serif; text-transform:uppercase; white-space:nowrap;
+}
+.fa-loop-stop>span { width:8px; height:8px; border:1px solid currentColor; background:currentColor; flex:none; }
+.fa-loop-stop:hover { color:#fff0eb; background:#5b3931; border-color:#c99581; }
+.fa-loop-stop:focus-visible { outline:2px solid #f8cdc0; outline-offset:2px; }
+@media(max-width:700px) {
+  .fa-loop-rail { padding-inline:max(12px,env(safe-area-inset-left,0px)) max(12px,env(safe-area-inset-right,0px)); margin-top:5px; }
+  .fa-loop-monitor { width:100%; gap:8px; grid-template-columns:34px minmax(0,1fr) auto; padding:6px 6px 6px 9px; }
+  .fa-loop-emblem { width:34px; height:34px; }
+  .fa-loop-emblem svg { width:20px; height:20px; }
+  .fa-loop-stop { padding-inline:9px; }
+}
+@media(max-width:350px) { .fa-loop-monitor { grid-template-columns:28px minmax(0,1fr) auto; gap:6px; } .fa-loop-emblem { width:28px; height:28px; } .fa-loop-stop { padding-inline:7px; } }

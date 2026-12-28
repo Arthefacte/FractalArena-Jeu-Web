@@ -985,7 +985,51 @@ function CombatJournal({
     "aria-hidden": "true"
   })), content);
 }
+
+// Header telemetry for an active continuous-loop session. Presentation only.
+function LoopMonitor({
+  paused,
+  stake,
+  net,
+  onStop
+}) {
+  return /*#__PURE__*/React.createElement("div", {
+    className: "fa-loop-rail"
+  }, /*#__PURE__*/React.createElement("section", {
+    className: "fa-loop-monitor",
+    "data-state": paused ? "paused" : "running",
+    "aria-label": I18N.t("LP_LOOP_TITLE")
+  }, /*#__PURE__*/React.createElement("span", {
+    className: "fa-loop-emblem",
+    "aria-hidden": "true"
+  }, /*#__PURE__*/React.createElement("svg", {
+    viewBox: "0 0 24 24",
+    fill: "none",
+    stroke: "currentColor",
+    strokeWidth: "1.7",
+    strokeLinecap: "round",
+    strokeLinejoin: "round"
+  }, /*#__PURE__*/React.createElement("path", {
+    d: "M20 8a8 8 0 0 0-13.6-3L3 8m0-5v5h5M4 16a8 8 0 0 0 13.6 3l3.4-3m0 5v-5h-5"
+  }))), /*#__PURE__*/React.createElement("div", {
+    className: "fa-loop-readout"
+  }, /*#__PURE__*/React.createElement("strong", {
+    role: "status",
+    className: "fa-loop-state"
+  }, /*#__PURE__*/React.createElement("i", {
+    "aria-hidden": "true"
+  }), I18N.t(paused ? "LP_LOOP_PAUSED" : "LP_LOOP_RUNNING")), /*#__PURE__*/React.createElement("span", {
+    className: "fa-loop-metrics"
+  }, I18N.t("LP_LOOP_STAKE", stake, fmt(net)))), /*#__PURE__*/React.createElement("button", {
+    type: "button",
+    className: "fa-loop-stop",
+    onClick: onStop
+  }, /*#__PURE__*/React.createElement("span", {
+    "aria-hidden": "true"
+  }), " ", I18N.t("LP_LOOP_STOP"))));
+}
 Object.assign(window, {
+  LoopMonitor,
   CombatJournal,
   IllustratedMark,
   FA_Ctx,
