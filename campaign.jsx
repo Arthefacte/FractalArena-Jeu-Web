@@ -316,7 +316,7 @@ function CampaignCombat({ worldIndex, floorIndex, onBack, onCleared }) {
       // combat : on retire l'emprunt et on re-liste.
       if (resp.reason === "champion_indisponible" || resp.reason === "champion_epuise") {
         toast(I18N.t("CHAMP_ERR_" + resp.reason), "bad");
-        actions.championClearBorrow();
+        actions.championClearBorrow(champ,undefined,resp.reason === "champion_epuise");
         actions.championsList();
         return;
       }
@@ -351,7 +351,8 @@ function CampaignCombat({ worldIndex, floorIndex, onBack, onCleared }) {
 
     const spd = g.options.speed || 1;
     const baseDelay = 165; // animations toujours actives : cadence plancher du déroulé de combat
-    battleRef.current = { battle: { events, winner: resp.won ? "p1" : "p2" }, i: 0, spd, baseDelay, serverResult: resp };
+    battleRef.current = { battle: { events, winner: resp.won ? "p1" : "p2" }, i: 0, spd, baseDelay, serverResult: resp, champName: champ?.name || "" };
+    if(champ&&resp.champion?.epuise===true){actions.championClearBorrow(champ,undefined,true);actions.championsList();}
     if (stepRef.current) replay.current.cancel();
     stepRef.current = replay.current.schedule(stepBattle, 220 / spd);
   }
@@ -443,7 +444,7 @@ function CampaignCombat({ worldIndex, floorIndex, onBack, onCleared }) {
       gold: (r.reward && r.reward.gold) || 0,
       // Commission du champion : le pseudo vient de l'entrée de liste (jamais le wallet).
       commission: (r.champion && r.champion.commission) || 0,
-      champName: (g.championBorrow && g.championBorrow.name) || "",
+      champName: ctx.champName || "",
       titleUnlocked: r.titleUnlocked || null, legend: !!r.legend,
     };
     // Le finisher précède la modale, et joue le victory/defeat que la Campagne

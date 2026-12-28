@@ -28,9 +28,9 @@ test("championsList retire l emprunt d un champion devenu epuise (aucun « champ
   // emprunteur. Le retrait doit se faire au rafraichissement de la liste — pas dans un
   // ecran — sinon la Campagne et la Tour divergent, et l ecran garde un champion que le
   // serveur refuse (le meme message revient a chaque combat).
-  const pub = bloc("async championsList", 1400);
-  assert.match(pub, /FA_CHAMPION_UI\.borrowExpire/);
-  assert.match(pub, /championBorrow:\s*null/);
+  const pub = bloc("async championsList", 2200);
+  assert.match(pub, /CU\.borrowExpire/);
+  assert.match(pub, /CU\.clearBorrowState/);
   assert.match(pub, /CHAMP_ERR_champion_epuise/);
 });
 

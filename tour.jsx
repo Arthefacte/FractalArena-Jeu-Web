@@ -307,6 +307,10 @@ function Tour() {
   useEffect(() => { const id = setInterval(() => setTick((t) => t + 1), 30000); return () => clearInterval(id); }, []);
   // Champion de soutien : la liste d'emprunt se charge en entrant dans la Tour.
   useEffect(() => { actions.championsList(); }, []);
+  useEffect(() => {
+    if(st.run&&g.championBorrow&&window.FA_CHAMPION_UI.championRunState(st.run.roster_state,g.championBorrow.beast.id).dead)
+      actions.championClearBorrow(g.championBorrow,st.run.roster_state);
+  },[st.run,g.championBorrow]);
   // Historique des récompenses de Tour (25/10/2026) : la route /tower/prizes ne renvoie que
   // les prix NON VUS, donc le bouton n'aurait aucun compteur sans ce chargement.
   useEffect(() => { actions.towerPrizesHistory(); }, [g.authToken]);
@@ -374,7 +378,7 @@ function Tour() {
     if (!r.ok) {
       if (r.reason === "champion_indisponible" || r.reason === "champion_epuise") {
         toast(I18N.t("CHAMP_ERR_" + r.reason), "bad");
-        actions.championClearBorrow();
+        actions.championClearBorrow(champ,rosterState,r.reason === "champion_epuise");
         actions.championsList();
         return;
       }
@@ -392,6 +396,10 @@ function Tour() {
         claimed_tiers: Array.from(new Set([...(s.score.claimed_tiers || []), ...r.rewards.tiers])),
       },
     }));
+    if(champ && (r.champion?.epuise === true || CU.championRunState(r.rosterState,champ.beast.id).dead)) {
+      actions.championClearBorrow(champ,r.rosterState,r.champion?.epuise === true);
+      if(r.champion?.epuise === true)actions.championsList();
+    }
     if (r.runOver) refresh();
   }
 
@@ -417,7 +425,7 @@ function Tour() {
     const startFloor = run.floor;
     // Équipe préférée = la sélection manuelle au lancement de l'auto (figée) :
     // ces entités jouent jusqu'à la mort, une morte est remplacée par la plus en forme.
-    const preferred = g.selected.slice();
+    const preferred = CU.restoreBorrowSelection(g,curState);
     const sessionTiers = []; let sSilver = 0, sGold = 0, sessionBest = 0, sCommission = 0;
     let over = false;
     // Le champion suit l'auto-combat : les 2 plus en forme + lui. S'il tombe ou
@@ -428,7 +436,10 @@ function Tour() {
       while (!stopRef.current) {
         const ownTeam = TU.pickPreferred3(preferred, g.roster, curState);
         if (!ownTeam) { over = true; break; } // < 3 vivantes → run terminé
-        if (champRef.current && CU.championRunState(curState, champRef.current.beast.id).dead) champRef.current = null;
+        if (champRef.current && CU.championRunState(curState, champRef.current.beast.id).dead) {
+          actions.championClearBorrow(champRef.current,curState);
+          champRef.current = null;
+        }
         const curChamp = champRef.current;
         const r = await actions.towerFight(curChamp ? ownTeam.slice(0, 2) : ownTeam, posture, curChamp);
         if (!mountedRef.current) break; // écran quitté pendant l'appel : plus rien à afficher ni à relancer
@@ -440,7 +451,7 @@ function Tour() {
             // et chaque combat manuel suivant relancait le meme message (constate le
             // 21/10/2026). On purge donc aussi l'etat visible + on re-liste.
             champRef.current = null;
-            actions.championClearBorrow();
+            actions.championClearBorrow(curChamp,curState,r.reason === "champion_epuise");
             actions.championsList();
             toast(I18N.t("CHAMP_ERR_" + r.reason), "bad");
             continue;
@@ -450,6 +461,11 @@ function Tour() {
         }
         if (r.champion && r.champion.commission > 0) sCommission += r.champion.commission;
         const nextState = r.rosterState || {};
+        if(curChamp && (r.champion?.epuise === true || CU.championRunState(nextState,curChamp.beast.id).dead)) {
+          champRef.current=null;
+          actions.championClearBorrow(curChamp,nextState,r.champion?.epuise === true);
+          if(r.champion?.epuise === true)actions.championsList();
+        }
         const casualties = newCasualties(curState, nextState);
         setAutoLog((L) => [...L, { floor: curFloor, won: r.won, casualties, tiers: r.rewards.tiers }]);
         r.rewards.tiers.forEach((f) => sessionTiers.push(f));
@@ -532,7 +548,7 @@ function Tour() {
             <div style={{ marginBottom: 14 }}>
               <window.ChampionRow champions={g.championsList} activeOwner={champ ? (champ.owner_id || champ.owner_wallet) : null}
                 runState={rosterState} myWallet={g.wallet} myId={g.publicId}
-                onPick={(e) => actions.championPickBorrow(e)} onClear={() => actions.championClearBorrow()} />
+                onPick={(e) => actions.championPickBorrow(e)} onClear={() => actions.championClearBorrow(champ,rosterState)} />
               {champ && (
                 <div className="mono" style={{ fontSize: 11, color: "var(--elec)", marginTop: 4 }}>
                   {I18N.t("CHAMP_ACTIVE", champ.name)} · {I18N.t("CHAMP_NEED2")}

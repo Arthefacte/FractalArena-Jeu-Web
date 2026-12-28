@@ -66,3 +66,20 @@ test("borrowExpire : un champion epuise retire l emprunt, un absent le laisse au
   assert.equal(CU.borrowExpire([{ owner_id: "op_1", epuise: true }], null), false);
   assert.equal(CU.borrowExpire(undefined, borrow), false);
 });
+
+const own = {roster:[{id:"A"},{id:"B"},{id:"C"},{id:"D"}],selected:["A","B","C"],championsList:[],championBorrow:null,championReplacedId:null};
+const loan={owner_id:"op_x",beast:{id:"champX"}},loan2={owner_id:"op_y",beast:{id:"champY"}};
+test("troisième entité mémorisée, retrouvée après changement de champion et rechargement",()=>{
+ let s=CU.pickBorrowState(own,loan);assert.deepEqual(s.selected,["A","B"]);assert.equal(s.championReplacedId,"C");
+ s=JSON.parse(JSON.stringify(CU.pickBorrowState(s,loan2)));assert.equal(s.championReplacedId,"C");
+ assert.equal(CU.clearBorrowState(s,loan),s,"un ancien résultat ne doit pas annuler le nouvel emprunt");
+ s=CU.clearBorrowState(s,loan2);assert.deepEqual(s.selected,["A","B","C"]);assert.equal(s.championReplacedId,null);assert.equal(s.championBorrow,null);
+});
+test("restauration sans écraser un changement volontaire, sans doublon ni entité morte/absente",()=>{
+ const s=CU.pickBorrowState(own,loan);
+ assert.deepEqual(CU.clearBorrowState({...s,selected:["A","D"]},loan).selected,["A","D","C"]);
+ assert.deepEqual(CU.clearBorrowState({...s,selected:["A","D","B"]},loan).selected,["A","D","B"]);
+ assert.deepEqual(CU.clearBorrowState({...s,selected:["A","C"]},loan).selected,["A","C"]);
+ assert.deepEqual(CU.clearBorrowState({...s,roster:own.roster.filter(b=>b.id!=="C")},loan).selected,["A","B"]);
+ assert.deepEqual(CU.clearBorrowState(s,loan,{C:{dead:true,hp_frac:0}}).selected,["A","B"]);
+});
