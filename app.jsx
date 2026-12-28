@@ -387,6 +387,7 @@ function freshState() {
     championBeastId: null,          // ma designation (badge Equipe)
     championsList: [],              // liste d'emprunt (GET /champions)
     championBorrow: null,           // {owner_wallet, name, beast} — emprunt actif (session)
+    championReplacedId: null,       // troisième entité avant l'emprunt, sauvegardée localement
     championUses: { uses: [], unseen: 0, totals: null, days: [] },
     championPoints: 0,              // save.link_points (server-owned)
     market: { listings: [], mine: null },
@@ -418,7 +419,7 @@ function loadState() {
     const raw = localStorage.getItem(SAVE_KEY);
     if (!raw) return null;
     const s = JSON.parse(raw);
-    return Object.assign(freshState(), s, {
+    const restored = Object.assign(freshState(), s, {
       view: "team",
       // Ce bit décrit uniquement le /save de la session en cours : le cache local
       // ne peut jamais servir de preuve que l'ui_state du compte est à jour.
@@ -444,6 +445,7 @@ function loadState() {
       boosts: Object.assign({ xp_boost: 0, lucky_strike: 0, momentum: 0, catalyst: 0 }, s.boosts || {}),
       boostsArmed: Object.assign({ xp_boost: false, lucky_strike: false, momentum: false, catalyst: false }, s.boostsArmed || {}),
     });
+    return restored.championBorrow ? window.FA_CHAMPION_UI.leaveBorrowView(restored,"team") : restored;
   } catch (e) { return null; }
 }
 
@@ -1111,12 +1113,12 @@ function App() {
       if(session && ["wallet","arene","campaign","tour"].includes(v) && pendingFosse) {
         foregroundBusy.current++;
         void waitFosseIdle(session).then(ready=>{
-          if(sequence===viewSwitch.current && ready)setG(st=>({...st,view:v}));
+          if(sequence===viewSwitch.current && ready)setG(st=>st.championBorrow ? window.FA_CHAMPION_UI.leaveBorrowView(st,v) : {...st,view:v});
           else if(sequence===viewSwitch.current)toast(I18N.t("LP_LOOP_BUSY"),"info");
         }).finally(()=>{foregroundBusy.current--;});
         return;
       }
-      setG((s) => ({ ...s, view: v }));
+      setG(s=>s.championBorrow ? window.FA_CHAMPION_UI.leaveBorrowView(s,v) : {...s,view:v});
     },
 
     // Révélation d'un palier (après la cinématique). Écrit serveur, puis MAJ g.totem.
@@ -3469,6 +3471,7 @@ function App() {
       } catch (e) { return { ok: false, reason: "Erreur réseau" }; }
     },
     async championsList() {
+      const origin=gRef.current;
       try {
         const r = await fetch(`${API_URL}/champions`);
         const d = await r.json().catch(() => ({}));
@@ -3480,23 +3483,24 @@ function App() {
         // a chaque combat, et le meme message revient a chaque tentative. Le retrait
         // est fait ICI (et non dans un ecran) pour couvrir Campagne et Tour, et pour
         // qu'un simple retour sur l'ecran le constate.
-        const expire = window.FA_CHAMPION_UI.borrowExpire(liste, gRef.current && gRef.current.championBorrow);
-        setG((st) => (expire
-          ? { ...st, championsList: liste, championBorrow: null }
-          : { ...st, championsList: liste }));
+        if(gRef.current.wallet!==origin.wallet||gRef.current.authToken!==origin.authToken)return {ok:false};
+        const CU=window.FA_CHAMPION_UI;
+        const expire = CU.borrowExpire(liste, gRef.current.championBorrow);
+        setG((st) => {
+          if(st.wallet!==origin.wallet||st.authToken!==origin.authToken)return st;
+          const next={...st,championsList:liste};
+          return CU.borrowExpire(liste,st.championBorrow)?CU.clearBorrowState(next):next;
+        });
         if (expire) toast(I18N.t("CHAMP_ERR_champion_epuise"), "bad");
         return { ok: true, champions: liste };
       } catch (e) { return { ok: false }; }
     },
     championPickBorrow(entry) {
-      setG((st) => {
-        // Le champion occupe le slot 2 (AR) : on garde au plus 2 entités propres, sinon
-        // la 3e déjà cochée serait jetée silencieusement au combat (slice(0,2)).
-        const cap = window.FA_CHAMPION_UI.requiredOwnCount(true);
-        return { ...st, championBorrow: entry, selected: st.selected.slice(0, cap) };
-      });
+      setG(st=>window.FA_CHAMPION_UI.pickBorrowState(st,entry));
     },
-    championClearBorrow() { setG((st) => ({ ...st, championBorrow: null })); },
+    championClearBorrow(expected, runState, exhausted=false) {
+      setG(st=>window.FA_CHAMPION_UI.clearBorrowState(st,expected,runState,exhausted));
+    },
     async championUses() {
       const s = gRef.current;
       if (!s.authToken) return { ok: false };
