@@ -1164,39 +1164,64 @@ function Fosse() {
   }, "\u21BB"), I18N.t(loop ? "PIT_LOOP_ACTIVE" : "PIT_LOOP"))), !ready && /*#__PURE__*/React.createElement("p", {
     className: "pit-warning"
   }, I18N.t("AR_NEED3")), loopPass?.status && !tutorialFirstWin && /*#__PURE__*/React.createElement("section", {
-    style: {
-      marginTop: 14,
-      padding: 12,
-      border: "1px solid #5b908e",
-      borderRadius: 8,
-      background: "#15292e"
-    },
+    className: "pit-pass-card",
+    "data-active": !!loopPass.active,
     "aria-label": I18N.t("LP_LOOP_TITLE")
-  }, /*#__PURE__*/React.createElement("strong", {
-    style: {
-      color: "#a6efe3"
-    }
-  }, I18N.t("LP_LOOP_TITLE")), /*#__PURE__*/React.createElement("p", {
-    style: {
-      margin: "6px 0"
-    }
-  }, loopPass.active ? I18N.t("LP_LOOP_ACTIVE", new Date(loopPass.status.expires_at).toLocaleDateString()) : I18N.t("LP_LOOP_PRICE")), /*#__PURE__*/React.createElement("p", {
-    style: {
-      fontSize: 12,
-      margin: "6px 0"
-    }
+  }, /*#__PURE__*/React.createElement("header", {
+    className: "pit-pass-head"
+  }, /*#__PURE__*/React.createElement("span", {
+    className: "pit-pass-emblem",
+    "aria-hidden": "true"
+  }, /*#__PURE__*/React.createElement("svg", {
+    viewBox: "0 0 32 32",
+    fill: "none",
+    stroke: "currentColor",
+    strokeWidth: "1.6",
+    strokeLinecap: "round",
+    strokeLinejoin: "round"
+  }, /*#__PURE__*/React.createElement("path", {
+    d: "M25.2 11A10.4 10.4 0 0 0 8 7L4 11m0-6v6h6M6.8 21A10.4 10.4 0 0 0 24 25l4-4m0 6v-6h-6"
+  }), /*#__PURE__*/React.createElement("path", {
+    d: "m16 10 5 6-5 6-5-6Z"
+  }))), /*#__PURE__*/React.createElement("div", null, /*#__PURE__*/React.createElement("h3", null, I18N.t("LP_LOOP_TITLE")), /*#__PURE__*/React.createElement("span", {
+    className: "pit-pass-state"
+  }, /*#__PURE__*/React.createElement("i", {
+    "aria-hidden": "true"
+  }), loopPass.active ? I18N.t("LP_LOOP_ACTIVE", new Date(loopPass.status.expires_at).toLocaleDateString()) : I18N.t("LP_LOOP_PRICE")))), !pcEligible && /*#__PURE__*/React.createElement("p", {
+    className: "pit-pass-desc"
   }, I18N.t("LP_LOOP_DESC")), pcEligible && !tutorialFirstWin && /*#__PURE__*/React.createElement("div", {
-    className: "pit-pc-limits"
-  }, /*#__PURE__*/React.createElement("strong", null, I18N.t("LP_PC_TITLE")), /*#__PURE__*/React.createElement("p", null, I18N.t("LP_PC_HELP")), /*#__PURE__*/React.createElement("div", {
+    className: "pit-pc-limits",
+    "data-running": !!(loop && loopConfig.current?.limit)
+  }, /*#__PURE__*/React.createElement("div", {
+    className: "pit-pc-head"
+  }, /*#__PURE__*/React.createElement("svg", {
+    "aria-hidden": "true",
+    viewBox: "0 0 24 24",
+    fill: "none",
+    stroke: "currentColor",
+    strokeWidth: "1.5",
+    strokeLinecap: "round",
+    strokeLinejoin: "round"
+  }, /*#__PURE__*/React.createElement("rect", {
+    x: "3",
+    y: "3",
+    width: "18",
+    height: "13",
+    rx: "1"
+  }), /*#__PURE__*/React.createElement("path", {
+    d: "M8 21h8m-4-5v5M7 9h3l2 3 2-6 2 3h1"
+  })), /*#__PURE__*/React.createElement("strong", null, I18N.t("LP_PC_TITLE"))), /*#__PURE__*/React.createElement("p", {
+    className: "pit-pc-help"
+  }, I18N.t("LP_PC_HELP")), /*#__PURE__*/React.createElement("div", {
     className: "pit-pc-fields"
-  }, /*#__PURE__*/React.createElement("label", null, I18N.t("LP_PC_BUDGET"), /*#__PURE__*/React.createElement("input", {
+  }, /*#__PURE__*/React.createElement("label", null, /*#__PURE__*/React.createElement("span", null, I18N.t("LP_PC_BUDGET")), /*#__PURE__*/React.createElement("input", {
     type: "number",
-    min: "1",
+    min: D.ECON.BET[betTier] || 1,
     step: "1",
     value: pcBudget,
     disabled: loop || playing,
     onChange: e => setPcBudget(e.target.value)
-  })), /*#__PURE__*/React.createElement("label", null, I18N.t("LP_PC_TIME"), /*#__PURE__*/React.createElement("input", {
+  })), /*#__PURE__*/React.createElement("label", null, /*#__PURE__*/React.createElement("span", null, I18N.t("LP_PC_TIME")), /*#__PURE__*/React.createElement("input", {
     type: "number",
     min: "1",
     max: "120",
@@ -1204,22 +1229,40 @@ function Fosse() {
     value: pcMinutes,
     disabled: loop || playing,
     onChange: e => setPcMinutes(e.target.value)
-  }))), loop && loopConfig.current?.limit ? /*#__PURE__*/React.createElement(React.Fragment, null, /*#__PURE__*/React.createElement("p", {
+  }))), loop && loopConfig.current?.limit ? /*#__PURE__*/React.createElement(React.Fragment, null, /*#__PURE__*/React.createElement("div", {
+    className: "pit-pc-reserve"
+  }, /*#__PURE__*/React.createElement("p", {
     role: "status"
-  }, I18N.t("LP_PC_REMAINING", Math.max(0, loopConfig.current.limit.budget - loopConfig.current.limit.spent), new Date(loopConfig.current.limit.deadline).toLocaleTimeString())), /*#__PURE__*/React.createElement("button", {
+  }, I18N.t("LP_PC_REMAINING", Math.max(0, loopConfig.current.limit.budget - loopConfig.current.limit.spent), new Date(loopConfig.current.limit.deadline).toLocaleTimeString())), /*#__PURE__*/React.createElement("progress", {
+    "aria-label": I18N.t("LP_PC_BUDGET"),
+    max: loopConfig.current.limit.budget,
+    value: Math.max(0, loopConfig.current.limit.budget - loopConfig.current.limit.spent)
+  })), /*#__PURE__*/React.createElement("button", {
     type: "button",
     className: "btn fa-loop-stop",
     onClick: () => stopLoop()
-  }, I18N.t("LP_LOOP_STOP"))) : /*#__PURE__*/React.createElement("button", {
+  }, /*#__PURE__*/React.createElement("span", {
+    "aria-hidden": "true"
+  }), I18N.t("LP_LOOP_STOP"))) : /*#__PURE__*/React.createElement("button", {
     type: "button",
-    className: "btn btn-success",
+    className: "btn pit-pc-start",
     disabled: loop || playing || !ready || !betTier || !pcBudget || !pcMinutes,
     onClick: () => onLoop(true)
-  }, I18N.t("LP_PC_START"))), pcStopReason && /*#__PURE__*/React.createElement("p", {
+  }, /*#__PURE__*/React.createElement("svg", {
+    "aria-hidden": "true",
+    viewBox: "0 0 18 18",
+    fill: "none",
+    stroke: "currentColor",
+    strokeWidth: "1.6",
+    strokeLinejoin: "round"
+  }, /*#__PURE__*/React.createElement("path", {
+    d: "m6 3 9 6-9 6Z"
+  })), I18N.t("LP_PC_START"))), pcStopReason && /*#__PURE__*/React.createElement("p", {
+    className: "pit-pc-notice",
     role: "status"
   }, pcStopReason), !loopPass.active && /*#__PURE__*/React.createElement("button", {
     type: "button",
-    className: "btn btn-gold",
+    className: "btn btn-gold pit-pass-shop",
     disabled: playing || loop,
     onClick: () => {
       window.FA_OPEN_PREMIUM = true;

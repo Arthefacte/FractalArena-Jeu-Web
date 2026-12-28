@@ -684,22 +684,33 @@ function Fosse() {
               <span aria-hidden="true">↻</span>{I18N.t(loop ? "PIT_LOOP_ACTIVE" : "PIT_LOOP")}</button>
           </div>
           {!ready && <p className="pit-warning">{I18N.t("AR_NEED3")}</p>}
-          {loopPass?.status && !tutorialFirstWin && <section style={{marginTop:14,padding:12,border:"1px solid #5b908e",borderRadius:8,background:"#15292e"}} aria-label={I18N.t("LP_LOOP_TITLE")}>
-            <strong style={{color:"#a6efe3"}}>{I18N.t("LP_LOOP_TITLE")}</strong>
-            <p style={{margin:"6px 0"}}>{loopPass.active ? I18N.t("LP_LOOP_ACTIVE",new Date(loopPass.status.expires_at).toLocaleDateString()) : I18N.t("LP_LOOP_PRICE")}</p>
-            <p style={{fontSize:12,margin:"6px 0"}}>{I18N.t("LP_LOOP_DESC")}</p>
-            {pcEligible && !tutorialFirstWin && <div className="pit-pc-limits">
-              <strong>{I18N.t("LP_PC_TITLE")}</strong>
-              <p>{I18N.t("LP_PC_HELP")}</p>
-              <div className="pit-pc-fields">
-                <label>{I18N.t("LP_PC_BUDGET")}<input type="number" min="1" step="1" value={pcBudget} disabled={loop||playing} onChange={e=>setPcBudget(e.target.value)}/></label>
-                <label>{I18N.t("LP_PC_TIME")}<input type="number" min="1" max="120" step="1" value={pcMinutes} disabled={loop||playing} onChange={e=>setPcMinutes(e.target.value)}/></label>
+          {loopPass?.status && !tutorialFirstWin && <section className="pit-pass-card" data-active={!!loopPass.active} aria-label={I18N.t("LP_LOOP_TITLE")}>
+            <header className="pit-pass-head">
+              <span className="pit-pass-emblem" aria-hidden="true"><svg viewBox="0 0 32 32" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round"><path d="M25.2 11A10.4 10.4 0 0 0 8 7L4 11m0-6v6h6M6.8 21A10.4 10.4 0 0 0 24 25l4-4m0 6v-6h-6"/><path d="m16 10 5 6-5 6-5-6Z"/></svg></span>
+              <div><h3>{I18N.t("LP_LOOP_TITLE")}</h3><span className="pit-pass-state"><i aria-hidden="true"/>{loopPass.active ? I18N.t("LP_LOOP_ACTIVE",new Date(loopPass.status.expires_at).toLocaleDateString()) : I18N.t("LP_LOOP_PRICE")}</span></div>
+            </header>
+            {!pcEligible&&<p className="pit-pass-desc">{I18N.t("LP_LOOP_DESC")}</p>}
+            {pcEligible && !tutorialFirstWin && <div className="pit-pc-limits" data-running={!!(loop&&loopConfig.current?.limit)}>
+              <div className="pit-pc-head">
+                <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"><rect x="3" y="3" width="18" height="13" rx="1"/><path d="M8 21h8m-4-5v5M7 9h3l2 3 2-6 2 3h1"/></svg>
+                <strong>{I18N.t("LP_PC_TITLE")}</strong>
               </div>
-              {loop&&loopConfig.current?.limit ? <><p role="status">{I18N.t("LP_PC_REMAINING",Math.max(0,loopConfig.current.limit.budget-loopConfig.current.limit.spent),new Date(loopConfig.current.limit.deadline).toLocaleTimeString())}</p><button type="button" className="btn fa-loop-stop" onClick={()=>stopLoop()}>{I18N.t("LP_LOOP_STOP")}</button></> :
-              <button type="button" className="btn btn-success" disabled={loop||playing||!ready||!betTier||!pcBudget||!pcMinutes} onClick={()=>onLoop(true)}>{I18N.t("LP_PC_START")}</button>}
+              <p className="pit-pc-help">{I18N.t("LP_PC_HELP")}</p>
+              <div className="pit-pc-fields">
+                <label><span>{I18N.t("LP_PC_BUDGET")}</span><input type="number" min={D.ECON.BET[betTier]||1} step="1" value={pcBudget} disabled={loop||playing} onChange={e=>setPcBudget(e.target.value)}/></label>
+                <label><span>{I18N.t("LP_PC_TIME")}</span><input type="number" min="1" max="120" step="1" value={pcMinutes} disabled={loop||playing} onChange={e=>setPcMinutes(e.target.value)}/></label>
+              </div>
+              {loop&&loopConfig.current?.limit ? <>
+                <div className="pit-pc-reserve">
+                  <p role="status">{I18N.t("LP_PC_REMAINING",Math.max(0,loopConfig.current.limit.budget-loopConfig.current.limit.spent),new Date(loopConfig.current.limit.deadline).toLocaleTimeString())}</p>
+                  <progress aria-label={I18N.t("LP_PC_BUDGET")} max={loopConfig.current.limit.budget} value={Math.max(0,loopConfig.current.limit.budget-loopConfig.current.limit.spent)}/>
+                </div>
+                <button type="button" className="btn fa-loop-stop" onClick={()=>stopLoop()}><span aria-hidden="true"/>{I18N.t("LP_LOOP_STOP")}</button>
+              </> :
+              <button type="button" className="btn pit-pc-start" disabled={loop||playing||!ready||!betTier||!pcBudget||!pcMinutes} onClick={()=>onLoop(true)}><svg aria-hidden="true" viewBox="0 0 18 18" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinejoin="round"><path d="m6 3 9 6-9 6Z"/></svg>{I18N.t("LP_PC_START")}</button>}
             </div>}
-            {pcStopReason&&<p role="status">{pcStopReason}</p>}
-            {!loopPass.active && <button type="button" className="btn btn-gold" disabled={playing||loop} onClick={()=>{window.FA_OPEN_PREMIUM=true;actions.setView("boosts");}}>{I18N.t("PREMIUM_OPEN")}</button>}
+            {pcStopReason&&<p className="pit-pc-notice" role="status">{pcStopReason}</p>}
+            {!loopPass.active && <button type="button" className="btn btn-gold pit-pass-shop" disabled={playing||loop} onClick={()=>{window.FA_OPEN_PREMIUM=true;actions.setView("boosts");}}>{I18N.t("PREMIUM_OPEN")}</button>}
           </section>}
         </section>
         <BoostPills />
