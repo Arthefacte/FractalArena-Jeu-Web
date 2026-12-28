@@ -3490,3 +3490,25 @@ button.forge-gear-vault-card:focus-visible {outline:2px solid #a9ecf4;outline-of
   .fa-loop-stop { padding-inline:9px; }
 }
 @media(max-width:350px) { .fa-loop-monitor { grid-template-columns:28px minmax(0,1fr) auto; gap:6px; } .fa-loop-emblem { width:28px; height:28px; } .fa-loop-stop { padding-inline:7px; } }
+
+/* Data Citadel: native PC cursors, no DOM overlay or animation.
+   Leave touch, forced colors, editing, disabled controls and drag canvases native. */
+@media (hover: hover) and (pointer: fine) and (forced-colors: none) {
+  #root {
+    --fa-cursor-nav: url("assets/cursors/data-citadel-nav.png") 3 2, auto;
+    --fa-cursor-action: url("assets/cursors/data-citadel-action.png") 3 2, pointer;
+    --fa-cursor-target: url("assets/cursors/data-citadel-target.png") 16 16, crosshair;
+    cursor: var(--fa-cursor-nav);
+  }
+  #root :is(button, a[href], [role="button"], summary, label[for], select, input[type="checkbox"], input[type="radio"]):not(:disabled, [aria-disabled="true"], .locked, [data-construction]) {
+    cursor: var(--fa-cursor-action);
+  }
+  #root :is(.card.selectable, .stage-slot, .tower-run-card, .arene-defense-slot, .arene-defense-candidate, .exq-beast):not(:disabled, [aria-disabled="true"], .locked, [data-construction]) {
+    cursor: var(--fa-cursor-target);
+  }
+  /* A selection card may contain a separate inspect button, which keeps the action arrow. */
+  #root .card.selectable .entity-skin-inspect { cursor: var(--fa-cursor-action); }
+  #root :is(input:not([type]), input:is([type="text"], [type="search"], [type="email"], [type="password"], [type="url"], [type="tel"], [type="number"]), textarea, [contenteditable="true"]):not(:disabled) {
+    cursor: text;
+  }
+}

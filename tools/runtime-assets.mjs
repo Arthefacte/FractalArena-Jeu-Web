@@ -41,7 +41,7 @@ const entries=[...names].sort().map(n=>{
   let b=fs.readFileSync(path.join(root,n));
   if (/\.(?:js|mjs|css|svg|json)$/i.test(n)) b=Buffer.from(b.toString('utf8').replace(/\r\n/g,'\n'));
   let profile='all';
-  if (/\/brand-masters\/|\/backgrounds\/[^/]+-desktop\.|-hq\.glb$/i.test(n)) profile='desktop';
+  if (/\/cursors\/|\/brand-masters\/|\/backgrounds\/[^/]+-desktop\.|-hq\.glb$/i.test(n)) profile='desktop';
   if (/\/backgrounds\/[^/]+-mobile(?:@2x)?\./i.test(n)) profile='mobile';
   return ['/'+n,b.length,crypto.createHash('sha256').update(b).digest('hex').slice(0,20),profile,openingQueries.get(n)??null,openingFiles.has(n)?'opening':null];
 });
