@@ -60,7 +60,24 @@
     };
   }
 
-  const api = { loopDecision, resolveDaily };
+  // The purchased entitlement never starts a loop by itself, and expires
+  // on the server. Wallet and other combat modes pause between fights.
+  function passActive(status, wallet, token, now = Date.now()) {
+    return !!(status && status.wallet === wallet && status.token === token &&
+      status.data?.active === true && Date.parse(status.data.expires_at) > now);
+  }
+  function backgroundDecision(input) {
+    if (!input.running || !input.entitled || !input.sameSession || !input.visible) return "stop";
+    if (!input.sameTeam || !input.sameBet) return "stop";
+    if (input.foregroundBusy || ["wallet","arene","campaign","tour"].includes(input.view)) return "pause";
+    return "go";
+  }
+  const MUTATIONS = new Set((
+    "buyPremium retryEquipmentSummonSync buyBoost toggleBoost rarityXp fuse rankFuse specialize reroll rerollConfirm rerollDiscard summon relicSummon relicEquip coreSummon relicFuse relicUpgrade coreUpgrade coreFuse equipDisenchant coreEquip expeditionsStart expeditionsClaim expeditionsRecall expeditionsCraftRelic expeditionsCraftCore chooseTalent claimQuest answerQuiz donateQuiz claimDiscovery submitDustTxid claimLoginReward rename setTitle saveOrdinalName campaignFight towerStart towerFight towerAbandon championSet pvpSetDefense pvpHeal pvpAttack marketList marketBuy marketCancel invokeTotem verifyOnchain claimAirdropIfNew linkWallet refreshLp resyncSave"
+  ).split(" "));
+  function isForegroundMutation(name) { return MUTATIONS.has(name); }
+
+  const api = { loopDecision, resolveDaily, passActive, backgroundDecision, isForegroundMutation };
   if (typeof window !== "undefined") window.FA_LOOP = api;
   if (typeof module !== "undefined" && module.exports) module.exports = api;
 })();

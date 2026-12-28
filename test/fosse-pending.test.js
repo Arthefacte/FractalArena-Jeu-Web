@@ -10,7 +10,7 @@ for(const file of ["app.jsx","build/app.js"])test(file+" : a second wager cannot
  assert.ok(from>=0&&to>from);
  const gate=deferred(),updates=[];let calls=0;
  const initial={authToken:"fixture",wallet:"fixture",selected:["a","b","c"],freeFights:3,loopSilverToday:0,loopGoldToday:0,useLocked:false,liquid:100,locked:0,totalFights:1,ticketsSilver:0,ticketsGold:0,session:{wins:0,losses:0,net:0},boosts:{},roster:[],serverFight:null};
- const ctx={gRef:{current:initial},fosseRequestRef:{current:null},I18N:{t:k=>k},D:{ECON:{BET:{bronze:10},PAYOUT_MULT:1.7}},API_URL:"/fixture",window:{FA_POT_REFRESH(){}},fetch:(url)=>{if(url.endsWith("/fight")){calls++;return gate.promise}return Promise.resolve({json:async()=>({})})},setG:fn=>updates.push(fn),BOOST_KEYS:[],mapBoostStatus:()=>({charges:{},armed:{}}),reveilDiffere:{current:false},toast(){},console};
+ const ctx={passEntitled:()=>false,gRef:{current:initial},fosseRequestRef:{current:null},I18N:{t:k=>k},D:{ECON:{BET:{bronze:10},PAYOUT_MULT:1.7}},API_URL:"/fixture",window:{FA_POT_REFRESH(){}},fetch:(url)=>{if(url.endsWith("/fight")){calls++;return gate.promise}return Promise.resolve({json:async()=>({})})},setG:fn=>updates.push(fn),BOOST_KEYS:[],mapBoostStatus:()=>({charges:{},armed:{}}),reveilDiffere:{current:false},toast(){},console};
  const actions=vm.runInNewContext("({"+src.slice(from,to)+"})",ctx);ctx.actions=actions;
  const first=actions.callFight({free:false,betTier:"bronze",isLoop:false});
  const duplicate=await actions.callFight({free:false,betTier:"bronze",isLoop:false});
@@ -35,7 +35,7 @@ for(const file of ["fosse.jsx","build/fosse.js"])test(file+" : request disables 
  assert.ok(from>=0&&to>from);
  const gate=deferred(),playing=[],settled=[];let requests=0,schedules=0;
  const token={serverFight:{won:true}};
- const context={requestPendingRef:{current:false},battleRef:{current:null},runIdRef:{current:0},ready:true,g:{wallet:"fixture",freeFights:3},betTier:"bronze",tutorialFirstWin:false,I18N:{t:k=>k},toast(){},setPlaying:v=>playing.push(v),actions:{callFight:()=>{requests++;return gate.promise},resolveFight:arg=>{settled.push(arg);return {}}},window:{FA_COMBAT_VU(){}},replay:{current:{schedule(){schedules++}}}};
+ const context={requestPendingRef:{current:false},battleRef:{current:null},runIdRef:{current:0},ready:true,g:{wallet:"fixture",freeFights:3},gRef:{current:{wallet:'fixture',view:'fosse',freeFights:3,selected:['a','b','c']}},livePass:{current:null},betTier:"bronze",tutorialFirstWin:false,I18N:{t:k=>k},toast(){},setPlaying:v=>playing.push(v),actions:{callFight:()=>{requests++;return gate.promise},resolveFight:arg=>{settled.push(arg);return {}}},window:{FA_COMBAT_VU(){}},replay:{current:{schedule(){schedules++}}}};
  const play=vm.runInNewContext(src.slice(from,to)+"\nplayFight",context);
  const first=play(false);
  await play(false);
@@ -46,3 +46,4 @@ for(const file of ["fosse.jsx","build/fosse.js"])test(file+" : request disables 
  assert.equal(settled.length,1);assert.equal(settled[0].fightRequest,token);assert.equal(schedules,0);
  assert.equal(context.requestPendingRef.current,false);
 });
+

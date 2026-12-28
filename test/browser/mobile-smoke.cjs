@@ -189,6 +189,73 @@ async function previewViews() {
   } finally { await context.close(); }
 }
 
+async function loopPassFixture() {
+  const fs = require('node:fs');
+  for (const width of [320,390,430]) {
+    const context = await newContext(width,'block');
+    try {
+      await context.route(base+'/loop-pass-fixture.html',route=>route.fulfill({contentType:'text/html',body:fs.readFileSync(path.join(ROOT,'test/browser/loop-pass-fixture.html'),'utf8')}));
+      const code=fs.readFileSync(path.join(ROOT,'build/screens.js'),'utf8');const a=code.indexOf('function FbShopPanel()'),b=code.indexOf('function DepositModal',a);assert.ok(a>=0&&b>a);
+      await context.route(base+'/fixture-shop.js',route=>route.fulfill({contentType:'text/javascript',body:code.slice(a,b)+'\nwindow.FixtureFbShop=FbShopPanel;'}));
+      const page = await context.newPage();watch(page,'loop-pass/'+width);
+      await page.goto(base+'/loop-pass-fixture.html');
+      await page.getByText('PREMIUM_OPEN',{exact:true}).click();
+      await page.getByText('FB_SHOP_UNAVAILABLE',{exact:true}).waitFor();
+      assert.equal(await page.locator('.fb-shop-item').count(),0,'legacy catalogue rejected, no old price');
+      await page.evaluate(()=>{window.mockLegacy=false;window.mockOracleDisabled=true;});
+      await page.getByText('ACADEMY_RETRY',{exact:true}).click();
+      const disabledCard=page.locator('.fb-shop-item').filter({hasText:'LP_LOOP_TITLE'});
+      await disabledCard.getByRole('button',{name:'7500 FA',exact:false}).waitFor();
+      assert.equal(await disabledCard.getByRole('button',{name:'7500 FA',exact:false}).isEnabled(),true);
+      assert.equal(await disabledCard.getByRole('button',{name:'PREMIUM_RATE_UNAVAILABLE',exact:true}).isEnabled(),false);
+      await page.evaluate(()=>window.mockOracleDisabled=false);
+      await page.locator('#fixture-fosse').click();
+      await page.getByText('PREMIUM_OPEN',{exact:true}).click();
+      const xp=page.locator('.fb-shop-item').filter({hasText:'FB_ITEM_XP2_30D'});
+      await xp.getByRole('button',{name:'5000 FA',exact:false}).waitFor();
+      await xp.getByRole('button',{name:'0.6800 FB',exact:false}).waitFor();
+      const team2=page.locator('.fb-shop-item').filter({hasText:'FB_ITEM_TEAM2'});
+      await team2.getByRole('button',{name:'5000 FA',exact:false}).waitFor();
+      await team2.getByRole('button',{name:'0.6800 FB',exact:false}).waitFor();
+      const card=page.locator('.fb-shop-item').filter({hasText:'LP_LOOP_TITLE'});
+      await card.getByRole('button',{name:'1.0200 FB',exact:false}).click();
+      assert.equal(await page.evaluate(()=>window.purchaseCalls),0);
+      await page.evaluate(()=>window.currentRate=14000);
+      await card.getByText('PREMIUM_CONFIRM_BUTTON',{exact:true}).click();
+      await page.waitForFunction(()=>window.purchaseCalls===1);
+      await card.getByRole('button',{name:'1.0500 FB',exact:false}).waitFor();
+      await xp.getByRole('button',{name:'0.7000 FB',exact:false}).waitFor();
+      await team2.getByRole('button',{name:'0.7000 FB',exact:false}).waitFor();
+      assert.equal(await page.evaluate(()=>window.balance().liquid),6000,'no debit on price change');
+      await card.getByRole('button',{name:'7500 FA',exact:false}).click();
+      await card.getByText('PREMIUM_CONFIRM_BUTTON',{exact:true}).click();
+      await page.waitForFunction(()=>window.purchaseCalls===2 && window.balance().liquid===0 && window.balance().locked===3500);
+      assert.equal(await page.evaluate(()=>window.calls.length),0,'an entitlement purchase must not start a fight');
+      await page.locator('#fixture-fosse').click();
+      await page.locator('[data-guide="fosse-bet-bronze"]').click();
+      await page.locator('[data-guide="fosse-loop"]').click();
+      await page.waitForFunction(()=>window.calls.length>=1);
+      await page.evaluate(()=>window.setView('forge'));
+      await page.waitForFunction(()=>window.calls.some(c=>c.background===true),null,{timeout:10000});
+      assert.equal(await page.locator('#current-view').textContent(),'forge');
+      await page.evaluate(()=>window.setView('wallet'));
+      await page.waitForTimeout(300);
+      const paused=await page.evaluate(()=>window.calls.length);
+      await page.waitForTimeout(300);
+      assert.equal(await page.evaluate(()=>window.calls.length),paused);
+      await page.evaluate(()=>window.setView('forge'));
+      await page.waitForFunction(x=>window.calls.length>x,paused,{timeout:10000});
+      await page.locator('#fixture-stop').click();
+      await page.waitForTimeout(200);
+      const stopped=await page.evaluate(()=>window.calls.length);
+      await page.waitForTimeout(300);
+      assert.equal(await page.evaluate(()=>window.calls.length),stopped);
+      assert.equal(await page.evaluate(()=>window.purchaseCalls),2);
+      assert.equal(await page.evaluate(()=>window.resolves),stopped,'every submitted mock fight settles once');
+      console.log('Fosse React fixture: confirmed purchase, Forge, Wallet pause, resume, stop',width,{paused,stopped});
+    } finally {await context.close();}
+  }
+}
 async function main() {
   // All assets are the committed build, never rebuilt inside the smoke. The
   // existing required Node suite remains responsible for source/build parity.
@@ -204,6 +271,7 @@ async function main() {
   ] });
   await startupAndPwa(v);
   await previewViews();
+  await loopPassFixture();
   assert.deepEqual(errors, [], 'uncaught browser JavaScript errors');
 }
 
@@ -215,3 +283,4 @@ main().catch(error => {
   await browser?.close();
   server?.kill();
 });
+

@@ -4178,7 +4178,11 @@ function BoostArmSwitch({
 // La CLÉ de vue reste `boosts` (routes, hint de nav dynamique `HINT_TAB_ <clé>` et tests
 // inchangés) — seul le libellé devient « Boutique ».
 function Boutique() {
-  const [tab, setTab] = useState("fa");
+  const [tab, setTab] = useState(() => {
+    const premium = window.FA_OPEN_PREMIUM === true;
+    window.FA_OPEN_PREMIUM = false;
+    return premium ? "fb" : "fa";
+  });
   return /*#__PURE__*/React.createElement("div", {
     className: "container boost-shop"
   }, /*#__PURE__*/React.createElement("div", {
@@ -4951,78 +4955,99 @@ function FbShopPanel() {
     actions,
     toast
   } = useFA();
-  const [info, setInfo] = useState(null); // { fb_sats, items }
-  const [achat, setAchat] = useState(null);
-  const [loadState, setLoadState] = useState("loading");
-  const [request, retry] = useState(0);
+  const [info, setInfo] = useState(null),
+    [loadState, setLoadState] = useState("loading"),
+    [request, retry] = useState(0);
+  const [confirm, setConfirm] = useState(null),
+    [busy, setPurchaseBusy] = useState(false);
+  const purchaseLock = React.useRef(false),
+    session = React.useRef(null);
+  session.current = {
+    wallet: g.wallet,
+    token: g.authToken
+  };
   const localCatalog = window.FA_LOCAL_CONNECTED === true || window.FA_LOCAL_PREVIEW === true;
-
-  // Le solde et le prix viennent du SERVEUR (GET /fb) : l'écran n'invente aucun chiffre.
-  // Le DÉPÔT n'a qu'une porte : l'écran Wallet, qui porte l'adresse, le minimum et la détection.
-  // Cet onglet sert à DÉPENSER le FB déjà déposé, donc il ne réaffiche aucun formulaire.
   useEffect(() => {
     const ctrl = new AbortController();
+    let inFlight = false;
     setInfo(null);
     setLoadState("loading");
-    (async () => {
+    setConfirm(null);
+    async function read() {
+      if (inFlight || ctrl.signal.aborted) return;
+      inFlight = true;
       try {
         const r = localCatalog ? await fetch("fb-catalog-local.json", {
           signal: ctrl.signal
-        }) : await fetch(`${API_URL}/fb?wallet=${encodeURIComponent(g.wallet)}`, {
+        }) : await fetch(`${API_URL}/fb?wallet=${encodeURIComponent(g.wallet)}&premium=1`, {
           headers: {
             Authorization: `Bearer ${g.authToken}`
           },
-          signal: ctrl.signal
+          signal: ctrl.signal,
+          cache: "no-store"
         });
-        if (!r.ok) throw new Error("shop_unavailable");
         const d = await r.json();
-        if (!Array.isArray(d?.items)) throw new Error("invalid_catalog");
+        if (!r.ok || !Array.isArray(d?.items) || !localCatalog && d.premium_catalog_version !== 1) throw Error("shop_unavailable");
         if (!ctrl.signal.aborted) {
           setInfo(d);
           setLoadState("ready");
         }
       } catch (_) {
-        if (!ctrl.signal.aborted) setLoadState("error");
+        if (!ctrl.signal.aborted) {
+          setInfo(null);
+          setConfirm(null);
+          setLoadState("error");
+        }
+      } finally {
+        inFlight = false;
       }
-    })();
-    return () => ctrl.abort();
+    }
+    read();
+    const t = localCatalog ? null : setInterval(read, 15000);
+    return () => {
+      ctrl.abort();
+      clearInterval(t);
+    };
   }, [g.wallet, g.authToken, localCatalog, request]);
-  const fb = sats => (Number(sats || 0) / 1e8).toFixed(4) + " FB";
-  async function acheter(item) {
-    if (localCatalog || !info || achat !== null) return;
-    setAchat(item);
+  const fb = sats => sats == null ? "—" : (Number(sats) / 1e8).toFixed(8).replace(/(\.\d{4,}?)0+$/, "$1") + " FB";
+  const valid = n => Number.isSafeInteger(n) && n > 0;
+  const format = (currency, n) => currency === "fa" ? fmt(n) + " FA" : fb(n);
+  function select(it, currency) {
+    const n = currency === "fa" ? it.price_fa : it.price_sats;
+    if (localCatalog || busy || it.owned || !valid(n)) return;
+    const purchase_id = globalThis.crypto?.randomUUID?.() || Array.from(globalThis.crypto.getRandomValues(new Uint8Array(16)), b => b.toString(16).padStart(2, "0")).join("");
+    setConfirm({
+      item: it.id,
+      currency,
+      expected_amount: n,
+      purchase_id
+    });
+  }
+  async function acheter() {
+    if (localCatalog || !confirm || purchaseLock.current) return;
+    const order = confirm;
+    const origin = session.current;
+    purchaseLock.current = true;
+    setPurchaseBusy(true);
     try {
-      const resp = await fetch(`${API_URL}/fb/buy`, {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-          Authorization: `Bearer ${g.authToken}`
-        },
-        body: JSON.stringify({
-          wallet: g.wallet,
-          item: item.id
-        })
-      });
-      const data = await resp.json();
+      const data = await actions.buyPremium(order);
+      if (session.current.wallet !== origin.wallet || session.current.token !== origin.token) return;
       if (data.ok) {
-        setInfo(p => p ? {
-          ...p,
-          fb_sats: data.fb_sats,
-          items: p.items.map(it => it.id === data.item ? {
-            ...it,
-            owned: true
-          } : it)
-        } : p);
+        setConfirm(null);
         toast(I18N.t("FB_BUY_OK"), "good");
-        // Un achat DÉBITE la liquidité FB : même relecture immédiate que pour un dépôt.
-        window.dispatchEvent(new Event("fa:fb-liquidity"));
+        retry(v => v + 1);
+      } else if (data.status === "premium_price_changed" || data.status === "premium_rate_unavailable") {
+        setConfirm(null);
+        toast(I18N.t(data.status === "premium_price_changed" ? "PREMIUM_PRICE_CHANGED" : "PREMIUM_RATE_UNAVAILABLE"), "bad");
+        retry(v => v + 1);
       } else {
         toast(I18N.localizeServerError(data.status || data.error), "bad");
       }
-    } catch (e) {
+    } catch (_) {
       toast(I18N.t("WL_NET_ERROR"), "bad");
     } finally {
-      setAchat(null);
+      purchaseLock.current = false;
+      setPurchaseBusy(false);
     }
   }
   return /*#__PURE__*/React.createElement("div", {
@@ -5046,17 +5071,23 @@ function FbShopPanel() {
       padding: "12px 14px",
       marginBottom: 14
     }
-  }, /*#__PURE__*/React.createElement("div", {
+  }, /*#__PURE__*/React.createElement("p", {
     className: "muted mono",
     style: {
       fontSize: 12,
       lineHeight: 1.5
     }
-  }, I18N.t("SH_FB_INFO")), /*#__PURE__*/React.createElement("button", {
-    className: "btn btn-elec block lg",
+  }, I18N.t("SH_FB_INFO")), /*#__PURE__*/React.createElement("p", {
+    className: "muted",
     style: {
-      marginTop: 12
-    },
+      fontSize: 12
+    }
+  }, I18N.t("PREMIUM_RATE_INFO")), /*#__PURE__*/React.createElement("p", {
+    style: {
+      fontSize: 12
+    }
+  }, info?.rate ? I18N.t("PREMIUM_RATE", fb(info.rate.sats_per_fa), new Date(info.rate.updated_at).toLocaleTimeString()) : I18N.t("PREMIUM_RATE_UNAVAILABLE")), /*#__PURE__*/React.createElement("button", {
+    className: "btn btn-elec block lg",
     onClick: () => actions.setView("wallet")
   }, I18N.t("SH_FB_WALLET")))), /*#__PURE__*/React.createElement("h2", {
     className: "eyebrow",
@@ -5068,21 +5099,12 @@ function FbShopPanel() {
     role: "status"
   }, I18N.t("Q_LOADING")), loadState === "error" && /*#__PURE__*/React.createElement("div", {
     className: "fb-shop-notice"
-  }, /*#__PURE__*/React.createElement("p", {
-    role: "status"
-  }, I18N.t("FB_SHOP_UNAVAILABLE")), /*#__PURE__*/React.createElement("button", {
-    type: "button",
-    className: "button button-quiet",
+  }, /*#__PURE__*/React.createElement("p", null, I18N.t("FB_SHOP_UNAVAILABLE")), /*#__PURE__*/React.createElement("button", {
+    className: "btn",
     onClick: () => retry(v => v + 1)
-  }, I18N.t("ACADEMY_RETRY"))), loadState === "ready" && !info.items.length && /*#__PURE__*/React.createElement("p", {
-    role: "status"
-  }, I18N.t("FB_SHOP_EMPTY")), /*#__PURE__*/React.createElement("div", {
+  }, I18N.t("ACADEMY_RETRY"))), loadState === "ready" && !info?.items.length && /*#__PURE__*/React.createElement("p", null, I18N.t("FB_SHOP_EMPTY")), /*#__PURE__*/React.createElement("div", {
     className: "fb-shop-items"
-  }, (info && info.items ? info.items : []).map(it => {
-    // Chaque objet a SON texte. Le 31/10/2026 la boutique affichait « XP ×2 permanent »
-    // sur les DEUX lignes (libellé codé en dur, catalogue à un seul objet à l'époque) :
-    // le joueur voyait deux fois le même article à 4 FB et à 10 FB, sans savoir ce qu'il
-    // achetait. Le nom vient du serveur (`label`), la description d'ici, par identifiant.
+  }, (info?.items || []).map(it => {
     const T = {
       xp2_30d: {
         name: I18N.t("FB_ITEM_XP2_30D"),
@@ -5091,47 +5113,81 @@ function FbShopPanel() {
       fosse_team2_30d: {
         name: I18N.t("FB_ITEM_TEAM2"),
         desc: I18N.t("FB_ITEM_TEAM2_DESC")
+      },
+      loop_pass_30d: {
+        name: I18N.t("LP_LOOP_TITLE"),
+        desc: I18N.t("LP_LOOP_DESC")
       }
     }[it.id] || {
       name: it.label || it.id,
       desc: I18N.t("FB_ITEM_GENERIC_DESC")
     };
-    const fin = it.expires_at ? new Date(it.expires_at) : null;
+    const selected = confirm?.item === it.id;
     return /*#__PURE__*/React.createElement("article", {
       key: it.id,
-      className: "fb-shop-item"
+      className: "fb-shop-item",
+      style: {
+        gridTemplateColumns: "minmax(0,1fr)"
+      }
     }, /*#__PURE__*/React.createElement("div", null, /*#__PURE__*/React.createElement("h3", null, T.name), /*#__PURE__*/React.createElement("div", {
       className: "muted",
       style: {
-        fontSize: 11,
-        lineHeight: 1.4
+        fontSize: 12,
+        lineHeight: 1.5
       }
-    }, T.desc), !localCatalog && it.owned && fin && /*#__PURE__*/React.createElement("div", {
+    }, T.desc), !localCatalog && it.owned && it.expires_at && /*#__PURE__*/React.createElement("p", {
       className: "mono",
       style: {
-        fontSize: 10,
-        color: "var(--success)",
-        marginTop: 4
+        color: "var(--success)"
       }
-    }, I18N.t("FB_UNTIL", fin.toLocaleDateString("fr-FR")))), localCatalog ? /*#__PURE__*/React.createElement("strong", {
-      className: "fb-shop-tag"
-    }, /*#__PURE__*/React.createElement("img", {
-      src: "assets/fb-badge.webp",
-      alt: ""
-    }), fb(it.price_sats).replace(/\.0000 FB$/, " FB")) : it.owned ? /*#__PURE__*/React.createElement("span", {
-      className: "mono muted",
+    }, I18N.t("FB_UNTIL", new Date(it.expires_at).toLocaleDateString()))), it.owned && !localCatalog ? /*#__PURE__*/React.createElement("span", null, I18N.t("FB_OWNED")) : /*#__PURE__*/React.createElement("div", {
       style: {
-        fontSize: 11,
-        whiteSpace: "nowrap"
+        display: "grid",
+        gridTemplateColumns: "repeat(2,minmax(0,1fr))",
+        gap: 8
       }
-    }, I18N.t("FB_OWNED")) : /*#__PURE__*/React.createElement("button", {
-      className: "btn btn-elec sm",
+    }, ["fa", "fb"].map(currency => {
+      const n = currency === "fa" ? it.price_fa : it.price_sats;
+      const balance = currency === "fa" ? Number(g.liquid) + Number(g.locked) : Number(info.fb_sats);
+      return /*#__PURE__*/React.createElement("button", {
+        key: currency,
+        type: "button",
+        className: "btn " + (currency === "fa" ? "btn-gold" : "btn-elec"),
+        style: {
+          minHeight: 48,
+          whiteSpace: "normal",
+          overflowWrap: "anywhere"
+        },
+        disabled: localCatalog || busy || !valid(n) || balance < n,
+        onClick: () => select(it, currency)
+      }, /*#__PURE__*/React.createElement("img", {
+        src: `assets/${currency}-badge.webp`,
+        width: "20",
+        height: "20",
+        alt: ""
+      }), " ", valid(n) ? I18N.t("FB_BUY", format(currency, n)) : I18N.t("PREMIUM_RATE_UNAVAILABLE"));
+    })), selected && !it.owned && /*#__PURE__*/React.createElement("div", {
+      className: "panel",
       style: {
-        whiteSpace: "nowrap"
-      },
-      disabled: achat !== null || info && info.fb_sats < it.price_sats,
-      onClick: () => acheter(it)
-    }, I18N.t("FB_BUY", fb(it.price_sats))));
+        padding: 10
+      }
+    }, /*#__PURE__*/React.createElement("p", null, I18N.t("PREMIUM_CONFIRM", format(confirm.currency, confirm.expected_amount))), confirm.currency === "fa" && /*#__PURE__*/React.createElement("p", null, I18N.t("LP_LOOP_SPLIT", Math.min(g.liquid, confirm.expected_amount), Math.max(0, confirm.expected_amount - g.liquid))), /*#__PURE__*/React.createElement("div", {
+      style: {
+        display: "flex",
+        flexWrap: "wrap",
+        gap: 8
+      }
+    }, /*#__PURE__*/React.createElement("button", {
+      type: "button",
+      className: "btn btn-success",
+      disabled: busy,
+      onClick: acheter
+    }, I18N.t("PREMIUM_CONFIRM_BUTTON")), /*#__PURE__*/React.createElement("button", {
+      type: "button",
+      className: "btn",
+      disabled: busy,
+      onClick: () => setConfirm(null)
+    }, I18N.t("LP_LOOP_CANCEL")))));
   })));
 }
 function DepositModal({
