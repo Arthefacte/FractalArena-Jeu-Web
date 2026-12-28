@@ -991,7 +991,8 @@ function LoopMonitor({
   paused,
   stake,
   net,
-  onStop
+  onStop,
+  limit
 }) {
   return /*#__PURE__*/React.createElement("div", {
     className: "fa-loop-rail"
@@ -1020,7 +1021,9 @@ function LoopMonitor({
     "aria-hidden": "true"
   }), I18N.t(paused ? "LP_LOOP_PAUSED" : "LP_LOOP_RUNNING")), /*#__PURE__*/React.createElement("span", {
     className: "fa-loop-metrics"
-  }, I18N.t("LP_LOOP_STAKE", stake, fmt(net)))), /*#__PURE__*/React.createElement("button", {
+  }, I18N.t("LP_LOOP_STAKE", stake, fmt(net))), limit && /*#__PURE__*/React.createElement("span", {
+    className: "fa-loop-metrics"
+  }, I18N.t("LP_PC_REMAINING", Math.max(0, limit.budget - limit.spent), new Date(limit.deadline).toLocaleTimeString()))), /*#__PURE__*/React.createElement("button", {
     type: "button",
     className: "fa-loop-stop",
     onClick: onStop

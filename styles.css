@@ -3512,3 +3512,5 @@ button.forge-gear-vault-card:focus-visible {outline:2px solid #a9ecf4;outline-of
     cursor: text;
   }
 }
+
+.pit-pc-limits{margin-top:12px;padding:12px;border:1px solid #5b908e;border-radius:8px;background:#102229;display:grid;gap:8px}.pit-pc-limits p{margin:0;font-size:12px;line-height:1.5}.pit-pc-fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.pit-pc-fields label{display:grid;gap:6px;min-width:0;font-size:12px;color:#b9d8da}.pit-pc-fields input{width:100%;min-width:0;box-sizing:border-box;padding:9px;color:#d9f9f4;background:#0c1c24;border:1px solid #5b908e;border-radius:5px;font:inherit}.pit-pc-limits .btn{min-height:44px;width:100%}.pit-pc-limits input:focus-visible{outline:2px solid #8ce2d2;outline-offset:2px}@media (max-width:370px){.pit-pc-fields{grid-template-columns:1fr}}
