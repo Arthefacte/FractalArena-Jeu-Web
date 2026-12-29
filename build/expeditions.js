@@ -69,6 +69,7 @@ function ExpeditionRosterCard({
     className: "exq-beast",
     onClick: toggle,
     "aria-pressed": selected,
+    "data-portrait-motion": isBusy || isTired ? "still" : "ready",
     disabled: citadelle && (isBusy || !selected && ready3),
     style: {
       "--entity-tone": tm.color,

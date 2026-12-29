@@ -341,6 +341,76 @@ async function cursorFixture() {
   console.log('Cursor: desktop, touch and forced-colors passed');
 }
 
+
+async function expeditionRankFixture() {
+  const fixture=require('./expedition-rank-fixture.cjs');
+  for(const width of [320,390,430,700,1366]){
+    const context=width<=700?await newContext(width,'block'):await browser.newContext({viewport:{width,height:844},serviceWorkers:'block'});
+    try {
+      await context.route('**/*',route=>{
+        const u=new URL(route.request().url());
+        if(u.origin!==base||route.request().method()!=='GET')return route.abort();
+        if(u.pathname==='/expedition-rank-fixture.html')return route.fulfill({contentType:'text/html',body:fixture.html()});
+        if(u.pathname==='/fixture-expedition-card.js')return route.fulfill({contentType:'text/javascript',body:fixture.script()});
+        return route.continue();
+      });
+      const page=await context.newPage();watch(page,'expedition-rank/'+width);
+      await page.goto(base+'/expedition-rank-fixture.html');
+      await page.locator('.exq-beast').nth(8).waitFor();
+      await page.evaluate(async()=>{await document.fonts.ready;await Promise.all([...document.images].map(i=>i.decode()));});
+      for(const lang of ['FR','EN','ZH']){
+        await page.evaluate(lang=>{window.renderRoster(lang);},lang);
+        await page.waitForFunction(()=>document.querySelectorAll('.exq-beast').length===9);
+        await page.evaluate(()=>new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r))));
+        const cards=await page.evaluate(fixture.measure);
+        for(const c of cards){
+          assert.ok(c.inside&&c.visibleLabel&&c.imgLoaded&&c.fit==='contain',JSON.stringify(c));
+          assert.ok(c.rarity&&c.artHeight>=64&&c.artWidth>0,JSON.stringify(c));
+          if(width<=700){
+            assert.equal(c.position,'static');assert.ok(c.rankBottom<=c.artTop+0.5,JSON.stringify(c));
+            assert.ok(c.labelSize>=9&&c.rankHeight>=22,JSON.stringify(c));
+            assert.ok(c.imgHeight>=100&&Math.abs(c.imgWidth-c.imgHeight)<=1&&c.levelClear,JSON.stringify(c));
+            assert.equal(c.columns,width<=520?2:3);
+          }else assert.equal(c.position,'absolute');
+        }
+        assert.equal(cards[3].selected,'true');
+      }
+      await page.locator('.exq-beast').first().click();
+      assert.equal(await page.evaluate(()=>window.clicks),1);
+    }finally{await context.close();}
+  }
+  const motion=await browser.newContext({viewport:{width:390,height:844},deviceScaleFactor:2,isMobile:true,hasTouch:true,serviceWorkers:'block',reducedMotion:'no-preference'});
+  try {
+    await motion.route('**/*',route=>{
+      const u=new URL(route.request().url());
+      if(u.origin!==base||route.request().method()!=='GET')return route.abort();
+      if(u.pathname==='/expedition-rank-fixture.html')return route.fulfill({contentType:'text/html',body:fixture.html()});
+      if(u.pathname==='/fixture-expedition-card.js')return route.fulfill({contentType:'text/javascript',body:fixture.script()});
+      return route.continue();
+    });
+    const page=await motion.newPage();watch(page,'expedition-portrait-motion');
+    await page.goto(base+'/expedition-rank-fixture.html');
+    await page.locator('.exq-beast').nth(8).waitFor();
+    const names=await page.locator('.exq-beast').evaluateAll(cards=>cards.map(c=>getComputedStyle(c.querySelector('img')).animationName));
+    assert.equal(names[0],'fa-exp-portrait-arrival');
+    assert.equal(names[3],'fa-exp-portrait-selected');
+    assert.equal(names[7],'none');
+    const lift=await page.locator('.exq-beast').first().evaluate(c=>{
+      const img=c.querySelector('img'),art=c.querySelector('.exq-beastart'),a=img.getAnimations()[0];
+      a.pause();a.currentTime=900;
+      const r=img.getBoundingClientRect(),b=art.getBoundingClientRect();
+      return {y:new DOMMatrixReadOnly(getComputedStyle(img).transform).m42,inside:r.top>=b.top-1&&r.bottom<=b.bottom+1,iterations:a.effect.getTiming().iterations};
+    });
+    assert.ok(lift.y < -2&&lift.inside);assert.equal(lift.iterations,1);
+    await page.evaluate(()=>window.renderRoster('FR',0));
+    await page.waitForFunction(()=>document.querySelector('.exq-beast').getAttribute('aria-pressed')==='true');
+    assert.equal(await page.locator('.exq-beast img').first().evaluate(img=>getComputedStyle(img).animationName),'fa-exp-portrait-selected');
+    await page.emulateMedia({reducedMotion:'reduce'});
+    assert.equal(await page.locator('.exq-beast img').first().evaluate(img=>getComputedStyle(img).animationName),'none');
+  }finally{await motion.close();}
+  console.log('Expedition rank: mobile badge outside portrait, desktop preserved, FR/EN/ZH; finite portrait animations respect reduced motion');
+}
+
 async function main() {
   // All assets are the committed build, never rebuilt inside the smoke. The
   // existing required Node suite remains responsible for source/build parity.
@@ -359,6 +429,7 @@ async function main() {
   await loopPassFixture();
   await pcBackgroundFixture();
   await cursorFixture();
+  await expeditionRankFixture();
   assert.deepEqual(errors, [], 'uncaught browser JavaScript errors');
 }
 
