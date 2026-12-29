@@ -632,9 +632,7 @@ function DesignTeam({sorted,busyIds,designate,children}){
     data-expedition={busy || undefined}>
     {(hasExpedition || busy) && <div className="team-expedition-slot" aria-hidden={busy ? undefined : true}>
       {busy && <div className="team-expedition-status">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" aria-hidden="true" focusable="false">
-          <circle cx="12" cy="12" r="9"/><path d="m15.8 8.2-2.1 5.5-5.5 2.1 2.1-5.5 5.5-2.1Z"/><path d="M12 1v3m0 16v3M1 12h3m16 0h3"/>
-        </svg>
+        <DirectoryGlyph name="expeditions"/>
         <span>{I.t('TEAM_BUSY_EXP')}</span>
       </div>}
     </div>}

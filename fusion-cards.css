@@ -320,7 +320,7 @@
 .design-client .play-catalogue-item .team-expedition-slot {
   display: flex;
   align-items: stretch;
-  min-height: 40px;
+  min-height: 44px;
   margin-bottom: 8px;
   flex: 0 0 auto;
 }
@@ -342,12 +342,23 @@
   text-transform: uppercase;
   text-align: center;
 }
-.design-client .play-catalogue-item .team-expedition-status svg {
+.design-client .play-catalogue-item .team-expedition-status .fa-directory-sigil {
+  display: grid;
+  place-items: center;
   color: #f0c98e;
-  width: 20px;
-  height: 20px;
-  flex: 0 0 20px;
+  width: 28px;
+  height: 28px;
+  flex: 0 0 28px;
 }
+.design-client .play-catalogue-item .team-expedition-status .fa-directory-sigil img,
+.design-client .play-catalogue-item .team-expedition-status .fa-directory-sigil svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+.design-client .play-catalogue-item .team-expedition-status .sigil-metal { stroke: #f0c98e; stroke-width: 1.5; }
+.design-client .play-catalogue-item .team-expedition-status .sigil-light { stroke: #8ce2d9; stroke-width: 1.5; }
 .design-client .play-catalogue-item .team-expedition-status span {
   min-width: 0;
   overflow-wrap: normal;
@@ -362,10 +373,10 @@
     padding: 5px 3px;
     font-size: 15px;
   }
-  .design-client .play-catalogue-item .team-expedition-status svg {
-    width: 16px;
-    height: 16px;
-    flex-basis: 16px;
+  .design-client .play-catalogue-item .team-expedition-status .fa-directory-sigil {
+    width: 24px;
+    height: 24px;
+    flex-basis: 24px;
   }
 }
 @media (forced-colors: active) {

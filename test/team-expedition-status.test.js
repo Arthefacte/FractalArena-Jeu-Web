@@ -31,7 +31,7 @@ for (const file of ["design-layout.jsx","build/design-layout.js"]) {
         const creature=desc.find(n=>n.type===win.CreatureCard);
         assert.ok(creature);assert.equal(creature.props.beast,roster[i]);assert.equal(typeof creature.props.inspect,"function");
         assert.equal(creature.props.selectable,undefined);assert.equal(creature.props.onClick,undefined);
-        if(busy){assert.equal(status[0].children[1].children[0],label);assert.ok(desc.indexOf(status[0])<desc.indexOf(creature));}
+        if(busy){const glyph=status[0].children[0];assert.equal(glyph.type.name,"DirectoryGlyph");assert.equal(glyph.props.name,"expeditions");const rendered=glyph.type(glyph.props);assert.equal(rendered.children[0].props.src,"assets/nav-icons/citadel/expeditions.webp?v=503");assert.equal(rendered.children[0].props.alt,"");assert.equal(status[0].children[1].children[0],label);assert.ok(desc.indexOf(status[0])<desc.indexOf(creature));}
         if(i===0){assert.ok(desc.some(n=>n.type==="small"&&n.children[0]===win.FA_I18N.t("CHAMP_IS")));creature.props.inspect();assert.equal(focus,"a");}
       }
       busyIds=new Set();current=cards();
