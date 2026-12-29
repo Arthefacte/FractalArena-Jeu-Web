@@ -1251,6 +1251,7 @@ function DesignTeam({
     actionButtons = useRef([]);
   const selected = g.selected.map(id => g.roster.find(b => b.id === id));
   const entity = g.roster.find(b => b.id === focus);
+  const hasExpedition = sorted.some(b => busyIds.has(b.id));
   useEffect(() => {
     import(new URL('assets/25d/equipe-relief.js?v=' + window.FA_ASSET_V, document.baseURI).href).catch(() => {});
   }, []);
@@ -1397,18 +1398,42 @@ function DesignTeam({
     className: "play-note"
   }, I.t('TEAM_COUNT', g.roster.length))), /*#__PURE__*/React.createElement("div", {
     className: "play-catalogue"
-  }, sorted.map(b => /*#__PURE__*/React.createElement("article", _extends({
-    key: b.id
-  }, entityPalette(b), {
-    className: 'play-catalogue-item has-rank-card ' + (D.fusionArtKey(b) ? 'has-fusion-card ' : '') + (g.selected.includes(b.id) ? 'is-selected' : '')
-  }), /*#__PURE__*/React.createElement(window.CreatureCard, {
-    beast: b,
-    nameContent: /*#__PURE__*/React.createElement(EntityLabel, {
-      entity: b
-    }),
-    inspect: () => setFocus(b.id),
-    inspectLabel: I.t("PLAY_INSPECT") + " " + D.displayName(b)
-  }), g.championBeastId === b.id && /*#__PURE__*/React.createElement("small", null, I.t("CHAMP_IS")), busyIds.has(b.id) && /*#__PURE__*/React.createElement("small", null, I.t('TEAM_BUSY_EXP')))))), /*#__PURE__*/React.createElement("section", {
+  }, sorted.map(b => {
+    const busy = busyIds.has(b.id);
+    return /*#__PURE__*/React.createElement("article", _extends({
+      key: b.id
+    }, entityPalette(b), {
+      className: 'play-catalogue-item has-rank-card ' + (D.fusionArtKey(b) ? 'has-fusion-card ' : '') + (g.selected.includes(b.id) ? 'is-selected' : ''),
+      "data-expedition": busy || undefined
+    }), (hasExpedition || busy) && /*#__PURE__*/React.createElement("div", {
+      className: "team-expedition-slot",
+      "aria-hidden": busy ? undefined : true
+    }, busy && /*#__PURE__*/React.createElement("div", {
+      className: "team-expedition-status"
+    }, /*#__PURE__*/React.createElement("svg", {
+      viewBox: "0 0 24 24",
+      fill: "none",
+      stroke: "currentColor",
+      strokeWidth: "1.7",
+      "aria-hidden": "true",
+      focusable: "false"
+    }, /*#__PURE__*/React.createElement("circle", {
+      cx: "12",
+      cy: "12",
+      r: "9"
+    }), /*#__PURE__*/React.createElement("path", {
+      d: "m15.8 8.2-2.1 5.5-5.5 2.1 2.1-5.5 5.5-2.1Z"
+    }), /*#__PURE__*/React.createElement("path", {
+      d: "M12 1v3m0 16v3M1 12h3m16 0h3"
+    })), /*#__PURE__*/React.createElement("span", null, I.t('TEAM_BUSY_EXP')))), /*#__PURE__*/React.createElement(window.CreatureCard, {
+      beast: b,
+      nameContent: /*#__PURE__*/React.createElement(EntityLabel, {
+        entity: b
+      }),
+      inspect: () => setFocus(b.id),
+      inspectLabel: I.t("PLAY_INSPECT") + " " + D.displayName(b)
+    }), g.championBeastId === b.id && /*#__PURE__*/React.createElement("small", null, I.t("CHAMP_IS")));
+  }))), /*#__PURE__*/React.createElement("section", {
     className: "design-team-extras"
   }, /*#__PURE__*/React.createElement("button", {
     type: "button",
