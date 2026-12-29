@@ -24,7 +24,7 @@ function script() {
 function measure() {
  return [...document.querySelectorAll('.exq-beast')].map(card=>{
  const rank=card.querySelector('.exq-rank'),art=card.querySelector('.exq-beastart'),img=art.querySelector('img'),label=rank.querySelector('.exq-rank-label'),rarity=card.querySelector('.exq-rarity'),r=rank.getBoundingClientRect(),a=art.getBoundingClientRect(),c=card.getBoundingClientRect();
- return {rank:rank.textContent,rarity:rarity.textContent,position:getComputedStyle(rank).position,rankTop:r.top,rankBottom:r.bottom,artTop:a.top,artHeight:a.height,artWidth:a.width,inside:r.left>=c.left-1&&r.right<=c.right+1&&r.top>=c.top-1&&r.bottom<=c.bottom+1,visibleLabel:label.scrollWidth<=label.clientWidth+1,labelSize:parseFloat(getComputedStyle(label).fontSize),rankHeight:r.height,imgLoaded:img.complete&&img.naturalWidth>0,fit:getComputedStyle(img).objectFit,selected:card.getAttribute('aria-pressed')};
+ return {rank:rank.textContent,rarity:rarity.textContent,position:getComputedStyle(rank).position,rankTop:r.top,rankBottom:r.bottom,artTop:a.top,artHeight:a.height,artWidth:a.width,inside:r.left>=c.left-1&&r.right<=c.right+1&&r.top>=c.top-1&&r.bottom<=c.bottom+1,visibleLabel:label.scrollWidth<=label.clientWidth+1,labelSize:parseFloat(getComputedStyle(label).fontSize),rankHeight:r.height,imgWidth:img.getBoundingClientRect().width,imgHeight:img.getBoundingClientRect().height,levelClear:card.querySelector(".exq-lvl").getBoundingClientRect().top>=img.getBoundingClientRect().bottom-1,columns:getComputedStyle(card.parentElement).gridTemplateColumns.split(" ").length,imgLoaded:img.complete&&img.naturalWidth>0,fit:getComputedStyle(img).objectFit,selected:card.getAttribute('aria-pressed')};
  });
 }
 module.exports={html,script,measure};

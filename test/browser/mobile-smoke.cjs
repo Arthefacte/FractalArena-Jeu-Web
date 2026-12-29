@@ -369,6 +369,8 @@ async function expeditionRankFixture() {
           if(width<=700){
             assert.equal(c.position,'static');assert.ok(c.rankBottom<=c.artTop+0.5,JSON.stringify(c));
             assert.ok(c.labelSize>=9&&c.rankHeight>=22,JSON.stringify(c));
+            assert.ok(c.imgHeight>=100&&Math.abs(c.imgWidth-c.imgHeight)<=1&&c.levelClear,JSON.stringify(c));
+            assert.equal(c.columns,width<=520?2:3);
           }else assert.equal(c.position,'absolute');
         }
         assert.equal(cards[3].selected,'true');
