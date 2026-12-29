@@ -379,7 +379,36 @@ async function expeditionRankFixture() {
       assert.equal(await page.evaluate(()=>window.clicks),1);
     }finally{await context.close();}
   }
-  console.log('Expedition rank: mobile badge outside portrait, desktop preserved, FR/EN/ZH with local assets');
+  const motion=await browser.newContext({viewport:{width:390,height:844},deviceScaleFactor:2,isMobile:true,hasTouch:true,serviceWorkers:'block',reducedMotion:'no-preference'});
+  try {
+    await motion.route('**/*',route=>{
+      const u=new URL(route.request().url());
+      if(u.origin!==base||route.request().method()!=='GET')return route.abort();
+      if(u.pathname==='/expedition-rank-fixture.html')return route.fulfill({contentType:'text/html',body:fixture.html()});
+      if(u.pathname==='/fixture-expedition-card.js')return route.fulfill({contentType:'text/javascript',body:fixture.script()});
+      return route.continue();
+    });
+    const page=await motion.newPage();watch(page,'expedition-portrait-motion');
+    await page.goto(base+'/expedition-rank-fixture.html');
+    await page.locator('.exq-beast').nth(8).waitFor();
+    const names=await page.locator('.exq-beast').evaluateAll(cards=>cards.map(c=>getComputedStyle(c.querySelector('img')).animationName));
+    assert.equal(names[0],'fa-exp-portrait-arrival');
+    assert.equal(names[3],'fa-exp-portrait-selected');
+    assert.equal(names[7],'none');
+    const lift=await page.locator('.exq-beast').first().evaluate(c=>{
+      const img=c.querySelector('img'),art=c.querySelector('.exq-beastart'),a=img.getAnimations()[0];
+      a.pause();a.currentTime=900;
+      const r=img.getBoundingClientRect(),b=art.getBoundingClientRect();
+      return {y:new DOMMatrixReadOnly(getComputedStyle(img).transform).m42,inside:r.top>=b.top-1&&r.bottom<=b.bottom+1,iterations:a.effect.getTiming().iterations};
+    });
+    assert.ok(lift.y < -2&&lift.inside);assert.equal(lift.iterations,1);
+    await page.evaluate(()=>window.renderRoster('FR',0));
+    await page.waitForFunction(()=>document.querySelector('.exq-beast').getAttribute('aria-pressed')==='true');
+    assert.equal(await page.locator('.exq-beast img').first().evaluate(img=>getComputedStyle(img).animationName),'fa-exp-portrait-selected');
+    await page.emulateMedia({reducedMotion:'reduce'});
+    assert.equal(await page.locator('.exq-beast img').first().evaluate(img=>getComputedStyle(img).animationName),'none');
+  }finally{await motion.close();}
+  console.log('Expedition rank: mobile badge outside portrait, desktop preserved, FR/EN/ZH; finite portrait animations respect reduced motion');
 }
 
 async function main() {

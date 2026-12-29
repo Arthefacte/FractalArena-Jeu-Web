@@ -23,7 +23,7 @@ for(const file of ["expeditions.jsx","build/expeditions.js"]) {
    assert.equal(badge.props["data-rarity"],rarity);assert.equal(badge.props.style["--rarity-tone"],colors[rarity]);
    assert.equal(badge.children[0].children[0].length,index+1);assert.equal(badge.children[1].children[0],labels[lang][index]);
    assert.equal(statusNode.children[0],{available:"BLOCK",active:"Équipe active",busy:"En expédition",tired:"Épuisée"}[status]);
-   assert.equal(view.props.disabled,["busy","tired"].includes(status));assert.equal(view.props.onClick,toggle);
+   assert.equal(view.props["data-portrait-motion"],["busy","tired"].includes(status)?"still":"ready");assert.equal(view.props.disabled,["busy","tired"].includes(status));assert.equal(view.props.onClick,toggle);
   }
  }
  });

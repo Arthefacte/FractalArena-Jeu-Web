@@ -79,15 +79,15 @@
     padding:7px;gap:5px;border-radius:4px 12px 4px 4px;
   }
   .design-client .design-exp-layout .design-exp-settings .exq-beast > .exq-beastart {
-    box-sizing:content-box;height:auto;aspect-ratio:1/1;padding-bottom:18px;
+    box-sizing:content-box;height:auto;aspect-ratio:1/1;padding-top:6px;padding-bottom:18px;
     background:radial-gradient(ellipse at 50% 49%,color-mix(in srgb,var(--entity-tone) 22%,#182c35),#111c24 74%)!important;
     border-radius:3px 8px 3px 3px;
   }
   .design-client .design-exp-layout .design-exp-settings .exq-beastart img {
-    height:calc(100% - 18px);object-position:center bottom;filter:drop-shadow(0 3px 4px #02080bb0);
+    top:6px;height:calc(100% - 24px);object-position:center bottom;filter:drop-shadow(0 3px 4px #02080bb0);
   }
   .design-client .design-exp-layout .design-exp-settings .exq-beastart::before {
-    bottom:18px;inset-inline:6%;height:17%;
+    bottom:18px;inset-inline:6%;height:17%;opacity:.65;
   }
   .design-client .design-exp-layout .design-exp-settings .exq-lvl {
     bottom:1px;right:3px;font-size:10px;line-height:15px;
@@ -397,3 +397,44 @@
 .exq-beast > .exq-rarity[data-rarity="Legendary"]{box-shadow:inset 0 1px #ffc36b35}
 .design-client .design-exp-layout .exq-beasttag{white-space:normal;overflow-wrap:anywhere}
 @media(max-width:480px){.exq-beast > .exq-rarity{padding:4px 4px;gap:3px 4px}.exq-rarity-facets{gap:2px}.exq-rarity-facets i{width:4px;height:4px}.exq-rank-label{font-size:7px}}
+
+/* Une mise en vie courte à l'entrée, puis une impulsion au choix d'une entité.
+   Uniquement les portraits disponibles sur mobile ; aucune boucle permanente.
+   Transform et opacité seulement : pas de recalcul de disposition ni de filtre animé. */
+@media(max-width:700px) and (prefers-reduced-motion:no-preference) {
+  .design-client .design-exp-layout .design-exp-settings .exq-beast {
+    --portrait-delay:0ms;
+  }
+  .design-client .design-exp-layout .design-exp-settings .exq-beast:nth-child(3n+2){--portrait-delay:100ms}
+  .design-client .design-exp-layout .design-exp-settings .exq-beast:nth-child(3n){--portrait-delay:200ms}
+  .design-client .design-exp-layout .design-exp-settings .exq-beast[data-portrait-motion="ready"]:not(:disabled) .exq-beastart img {
+    animation:fa-exp-portrait-arrival 2600ms ease-in-out var(--portrait-delay) 1;
+  }
+  .design-client .design-exp-layout .design-exp-settings .exq-beast[data-portrait-motion="ready"]:not(:disabled) .exq-beastart::before {
+    animation:fa-exp-energy-arrival 2600ms ease-in-out var(--portrait-delay) 1;
+  }
+  .design-client .design-exp-layout .design-exp-settings .exq-beast[data-portrait-motion="ready"][aria-pressed="true"]:not(:disabled) .exq-beastart img {
+    animation:fa-exp-portrait-selected 1200ms ease-in-out 1;
+  }
+  .design-client .design-exp-layout .design-exp-settings .exq-beast[data-portrait-motion="ready"][aria-pressed="true"]:not(:disabled) .exq-beastart::before {
+    animation:fa-exp-energy-selected 1200ms ease-in-out 1;
+  }
+}
+@keyframes fa-exp-portrait-arrival {
+  0%,100% {transform:translateY(0)}
+  32%,65% {transform:translateY(-5px)}
+  48% {transform:translateY(-3px)}
+}
+@keyframes fa-exp-energy-arrival {
+  0%,100% {opacity:.65;transform:scaleX(1)}
+  32%,65% {opacity:1;transform:scaleX(1.08)}
+  48% {opacity:.82;transform:scaleX(1.03)}
+}
+@keyframes fa-exp-portrait-selected {
+  0%,100% {transform:translateY(0)}
+  42% {transform:translateY(-6px)}
+}
+@keyframes fa-exp-energy-selected {
+  0%,100% {opacity:.65;transform:scaleX(1)}
+  42% {opacity:1;transform:scaleX(1.12)}
+}

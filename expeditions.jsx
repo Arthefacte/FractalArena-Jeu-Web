@@ -33,7 +33,7 @@ function ExpeditionRosterCard({ b, isTired, isBusy, selected, activeTeam, citade
   const rarityText = knownRarity ? window.rarityLabel(b.rarity) : I18N.t("DA_RARITY") + " —";
   const facets = knownRarity ? D.RARITY_ORDER[b.rarity] + 1 : 0;
   return (
-    <button className="exq-beast" onClick={toggle} aria-pressed={selected} disabled={citadelle&&(isBusy||(!selected&&ready3))}
+    <button className="exq-beast" onClick={toggle} aria-pressed={selected} data-portrait-motion={isBusy || isTired ? "still" : "ready"} disabled={citadelle&&(isBusy||(!selected&&ready3))}
       style={{ "--entity-tone": tm.color, border: "1px solid " + (selected ? "var(--fire)" : isBusy ? "var(--line-soft)" : "var(--line)"),
         boxShadow: selected ? "0 0 12px rgba(247,147,26,.4)" : "none",
         cursor: isBusy ? "not-allowed" : "pointer" }}>

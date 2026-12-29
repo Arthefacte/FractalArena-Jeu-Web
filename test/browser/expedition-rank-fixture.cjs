@@ -18,7 +18,7 @@ function script() {
  ['Network #883','NETWORK','NETWORK','S','Legendary',13],['Block #634','BLOCK','BLOCK','C','Rare',5],['Ledger #936','LEDGER','LEDGER','B','Common',5]
  ].map(([name,type,image_key,rank,rarity,level],id)=>({name,type,image_key,rank,rarity,level,id}));
  const root=ReactDOM.createRoot(document.querySelector('#roster'));
- window.renderRoster=(lang='FR')=>{I18N.setLang(lang);root.render(React.createElement(React.Fragment,null,...roster.map((b,i)=>React.createElement(ExpeditionRosterCard,{key:b.id,b,isTired:i===7,isBusy:i===7,selected:i===3,activeTeam:i===4,citadelle:false,ready3:false,toggle:()=>{window.clicks=(window.clicks||0)+1;}}))));};
+ window.renderRoster=(lang='FR',chosen=3)=>{I18N.setLang(lang);root.render(React.createElement(React.Fragment,null,...roster.map((b,i)=>React.createElement(ExpeditionRosterCard,{key:b.id,b,isTired:i===7,isBusy:i===7,selected:i===chosen,activeTeam:i===4,citadelle:false,ready3:false,toggle:()=>{window.clicks=(window.clicks||0)+1;}}))));};
  window.renderRoster();`;
 }
 function measure() {
