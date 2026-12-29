@@ -572,6 +572,7 @@ function DesignTeam({sorted,busyIds,designate,children}){
  const stage=useRef(null),actionButtons=useRef([]);
  const selected=g.selected.map(id=>g.roster.find(b=>b.id===id));
  const entity=g.roster.find(b=>b.id===focus);
+ const hasExpedition=sorted.some(b=>busyIds.has(b.id));
  useEffect(()=>{import(new URL('assets/25d/equipe-relief.js?v='+window.FA_ASSET_V,document.baseURI).href).catch(()=>{});},[]);
 
  function openReplacement(slot) {
@@ -624,13 +625,24 @@ function DesignTeam({sorted,busyIds,designate,children}){
  {replacement && <TeamReplacementDialog slot={replacement.slot} current={selected[replacement.slot]} selected={g.selected}
      roster={sorted} busyIds={busyIds} onChoose={place} onClose={closeReplacement}/>}
  <section className="play-collection"><div className="play-section-head"><div><span className="section-label">{I.t('PLAY_CATALOGUE')}</span><h2>{g.roster.some(b=>D.fusionArtKey(b))?({FR:'Les entités et leurs fusions',EN:'Entities and their fusions',ZH:'实体与融合'}[g.lang]||I.t('PLAY_CATALOGUE_SUB')):I.t('PLAY_CATALOGUE_SUB')}</h2></div>{window.FA_LOCAL_PREVIEW&&<span className="play-note">{I.t('TEAM_COUNT',g.roster.length)}</span>}</div>
-   <div className="play-catalogue">{sorted.map(b=><article key={b.id} {...entityPalette(b)} className={'play-catalogue-item has-rank-card '+(D.fusionArtKey(b)?'has-fusion-card ':'')+(g.selected.includes(b.id)?'is-selected':'')}>
-
-     <window.CreatureCard beast={b} nameContent={<EntityLabel entity={b}/>}
-       inspect={()=>setFocus(b.id)} inspectLabel={I.t("PLAY_INSPECT")+" "+D.displayName(b)}/>
-     {g.championBeastId===b.id && <small>{I.t("CHAMP_IS")}</small>}
-     {busyIds.has(b.id) && <small>{I.t('TEAM_BUSY_EXP')}</small>}
-   </article>)}</div>
+   <div className="play-catalogue">{sorted.map(b=>{
+     const busy=busyIds.has(b.id);
+     return <article key={b.id} {...entityPalette(b)}
+    className={'play-catalogue-item has-rank-card '+(D.fusionArtKey(b)?'has-fusion-card ':'')+(g.selected.includes(b.id)?'is-selected':'')}
+    data-expedition={busy || undefined}>
+    {(hasExpedition || busy) && <div className="team-expedition-slot" aria-hidden={busy ? undefined : true}>
+      {busy && <div className="team-expedition-status">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" aria-hidden="true" focusable="false">
+          <circle cx="12" cy="12" r="9"/><path d="m15.8 8.2-2.1 5.5-5.5 2.1 2.1-5.5 5.5-2.1Z"/><path d="M12 1v3m0 16v3M1 12h3m16 0h3"/>
+        </svg>
+        <span>{I.t('TEAM_BUSY_EXP')}</span>
+      </div>}
+    </div>}
+    <window.CreatureCard beast={b} nameContent={<EntityLabel entity={b}/>}
+      inspect={()=>setFocus(b.id)} inspectLabel={I.t("PLAY_INSPECT")+" "+D.displayName(b)}/>
+    {g.championBeastId===b.id && <small>{I.t("CHAMP_IS")}</small>}
+  </article>;
+   })}</div>
  </section>
  <section className="design-team-extras">
    <button type="button" className="design-totem-link" onClick={()=>actions.setView('lien')}>

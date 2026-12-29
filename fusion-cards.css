@@ -310,3 +310,69 @@
   padding:3px 8px; border:1px solid #3c555a;
   background:#131f26; color:#d8e9e9; font:600 11px/1.4 Plex,sans-serif;
 }
+
+
+/* État de mission : une plaque lisible au-dessus de la carte, jamais sur l'art. */
+.design-client .play-catalogue-item[data-expedition="true"] {
+  border-color: #69bfc3;
+  box-shadow: inset 0 2px 0 #83d9d4;
+}
+.design-client .play-catalogue-item .team-expedition-slot {
+  display: flex;
+  align-items: stretch;
+  min-height: 40px;
+  margin-bottom: 8px;
+  flex: 0 0 auto;
+}
+.design-client .play-catalogue-item .team-expedition-status {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  width: 100%;
+  min-width: 0;
+  padding: 6px 5px;
+  background: linear-gradient(110deg,#16383f,#0e242b 70%);
+  color: #d7fff8;
+  border: 1px solid #6ec7c9;
+  border-left: 3px solid #8ce2d9;
+  border-right: 3px solid #8ce2d9;
+  font: 800 16px/1.15 Rajdhani,system-ui,sans-serif;
+  letter-spacing: .025em;
+  text-transform: uppercase;
+  text-align: center;
+}
+.design-client .play-catalogue-item .team-expedition-status svg {
+  color: #f0c98e;
+  width: 20px;
+  height: 20px;
+  flex: 0 0 20px;
+}
+.design-client .play-catalogue-item .team-expedition-status span {
+  min-width: 0;
+  overflow-wrap: normal;
+}
+@media (max-width: 700px) {
+  .design-client .play-catalogue-item .team-expedition-slot {
+    min-height: 48px;
+    margin-bottom: 6px;
+  }
+  .design-client .play-catalogue-item .team-expedition-status {
+    gap: 4px;
+    padding: 5px 3px;
+    font-size: 15px;
+  }
+  .design-client .play-catalogue-item .team-expedition-status svg {
+    width: 16px;
+    height: 16px;
+    flex-basis: 16px;
+  }
+}
+@media (forced-colors: active) {
+  .design-client .play-catalogue-item[data-expedition="true"],
+  .design-client .play-catalogue-item .team-expedition-status {
+    border-color: Highlight;
+    background: Canvas;
+    color: CanvasText;
+  }
+}
