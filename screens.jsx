@@ -2841,7 +2841,8 @@ function DepositModal({ onClose, initialAsset = null }) {
 }
 
 function WithdrawModal({ onClose }) {
-  const { g, actions, toast } = useFA();
+  const { g, actions, toast, loopPass } = useFA();
+  const loopBlocking=!!(loopPass?.mobile?.live||loopPass?.mobile?.pending||loopPass?.legacySelected?.length);
   const [amt, setAmt] = useState(String(D.ECON.WITHDRAW_MIN));
   const [busy, setBusy] = useState(false);
   const [cdMsg, setCdMsg] = useState("");  // message cooldown persistant (1 retrait / 24h)
@@ -2849,6 +2850,7 @@ function WithdrawModal({ onClose }) {
   const numberLocale = { FR: "fr-FR", EN: "en-US", ZH: "zh-CN" }[I18N.getLang()];
   const formatSats = (sats) => sats.toLocaleString(numberLocale);
   async function go() {
+    if(loopBlocking){toast(I18N.t("LP_LOOP_STOP_WITHDRAW"),"info");return;}
     setProofRefusal(null);
     setCdMsg("");
     const n = parseInt(amt, 10) || 0;
@@ -2937,6 +2939,7 @@ function WithdrawModal({ onClose }) {
         <span>{I18N.t("WL_LIQUID")}</span>
         <strong><TokenIcon s={21} /> {g.liquid != null && Number.isFinite(liquid) ? fmt(liquid) : "—"} <small>FA</small></strong>
       </div>
+      {loopBlocking&&<div className="wallet-transfer-receipt" role="status"><p className="wallet-transfer-note">{I18N.t("LP_LOOP_STOP_WITHDRAW")}</p>{(loopPass?.mobile?.live||loopPass?.legacySelected?.length>0)&&<button type="button" className="btn fa-loop-stop" disabled={!!loopPass?.mobile?.busy} onClick={()=>loopPass?.mobile?.live?loopPass.mobile.control("stop"):loopPass?.stopLegacy?.()}>{I18N.t("LP_LOOP_STOP")}</button>}</div>}
       {linked && (
         <div className="wallet-transfer-body">
           <div className="wallet-transfer-receipt" role={proofRefusal ? "alert" : undefined}>
@@ -2948,7 +2951,7 @@ function WithdrawModal({ onClose }) {
           </div>
         </div>
       )}
-      {pont && available ? (
+      {pont && available && !loopBlocking ? (
         <UnisatAppBridge mode="withdraw" />
       ) : (
         <div className="wallet-transfer-body">
@@ -2966,7 +2969,7 @@ function WithdrawModal({ onClose }) {
             <label htmlFor="wallet-withdraw-amount">{I18N.t("WL_WD_AMOUNT_FA")}</label>
             <input id="wallet-withdraw-amount" className="field" inputMode="numeric" value={amt} disabled={!available || busy} onChange={(e) => setAmt(e.target.value.replace(/[^0-9]/g, ""))} placeholder={String(min)} />
           </div>
-          <button className="btn wallet-transfer-submit" disabled={busy || !available || !Number.isFinite(amount) || amount < min || amount > max || amount > liquid} onClick={go}>{busy ? I18N.t("WL_WD_PROC") : I18N.t("WL_WD_SEND")}</button>
+          <button className="btn wallet-transfer-submit" disabled={loopBlocking || busy || !available || !Number.isFinite(amount) || amount < min || amount > max || amount > liquid} onClick={go}>{busy ? I18N.t("WL_WD_PROC") : I18N.t("WL_WD_SEND")}</button>
         </div>
       )}
     </Modal>

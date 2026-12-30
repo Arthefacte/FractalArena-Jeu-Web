@@ -1314,7 +1314,7 @@ function Fosse() {
     "aria-label": I18N.t("LP_PC_BUDGET"),
     max: mobile.run.budget,
     value: mobile.run.remaining
-  })), mobile.run.state === "paused" && !mobile.protectedView && /*#__PURE__*/React.createElement("button", {
+  })), mobile.run.state === "paused" && /*#__PURE__*/React.createElement("button", {
     type: "button",
     className: "btn pit-pc-start",
     disabled: mobile.busy,

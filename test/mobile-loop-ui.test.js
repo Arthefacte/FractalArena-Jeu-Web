@@ -10,7 +10,7 @@ test("durable PC/mobile panel requires server entitlement and explicit unchecked
 test("hook never starts or resumes on mount, retries with the same id, and controls are session scoped",()=>{
  const c=read("components.jsx");assert.match(c,/if\(!config\?\.confirm\)return/);
  assert.match(c,/pendingRef.current=\{\.\.\.config,run_id:id\}/);assert.match(c,/await request\("start",pendingRef.current\)/);
- assert.match(c,/return request\(action,\{run_id:run.run_id\}\)/);assert.match(c,/if\(protectedView&&run\?\.state==="running"&&!busy\)control\("pause"\)/);
+ assert.match(c,/return request\(action,\{run_id:run.run_id\}\)/);assert.doesNotMatch(c,/control\("pause"\)/);assert.match(read("app.jsx"),/LOOP.needsStoppedLoop\(name\)/);assert.match(read("screens.jsx"),/if\(loopBlocking\)\{toast\(I18N.t\("LP_LOOP_STOP_WITHDRAW"\)/);
  assert.doesNotMatch(c,/pagehide.*request\("stop"/);
 });
 test("three languages explicitly disclose that the background mobile session survives closing",()=>{

@@ -438,3 +438,12 @@
   0%,100% {opacity:.65;transform:scaleX(1)}
   42% {opacity:1;transform:scaleX(1.12)}
 }
+
+/* A live/paused loop owns its trio; status is below the rarity, never over the art. */
+.exq-beast[data-loop-reserved="true"]{border:1px solid #d5a467!important;opacity:1!important;box-shadow:inset 0 0 0 1px #d5a46744!important;cursor:not-allowed!important}
+.exq-loop-reserved,.exq-loop-legend{display:flex;align-items:center;gap:6px;min-width:0;color:#ffcd95;background:#35291d;border:1px solid #b9864d;border-radius:6px;line-height:1.3;text-align:left}
+.exq-loop-reserved{padding:5px 6px;font-size:12px;font-weight:700;white-space:normal;overflow-wrap:anywhere}
+.exq-loop-reserved img,.exq-loop-legend img{flex:none;object-fit:contain}
+.exq-loop-reserved span,.exq-loop-legend span{min-width:0;white-space:normal;overflow-wrap:anywhere}
+.exq-loop-legend{margin:8px 0 12px;padding:8px 10px;font-size:13px;font-weight:600}
+@media(max-width:480px){.exq-loop-reserved{font-size:11px;padding:4px;gap:4px}.exq-loop-reserved img{width:16px;height:16px}}

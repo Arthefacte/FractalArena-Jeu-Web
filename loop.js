@@ -69,7 +69,7 @@
   function backgroundDecision(input) {
     if (!input.running || !input.entitled || !input.sameSession || (!input.visible && input.allowHidden !== true)) return "stop";
     if (!input.sameTeam || !input.sameBet) return "stop";
-    if (input.foregroundBusy || ["wallet","arene","campaign","tour"].includes(input.view)) return "pause";
+    if (input.foregroundBusy) return "pause";
     return "go";
   }
   // The user explicitly opts in for a bounded PC session; no saved or auto-started consent.
@@ -119,8 +119,10 @@
     "buyPremium retryEquipmentSummonSync buyBoost toggleBoost rarityXp fuse rankFuse specialize reroll rerollConfirm rerollDiscard summon relicSummon relicEquip coreSummon relicFuse relicUpgrade coreUpgrade coreFuse equipDisenchant coreEquip expeditionsStart expeditionsClaim expeditionsRecall expeditionsCraftRelic expeditionsCraftCore chooseTalent claimQuest answerQuiz donateQuiz claimDiscovery submitDustTxid claimLoginReward rename setTitle saveOrdinalName campaignFight towerStart towerFight towerAbandon championSet pvpSetDefense pvpHeal pvpAttack marketList marketBuy marketCancel invokeTotem verifyOnchain claimAirdropIfNew linkWallet refreshLp resyncSave"
   ).split(" "));
   function isForegroundMutation(name) { return MUTATIONS.has(name); }
+  // Starting another combat mode is an explicit action, not tab navigation.
+  function needsStoppedLoop(name){return ["campaignFight","towerStart","towerFight","pvpAttack"].includes(name);}
 
-  const api = { loopDecision, resolveDaily, passActive, backgroundDecision, desktopBackgroundAllowed, createBackgroundLimit, limitDecision, reserveLimitedStake, mobileLoopLimit, backgroundSurfaces, isForegroundMutation };
+  const api = { loopDecision, resolveDaily, passActive, backgroundDecision, desktopBackgroundAllowed, createBackgroundLimit, limitDecision, reserveLimitedStake, mobileLoopLimit, backgroundSurfaces, isForegroundMutation, needsStoppedLoop };
   if (typeof window !== "undefined") window.FA_LOOP = api;
   if (typeof module !== "undefined" && module.exports) module.exports = api;
 })();

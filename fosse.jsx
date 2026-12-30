@@ -738,7 +738,7 @@ function Fosse() {
                   <p>{I18N.t(mobile.run.funding==="liquid"?"LP_MOBILE_FUND_LIQUID":"LP_MOBILE_FUND_LOCKED")}</p>
                   <progress aria-label={I18N.t("LP_PC_BUDGET")} max={mobile.run.budget} value={mobile.run.remaining}/>
                 </div>
-                {mobile.run.state==="paused"&&!mobile.protectedView&&<button type="button" className="btn pit-pc-start" disabled={mobile.busy} onClick={()=>mobile.control("resume")}>{I18N.t("LP_MOBILE_RESUME")}</button>}
+                {mobile.run.state==="paused"&&<button type="button" className="btn pit-pc-start" disabled={mobile.busy} onClick={()=>mobile.control("resume")}>{I18N.t("LP_MOBILE_RESUME")}</button>}
                 <button type="button" className="btn fa-loop-stop" disabled={mobile.busy} onClick={()=>mobile.control("stop")}><span aria-hidden="true"/>{I18N.t("LP_LOOP_STOP")}</button>
               </> : mobile.entitled && <>
                 {mobile.run?.state==="stopped"&&<div className="pit-pc-notice"><strong>{I18N.t("LP_MOBILE_STOPPED",mobile.run.fights,fmt(mobile.run.spent))}</strong><p>{I18N.t(({user:"LP_MOBILE_STOP_USER",budget:"LP_MOBILE_STOP_BUDGET",duration:"LP_MOBILE_STOP_DURATION",funds:"LP_MOBILE_STOP_FUNDS",quota:"LP_MOBILE_STOP_QUOTA",pass_expired:"LP_MOBILE_STOP_PASS"})[mobile.run.reason]||"LP_MOBILE_STOP_OTHER")}</p></div>}

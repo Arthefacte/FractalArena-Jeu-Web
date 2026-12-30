@@ -567,7 +567,7 @@ function useMobileLoopRun(g,passActive,resync,canResync) {
   const stateRef=useRef(null),flight=useRef(null),pendingRef=useRef(null),synced=useRef(null);
   const callbacks=useRef({resync,canResync});callbacks.current={resync,canResync};
   const [snapshot,setSnapshot]=useState(null),[busy,setBusy]=useState(false),[pending,setPending]=useState(false),[error,setError]=useState("");
-  const protectedView=["wallet","arene","campaign","tour"].includes(g.view);
+  // Viewing any tab is always read-only for a durable session.
   const valid=!!(g.wallet&&g.authToken&&!window.FA_LOCAL_PREVIEW);
   function apply(data,id){
     if(liveIdentity.current!==id||!data?.ok)return;
@@ -597,7 +597,7 @@ function useMobileLoopRun(g,passActive,resync,canResync) {
   const current=snapshot?.identity===identity?snapshot:null;
   const run=current?.run||null,live=!!run&&["running","paused"].includes(run.state);
   async function start(config){
-    if(!valid||!current?.ready||!current.active||live||busy||protectedView)return {ok:false};
+    if(!valid||!current?.ready||!current.active||live||busy||g.view!=="fosse")return {ok:false};
     if(!pendingRef.current){
       if(!config?.confirm)return {ok:false};
       const id=globalThis.crypto?.randomUUID?.()||Array.from(globalThis.crypto.getRandomValues(new Uint8Array(16)),b=>b.toString(16).padStart(2,"0")).join("");
@@ -608,7 +608,7 @@ function useMobileLoopRun(g,passActive,resync,canResync) {
     return result;
   }
   async function control(action){
-    if(!live||busy||!run||action==="resume"&&protectedView)return {ok:false};
+    if(!live||busy||!run)return {ok:false};
     return request(action,{run_id:run.run_id});
   }
   // An ordinary opening merely reads the server session, even on another device.
@@ -624,15 +624,14 @@ function useMobileLoopRun(g,passActive,resync,canResync) {
     const timer=setInterval(poll,8000);document.addEventListener("visibilitychange",poll);window.addEventListener("focus",poll);poll();
     return ()=>{clearInterval(timer);document.removeEventListener("visibilitychange",poll);window.removeEventListener("focus",poll);};
   },[identity,valid,passActive,current?.active,live,pending]);
-  // A protected view pauses, it never auto-resumes. The deadline runs on the server.
-  useEffect(()=>{if(protectedView&&run?.state==="running"&&!busy)control("pause");},[protectedView,snapshot]);
+  // No view-driven pause or resume. Conflicting actions require explicit stop.
   useEffect(()=>{
     if(!valid||!run||!run.fights)return;
     const key=run.run_id+":"+run.fights;
     let syncing=false;const sync=async()=>{if(syncing||synced.current===key||!callbacks.current.canResync())return;syncing=true;try{if(await callbacks.current.resync())synced.current=key;}finally{syncing=false;}};
     sync();const timer=setInterval(sync,2000);return ()=>clearInterval(timer);
   },[identity,valid,run?.run_id,run?.fights]);
-  return {ready:!!current?.ready,entitled:!!current?.active,run,live,busy,pending,error,protectedView,start,control,refresh:()=>request()};
+  return {ready:!!current?.ready,entitled:!!current?.active,run,live,busy,pending,error,start,control,refresh:()=>request()};
 }
 
 function MobileLoopMonitor({mobile}) {
@@ -643,7 +642,7 @@ function MobileLoopMonitor({mobile}) {
       <span className="fa-loop-metrics">{I18N.t("LP_MOBILE_METRICS",r.fights,fmt(r.remaining),new Date(r.deadline).toLocaleTimeString())}</span>
       {mobile.error&&<span className="fa-loop-metrics" role="alert">{I18N.t("LP_MOBILE_CHECK")}</span>}
     </div><div className="fa-mobile-loop-actions">
-     {r.state==="paused"&&!mobile.protectedView&&<button type="button" className="btn" disabled={mobile.busy} onClick={()=>mobile.control("resume")}>{I18N.t("LP_MOBILE_RESUME")}</button>}
+     {r.state==="paused"&&<button type="button" className="btn" disabled={mobile.busy} onClick={()=>mobile.control("resume")}>{I18N.t("LP_MOBILE_RESUME")}</button>}
      <button type="button" className="fa-loop-stop" disabled={mobile.busy} onClick={()=>mobile.control("stop")}><span aria-hidden="true"/>{I18N.t("LP_LOOP_STOP")}</button>
     </div></section></div>;
 }
