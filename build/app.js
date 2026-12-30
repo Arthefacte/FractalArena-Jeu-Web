@@ -692,6 +692,7 @@ function App() {
   const passStateRef = useRef(null);
   passStateRef.current = loopPassState;
   const foregroundBusy = useRef(0);
+  const boostRevision = useRef(0); // discard a mobile read superseded by a boost mutation
   const viewSwitch = useRef(0);
   const passPurchaseBusy = useRef(false);
   const [, tickPass] = useState(0);
@@ -1792,20 +1793,46 @@ function App() {
     // `withdraw` peut répondre 401 (scope non accepté) → connectWallet déconnectait
     // un compte généré ou faisait re-signer un compte UniSat juste après un retrait
     // réussi (audit web 2026-09-08, P2#6). Best-effort : un échec laisse l'état tel quel.
-    async resyncSave() {
+    async resyncSave(options = {}) {
       const s = gRef.current;
-      if (!s.wallet || !s.authToken) return;
+      if (!s.wallet || !s.authToken) return false;
+      const includeBoosts = options?.includeBoosts === true,
+        revision = boostRevision.current;
+      const controller = includeBoosts ? new AbortController() : null;
+      const timer = controller ? setTimeout(() => controller.abort(), 12000) : null;
       try {
-        const sv = await fetch(`${API_URL}/save/${s.wallet}`, svOpts());
-        if (sv.ok) {
-          const {
-            save
-          } = await sv.json();
-          if (gRef.current.wallet !== s.wallet || gRef.current.authToken !== s.authToken) return false;
-          applySave(save, s.wallet, s.authToken);
-          return true;
+        const opts = svOpts(),
+          requestOpts = controller ? {
+            ...opts,
+            signal: controller.signal,
+            cache: "no-store"
+          } : opts;
+        const [sv, bs] = await Promise.all([fetch(`${API_URL}/save/${encodeURIComponent(s.wallet)}`, requestOpts), includeBoosts ? fetch(`${API_URL}/boosts/status/${encodeURIComponent(s.wallet)}`, requestOpts).catch(() => null) : null]);
+        if (!sv.ok) return false;
+        const {
+          save
+        } = await sv.json();
+        if (!save) return false;
+        let bm = null;
+        if (includeBoosts && bs?.ok) {
+          const bd = await bs.json().catch(() => null);
+          if (bd && BOOST_KEYS.every(k => Number.isSafeInteger(bd[k]?.charges) && bd[k].charges >= 0 && typeof bd[k].armed === "boolean")) bm = mapBoostStatus(bd);
         }
-      } catch (e) {/* silencieux */}
+        if (gRef.current.wallet !== s.wallet || gRef.current.authToken !== s.authToken) return false;
+        if (includeBoosts && (boostRevision.current !== revision || foregroundBusy.current || fosseRequestRef.current)) return false;
+        applySave(save, s.wallet, s.authToken, includeBoosts ? (next, st) => {
+          if (boostRevision.current !== revision || Number(save.total_combat_count) < Number(st.totalFights)) return st;
+          return bm ? {
+            ...next,
+            boosts: bm.charges,
+            boostsArmed: bm.armed
+          } : next;
+        } : undefined);
+        // Keep retrying a failed boost read; never pretend the cached charges were refreshed.
+        return !includeBoosts || !!bm;
+      } catch (e) {/* best effort; the mobile poll retries */} finally {
+        if (timer !== null) clearTimeout(timer);
+      }
       return false;
     },
     // Écran Parrainage : GET /referral/:wallet (Bearer de session, wallet propre →
@@ -6489,7 +6516,9 @@ function App() {
   // Background fights and foreground game writes must not overlap. The original
   // handlers often re-read balances/roster after their network call; wait for
   // the fight settlement and hold this gate through the complete mutation.
-  const mobileLoop = window.useMobileLoopRun(g, passEntitled(), () => actions.resyncSave(), () => !foregroundBusy.current && !fosseRequestRef.current && !equipSummonRef.current);
+  const mobileLoop = window.useMobileLoopRun(g, passEntitled(), () => actions.resyncSave({
+    includeBoosts: true
+  }), () => !foregroundBusy.current && !fosseRequestRef.current && !equipSummonRef.current);
   const mobileLoopRef = useRef(mobileLoop);
   mobileLoopRef.current = mobileLoop;
   const guardedActions = useMemo(() => {
@@ -6500,6 +6529,7 @@ function App() {
         if (typeof fn !== "function" || !LOOP.isForegroundMutation(name)) return fn;
         if (cached.has(name)) return cached.get(name);
         const wrapped = async (...args) => {
+          if (name === "toggleBoost" || name === "buyBoost") boostRevision.current++;
           const pending = fosseRequestRef.current;
           const session = passSessionRef.current || (pending?.passLoop || pending?.background ? pending : null);
           if (!session) {
