@@ -10,9 +10,9 @@
    sur le serveur ; sans réseau, aucun match ne peut démarrer. On ne fabrique
    donc jamais de réponse de remplacement pour l'API.
    ============================================================ */
-importScripts("sw-policy.js?v=704");
-importScripts("runtime-assets.js?v=704");
-importScripts("push-notifications.js?v=704");
+importScripts("sw-policy.js?v=705");
+importScripts("runtime-assets.js?v=705");
+importScripts("push-notifications.js?v=705");
 self.addEventListener("push", e=>e.waitUntil(self.FA_PUSH.handlePush(self,e)));
 self.addEventListener("notificationclick", e=>e.waitUntil(self.FA_PUSH.handleClick(self,e)));
 const P = self.FA_SW_POLICY;

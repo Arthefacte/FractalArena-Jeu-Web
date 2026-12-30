@@ -476,9 +476,16 @@ async function mobileBackgroundFixture() {
    assert.equal(await start.isDisabled(),true);
    assert.equal(await page.evaluate(()=>window.mobilePosts.length),0);
    await page.locator('[data-guide="fosse-bet-bronze"]').click();
+   const liquid=panel.locator('input[name="pit-mobile-funding"][value="liquid"]'),locked=panel.locator('input[name="pit-mobile-funding"][value="locked"]');
+   assert.equal(await liquid.isChecked(),true);
+   await page.locator(".pit-locked").click();assert.equal(await page.locator(".pit-locked").getAttribute("aria-checked"),"true");
+   assert.equal(await liquid.isChecked(),true,"classic locked switch must not affect durable liquid default");
    await panel.locator('.pit-pc-fields input').nth(0).fill('20');
    assert.equal(await panel.locator('.pit-mobile-duration').textContent(),'00:00:40');
    assert.equal(await start.isDisabled(),true);
+   await panel.locator('.pit-mobile-consent input').check();
+   await locked.check();assert.equal(await panel.locator(".pit-mobile-consent input").isChecked(),false);assert.equal(await start.isDisabled(),true);
+   await panel.locator(".pit-mobile-consent input").check();await liquid.check();assert.equal(await panel.locator(".pit-mobile-consent input").isChecked(),false);assert.equal(await start.isDisabled(),true);
    await panel.locator('.pit-mobile-consent input').check();
    assert.equal(await start.isEnabled(),true);
    await panel.locator('.pit-mobile-presets button').last().click();
@@ -503,6 +510,20 @@ async function mobileBackgroundFixture() {
    assert.equal(await page.evaluate(()=>window.mobilePosts.filter(x=>x.p==='/pause').length),0);
    await page.locator('.fa-mobile-loop-actions .fa-loop-stop').click();
    await page.waitForFunction(()=>window.mockRun()?.state==='stopped');
+   await page.evaluate(()=>window.setView("fosse"));await panel.waitFor();await liquid.waitFor();assert.equal(await liquid.isChecked(),true);
+   await page.locator('[data-guide="fosse-bet-bronze"]').click();
+   if(await page.locator(".pit-locked").getAttribute("aria-checked")==="true")await page.locator(".pit-locked").click();
+   await panel.locator(".pit-pc-fields input").fill("20");await locked.check();assert.equal(await start.isDisabled(),true);
+   await panel.locator(".pit-mobile-consent input").check();await start.click();await panel.locator(".fa-loop-stop").waitFor();
+   const lockedPost=await page.evaluate(()=>window.mobilePosts.filter(x=>x.p==="/start").at(-1));assert.equal(lockedPost.b.funding,"locked");assert.equal(await panel.locator(".pit-mobile-fund-summary").getAttribute("data-funding"),"locked");assert.equal(await page.locator(".pit-locked").getAttribute("aria-checked"),"false");
+   await page.evaluate(()=>window.setView("expeditions"));await page.locator(".fa-loop-funding[data-funding=locked]").waitFor();
+   await page.locator(".fa-mobile-loop-actions .fa-loop-stop").click();await page.waitForFunction(()=>window.mockRun()?.state==="stopped");
+   await page.evaluate(()=>window.setView("fosse"));await liquid.waitFor();assert.equal(await liquid.isChecked(),true,"new session returns to liquid");assert.equal(await panel.locator(".pit-mobile-consent input").isChecked(),false);
+   if(width===320||desktop){
+    await page.goto(base+"/mobile-loop-fixture.html?uncertain&lang=FR");await panel.waitFor();await page.locator('[data-guide="fosse-bet-bronze"]').click();await panel.locator(".pit-pc-fields input").fill("10");await locked.check();await panel.locator(".pit-mobile-consent input").check();await start.click();
+    await panel.locator(".pit-mobile-fund-summary[data-funding=locked]").waitFor();assert.equal(await panel.locator(".pit-mobile-funding").count(),0);assert.equal(await panel.locator(".pit-pc-fields input").inputValue(),"10");assert.equal(await panel.locator(".pit-pc-fields input").isDisabled(),true);
+    await page.evaluate(()=>window.setView("wallet"));await page.evaluate(()=>window.setView("fosse"));await panel.locator(".pit-mobile-fund-summary[data-funding=locked]").waitFor();await start.click();await panel.locator(".fa-loop-stop").waitFor();const retries=await page.evaluate(()=>window.mobilePosts.filter(x=>x.p==="/start"));assert.equal(retries.length,2);assert.deepEqual(retries[0].b,retries[1].b);assert.equal(retries[1].b.funding,"locked");await panel.locator(".fa-loop-stop").click();await liquid.waitFor();assert.equal(await liquid.isChecked(),true);
+   }
    await page.goto(base+'/mobile-loop-fixture.html?restored');
    await page.locator('.pit-mobile-limits .fa-loop-stop').waitFor();
    assert.equal(await page.evaluate(()=>window.mobilePosts.length),0);
@@ -517,7 +538,8 @@ async function mobileBackgroundFixture() {
    await page.locator('.pit-pass-card').waitFor();await page.waitForTimeout(300);
    assert.equal(await page.locator('.pit-mobile-limits').count(),0);
    assert.equal(await page.evaluate(()=>window.mobilePosts.length),0);
-   console.log('Durable server session fixture '+width+': explicit consent, pause/resume, stop, restored session, no-pass OK');
+   if(width===390){for(const lang of ["EN","ZH"]){await page.goto(base+"/mobile-loop-fixture.html?lang="+lang);await panel.waitFor();await page.locator('[data-guide="fosse-bet-bronze"]').click();await liquid.waitFor();assert.equal(await liquid.isChecked(),true);await insideViewport(panel.locator(".pit-mobile-funding"),"funding "+lang);assert.doesNotMatch(await panel.locator(".pit-mobile-funding").textContent(),/LP_MOBILE_FUND_/);}}
+   console.log('Durable server session fixture '+width+': independent funding/consent, explicit locked, reset, pending retry, pause/resume, restored session, no-pass OK');
   } finally {await context.close();}
  }
 }

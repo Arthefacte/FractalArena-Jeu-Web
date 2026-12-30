@@ -633,7 +633,7 @@ function useMobileLoopRun(g,passActive,resync,canResync) {
     let syncing=false;const sync=async()=>{if(syncing||synced.current===key||!callbacks.current.canResync())return;syncing=true;try{if(await callbacks.current.resync())synced.current=key;}finally{syncing=false;}};
     sync();const timer=setInterval(sync,2000);return ()=>clearInterval(timer);
   },[identity,valid,run?.run_id,run?.fights]);
-  return {ready:!!current?.ready,entitled:!!current?.active,run,live,busy,pending,error,start,control,refresh:()=>request()};
+  return {ready:!!current?.ready,entitled:!!current?.active,run,live,busy,pending,pendingConfig:pending&&current&&pendingRef.current?{funding:pendingRef.current.funding,budget:pendingRef.current.budget}:null,error,start,control,refresh:()=>request()};
 }
 
 function MobileLoopMonitor({mobile}) {
@@ -642,6 +642,7 @@ function MobileLoopMonitor({mobile}) {
     <img className="fa-loop-emblem" src="assets/nav-icons/citadel/loop-pass.webp" width="38" height="38" alt=""/>
     <div className="fa-loop-readout"><strong role="status" className="fa-loop-state"><i aria-hidden="true"/>{I18N.t(r.state==="paused"?"LP_MOBILE_PAUSED":"LP_MOBILE_RUNNING")}</strong>
       <span className="fa-loop-metrics">{I18N.t("LP_MOBILE_METRICS",r.fights,fmt(r.remaining),new Date(r.deadline).toLocaleTimeString())}</span>
+      <span className="fa-loop-metrics fa-loop-funding" data-funding={r.funding}>{I18N.t(r.funding==="locked"?"LP_MOBILE_FUND_LOCKED":"LP_MOBILE_FUND_LIQUID")}</span>
       {mobile.error&&<span className="fa-loop-metrics" role="alert">{I18N.t("LP_MOBILE_CHECK")}</span>}
     </div><div className="fa-mobile-loop-actions">
      {r.state==="paused"&&<button type="button" className="btn" disabled={mobile.busy} onClick={()=>mobile.control("resume")}>{I18N.t("LP_MOBILE_RESUME")}</button>}
