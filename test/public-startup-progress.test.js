@@ -19,7 +19,7 @@ test('the public progress total accounts for the CSS and scripts actually loaded
 
 function simulate({preview = false, warm, hash = '', search = '', pending = !!warm, available = true, prepareVisuals = async () => {}} = {}) {
   const nodes = {
-    h1: {}, output: {}, progress: {value: 0}, '[data-fa-boot-error]': {hidden: true},
+    h1: {}, output: {}, progress: {value: 0}, '[data-fa-byte-detail]': {hidden:true}, '[data-fa-boot-error]': {hidden: true},
     button: {hidden: true, addEventListener() {}}, '[data-fa-full-preload]': {hidden:true, addEventListener(type, cb) { this[type]=cb; }}
   };
   const handlers = {}, timers = [];
@@ -214,3 +214,24 @@ test('decode error never reports ready and shows retry', async () => {
   assert.equal(n.nodes.button.hidden,false);
   assert.equal(n.timers.some(x=>x.ms===230),false);
 });
+
+for(const missing of ['h1','output','progress','[data-fa-byte-detail]','[data-fa-boot-error]','button']) {
+  test('streamed startup shell waits for '+missing+' without losing resource events', async()=>{
+    const n=simulate();
+    const child=n.nodes[missing];
+    delete n.nodes[missing];
+    assert.doesNotThrow(()=>n.handlers.load({target:n.css,type:'load'}));
+    assert.doesNotThrow(()=>n.inspect());
+    assert.equal(n.css.media,'all');
+    n.nodes[missing]=child;
+    n.document.root={firstElementChild:{hasAttribute:()=>false},querySelector:()=>null};
+    assert.doesNotThrow(()=>n.inspect());
+    assert.equal(n.nodes.progress.value,50);
+    n.handlers.load({target:n.script,type:'load'});
+    assert.equal(n.nodes.progress.value,100);
+    n.timers.find(x=>x.ms===230).cb();
+    await n.window.FA_PAGE_LOAD;
+    assert.equal(n.shell.removed,true);
+    assert.equal(n.document.root.inert,false);
+  });
+}

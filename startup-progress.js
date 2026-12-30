@@ -27,17 +27,19 @@
 
   function bind() {
     if (shell) return;
-    shell = document.getElementById('fa-startup');
-    if (!shell) return;
-    if (!online) { shell.remove(); return; }
+    const candidate = document.getElementById('fa-startup');
+    if (!candidate) return;
+    if (!online) { shell = candidate; shell.remove(); return; }
+    // CSS load events and MutationObserver delivery can happen while the HTML
+    // parser has inserted the section but not its children (notably WebView
+    // on a warm-cache navigation). Bind atomically, only to the complete shell.
+    const parts = ['h1', 'output', 'progress', '[data-fa-boot-error]',
+      '[data-fa-byte-detail]', 'button'].map(selector => candidate.querySelector(selector));
+    if (parts.some(part => !part)) return;
+    shell = candidate;
+    [title, value, progress, error, detail, retry] = parts;
     shell.lang = Object.hasOwn(langs, lang) ? lang.toLowerCase() : 'fr';
-    title = shell.querySelector('h1');
     title.textContent = labels[0];
-    value = shell.querySelector('output');
-    progress = shell.querySelector('progress');
-    error = shell.querySelector('[data-fa-boot-error]');
-    detail = shell.querySelector('[data-fa-byte-detail]');
-    retry = shell.querySelector('button');
     error.textContent = labels[1];
     retry.textContent = labels[2];
     retry.addEventListener('click', () => location.reload());
