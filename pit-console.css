@@ -195,6 +195,23 @@ body .modal.pit-debrief-win { --debrief-ink:#a7ebd1; --debrief-rgb:167,235,209; 
 .pit-pc-notice{margin:0;padding:9px;border-left:2px solid #c9a477;background:#342e28;color:#f1d0a6;font-size:12px;line-height:1.4}
 
 /* Mobile pass: explicit consent and server-owned run state. */
+.pit-mobile-funding{min-width:0;margin:0;padding:9px 8px 8px;border:1px solid #41676e;border-radius:4px 10px;background:#0b2028;display:grid;gap:8px}
+.pit-mobile-funding legend{padding:0 6px;color:#c5e1e4;font:700 12px/1.3 var(--font-display,Rajdhani,sans-serif)}
+.pit-mobile-fund-options{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,140px),1fr));gap:7px;min-width:0}
+.pit-mobile-fund-option{--fund:#8fd8d0;display:grid;grid-template-columns:18px minmax(0,1fr);align-items:center;gap:7px;min-height:54px;padding:8px;border:1px solid #435b64;background:#11262f;border-radius:3px 8px;cursor:pointer;min-width:0}
+.pit-mobile-fund-option[data-funding=locked]{--fund:#efbd81}
+.pit-mobile-fund-option[data-selected=true]{border-color:var(--fund);box-shadow:inset 3px 0 var(--fund);background:#193840}
+.pit-mobile-fund-option[data-funding=locked][data-selected=true]{background:#352c25}
+.pit-mobile-fund-option input{width:18px;height:18px;margin:0;accent-color:var(--fund)}
+.pit-mobile-fund-option input:focus-visible{outline:2px solid var(--fund);outline-offset:3px}
+.pit-mobile-fund-option span{min-width:0;display:grid;gap:4px;overflow-wrap:anywhere}
+.pit-mobile-fund-option strong{font:700 12px/1.2 var(--font-display,Rajdhani,sans-serif);color:var(--fund)}
+.pit-mobile-fund-option small{font:600 11px/1.3 var(--font-mono,monospace);color:#c1d3d5}
+.pit-mobile-funding[disabled] .pit-mobile-fund-option{cursor:default;opacity:.7}
+.pit-mobile-fund-summary,.pit-pc-reserve .pit-mobile-fund-summary{margin:0;padding:6px 8px;color:#a6e9d8;background:#10292e;border-left:3px solid #8fd8d0;overflow-wrap:anywhere;font:600 12px/1.35 var(--font-mono,monospace)}
+.pit-mobile-fund-summary[data-funding=locked],.pit-pc-reserve .pit-mobile-fund-summary[data-funding=locked]{color:#efbd81;background:#352c25;border-color:#efbd81}
+.fa-loop-funding{color:#a6e9d8;font-weight:700}.fa-loop-funding[data-funding=locked]{color:#efbd81}
+.pit-mobile-consent strong{color:#dcefeb;font-weight:700}
 .pit-mobile-limits .pit-pc-head img{display:block;width:32px;height:32px;object-fit:contain;flex:none}
 .pit-mobile-consent{display:flex;align-items:flex-start;gap:8px;min-width:0;color:#e3e5d7;font:600 12px/1.35 system-ui,sans-serif}
 .pit-mobile-consent input{width:20px;height:20px;flex:0 0 20px;accent-color:#83c8c0;margin:0}

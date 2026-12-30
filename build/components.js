@@ -1236,6 +1236,10 @@ function useMobileLoopRun(g, passActive, resync, canResync) {
     live,
     busy,
     pending,
+    pendingConfig: pending && current && pendingRef.current ? {
+      funding: pendingRef.current.funding,
+      budget: pendingRef.current.budget
+    } : null,
     error,
     start,
     control,
@@ -1268,7 +1272,10 @@ function MobileLoopMonitor({
     "aria-hidden": "true"
   }), I18N.t(r.state === "paused" ? "LP_MOBILE_PAUSED" : "LP_MOBILE_RUNNING")), /*#__PURE__*/React.createElement("span", {
     className: "fa-loop-metrics"
-  }, I18N.t("LP_MOBILE_METRICS", r.fights, fmt(r.remaining), new Date(r.deadline).toLocaleTimeString())), mobile.error && /*#__PURE__*/React.createElement("span", {
+  }, I18N.t("LP_MOBILE_METRICS", r.fights, fmt(r.remaining), new Date(r.deadline).toLocaleTimeString())), /*#__PURE__*/React.createElement("span", {
+    className: "fa-loop-metrics fa-loop-funding",
+    "data-funding": r.funding
+  }, I18N.t(r.funding === "locked" ? "LP_MOBILE_FUND_LOCKED" : "LP_MOBILE_FUND_LIQUID")), mobile.error && /*#__PURE__*/React.createElement("span", {
     className: "fa-loop-metrics",
     role: "alert"
   }, I18N.t("LP_MOBILE_CHECK"))), /*#__PURE__*/React.createElement("div", {
