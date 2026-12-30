@@ -59,3 +59,12 @@ jobs:
         shell: bash
         run: |
           NODE_PATH="$RUNNER_TEMP/fa-browser/node_modules" node test/browser/mobile-smoke.cjs
+
+      - name: Five UI libraries in isolated browser fixtures
+        shell: bash
+        run: |
+          export NODE_PATH="$RUNNER_TEMP/fa-browser/node_modules"
+          node test/browser/ui-motion-numberflow.cjs
+          FA_DND_USE_BUILD=1 node test/browser/arene-dnd-kit-test.cjs
+          FA_REACT_BITS_USE_BUILD=1 node test/browser/react-bits-fixture.cjs
+          FA_UI_CAPTURE="$RUNNER_TEMP/fa-magic-ui.png" node test/browser/magic-ui-reveal.cjs

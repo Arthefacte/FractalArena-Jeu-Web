@@ -6,3 +6,6 @@
 # octet, donc l'empreinte, donc la CI casse sur toute machine Windows alors que
 # le fichier livré est le bon. On les sort de la normalisation de texte.
 vendor/*.min.js -text
+
+vendor/react-bits-fa.js -text
+vendor/arena-reorder-dnd/arena-reorder-dnd.js -text

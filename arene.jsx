@@ -233,6 +233,17 @@ function Arene() {
   const rankedRoster = AU.rankedRoster(g.roster);
   const replacements = rankedRoster.filter((b) => !g.selected.includes(b.id));
   const formationPositions = ["AR2_FORMATION_FRONT", "AR2_FORMATION_MIDDLE", "AR2_FORMATION_BACK"];
+  // Optional dnd-kit: the original list, replacement buttons and arrows remain usable without it.
+  const arenaDnd = window.FA_ARENA_DND;
+  const DndLineup = arenaDnd?.Lineup || "ol";
+  const DndStation = arenaDnd?.Station || "li";
+  const DndGrip = arenaDnd?.Grip;
+  const canDragDefense = !!DndGrip && !busy && defenseReady && new Set(g.selected).size === 3 &&
+    g.selected.every(id => g.roster.some(b => b && b.id === id));
+  function onDragDefenseSwap(from, to) {
+    if (!canDragDefense || !Number.isInteger(from) || !Number.isInteger(to) || from < 0 || from > 2 || to < 0 || to > 2 || from === to) return;
+    actions.pvpReorderDefense(from, to); setReplacementIndex(null);
+  }
   const currentReplacement = replacementIndex === null ? null : g.roster.find((b) => b.id === g.selected[replacementIndex]);
   const myDefensePosted = !!myDefense;
   const defense = AU.defenseStatus(myDefense, nowTs);
@@ -502,11 +513,17 @@ function Arene() {
                 </div>
                 <button type="button" className="btn sm arene-defense-auto" disabled={busy || rankedRoster.length < 3} onClick={onTakeTopThree}>{I18N.t("AR2_TAKE_TOP_THREE")}</button>
               </div>
-              <ol className="arene-defense-lineup">
+              <DndLineup className="arene-defense-lineup" {...(arenaDnd ? {
+                selected: g.selected, canDrag: canDragDefense, lang: I18N.getLang(),
+                labels: formationPositions.map(pos => I18N.t(pos)),
+                names: formationPositions.map((_, i) => { const b = g.roster.find(x => x.id === g.selected[i]); return b ? D.displayName(b) : ""; }),
+                onReorder: onDragDefenseSwap
+              } : {})}>
               {formationPositions.map((pos, i) => {
                 const b = g.selected[i] && g.roster.find((x) => x.id === g.selected[i]);
                 return (
-                  <li key={pos} className="arene-defense-station" data-slot-active={replacementIndex === i}>
+                  <DndStation key={pos} className="arene-defense-station" data-slot-active={replacementIndex === i}
+                    {...(arenaDnd ? { slot: i, disabled: !canDragDefense, lang: I18N.getLang() } : {})}>
                     <button type="button" className="arene-defense-slot" data-fa="arene-defense-slot" data-slot={i} disabled={busy}
                       aria-expanded={replacementIndex === i} aria-controls={replacementIndex !== null ? "arene-defense-replacements" : undefined}
                       onClick={() => setReplacementIndex(i)}>
@@ -521,13 +538,14 @@ function Arene() {
                       </span>
                     </button>
                     <div className="arene-defense-moves">
+                      {DndGrip && canDragDefense && b && <DndGrip unitName={D.displayName(b)} />}
                       <button type="button" aria-label={I18N.t("AR2_MOVE_UP", I18N.t(pos))} disabled={busy || !defenseReady || i === 0} onClick={() => { actions.pvpReorderDefense(i, i - 1); setReplacementIndex(null); }}>↑</button>
                       <button type="button" aria-label={I18N.t("AR2_MOVE_DOWN", I18N.t(pos))} disabled={busy || !defenseReady || i === 2} onClick={() => { actions.pvpReorderDefense(i, i + 1); setReplacementIndex(null); }}>↓</button>
                     </div>
-                  </li>
+                  </DndStation>
                 );
               })}
-              </ol>
+              </DndLineup>
               {replacementIndex !== null && <section id="arene-defense-replacements" data-fa="arene-defense-replacements" aria-labelledby="arene-replacement-title"
                 className="arene-defense-replacements">
                 <div className="flex between center wrap" style={{ gap: 8 }}>

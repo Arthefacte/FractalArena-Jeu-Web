@@ -144,6 +144,28 @@ async function startupAndPwa(version) {
       assert.equal(icons.length,4);
       assert.ok(icons.every(r=>r.exact&&r.width===128&&r.height===128),JSON.stringify(icons));
       console.log('PWA loop pictograms: exact stamped and UI bytes offline',icons);
+      const uiBytes = await page.evaluate(async () => {
+        const tags = [...document.querySelectorAll('script[data-fa-ui-library],link[data-fa-ui-library]')];
+        const cache = await caches.open('fa-runtime-assets-v1');
+        const results = [];
+        for (const tag of tags) {
+          const url = new URL(tag.src || tag.href, location.origin);
+          const row = window.FA_RUNTIME_ASSETS.find(r => r[0] === url.pathname);
+          if (!row) throw Error('UI dependency missing from full preload: ' + url.pathname);
+          if (row[4] !== url.search || row[5] !== null) throw Error('Wrong UI cache scope: ' + url.pathname);
+          const stamp = row[2];
+          const hit = await cache.match(url.pathname + '?fa-asset=' + stamp);
+          if (!hit) throw Error('UI dependency missing offline: ' + url.pathname);
+          const response = await fetch(url.href);
+          const bytes = await response.arrayBuffer();
+          const hash = Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256', bytes)), b => b.toString(16).padStart(2, '0')).join('').slice(0,20);
+          results.push({path:url.pathname, exact:bytes.byteLength === row[1] && hash === stamp});
+        }
+        return results;
+      });
+      assert.ok(uiBytes.length >= 5, 'UI-library files not registered');
+      assert.ok(uiBytes.every(r=>r.exact), JSON.stringify(uiBytes));
+      console.log('Five UI libraries: exact preloaded bytes offline', uiBytes);
     } finally { await context.setOffline(false); }
     // Validate the actual active worker caches a network-first document and
     // reuses it offline. Use version.json, not game or account data.

@@ -1,0 +1,18 @@
+/* Scoped optional dnd-kit grips; base formation and arrow controls are unchanged. */
+.arene-defense-lineup[data-fa-arena-dnd="enabled"] .arene-defense-dnd-grip {
+  flex:0 0 44px; min-width:44px; min-height:44px; display:grid; place-items:center;
+  touch-action:none; cursor:grab; color:#a9eaff; background:#1b3943; -webkit-user-select:none; user-select:none;
+}
+.arene-defense-lineup[data-fa-arena-dnd="enabled"] .arene-defense-dnd-grip svg {display:block;fill:currentColor;pointer-events:none;}
+.arene-defense-lineup[data-fa-arena-dnd="enabled"] .arene-defense-dnd-grip:active {cursor:grabbing;}
+.arene-defense-station[data-arena-dnd-active="true"] {position:relative;z-index:5;outline:2px solid #a9eaff;outline-offset:-1px;box-shadow:0 8px 24px #020b11a8;}
+.arene-defense-station[data-arena-dnd-over="true"] {outline:1px dashed #a9eaff;outline-offset:-2px;}
+@container arena-field (max-width:390px) {
+  .arene-defense-lineup[data-fa-arena-dnd="enabled"] .arene-defense-moves {
+    grid-template-columns:repeat(2,44px); grid-template-rows:repeat(2,minmax(44px,1fr));
+  }
+  .arene-defense-lineup[data-fa-arena-dnd="enabled"] .arene-defense-dnd-grip {grid-column:1;grid-row:1 / span 2;}
+  .arene-defense-lineup[data-fa-arena-dnd="enabled"] .arene-defense-moves button:not(.arene-defense-dnd-grip) {grid-column:2;}
+}
+@media (prefers-reduced-motion:reduce) {.arene-defense-lineup[data-fa-arena-dnd] .arene-defense-station {transition:none!important;}}
+[data-reduced-motion="true"] .arene-defense-lineup[data-fa-arena-dnd] .arene-defense-station {transition:none!important;}

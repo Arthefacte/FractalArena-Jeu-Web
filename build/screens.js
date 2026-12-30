@@ -2327,6 +2327,8 @@ function ForgeSummon() {
   } = useFA();
   const [last, setLast] = useState(null);
   const [rolling, setRolling] = useState(false);
+  const specialResult = !rolling && last?.rank === "S";
+  const RevealBorder = window.FA_MAGIC_UI?.RevealBorder;
   const cost = D.ECON.MINT_COST;
   const balance = (g.liquid ?? 0) + (g.locked ?? 0);
   const balOk = balance >= cost;
@@ -2413,6 +2415,7 @@ function ForgeSummon() {
   }, I18N.t("FG_ENTITY_SUMMON_SHORT", amount(cost - balance))))), /*#__PURE__*/React.createElement("div", {
     className: "forge-entity-result forge-summon-stage",
     "data-forged": !!last,
+    "data-magic-reveal": specialResult ? "true" : undefined,
     "aria-busy": rolling
   }, rolling ? /*#__PURE__*/React.createElement("div", {
     className: "forge-summon-plate",
@@ -2441,7 +2444,13 @@ function ForgeSummon() {
     alt: "",
     width: "42",
     height: "42"
-  }), /*#__PURE__*/React.createElement("strong", null, I18N.t("FG_ENTITY_SUMMON_CHAMBER")), /*#__PURE__*/React.createElement("span", null, I18N.t("FG_ENTITY_SUMMON_EMPTY")))));
+  }), /*#__PURE__*/React.createElement("strong", null, I18N.t("FG_ENTITY_SUMMON_CHAMBER")), /*#__PURE__*/React.createElement("span", null, I18N.t("FG_ENTITY_SUMMON_EMPTY"))), specialResult && (RevealBorder ? /*#__PURE__*/React.createElement(RevealBorder, {
+    key: last.id,
+    reducedMotion: !!g.options?.reducedMotion
+  }) : /*#__PURE__*/React.createElement("div", {
+    className: "fa-magic-beam-static",
+    "aria-hidden": "true"
+  }))));
 }
 
 // Fragments d'expédition → relique (rang du fragment = rareté de la relique).

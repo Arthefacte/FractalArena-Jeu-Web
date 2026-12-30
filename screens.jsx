@@ -1208,6 +1208,8 @@ function ForgeSummon() {
   const { g, actions, toast } = useFA();
   const [last, setLast] = useState(null);
   const [rolling, setRolling] = useState(false);
+  const specialResult = !rolling && last?.rank === "S";
+  const RevealBorder = window.FA_MAGIC_UI?.RevealBorder;
   const cost = D.ECON.MINT_COST;
   const balance = (g.liquid ?? 0) + (g.locked ?? 0);
   const balOk = balance >= cost;
@@ -1259,7 +1261,7 @@ function ForgeSummon() {
           {!balOk && !rolling && <p className="forge-summon-short" role="status">{I18N.t("FG_ENTITY_SUMMON_SHORT", amount(cost - balance))}</p>}
         </div>
       </section>
-      <div className="forge-entity-result forge-summon-stage" data-forged={!!last} aria-busy={rolling}>
+      <div className="forge-entity-result forge-summon-stage" data-forged={!!last} data-magic-reveal={specialResult ? "true" : undefined} aria-busy={rolling}>
         {rolling ? (
           <div className="forge-summon-plate" role="status"><img src="assets/nav-icons/forge.png" alt="" width="40" height="40" /><strong>{I18N.t("FG_ENTITY_SUMMON_BUSY")}</strong></div>
         ) : last ? (
@@ -1270,6 +1272,7 @@ function ForgeSummon() {
         ) : (
           <div className="forge-summon-plate"><img src="assets/nav-icons/forge.png" alt="" width="42" height="42" /><strong>{I18N.t("FG_ENTITY_SUMMON_CHAMBER")}</strong><span>{I18N.t("FG_ENTITY_SUMMON_EMPTY")}</span></div>
         )}
+        {specialResult && (RevealBorder ? <RevealBorder key={last.id} reducedMotion={!!g.options?.reducedMotion}/> : <div className="fa-magic-beam-static" aria-hidden="true"/>)}
       </div>
     </div>
   );
