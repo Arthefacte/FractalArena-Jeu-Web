@@ -3227,6 +3227,70 @@ function DeviceLinkPanel() {
   );
 }
 
+function PushNotificationsPanel() {
+  const {g}=useFA();
+  const api=window.FA_PUSH,t=key=>I18N.t(key);
+  const identity=React.useRef({wallet:g.wallet,token:g.authToken});
+  identity.current={wallet:g.wallet,token:g.authToken};
+  const [state,setState]=useState(null);
+  const [choice,setChoice]=useState({loop:true,expedition:true});
+  const [busy,setBusy]=useState(false),[error,setError]=useState("");
+  const [refresh,setRefresh]=useState(0);
+  useEffect(()=>{
+    let live=true;
+    const token=g.authToken,wallet=g.wallet,current=()=>live&&identity.current.wallet===wallet&&identity.current.token===token;
+    setError("");setState(null);setBusy(false);
+    if(!api||!token){setState({supported:false});return;}
+    api.load(window,token,wallet,current).then(data=>{
+      if(!current())return;setState(data);
+      setChoice(data.registered?data.preferences:{loop:true,expedition:true});
+    }).catch(()=>{if(current()){setError("OP_PUSH_ERROR");setState({supported:api.supported(window),available:false});}});
+    return ()=>{live=false;};
+  },[g.wallet,g.authToken,refresh]);
+  async function save(){
+    const {wallet,token}=identity.current,current=()=>identity.current.wallet===wallet&&identity.current.token===token;
+    setBusy(true);setError("");
+    try{const data=await api.save(window,state,token,wallet,g.lang,choice,current);if(current())setState(data);}
+    catch(e){if(current())setError(e.message==="notification_permission"?"OP_PUSH_BLOCKED":"OP_PUSH_ERROR");}
+    finally{if(current())setBusy(false);}
+  }
+  async function disable(){
+    const {wallet,token}=identity.current,current=()=>identity.current.wallet===wallet&&identity.current.token===token;
+    setBusy(true);setError("");
+    try{await api.disable(window,token);if(current()){setState(s=>({...s,registered:false,subscription:null,preferences:{loop:false,expedition:false}}));setChoice({loop:true,expedition:true});}}
+    catch{if(current())setError("OP_PUSH_ERROR");}
+    finally{if(current())setBusy(false);}
+  }
+  const enabled=state?.registered;
+  const rows=[["loop","OP_PUSH_LOOP","OP_PUSH_LOOP_DESC","loop-auto"],["expedition","OP_PUSH_EXP","OP_PUSH_EXP_DESC","expeditions"]];
+  return <section className="options-module options-push" aria-label={t("OP_PUSH_TITLE")}>
+    <div style={{display:"flex",alignItems:"center",justifyContent:"space-between",gap:12,flexWrap:"wrap"}}>
+      <h2 className="options-module-title" style={{margin:0}}>{t("OP_PUSH_TITLE")}</h2>
+      <span className="mono" style={{fontSize:12,color:enabled?"var(--elec)":"var(--text-dim)",border:"1px solid var(--line)",padding:"5px 9px",borderRadius:6}}>
+        {t(!state?"OP_PUSH_WORK":enabled?"OP_PUSH_ACTIVE":"OP_PUSH_INACTIVE")}
+      </span>
+    </div>
+    <p style={{fontSize:13,color:"var(--text-dim)",lineHeight:1.55,margin:"12px 0"}}>{t("OP_PUSH_DESC")}</p>
+    {state?.supported&&<div style={{display:"grid",gap:8}}>
+      {rows.map(([key,label,desc,icon])=><label key={key} style={{display:"grid",gridTemplateColumns:"38px minmax(0,1fr) 24px",alignItems:"center",gap:10,minHeight:66,padding:10,border:"1px solid var(--line)",borderRadius:8,background:choice[key]?"color-mix(in srgb, var(--elec) 8%, var(--bg-panel))":"var(--bg-panel)",cursor:busy?"default":"pointer"}}>
+        <img src={window.FA_ASSET_URL("assets/nav-icons/citadel/"+icon+".webp")} alt="" width="34" height="34" style={{objectFit:"contain"}} />
+        <span><strong style={{display:"block",fontSize:14,color:"var(--text)"}}>{t(label)}</strong><small style={{display:"block",fontSize:12,lineHeight:1.45,color:"var(--text-dim)"}}>{t(desc)}</small></span>
+        <input aria-label={t(label)} type="checkbox" checked={choice[key]} disabled={busy||!state.available} onChange={e=>setChoice(c=>({...c,[key]:e.target.checked}))} style={{width:22,height:22,accentColor:"var(--elec)"}}/>
+      </label>)}
+      <small style={{color:"var(--text-dim)",lineHeight:1.5}}>{t("OP_PUSH_PRIVACY")}</small>
+      <div style={{display:"flex",gap:8,flexWrap:"wrap"}}>
+        {state.available&&<button type="button" className="btn btn-elec" style={{flex:"1 1 165px",minHeight:44}} disabled={busy||(!choice.loop&&!choice.expedition)} onClick={save}>{t(busy?"OP_PUSH_WORK":enabled?"OP_PUSH_SAVE":"OP_PUSH_ENABLE")}</button>}
+        {(enabled||state.subscription||!state.available)&&<button type="button" className="btn ghost" style={{flex:"1 1 140px",minHeight:44}} disabled={busy} onClick={disable}>{t("OP_PUSH_DISABLE")}</button>}
+        {!state.available&&<button type="button" className="btn ghost" style={{minHeight:44}} onClick={()=>setRefresh(n=>n+1)}>{t("OP_PUSH_RETRY")}</button>}
+      </div>
+    </div>}
+    {state&&!state.supported&&<div className="mono" style={{color:"var(--text-dim)",fontSize:12}}>{t("OP_PUSH_UNSUPPORTED")}</div>}
+    {state?.supported&&!state.available&&!error&&<div role="status" style={{color:"var(--text-dim)",fontSize:12,marginTop:8}}>{t("OP_PUSH_UNAVAILABLE")}</div>}
+    {state?.permission==="denied"&&!error&&<div role="status" style={{fontSize:12,color:"var(--alert)",marginTop:8}}>{t("OP_PUSH_BLOCKED")}</div>}
+    {error&&<div role="status" style={{fontSize:12,color:"var(--alert)",marginTop:8}}>{t(error)}</div>}
+  </section>;
+}
+
 function Options() {
   const { g, actions, toast } = useFA();
   const [scanState, setScanState] = useState("idle"); // idle | scanning | done
@@ -3422,6 +3486,7 @@ function Options() {
           <Toggle label={I18N.t("NI_FIXED")} on={!!g.options.reducedMotion} onClick={() => actions.setOption("reducedMotion", !g.options.reducedMotion)} />
         </Row>
       </div>
+      <PushNotificationsPanel />
       <div className="options-module options-tutorial">
         <button type="button" className="btn ghost" style={{ minHeight: 44, width: "100%" }}
           onClick={() => window.dispatchEvent(new Event("fa-open-tutorial"))}>
