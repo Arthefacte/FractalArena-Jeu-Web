@@ -496,54 +496,77 @@ function PanneauRachats({
   onClose
 }) {
   const I = window.FA_I18N;
-  const t = dex.buyback_totals || {
-    count: 0,
-    fa: 0,
-    fb: 0
-  };
+  const t = dex.buyback_totals;
+  const rows = Array.isArray(dex.buybacks) ? dex.buybacks : [];
+  const locale = {
+    FR: "fr-FR",
+    EN: "en-GB",
+    ZH: "zh-CN"
+  }[I.getLang()] || "fr-FR";
+  const amount = (n, decimals = 0) => n == null || !Number.isFinite(Number(n)) ? "—" : Number(n).toLocaleString(locale, {
+    minimumFractionDigits: decimals,
+    maximumFractionDigits: decimals
+  });
   return /*#__PURE__*/React.createElement(Modal, {
-    onClose: onClose
+    onClose: onClose,
+    className: "bb-proof",
+    titleId: "bb-proof-title",
+    closeLabel: I.t("CLOSE")
+  }, /*#__PURE__*/React.createElement("header", {
+    className: "bb-proof-head"
+  }, /*#__PURE__*/React.createElement("img", {
+    src: "assets/nav-icons/citadel/market.webp",
+    alt: "",
+    width: "44",
+    height: "44"
+  }), /*#__PURE__*/React.createElement("div", null, /*#__PURE__*/React.createElement("div", {
+    className: "bb-proof-kicker"
+  }, "InSwap \xB7 Fractal Bitcoin"), /*#__PURE__*/React.createElement("h2", {
+    id: "bb-proof-title"
+  }, I.t("DEX_MODAL_TITLE")))), /*#__PURE__*/React.createElement("p", {
+    className: "bb-proof-intro"
+  }, I.t("DEX_MODAL_SUB")), dex.truncated === true && /*#__PURE__*/React.createElement("p", {
+    className: "bb-proof-scope"
+  }, I.t("DEX_PROOF_PARTIAL")), /*#__PURE__*/React.createElement("section", {
+    className: "bb-proof-totals",
+    "aria-label": I.t("DEX_PROOF_HISTORY")
   }, /*#__PURE__*/React.createElement("div", {
-    className: "h2",
-    style: {
-      fontSize: 14,
-      marginBottom: 6,
-      textAlign: "center"
-    }
-  }, I.t("DEX_MODAL_TITLE")), /*#__PURE__*/React.createElement("p", {
-    className: "muted",
-    style: {
-      fontSize: 12,
-      margin: "0 0 10px"
-    }
-  }, I.t("DEX_MODAL_SUB")), /*#__PURE__*/React.createElement("div", {
-    className: "mono",
-    style: {
-      marginBottom: 10,
-      textAlign: "center"
-    }
-  }, /*#__PURE__*/React.createElement(FaText, {
-    text: I.t("DEX_MODAL_TOTALS", bbFmt(t.fa), (t.fb || 0).toFixed(2)),
-    s: 12
-  })), /*#__PURE__*/React.createElement("div", {
-    className: "bb-dex-liste"
-  }, (dex.buybacks || []).map(b => /*#__PURE__*/React.createElement("div", {
-    key: b.id,
-    className: "bb-dex-item mono"
-  }, /*#__PURE__*/React.createElement("span", {
-    className: "muted"
-  }, new Date(b.ts * 1000).toLocaleDateString()), /*#__PURE__*/React.createElement("span", null, /*#__PURE__*/React.createElement(FaText, {
-    text: bbFmt(b.fa) + " FA",
-    s: 11
-  })), /*#__PURE__*/React.createElement("span", {
-    className: "muted"
-  }, "\u2190 ", (b.fb || 0).toFixed(2), " FB")))), /*#__PURE__*/React.createElement("div", {
-    style: {
-      textAlign: "center",
-      marginTop: 10
-    }
+    className: "bb-proof-metric is-fa"
+  }, /*#__PURE__*/React.createElement("span", null, /*#__PURE__*/React.createElement("img", {
+    src: "assets/TOKEN.png",
+    alt: ""
+  }), I.t("DEX_PROOF_FA")), /*#__PURE__*/React.createElement("strong", null, amount(t?.fa), " ", /*#__PURE__*/React.createElement("small", null, "FA"))), /*#__PURE__*/React.createElement("div", {
+    className: "bb-proof-metric is-fb"
+  }, /*#__PURE__*/React.createElement("span", null, /*#__PURE__*/React.createElement("img", {
+    src: "assets/fb-badge.webp",
+    alt: ""
+  }), I.t("DEX_PROOF_FB")), /*#__PURE__*/React.createElement("strong", null, amount(t?.fb, 2), " ", /*#__PURE__*/React.createElement("small", null, "FB")))), /*#__PURE__*/React.createElement("div", {
+    className: "bb-proof-section"
+  }, /*#__PURE__*/React.createElement("h3", null, I.t("DEX_PROOF_HISTORY")), t?.count != null && /*#__PURE__*/React.createElement("span", {
+    className: "bb-proof-count"
+  }, I.t("DEX_VERIFIED_BTN", t.count))), /*#__PURE__*/React.createElement("div", {
+    className: "bb-proof-ledger",
+    tabIndex: 0,
+    role: "region",
+    "aria-label": I.t("DEX_PROOF_HISTORY")
+  }, /*#__PURE__*/React.createElement("table", null, /*#__PURE__*/React.createElement("thead", null, /*#__PURE__*/React.createElement("tr", null, /*#__PURE__*/React.createElement("th", {
+    scope: "col"
+  }, I.t("DEX_PROOF_DATE")), /*#__PURE__*/React.createElement("th", {
+    scope: "col"
+  }, "FA"), /*#__PURE__*/React.createElement("th", {
+    scope: "col"
+  }, "FB"))), /*#__PURE__*/React.createElement("tbody", null, rows.map(b => /*#__PURE__*/React.createElement("tr", {
+    key: b.id
+  }, /*#__PURE__*/React.createElement("td", null, /*#__PURE__*/React.createElement("time", null, new Date(b.ts * 1000).toLocaleDateString(locale))), /*#__PURE__*/React.createElement("td", {
+    className: "bb-proof-credit"
+  }, amount(b.fa)), /*#__PURE__*/React.createElement("td", {
+    className: "bb-proof-cost"
+  }, amount(b.fb, 2)))))), !rows.length && /*#__PURE__*/React.createElement("p", {
+    className: "bb-proof-empty"
+  }, I.t("DEX_PROOF_EMPTY"))), /*#__PURE__*/React.createElement("footer", {
+    className: "bb-proof-footer"
   }, /*#__PURE__*/React.createElement("a", {
-    className: "btn sm",
+    className: "btn bb-proof-link",
     href: DEX_URL,
     target: "_blank",
     rel: "noreferrer"

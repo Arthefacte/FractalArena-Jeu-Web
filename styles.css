@@ -3507,3 +3507,40 @@ button.forge-gear-vault-card:focus-visible {outline:2px solid #a9ecf4;outline-of
     cursor: text;
   }
 }
+
+/* Buyback proof: isolated Citadel panel. No change to DEX data. */
+body .overlay:has(> .bb-proof){align-items:center;place-items:center;padding:max(12px,env(safe-area-inset-top)) 12px max(12px,env(safe-area-inset-bottom))}
+body .modal.bb-proof{width:min(100%,560px);max-width:560px;max-height:calc(100dvh - 24px);padding:clamp(14px,3.8vw,24px);box-sizing:border-box;border-radius:14px;clip-path:none;border:1px solid #6d8b8d;border-top:2px solid #d5aa74;background:radial-gradient(ellipse at 9% 0%,#294953 0%,transparent 41%),linear-gradient(160deg,#192c34,#101c24 72%);box-shadow:0 20px 70px #000b;color:#f5eee3;overflow:auto}
+.bb-proof .bb-proof-head{display:flex;align-items:center;gap:11px;padding-right:42px}
+.bb-proof-head>img{flex:none;object-fit:contain;filter:drop-shadow(0 3px 4px #0009)}
+.bb-proof-head>div{min-width:0}
+.bb-proof-kicker{color:#e7bc87;font:600 10px/1.35 var(--font-mono),monospace;letter-spacing:.06em}
+body .bb-proof h2#bb-proof-title{color:#fff1df;margin:4px 0 0;font:700 clamp(20px,5vw,29px)/1.1 Rajdhani,sans-serif;text-transform:none;letter-spacing:0;overflow-wrap:normal}
+.bb-proof .modal-close{min-width:40px;min-height:40px;border:1px solid #738b8e;border-radius:8px;background:#0e2029;color:#e4f2f1}
+.bb-proof-intro{font:400 12px/1.5 system-ui,sans-serif;color:#c0d0d5;margin:15px 0}
+.bb-proof-scope{font:600 11px/1.4 system-ui,sans-serif;color:#e7bc87;margin:0 0 8px}
+.bb-proof-totals{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-bottom:19px}
+.bb-proof-metric{min-width:0;padding:11px 9px;border:1px solid #4f727a;border-radius:9px;background:linear-gradient(145deg,#223d46,#13232c);border-left:3px solid #8ccfce}
+.bb-proof-metric.is-fa{border-color:#90764e;border-left-color:#e0b778;background:linear-gradient(145deg,#3b382e,#172a30)}
+.bb-proof-metric>span{display:flex;align-items:center;gap:5px;font:600 11px/1.25 system-ui,sans-serif;color:#cbd8da}
+.bb-proof-metric img{width:20px;height:20px;object-fit:contain;flex:none}
+.bb-proof-metric strong{display:block;font:700 clamp(20px,5.1vw,29px)/1.15 Rajdhani,sans-serif;font-variant-numeric:tabular-nums;color:#a5e8e4;margin-top:8px;overflow-wrap:anywhere}
+.bb-proof-metric.is-fa strong{color:#f3cd95}
+.bb-proof-metric strong small{font:600 11px/1 system-ui,sans-serif}
+.bb-proof-section{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:6px;margin-bottom:9px}
+.bb-proof-section h3{margin:0;font:700 19px/1.2 Rajdhani,sans-serif;color:#dcebed}
+.bb-proof-count{font:600 10px/1.3 system-ui,sans-serif;color:#9fe2df;border:1px solid #47767a;background:#152e35;border-radius:999px;padding:5px 8px}
+.bb-proof-ledger{border:1px solid #3c5a63;border-radius:9px;overflow:auto;max-height:min(38dvh,310px);background:#10212a;overscroll-behavior:contain}
+.bb-proof-ledger:focus-visible{outline:2px solid #a0dedc;outline-offset:3px}
+.bb-proof-ledger table{width:100%;table-layout:fixed;border-collapse:separate;border-spacing:0;font:500 12px/1.4 system-ui,sans-serif;font-variant-numeric:tabular-nums}
+.bb-proof-ledger th{position:sticky;top:0;z-index:1;background:#25414a;color:#c5d9de;font-size:11px;text-align:left;padding:9px 10px}
+.bb-proof-ledger th:nth-child(n+2),.bb-proof-ledger td:nth-child(n+2){text-align:right}
+.bb-proof-ledger td{color:#c0d0d5;padding:9px 10px;border-top:1px solid #2e4650;overflow-wrap:anywhere}
+.bb-proof-ledger tbody tr:nth-child(even){background:#172d36}
+.bb-proof-ledger .bb-proof-credit{color:#f1ce95;font-weight:700}
+.bb-proof-ledger .bb-proof-cost{color:#b0e1e1;font-weight:600}
+.bb-proof-empty{color:#bccbd0;font-size:12px;text-align:center;padding:10px}
+.bb-proof-footer{margin-top:14px}
+body .bb-proof a.bb-proof-link{display:flex;width:100%;min-height:44px;align-items:center;justify-content:center;text-decoration:none;border-radius:7px;background:linear-gradient(100deg,#dfb47a,#aa7d49);color:#172128;font-weight:700;border:1px solid #f4d0a3;clip-path:none}
+@media(max-width:360px){.bb-proof-head>img{width:34px;height:34px}.bb-proof-ledger th,.bb-proof-ledger td{padding:8px 6px;font-size:11px}.bb-proof-metric{padding:9px 7px}.bb-proof-intro{font-size:11px}}
+@media(max-height:520px){.bb-proof-ledger{max-height:185px}}
