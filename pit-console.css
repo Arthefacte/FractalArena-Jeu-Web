@@ -202,3 +202,7 @@ body .modal.pit-debrief-win { --debrief-ink:#a7ebd1; --debrief-rgb:167,235,209; 
 .pit-mobile-limits .pit-pc-reserve strong{color:#a6e9d8}
 .fa-mobile-loop-actions{display:grid;gap:5px;min-width:0}
 .fa-mobile-loop-actions .btn{min-height:44px;white-space:normal}
+
+.pit-mobile-duration{display:grid;align-items:center;min-height:42px;width:100%;padding:6px 7px;font:700 18px/1.2 var(--font-mono,monospace);color:#c7f5ea;background:#081b23;border:1px solid #527b80;border-radius:3px;box-sizing:border-box}
+.pit-mobile-presets{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:5px}.pit-mobile-presets .btn{min-width:0;min-height:36px;padding:4px 3px;font-size:10px;white-space:normal}.pit-mobile-presets .btn[aria-pressed=true]{border-color:#a6e9d8;background:#1f4949;color:#b9eddf}
+@media(max-width:350px){.pit-mobile-presets{grid-template-columns:repeat(2,minmax(0,1fr))}}

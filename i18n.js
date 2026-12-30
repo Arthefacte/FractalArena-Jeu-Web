@@ -17,6 +17,10 @@
   const T = {
     // nav
     NAV_TEAM: { FR: "Équipe", EN: "Team", ZH: "队伍" },
+    LP_MOBILE_BUDGET: {"FR":"Budget total (FA)","EN":"Total budget (FA)","ZH":"总预算（FA）"},
+    LP_MOBILE_DURATION: {"FR":"Durée calculée","EN":"Calculated duration","ZH":"计算时长"},
+    LP_MOBILE_EQUIVALENCE: {"FR":"10 FA / 20 s · 30 FA / min · 3 600 FA / 2 h max.","EN":"10 FA / 20 s · 30 FA / min · 3,600 FA / 2 h max.","ZH":"10 FA / 20秒 · 30 FA / 分钟 · 最多3600 FA / 2小时。"},
+    LP_MOBILE_BRONZE: {"FR":"Sélectionne la mise Bronze (10 FA) pour démarrer.","EN":"Select the Bronze stake (10 FA) to start.","ZH":"选择青铜下注（10 FA）后开始。"},
     LP_MOBILE_TITLE: {"FR":"Boucle mobile en arrière-plan","EN":"Mobile background loop","ZH":"移动端后台循环"},
     LP_MOBILE_HELP: {"FR":"Le serveur combat même application fermée. 1 combat / 20 s maximum. Arrêt si budget, durée, quota ou solde choisi épuisé.","EN":"The server fights even when the app is closed. At most 1 fight / 20 s. Stops at the budget, duration, quota or insufficient selected balance.","ZH":"即使关闭应用，服务器也会继续战斗。每20秒最多一次。达到预算、时长、配额或所选余额不足时停止。"},
     LP_MOBILE_CONFIRM: {"FR":"J’autorise la boucle même application fermée, dans les limites choisies.","EN":"I authorize the loop even when the app is closed, within the selected limits.","ZH":"我同意应用关闭后也在所选限制内继续循环。"},

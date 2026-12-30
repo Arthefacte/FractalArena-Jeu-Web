@@ -272,6 +272,8 @@ function Fosse() {
   const [pcBudget,setPcBudget]=useState("");
   const [pcMinutes,setPcMinutes]=useState("");
   const [pcStopReason,setPcStopReason]=useState("");
+  const [mobileBudget,setMobileBudget]=useState("");
+  const mobilePlan=window.FA_LOOP.mobileLoopLimit(Number(mobileBudget));
   const [mobileConsent,setMobileConsent]=useState(false);
   useEffect(()=>setMobileConsent(false),[g.wallet,g.authToken]);
   const mobile=loopPass?.mobile;
@@ -614,8 +616,10 @@ function Fosse() {
   }
 
   async function onMobileStart(){
-    if(!mobile||loopRef.current||playing||requestPendingRef.current||battleRef.current||!ready||!betTier)return;
-    const result=await mobile.start({confirm:mobileConsent,selected:gRef.current.selected.slice(),bet_tier:betTier,budget:Number(pcBudget),minutes:Number(pcMinutes),funding:gRef.current.useLocked?"locked":"liquid"});
+    if(!mobile||loopRef.current||playing||requestPendingRef.current||battleRef.current)return;
+    if(mobile.pending){await mobile.start(null);return;}
+    if(!ready||betTier!=="bronze"||!mobilePlan||!mobileConsent)return;
+    const result=await mobile.start({confirm:mobileConsent,selected:gRef.current.selected.slice(),bet_tier:"bronze",budget:mobilePlan.budget,duration_seconds:mobilePlan.durationSeconds,funding:gRef.current.useLocked?"locked":"liquid"});
     if(result.ok)setMobileConsent(false);
   }
   function onFight() { if (mobileBlocking || playing || requestPendingRef.current || battleRef.current || (loopRef.current && loopConfig.current?.limit)) return; setResult(null); playFight(false); }
@@ -736,12 +740,15 @@ function Fosse() {
               </> : mobile.entitled && <>
                 {mobile.run?.state==="stopped"&&<div className="pit-pc-notice"><strong>{I18N.t("LP_MOBILE_STOPPED",mobile.run.fights,fmt(mobile.run.spent))}</strong><p>{I18N.t(({user:"LP_MOBILE_STOP_USER",budget:"LP_MOBILE_STOP_BUDGET",duration:"LP_MOBILE_STOP_DURATION",funds:"LP_MOBILE_STOP_FUNDS",quota:"LP_MOBILE_STOP_QUOTA",pass_expired:"LP_MOBILE_STOP_PASS"})[mobile.run.reason]||"LP_MOBILE_STOP_OTHER")}</p></div>}
                 <div className="pit-pc-fields">
-                  <label><span>{I18N.t("LP_PC_BUDGET")}</span><input type="number" min={D.ECON.BET[betTier]||1} max="1000000000" step="1" value={pcBudget} disabled={mobile.pending||mobile.busy||loop||playing} onChange={e=>setPcBudget(e.target.value)}/></label>
-                  <label><span>{I18N.t("LP_PC_TIME")}</span><input type="number" min="1" max="120" step="1" value={pcMinutes} disabled={mobile.pending||mobile.busy||loop||playing} onChange={e=>setPcMinutes(e.target.value)}/></label>
+                  <label><span>{I18N.t("LP_MOBILE_BUDGET")}</span><input type="number" min="10" max="3600" step="10" value={mobileBudget} disabled={mobile.pending||mobile.busy||loop||playing} onChange={e=>{setMobileBudget(e.target.value);setMobileConsent(false);}}/></label>
+                  <label><span>{I18N.t("LP_MOBILE_DURATION")}</span><output className="pit-mobile-duration" aria-live="polite">{mobilePlan?.display||"—"}</output></label>
                 </div>
+                <div className="pit-mobile-presets" role="group" aria-label={I18N.t("LP_MOBILE_DURATION")}>{[15,30,60,120].map(min=><button type="button" className="btn" key={min} disabled={mobile.pending||mobile.busy||loop||playing} aria-pressed={Number(mobileBudget)===min*30} onClick={()=>{setMobileBudget(String(min*30));setMobileConsent(false);}}>{min===60?"1 h":min===120?"2 h":min+" min"}</button>)}</div>
+                <p className="pit-pc-help">{I18N.t("LP_MOBILE_EQUIVALENCE")}</p>
+                {betTier!=="bronze"&&<p className="pit-pc-notice">{I18N.t("LP_MOBILE_BRONZE")}</p>}
                 <p className="pit-pc-help">{I18N.t(g.useLocked?"LP_MOBILE_FUND_LOCKED":"LP_MOBILE_FUND_LIQUID")}</p>
                 <label className="pit-mobile-consent"><input type="checkbox" checked={mobileConsent} disabled={mobile.pending||mobile.busy} onChange={e=>setMobileConsent(e.target.checked)}/><span>{I18N.t("LP_MOBILE_CONFIRM")}</span></label>
-                <button type="button" className="btn pit-pc-start" disabled={mobile.busy||loop||playing||!ready||!betTier||(!mobile.pending&&(!mobileConsent||!window.FA_LOOP.createBackgroundLimit(Number(pcBudget),Number(pcMinutes),D.ECON.BET[betTier]||0)))} onClick={onMobileStart}>{I18N.t(mobile.pending?"LP_MOBILE_RETRY":"LP_MOBILE_START")}</button>
+                <button type="button" className="btn pit-pc-start" disabled={mobile.busy||loop||playing||(!mobile.pending&&(!ready||betTier!=="bronze"||!mobilePlan||!mobileConsent))} onClick={onMobileStart}>{I18N.t(mobile.pending?"LP_MOBILE_RETRY":"LP_MOBILE_START")}</button>
               </>}
               <p className="pit-pc-help">{I18N.t("LP_MOBILE_VIEW_PAUSE")}</p>
               {mobile.error&&<p className="pit-pc-notice" role="alert">{I18N.t(mobile.pending||mobile.live?"LP_MOBILE_CHECK":({mobile_loop_funds:"LP_MOBILE_STOP_FUNDS",loop_cap_reached:"LP_MOBILE_STOP_QUOTA",loop_pass_expired:"LP_MOBILE_STOP_PASS"})[mobile.error]||"LP_MOBILE_UNAVAILABLE")}</p>}
