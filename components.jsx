@@ -559,7 +559,7 @@ function LoopMonitor({ paused, stake, net, onStop, limit }) {
   </div>;
 }
 
-// Durable server session: unlike the PC pass, no browser timer creates fights.
+// Durable server session on desktop and mobile: no browser timer creates fights.
 // Never start/resume on mount. A failed/uncertain start reuses the same run_id.
 function useMobileLoopRun(g,passActive,resync,canResync) {
   const identity=String(g.wallet||"")+"|"+String(g.authToken||"");

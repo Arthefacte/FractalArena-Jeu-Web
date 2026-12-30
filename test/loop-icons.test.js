@@ -11,7 +11,7 @@ test("Fosse keeps accessibility, state and handlers, using separate icons",()=>{
  assert.match(src,/className="btn pit-loop" data-guide="fosse-loop" aria-pressed=\{loop\} disabled=\{mobileBlocking\|\|!ready&&!loop\} onClick=\{\(\)=>onLoop\(false\)\}/);
  assert.ok(src.includes('className="pit-loop-icon" src="'+auto+'"'));assert.ok(src.includes('className="pit-pass-emblem" src="'+pass+'"'));
  assert.match(src,/I18N.t\(loop \? "PIT_LOOP_ACTIVE" : "PIT_LOOP"\)/);
- assert.match(src,/\(loopPass\?\.status\|\|mobile\?\.live\) && !tutorialFirstWin/);
+ assert.match(src,/\(loopPass\?\.status\|\|mobile\?\.entitled\|\|mobile\?\.live\|\|mobile\?\.pending\) && !tutorialFirstWin/);
 });
 test("the pass uses the same asset in Fosse, shop and monitoring rail, without new purchase logic",()=>{
  assert.ok(read("components.jsx").includes('className="fa-loop-emblem" src="'+pass+'"'));
