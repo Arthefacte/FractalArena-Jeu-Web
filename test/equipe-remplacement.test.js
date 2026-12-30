@@ -64,6 +64,7 @@ function team(initial = []) {
   const candidate = id => elements(dialog).find(node => node.props["data-entity-id"] === id);
   render();
   return {
+    moveButtons: slot => elements(slots()[slot]).filter(n=>n.props["data-move"]),
     slotAction, candidate, click, open: slot => click(slotAction(slot)), choose: id => click(candidate(id)),
     selection: () => Array.from(g.selected), ready: () => !nodes.find(node => node.props["data-guide"] === "team-enter").props.disabled,
     hasDialog: () => Boolean(dialog), notices,
@@ -114,4 +115,13 @@ test("une expédition et un changement de formation pendant le choix sont proté
   ui.setSelection(["b", "a", "c"]);
   ui.choose("d");
   assert.deepEqual(ui.selection(), ["b", "a", "c"]);
+});
+
+test('aucune flèche de déplacement sur le trio, même sans la bibliothèque',()=>{
+ const ui=team(['a','b','c']);for(let i=0;i<3;i++)assert.equal(ui.moveButtons(i).length,0);
+ ui.open(0);ui.choose('c');assert.deepEqual(ui.selection(),['c','b','a']);
+});
+
+test('la permutation du sélecteur reste accessible sans flèches',()=>{
+ const ui=team(['a','b']);ui.open(0);ui.choose('b');assert.deepEqual(ui.selection(),['b','a']);
 });
