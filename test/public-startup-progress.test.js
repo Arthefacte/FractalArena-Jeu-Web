@@ -235,3 +235,5 @@ for(const missing of ['h1','output','progress','[data-fa-byte-detail]','[data-fa
     assert.equal(n.document.root.inert,false);
   });
 }
+
+test("animated startup uses the existing real 512px PWA artwork, not a blocking dependency or artificial delay",()=>{const html=read("index.html"),manifest=JSON.parse(read("manifest.webmanifest")),shell=html.match(/<section id="fa-startup"[\s\S]*?<\/section>/)[0];assert.equal(manifest.background_color,"#05070f");assert.ok(manifest.icons.some(i=>i.src.startsWith("assets/pwa/icon-512.png?")));assert.match(shell,/src="assets\/pwa\/icon-512\.png\?v=\d+" width="512" height="512"/);assert.match(shell,/fa-startup-charge fire/);assert.match(shell,/fa-startup-charge ice/);assert.doesNotMatch(shell,/<(?:video|script|canvas)/i);assert.match(html,/@media\(prefers-reduced-motion:reduce\)[^\n]*animation:none!important/);assert.match(html,/html\[data-reduced-motion="true"\][^\n]*animation:none!important/);});

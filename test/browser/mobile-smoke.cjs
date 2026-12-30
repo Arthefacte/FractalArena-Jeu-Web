@@ -544,6 +544,24 @@ async function mobileBackgroundFixture() {
  }
 }
 
+async function startupLogoVisualFixture() {
+ const source=require("fs").readFileSync(path.join(ROOT,"index.html"),"utf8");
+ const style=[...source.matchAll(/<style>[\s\S]*?<\/style>/g)].find(([s])=>s.includes("#fa-startup"))[0];
+ const shell=source.match(/<section id="fa-startup"[\s\S]*?<\/section>/)[0];
+ for(const [width,height,systemReduced,gameReduced] of [[320,680,false,false],[390,844,false,false],[844,390,false,false],[390,844,true,false],[390,844,false,true]]){
+  const context=await browser.newContext({viewport:{width,height},deviceScaleFactor:1,isMobile:width<600,hasTouch:width<600,reducedMotion:systemReduced?"reduce":"no-preference",serviceWorkers:"block"});
+  try{await context.route("**/*",route=>{const u=new URL(route.request().url());if(u.origin!==base)return route.abort();if(u.pathname==="/startup-visual-fixture.html")return route.fulfill({contentType:"text/html",body:"<!doctype html><html "+(gameReduced?"data-reduced-motion=true":"")+"><head><meta name=viewport content=\"width=device-width,initial-scale=1\">"+style+"</head><body>"+shell+"</body></html>"});return route.continue()});
+   const page=await context.newPage();watch(page,"startup visual "+width);await page.goto(base+"/startup-visual-fixture.html");
+   const mark=page.locator(".fa-startup-mark"),image=mark.locator("img");await image.waitFor();await page.waitForFunction(()=>document.querySelector(".fa-startup-mark img").naturalWidth===512);await insideViewport(mark,"startup logo "+width);
+   const status=await page.evaluate(()=>{const s=document.querySelector("#fa-startup"),m=s.querySelector(".fa-startup-mark"),p=s.querySelector("progress");const a=m.getAnimations({subtree:true});return {names:a.map(x=>x.animationName),properties:a.flatMap(x=>x.effect.getKeyframes().flatMap(k=>Object.keys(k))),scroll:s.scrollWidth,client:s.clientWidth,progress:p.getBoundingClientRect().toJSON(),height:innerHeight}});
+   assert(status.scroll<=status.client+1);assert(status.progress.y>=0&&status.progress.bottom<=status.height+1,JSON.stringify(status));
+   if(systemReduced||gameReduced)assert.equal(status.names.length,0);else{assert(status.names.includes("fa-startup-breathe"));assert(status.names.includes("fa-startup-turn"));assert(status.names.includes("fa-startup-aura"));assert(status.names.includes("fa-startup-charge"));assert(status.properties.every(k=>["transform","opacity","offset","computedOffset","easing","composite"].includes(k)),JSON.stringify(status.properties));}
+   if(!systemReduced&&!gameReduced&&width===390){await page.emulateMedia({reducedMotion:"reduce"});await page.waitForFunction(()=>document.querySelector(".fa-startup-mark").getAnimations({subtree:true}).length===0);}
+   console.log("Startup visual",width,height,systemReduced?"OS reduced":gameReduced?"game reduced":"animated",status.names);
+  }finally{await context.close()}
+ }
+}
+
 async function main() {
   // All assets are the committed build, never rebuilt inside the smoke. The
   // existing required Node suite remains responsible for source/build parity.
@@ -557,6 +575,7 @@ async function main() {
     '--disable-background-networking', '--no-proxy-server',
     '--host-resolver-rules=MAP * ~NOTFOUND, EXCLUDE 127.0.0.1, EXCLUDE localhost',
   ] });
+  await startupLogoVisualFixture();
   await startupAndPwa(v);
   await previewViews();
   await loopPassFixture();
