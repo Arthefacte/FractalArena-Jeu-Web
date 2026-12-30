@@ -72,6 +72,9 @@
 .fb-shop-item,.fb-shop-notice {padding:14px;border:1px solid #48596a;background:linear-gradient(145deg,#243140,#121c27 70%)}
 .fb-shop-item {display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:12px;overflow-wrap:anywhere}
 .fb-shop-item h3 {margin:0 0 6px;color:#eaf4fb;font:700 24px/1 Rajdhani,sans-serif}
+.fb-shop-item .fb-shop-pass-title {display:flex;align-items:center;gap:8px;min-width:0}
+.fb-shop-pass-title img{display:block;flex:0 0 45px;width:45px;height:45px;object-fit:contain}
+.fb-shop-pass-title span{min-width:0;overflow-wrap:break-word}
 .fb-shop-tag {display:flex;align-items:center;gap:5px;padding:8px;background:#10202b;border:1px solid #507885;color:#b7edf7;white-space:nowrap}
 .fb-shop-tag img {width:20px;height:20px;object-fit:contain}
 .fb-shop-notice {color:#c8dbe7}

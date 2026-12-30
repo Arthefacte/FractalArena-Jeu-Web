@@ -681,12 +681,12 @@ function Fosse() {
           <div className="pit-start">
             <button type="button" className="btn btn-success pit-fight" data-guide="fosse-fight" disabled={playing || !ready || !!(loop&&loopConfig.current?.limit)} onClick={onFight}>{I18N.t(playing ? "PIT_IN_FIGHT" : "PIT_START")}</button>
             <button type="button" className="btn pit-loop" data-guide="fosse-loop" aria-pressed={loop} disabled={!ready&&!loop} onClick={()=>onLoop(false)}>
-              <span aria-hidden="true">↻</span>{I18N.t(loop ? "PIT_LOOP_ACTIVE" : "PIT_LOOP")}</button>
+              <img className="pit-loop-icon" src="assets/nav-icons/citadel/loop-auto.webp" width="26" height="26" alt="" aria-hidden="true"/><span className="pit-loop-label">{I18N.t(loop ? "PIT_LOOP_ACTIVE" : "PIT_LOOP")}</span></button>
           </div>
           {!ready && <p className="pit-warning">{I18N.t("AR_NEED3")}</p>}
           {loopPass?.status && !tutorialFirstWin && <section className="pit-pass-card" data-active={!!loopPass.active} aria-label={I18N.t("LP_LOOP_TITLE")}>
             <header className="pit-pass-head">
-              <span className="pit-pass-emblem" aria-hidden="true"><svg viewBox="0 0 32 32" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round"><path d="M25.2 11A10.4 10.4 0 0 0 8 7L4 11m0-6v6h6M6.8 21A10.4 10.4 0 0 0 24 25l4-4m0 6v-6h-6"/><path d="m16 10 5 6-5 6-5-6Z"/></svg></span>
+              <img className="pit-pass-emblem" src="assets/nav-icons/citadel/loop-pass.webp" width="52" height="52" alt="" aria-hidden="true"/>
               <div><h3>{I18N.t("LP_LOOP_TITLE")}</h3><span className="pit-pass-state"><i aria-hidden="true"/>{loopPass.active ? I18N.t("LP_LOOP_ACTIVE",new Date(loopPass.status.expires_at).toLocaleDateString()) : I18N.t("LP_LOOP_PRICE")}</span></div>
             </header>
             {!pcEligible&&<p className="pit-pass-desc">{I18N.t("LP_LOOP_DESC")}</p>}

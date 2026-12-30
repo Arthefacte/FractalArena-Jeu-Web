@@ -800,6 +800,8 @@ self.FA_RUNTIME_ASSETS = [
   ["/assets/nav-icons/citadel/histoire.webp",6066,"a94b0364ccc856d24210","all",null,null],
   ["/assets/nav-icons/citadel/leaderboard.webp",5942,"c78642601b63190cf92e","all",null,null],
   ["/assets/nav-icons/citadel/lien.webp",4992,"34adf69417a4b1efe682","all",null,null],
+  ["/assets/nav-icons/citadel/loop-auto.webp",8964,"ae4edb6e37ebdbbe0236","all",null,null],
+  ["/assets/nav-icons/citadel/loop-pass.webp",9992,"057d65002dd0c43bf487","all",null,null],
   ["/assets/nav-icons/citadel/market.webp",6524,"af13c6cfc1454faa0e07","all",null,null],
   ["/assets/nav-icons/citadel/minage.webp",5478,"b836cd7f0f0a02297d58","all",null,null],
   ["/assets/nav-icons/citadel/options.webp",5058,"b0f5d9653eef313a9da8","all",null,null],
