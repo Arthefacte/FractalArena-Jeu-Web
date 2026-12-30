@@ -93,7 +93,10 @@
 .relic-fragment-racks {display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;padding:12px}
 .relic-fragment-rack {display:grid;grid-template-rows:auto auto auto 7px minmax(35px,auto);gap:8px;min-width:0;padding:11px;background:radial-gradient(ellipse at 95% 0%,color-mix(in srgb,var(--fragment-tone) 17%,#1d2d34),transparent 66%),#15232a;border:1px solid color-mix(in srgb,var(--fragment-tone) 36%,#3b4a4c);border-top:2px solid var(--fragment-tone)}
 .relic-fragment-rack[data-ready="true"] {box-shadow:inset 0 0 22px color-mix(in srgb,var(--fragment-tone) 12%,transparent)}
-.relic-fragment-identity {display:flex;justify-content:space-between;align-items:center;gap:4px;color:var(--fragment-tone)}
+.relic-fragment-identity {display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:4px;color:var(--fragment-tone)}
+.relic-fragment-rankmark{display:flex;align-items:center;gap:6px;min-width:0}
+.relic-fragment-rankmark img{display:block;flex:none;object-fit:contain;max-width:100%;border:1px solid color-mix(in srgb,var(--fragment-tone) 55%,#263b42);border-radius:3px}
+@container (max-width:340px){.relic-fragment-rankmark{gap:4px}.relic-fragment-rankmark img{width:28px;height:28px}}
 .relic-fragment-rank {display:grid;place-items:center;width:29px;height:27px;background:#132028;border:1px solid currentColor;font:700 15px/1 var(--mono,monospace)}
 .relic-fragment-diamonds {font-size:10px;letter-spacing:2px;white-space:nowrap}
 .relic-fragment-rack h3 {margin:0;color:var(--fragment-tone);font-size:14px;overflow-wrap:anywhere}
@@ -139,6 +142,8 @@ button.relic-fusion-socket{border-style:solid;border-color:var(--socket-tone);cu
 .relic-recycle-console{margin:0 0 14px;padding:12px;border:1px solid #695550;border-left:2px solid var(--socket-tone);background:linear-gradient(115deg,#15272e,#2c2523)}
 .relic-recycle-recipe{display:grid;grid-template-columns:auto minmax(0,1fr) auto minmax(0,1.15fr);gap:9px;align-items:center;color:#fff1e5}
 .relic-recycle-recipe span small{display:block;color:var(--socket-tone);margin-top:2px}
+.relic-recycle-fragment-yield{display:flex;align-items:center;flex-wrap:wrap;gap:5px;min-width:0}
+.relic-recycle-fragment-yield img{display:block;object-fit:contain;max-width:100%;border-radius:3px}
 .relic-recycle-recipe strong{font-size:clamp(13px,2.3vw,17px);color:#ffd29d;overflow-wrap:anywhere}
 .relic-recycle-warning{margin:8px 0 0;color:#ffc2ab;font-size:12px}
 .relic-recycle-controls{display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end;margin-top:10px}
