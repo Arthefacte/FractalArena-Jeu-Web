@@ -12,6 +12,16 @@ for(const file of ["expeditions.jsx","build/expeditions.js"]) {
  const ctx={React:{createElement:(type,props,...children)=>({type,props:props||{},children})},D:{RANK_LIST:Object.keys(ranks),RANK_COLORS:ranks,RARITY_ORDER:order,RARITY_COLORS:colors,displayName:b=>b.name},I18N,typeMeta:()=>({color:"#abc",rgb:"0,1,2"}),window:{rarityLabel:r=>labels[lang][order[r]],NewInterface:{entityArt:b=>"portrait-"+b.id,entityCardArt:b=>"card-"+b.id}}};
  return vm.runInNewContext(react+"\nExpeditionRosterCard",ctx);
  }
+ test(file+" : reserved running or paused trio is disabled and visibly labelled independently of rarity",()=>{
+  const render=renderer("FR");const b={id:"test",name:"Block",rank:"A",rarity:"Epic",type:"BLOCK",level:13};
+  for(const paused of [false,true])for(const citadelle of [false,true]){
+   const view=render({b,isBusy:true,isTired:false,selected:false,activeTeam:true,loopReserved:true,loopPaused:paused,citadelle,ready3:false,toggle(){}});
+   assert.equal(view.props.disabled,true);assert.equal(view.props["data-loop-reserved"],"true");
+   assert.equal(view.children[3].props["data-rarity"],"Epic");const label=view.children[4];assert.equal(label.props.className,"exq-loop-reserved");
+   assert.equal(label.children[0].props.src,"assets/nav-icons/citadel/loop-auto.webp");assert.equal(label.children[1].children[0],paused?"EXP_LOOP_PAUSED":"EXP_LOOP_RESERVED");
+   assert.equal(view.children[0].props.style.filter,"none");
+  }
+ });
  test(file+" : four rarities independent from rank A, always visible with active/busy/exhausted states",()=>{
  for(const lang of Object.keys(labels)){
   const render=renderer(lang);

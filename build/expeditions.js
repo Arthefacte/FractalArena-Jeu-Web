@@ -56,6 +56,8 @@ function ExpeditionRosterCard({
   isBusy,
   selected,
   activeTeam,
+  loopReserved = false,
+  loopPaused = false,
   citadelle,
   ready3,
   toggle
@@ -69,20 +71,21 @@ function ExpeditionRosterCard({
     className: "exq-beast",
     onClick: toggle,
     "aria-pressed": selected,
-    "data-portrait-motion": isBusy || isTired ? "still" : "ready",
-    disabled: citadelle && (isBusy || !selected && ready3),
+    "data-portrait-motion": isBusy || isTired || loopReserved ? "still" : "ready",
+    "data-loop-reserved": loopReserved ? "true" : undefined,
+    disabled: loopReserved || citadelle && (isBusy || !selected && ready3),
     style: {
       "--entity-tone": tm.color,
       border: "1px solid " + (selected ? "var(--fire)" : isBusy ? "var(--line-soft)" : "var(--line)"),
       boxShadow: selected ? "0 0 12px rgba(247,147,26,.4)" : "none",
-      cursor: isBusy ? "not-allowed" : "pointer"
+      cursor: isBusy || loopReserved ? "not-allowed" : "pointer"
     }
   }, /*#__PURE__*/React.createElement("span", {
     className: "exq-beastart",
     style: {
       background: `linear-gradient(150deg, rgba(${tm.rgb},.14), rgba(6,9,18,.6))`,
-      opacity: isBusy ? 0.4 : 1,
-      filter: isBusy ? "grayscale(.85)" : "none"
+      opacity: loopReserved ? .72 : isBusy ? 0.4 : 1,
+      filter: loopReserved ? "none" : isBusy ? "grayscale(.85)" : "none"
     }
   }, /*#__PURE__*/React.createElement("img", {
     src: citadelle ? window.NewInterface.entityCardArt(b) : window.NewInterface.entityArt(b),
@@ -104,7 +107,7 @@ function ExpeditionRosterCard({
   }, I18N.t("FG_RANK")), rank), /*#__PURE__*/React.createElement("span", {
     className: "exq-beastname",
     style: {
-      color: isBusy ? "var(--text-dim)" : "var(--text)"
+      color: isBusy && !loopReserved ? "var(--text-dim)" : "var(--text)"
     }
   }, D.displayName(b)), /*#__PURE__*/React.createElement("span", {
     className: "exq-rarity",
@@ -122,7 +125,15 @@ function ExpeditionRosterCard({
     key: i
   }))), /*#__PURE__*/React.createElement("span", {
     className: "exq-rarity-name"
-  }, rarityText)), /*#__PURE__*/React.createElement("span", {
+  }, rarityText)), loopReserved ? /*#__PURE__*/React.createElement("span", {
+    className: "exq-loop-reserved"
+  }, /*#__PURE__*/React.createElement("img", {
+    src: "assets/nav-icons/citadel/loop-auto.webp",
+    width: "18",
+    height: "18",
+    alt: "",
+    "aria-hidden": "true"
+  }), /*#__PURE__*/React.createElement("span", null, I18N.t(loopPaused ? "EXP_LOOP_PAUSED" : "EXP_LOOP_RESERVED"))) : /*#__PURE__*/React.createElement("span", {
     className: "exq-mono exq-beasttag",
     style: {
       color: isTired ? "var(--alert)" : isBusy ? "var(--text-dim)" : activeTeam ? "var(--fire)" : "var(--text-dim)"
@@ -473,7 +484,8 @@ function Expeditions() {
     g,
     actions,
     toast,
-    citadelle
+    citadelle,
+    loopPass
   } = useFA();
   const initialReturn = XU.expeditionReturnState(g.expeditions, Date.now() + (g.expNowOffset || 0)).ready[0];
   const [view, setView] = useState(initialReturn ? "track" : "dest"); // dest | config | track | loot
@@ -522,6 +534,10 @@ function Expeditions() {
     byDest[e.destination] = e;
   });
   const busyIds = new Set(exps.flatMap(e => Array.isArray(e.beast_ids) ? e.beast_ids : []));
+  const serverLoop = loopPass?.mobile?.live ? loopPass.mobile.run : null;
+  const reservedIds = new Set([...(Array.isArray(serverLoop?.selected) ? serverLoop.selected : []), ...(Array.isArray(loopPass?.legacySelected) ? loopPass.legacySelected : [])]);
+  const reservedKey = [...reservedIds].sort().join("|");
+  useEffect(() => setSel(old => old.some(id => reservedIds.has(id)) ? old.filter(id => !reservedIds.has(id)) : old), [reservedKey]);
   // Épuisement post-échec Risquée : servi par GET /expeditions/state (g.expExhausted),
   // donc fiable après rechargement — `until` est en epoch ms serveur.
   const exhausted = Array.isArray(g.expExhausted) ? g.expExhausted : [];
@@ -569,7 +585,7 @@ function Expeditions() {
     }, I18N.t("EXP_LOGIN")));
   }
   async function launch() {
-    if (busyCall || fxWorldRef.current || sel.length !== 3) return;
+    if (busyCall || fxWorldRef.current || sel.length !== 3 || sel.some(id => reservedIds.has(id))) return;
     const cards = cardsById(sel);
     const warm = !reducedMotion() && !g.options?.reducedMotion ? warmSas(selWorld, cards) : null;
     setBusyCall(true);
@@ -590,6 +606,7 @@ function Expeditions() {
     setBusyCall(false);
     // reason "auth" : app.jsx a déjà affiché AUTH_EXPIRED — pas de second toast.
     if (!r.ok) {
+      if (r.reason === "bete_en_boucle") loopPass?.mobile?.refresh?.();
       if (r.reason !== "auth") toast(expErr(r.reason), "bad");
       return;
     }
@@ -844,7 +861,7 @@ function Expeditions() {
   // ============ VUE CONFIGURATION ============
   function renderConfig() {
     const team = sel.map(beastById).filter(Boolean);
-    const ready3 = sel.length === 3;
+    const ready3 = sel.length === 3 && !sel.some(id => reservedIds.has(id));
     const pow = XU.collectionPower(team);
     const affBonus = XU.affinityBonus(team, selWorld);
     // Le taux NE DÉPEND PLUS DU MODE : Prudente et Risquée affichent le même
@@ -890,11 +907,20 @@ function Expeditions() {
       className: "exq-mono exq-crew-meter",
       "data-ready": ready3,
       "aria-live": "polite"
-    }, sel.length, " / 3")), /*#__PURE__*/React.createElement("div", {
+    }, sel.length, " / 3")), reservedIds.size > 0 && /*#__PURE__*/React.createElement("div", {
+      className: "exq-loop-legend"
+    }, /*#__PURE__*/React.createElement("img", {
+      src: "assets/nav-icons/citadel/loop-auto.webp",
+      width: "26",
+      height: "26",
+      alt: "",
+      "aria-hidden": "true"
+    }), /*#__PURE__*/React.createElement("span", null, I18N.t("EXP_LOOP_LEGEND"))), /*#__PURE__*/React.createElement("div", {
       className: "exq-roster"
     }, roster.map(b => {
       const isTired = exhaustedIds.has(b.id);
-      const isBusy = busyIds.has(b.id) || isTired;
+      const loopReserved = reservedIds.has(b.id);
+      const isBusy = busyIds.has(b.id) || isTired || loopReserved;
       const selected = sel.includes(b.id);
       const toggle = () => {
         if (isBusy) return;
@@ -905,8 +931,10 @@ function Expeditions() {
         b: b,
         isTired: isTired,
         isBusy: isBusy,
-        selected: selected,
+        selected: selected && !loopReserved,
         activeTeam: (g.selected || []).includes(b.id),
+        loopReserved: loopReserved,
+        loopPaused: serverLoop?.state === "paused",
         citadelle: citadelle,
         ready3: ready3,
         toggle: toggle

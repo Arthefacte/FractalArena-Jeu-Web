@@ -5472,8 +5472,10 @@ function WithdrawModal({
   const {
     g,
     actions,
-    toast
+    toast,
+    loopPass
   } = useFA();
+  const loopBlocking = !!(loopPass?.mobile?.live || loopPass?.mobile?.pending || loopPass?.legacySelected?.length);
   const [amt, setAmt] = useState(String(D.ECON.WITHDRAW_MIN));
   const [busy, setBusy] = useState(false);
   const [cdMsg, setCdMsg] = useState(""); // message cooldown persistant (1 retrait / 24h)
@@ -5485,6 +5487,10 @@ function WithdrawModal({
   }[I18N.getLang()];
   const formatSats = sats => sats.toLocaleString(numberLocale);
   async function go() {
+    if (loopBlocking) {
+      toast(I18N.t("LP_LOOP_STOP_WITHDRAW"), "info");
+      return;
+    }
     setProofRefusal(null);
     setCdMsg("");
     const n = parseInt(amt, 10) || 0;
@@ -5594,7 +5600,17 @@ function WithdrawModal({
     className: "wallet-transfer-liquid"
   }, /*#__PURE__*/React.createElement("span", null, I18N.t("WL_LIQUID")), /*#__PURE__*/React.createElement("strong", null, /*#__PURE__*/React.createElement(TokenIcon, {
     s: 21
-  }), " ", g.liquid != null && Number.isFinite(liquid) ? fmt(liquid) : "—", " ", /*#__PURE__*/React.createElement("small", null, "FA"))), linked && /*#__PURE__*/React.createElement("div", {
+  }), " ", g.liquid != null && Number.isFinite(liquid) ? fmt(liquid) : "—", " ", /*#__PURE__*/React.createElement("small", null, "FA"))), loopBlocking && /*#__PURE__*/React.createElement("div", {
+    className: "wallet-transfer-receipt",
+    role: "status"
+  }, /*#__PURE__*/React.createElement("p", {
+    className: "wallet-transfer-note"
+  }, I18N.t("LP_LOOP_STOP_WITHDRAW")), (loopPass?.mobile?.live || loopPass?.legacySelected?.length > 0) && /*#__PURE__*/React.createElement("button", {
+    type: "button",
+    className: "btn fa-loop-stop",
+    disabled: !!loopPass?.mobile?.busy,
+    onClick: () => loopPass?.mobile?.live ? loopPass.mobile.control("stop") : loopPass?.stopLegacy?.()
+  }, I18N.t("LP_LOOP_STOP"))), linked && /*#__PURE__*/React.createElement("div", {
     className: "wallet-transfer-body"
   }, /*#__PURE__*/React.createElement("div", {
     className: "wallet-transfer-receipt",
@@ -5603,7 +5619,7 @@ function WithdrawModal({
     className: "wallet-transfer-note"
   }, proofRefusal && proofRefusal.sats === null ? I18N.t("WL_WD_PROOF_CHECK") : I18N.t("WL_WD_PROOF_BODY", formatSats(proofRefusal?.sats ?? D.ECON.FIRST_PROOF_MIN_FB_SATS))), /*#__PURE__*/React.createElement("p", {
     className: "wallet-transfer-note"
-  }, I18N.t(proofRefusal ? "WL_WD_PROOF_NO_DEBIT" : "WL_WD_PROOF_EXCEPTION")))), pont && available ? /*#__PURE__*/React.createElement(UnisatAppBridge, {
+  }, I18N.t(proofRefusal ? "WL_WD_PROOF_NO_DEBIT" : "WL_WD_PROOF_EXCEPTION")))), pont && available && !loopBlocking ? /*#__PURE__*/React.createElement(UnisatAppBridge, {
     mode: "withdraw"
   }) : /*#__PURE__*/React.createElement("div", {
     className: "wallet-transfer-body"
@@ -5635,7 +5651,7 @@ function WithdrawModal({
     placeholder: String(min)
   })), /*#__PURE__*/React.createElement("button", {
     className: "btn wallet-transfer-submit",
-    disabled: busy || !available || !Number.isFinite(amount) || amount < min || amount > max || amount > liquid,
+    disabled: loopBlocking || busy || !available || !Number.isFinite(amount) || amount < min || amount > max || amount > liquid,
     onClick: go
   }, busy ? I18N.t("WL_WD_PROC") : I18N.t("WL_WD_SEND"))));
 }

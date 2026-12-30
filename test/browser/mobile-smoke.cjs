@@ -269,11 +269,10 @@ async function loopPassFixture() {
       await page.evaluate(()=>window.setView('forge'));
       await page.waitForFunction(()=>window.calls.some(c=>c.background===true),null,{timeout:10000});
       assert.equal(await page.locator('#current-view').textContent(),'forge');
+      const beforeWallet=await page.evaluate(()=>window.calls.length);
       await page.evaluate(()=>window.setView('wallet'));
-      await page.waitForTimeout(300);
-      const paused=await page.evaluate(()=>window.calls.length);
-      await page.waitForTimeout(300);
-      assert.equal(await page.evaluate(()=>window.calls.length),paused);
+      await page.waitForFunction(n=>window.calls.length>n,beforeWallet,{timeout:10000});
+      const walletContinued=await page.evaluate(()=>window.calls.length);
       await page.evaluate(()=>{window.holdFight=true;window.setView('forge');});
       await page.waitForFunction(()=>typeof window.pendingRelease==="function",null,{timeout:10000});
       const stopped=await page.evaluate(()=>window.calls.length);
@@ -285,7 +284,7 @@ async function loopPassFixture() {
       assert.equal(await page.evaluate(()=>window.calls.length),stopped);
       assert.equal(await page.evaluate(()=>window.purchaseCalls),2);
       assert.equal(await page.evaluate(()=>window.resolves),stopped,'every submitted mock fight settles once');
-      console.log('Fosse React fixture: confirmed purchase, Forge, Wallet pause, resume, stop',width,{paused,stopped});
+      console.log('Fosse React fixture: confirmed purchase, Forge, Wallet continued, stop',width,{walletContinued,stopped});
     } finally {await context.close();}
   }
 }
@@ -402,6 +401,7 @@ async function expeditionRankFixture() {
           }else assert.equal(c.position,'absolute');
         }
         assert.equal(cards[3].selected,'true');
+        for(const i of [1,2]){assert.equal(cards[i].disabled,true);assert.ok(cards[i].reserved&&cards[i].reservedBelow);}
       }
       await page.locator('.exq-beast').first().click();
       assert.equal(await page.evaluate(()=>window.clicks),1);
@@ -472,17 +472,25 @@ async function mobileBackgroundFixture() {
    const posts=await page.evaluate(()=>window.mobilePosts);
    assert.equal(posts.length,1);assert.equal(posts[0].b.budget,20);assert.equal(posts[0].b.duration_seconds,40);assert.equal(posts[0].b.bet_tier,'bronze');assert.equal(posts[0].b.funding,'liquid');assert.equal(posts[0].b.confirm,true);assert.equal(posts[0].b.origin,desktop?'pc':'mobile');
    assert.equal(await page.locator('[data-guide="fosse-loop"]').isDisabled(),true);
-   await page.evaluate(()=>window.setView('wallet'));
-   await page.waitForFunction(()=>window.mockRun()?.state==='paused');
-   await page.evaluate(()=>window.setView('forge'));
-   const resume=page.locator('.fa-mobile-loop-actions .btn');await resume.waitFor();await resume.click();
-   await page.waitForFunction(()=>window.mockRun()?.state==='running');
+   await page.evaluate(()=>window.setView('campaign'));await page.waitForTimeout(300);
+   await page.evaluate(()=>window.setView('expeditions'));await page.waitForTimeout(300);
+   assert.equal(await page.evaluate(()=>window.mockRun()?.state),'running');
+   assert.equal(await page.evaluate(()=>window.mobilePosts.filter(x=>x.p==='/pause').length),0);
+   await page.evaluate(()=>window.setView('wallet'));await page.waitForTimeout(300);
+   assert.equal(await page.evaluate(()=>window.mockRun()?.state),'running');
+   assert.equal(await page.evaluate(()=>window.mobilePosts.filter(x=>x.p==='/pause').length),0);
    await page.locator('.fa-mobile-loop-actions .fa-loop-stop').click();
    await page.waitForFunction(()=>window.mockRun()?.state==='stopped');
    await page.goto(base+'/mobile-loop-fixture.html?restored');
    await page.locator('.pit-mobile-limits .fa-loop-stop').waitFor();
    assert.equal(await page.evaluate(()=>window.mobilePosts.length),0);
    assert.equal(await page.evaluate(()=>window.mockRun().remaining),10);
+   await page.goto(base+'/mobile-loop-fixture.html?restored&paused');
+   await page.locator('.pit-mobile-limits .fa-loop-stop').waitFor();
+   await page.evaluate(()=>window.setView('wallet'));
+   const resume=page.locator('.fa-mobile-loop-actions .btn');await resume.waitFor();await resume.click();
+   await page.waitForFunction(()=>window.mockRun()?.state==='running');
+   assert.equal(await page.evaluate(()=>window.mobilePosts.filter(x=>x.p==='/resume').length),1);
    await page.goto(base+'/mobile-loop-fixture.html?no-pass');
    await page.locator('.pit-pass-card').waitFor();await page.waitForTimeout(300);
    assert.equal(await page.locator('.pit-mobile-limits').count(),0);

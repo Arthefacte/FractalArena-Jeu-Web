@@ -6544,18 +6544,19 @@ function App() {
           if (name === "toggleBoost" || name === "buyBoost") boostRevision.current++;
           const pending = fosseRequestRef.current;
           const session = passSessionRef.current || (pending?.passLoop || pending?.background ? pending : null);
+          if ((session || mobileLoopRef.current.live || mobileLoopRef.current.pending) && LOOP.needsStoppedLoop(name)) {
+            const reason = I18N.t("LP_LOOP_STOP_ACTION");
+            toast(reason, "info");
+            return {
+              ok: false,
+              error: "loop_session_active",
+              reason
+            };
+          }
           if (!session) {
             if (!mobileLoopRef.current.live) return fn(...args);
             foregroundBusy.current++;
             try {
-              const ml = mobileLoopRef.current;
-              if (ml.protectedView && ml.run?.state === "running") {
-                const paused = await ml.control("pause");
-                if (!paused.ok) return {
-                  ok: false,
-                  error: "mobile_loop_uncertain"
-                };
-              }
               return await fn(...args);
             } finally {
               foregroundBusy.current--;
@@ -6581,12 +6582,14 @@ function App() {
   const loopPass = {
     status: loopPassState && loopPassState.wallet === g.wallet && loopPassState.token === g.authToken ? loopPassState.data : null,
     mobile: mobileLoop,
+    legacySelected: passSession && passEntitled() ? passSession.team.split(",") : [],
+    stopLegacy: () => passSessionRef.current?.stop(),
     active: passEntitled(),
     register: registerPassLoop,
     unregister: unregisterPassLoop,
     entitled: passEntitled,
     busy: () => foregroundBusy.current > 0 || !!(equipSummonRef.current && equipSessionMatches(equipSummonRef.current)),
-    isPaused: () => foregroundBusy.current > 0 || ["wallet", "arene", "campaign", "tour"].includes(gRef.current.view)
+    isPaused: () => foregroundBusy.current > 0
   };
   // Push links only navigate; they never start a combat, claim or spend.
   useEffect(() => {
@@ -6688,7 +6691,7 @@ function App() {
   }), mobileLoop.live && g.view !== "fosse" && /*#__PURE__*/React.createElement(window.MobileLoopMonitor, {
     mobile: mobileLoop
   }), !mobileLoop.live && passSession && passEntitled() && g.view !== "fosse" && /*#__PURE__*/React.createElement(LoopMonitor, {
-    paused: ["wallet", "arene", "campaign", "tour"].includes(g.view),
+    paused: foregroundBusy.current > 0,
     stake: D.ECON.BET[passSession.tier] || 0,
     limit: passSession.limit,
     net: (Number(g.session?.net) || 0) - passSession.startNet,

@@ -1049,7 +1049,7 @@ function useMobileLoopRun(g, passActive, resync, canResync) {
     [busy, setBusy] = useState(false),
     [pending, setPending] = useState(false),
     [error, setError] = useState("");
-  const protectedView = ["wallet", "arene", "campaign", "tour"].includes(g.view);
+  // Viewing any tab is always read-only for a durable session.
   const valid = !!(g.wallet && g.authToken && !window.FA_LOCAL_PREVIEW);
   function apply(data, id) {
     if (liveIdentity.current !== id || !data?.ok) return;
@@ -1148,7 +1148,7 @@ function useMobileLoopRun(g, passActive, resync, canResync) {
   const run = current?.run || null,
     live = !!run && ["running", "paused"].includes(run.state);
   async function start(config) {
-    if (!valid || !current?.ready || !current.active || live || busy || protectedView) return {
+    if (!valid || !current?.ready || !current.active || live || busy || g.view !== "fosse") return {
       ok: false
     };
     if (!pendingRef.current) {
@@ -1170,7 +1170,7 @@ function useMobileLoopRun(g, passActive, resync, canResync) {
     return result;
   }
   async function control(action) {
-    if (!live || busy || !run || action === "resume" && protectedView) return {
+    if (!live || busy || !run) return {
       ok: false
     };
     return request(action, {
@@ -1208,10 +1208,7 @@ function useMobileLoopRun(g, passActive, resync, canResync) {
       window.removeEventListener("focus", poll);
     };
   }, [identity, valid, passActive, current?.active, live, pending]);
-  // A protected view pauses, it never auto-resumes. The deadline runs on the server.
-  useEffect(() => {
-    if (protectedView && run?.state === "running" && !busy) control("pause");
-  }, [protectedView, snapshot]);
+  // No view-driven pause or resume. Conflicting actions require explicit stop.
   useEffect(() => {
     if (!valid || !run || !run.fights) return;
     const key = run.run_id + ":" + run.fights;
@@ -1237,7 +1234,6 @@ function useMobileLoopRun(g, passActive, resync, canResync) {
     busy,
     pending,
     error,
-    protectedView,
     start,
     control,
     refresh: () => request()
@@ -1274,7 +1270,7 @@ function MobileLoopMonitor({
     role: "alert"
   }, I18N.t("LP_MOBILE_CHECK"))), /*#__PURE__*/React.createElement("div", {
     className: "fa-mobile-loop-actions"
-  }, r.state === "paused" && !mobile.protectedView && /*#__PURE__*/React.createElement("button", {
+  }, r.state === "paused" && /*#__PURE__*/React.createElement("button", {
     type: "button",
     className: "btn",
     disabled: mobile.busy,

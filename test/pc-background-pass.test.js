@@ -23,7 +23,7 @@ test("Hidden continuation is gated by explicit consent, entitlement and unchange
  const valid={running:true,entitled:true,sameSession:true,visible:false,allowHidden:true,sameTeam:true,sameBet:true,foregroundBusy:false,view:"fosse"};
  assert.equal(L.backgroundDecision(valid),"go");
  for(const k of ["allowHidden","entitled","running","sameSession","sameTeam","sameBet"])assert.equal(L.backgroundDecision({...valid,[k]:false}),"stop");
- for(const view of ["wallet","arene","campaign","tour"])assert.equal(L.backgroundDecision({...valid,view}),"pause");
+ for(const view of ["wallet","arene","campaign","tour"])assert.equal(L.backgroundDecision({...valid,view}),"go");
 });
 for(const file of ["app.jsx","build/app.js"]) {
  function fixture(over={}) {
