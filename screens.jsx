@@ -1307,7 +1307,7 @@ function ForgeFragments({ onForged }) {
   }
   return <section className="relic-fragment-workshop" aria-labelledby="relic-fragment-title">
     <header className="relic-fragment-banner">
-      <span className="relic-fragment-badge" aria-hidden="true"><img src="assets/relic-shard.webp" alt="" width="52" height="52" /></span>
+      <span className="relic-fragment-badge" aria-hidden="true"><img src="assets/expedition-loot-thumb-relics.webp" alt="" width="52" height="52" /></span>
       <div>
         <div className="forge-summon-kicker">{I18N.t("PLAY_RELIC_STATION")}</div>
         <h2 id="relic-fragment-title">{I18N.t("EXP_FORGE_TITLE")}</h2>
@@ -1323,7 +1323,7 @@ function ForgeFragments({ onForged }) {
         return <article key={rank} className="relic-fragment-rack" data-rank={rank} data-ready={ready}
           style={{"--fragment-tone":D.RARITY_COLORS[rarity]}}>
           <div className="relic-fragment-identity">
-            <b className="relic-fragment-rank">{rank}</b>
+            <span className="relic-fragment-rankmark"><img src="assets/expedition-loot-thumb-relics.webp" width="36" height="36" alt="" /><b className="relic-fragment-rank">{rank}</b></span>
             <span className="relic-fragment-diamonds" aria-hidden="true">{"◆".repeat(index + 1)}</span>
           </div>
           <h3>{name}</h3>
@@ -1399,7 +1399,7 @@ function ForgeCoreFragments({ onForged }) {
           const rarity = D.RARITY_LIST[i], ready = have >= need;
           return <article key={rank} className="core-fragment-rank" data-ready={ready} style={{"--fragment-accent":D.RARITY_COLORS[rarity]}}>
             <div className="core-fragment-tier">
-              <span className="core-fragment-art"><img src={art("pile")} width="58" height="49" alt="" /></span>
+              <span className="core-fragment-art"><img src="assets/expedition-loot-thumb-cores.webp" width="48" height="48" alt="" /></span>
               <div><h3>{I18N.t("FG_RANK")} {rank}</h3><span>{rarityLabel(rarity)}</span></div>
               <b className="core-fragment-count">{fmt(have)} <span>/ {fmt(need)}</span></b>
             </div>
@@ -1645,7 +1645,7 @@ function ForgeEquipement() {
         setBusy(false);
       };
       if (window.FA_FORGE_PRESENTATION) {
-        window.FA_FORGE_PRESENTATION.play({mode:"disenchant",kind:"relic",onDone:reveal});
+        window.FA_FORGE_PRESENTATION.play({mode:"disenchant",kind:"relic",inputItem:item,recycleResult:r,onDone:reveal});
         presenting=true;
       } else reveal();
     } catch (_) { toast(I18N.localizeServerError("Erreur réseau"),"bad"); }
@@ -1653,7 +1653,7 @@ function ForgeEquipement() {
   }
   return <section className="relic-fragment-workshop relic-recycle-bench" aria-labelledby="relic-recycle-title">
     <header className="relic-fragment-banner">
-      <span className="relic-fragment-badge" aria-hidden="true"><img src="assets/relic-shard.webp" alt="" width="48" height="48"/></span>
+      <span className="relic-fragment-badge" aria-hidden="true"><img src="assets/expedition-loot-thumb-relics.webp" alt="" width="48" height="48"/></span>
       <div><div className="forge-summon-kicker">{I18N.t("PLAY_RELIC_STATION")}</div>
         <h2 id="relic-recycle-title">{I18N.t("PLAY_DISENCHANT")}</h2><p>{I18N.t("FG_RECYCLE_RELIC_RULE")}</p></div>
     </header>
@@ -1663,7 +1663,7 @@ function ForgeEquipement() {
           <RelicIcon type={item.type} rarity={item.rarity} size={36}/>
           <span><b>{name(item)}</b><small>{rarityLabel(item.rarity)}</small></span>
           <span className="relic-fusion-arrow" aria-hidden="true">→</span>
-          <strong>{gain(quote.fragments,quote.rank)}</strong>
+          <span className="relic-recycle-fragment-yield"><img src="assets/expedition-loot-thumb-relics.webp" width="32" height="32" alt="" /><strong>{gain(quote.fragments,quote.rank)}</strong></span>
         </div>
         {holder(item)&&<p className="relic-recycle-warning">{I18N.t("FG_RECYCLE_RELIC_EQUIPPED",D.displayName(holder(item)))}</p>}
         {armed&&<p className="relic-recycle-warning" role="status">{I18N.t("FG_RECYCLE_RELIC_CONFIRM",name(item))}</p>}
@@ -1677,7 +1677,7 @@ function ForgeEquipement() {
       </div>}
       <EquipmentSummonSync phase={equipSummonPhase} retry={actions.retryEquipmentSummonSync}/>
       {result&&<div className="relic-fragment-result" role="status" data-relic-recycled style={{"--fragment-tone":D.RARITY_COLORS[result.rarity]}}>
-        <img src="assets/relic-shard.webp" alt="" width="40" height="40"/>
+        <img src="assets/expedition-loot-thumb-relics.webp" alt="" width="40" height="40"/>
         <div><div className="forge-summon-kicker">{I18N.t("FG_RECYCLE_RELIC_DONE")}</div><strong>{gain(result.qty,result.rank)}</strong></div>
       </div>}
       <h3 className="forge-summon-kicker">{I18N.t("RELIC_INVENTORY")} ({relics.length})</h3>
@@ -1913,7 +1913,7 @@ function ForgeCoreEquipement({onForged,operation}) {
     setConfirmDis(false);
     if (!r.ok) { toast(I18N.localizeServerError(r.reason), "bad"); return; }
     setSel([]);
-    window.FA_FORGE_PRESENTATION.play({mode:"disenchant",kind:"core",onDone:()=>{toast(I18N.t("FG_CORE_EQ_DIS_OK", fmt(r.fragments || 0)), "good");}});
+    window.FA_FORGE_PRESENTATION.play({mode:"disenchant",kind:"core",inputItem:sel[0],recycleResult:r,onDone:()=>{toast(I18N.t("FG_CORE_EQ_DIS_OK", fmt(r.fragments || 0)), "good");}});
   }
 
   return (
@@ -2012,7 +2012,7 @@ function CoreRecycleBay() {
       }
       setId(null);
       const done=()=>toast(I18N.t("FG_CORE_EQ_DIS_OK",fmt(result.fragments || 0)),"good");
-      if(window.FA_FORGE_PRESENTATION) window.FA_FORGE_PRESENTATION.play({mode:"disenchant",kind:"core",onDone:done});
+      if(window.FA_FORGE_PRESENTATION) window.FA_FORGE_PRESENTATION.play({mode:"disenchant",kind:"core",inputItem:selected,recycleResult:result,onDone:done});
       else done();
     } catch (_) {
       toast(I18N.localizeServerError("generic"),"bad");
@@ -2048,7 +2048,7 @@ function CoreRecycleBay() {
         <span className="section-label">{I18N.t("CORE_RECYCLE_RETURN")}</span>
         {selected && dis.fragments != null ? <>
           <div className="core-recycle-yield" aria-live="polite">
-            <img src="assets/core-fragments/pile.webp?v=565" width="64" height="50" alt=""/>
+            <img src="assets/expedition-loot-thumb-cores.webp" width="50" height="50" alt=""/>
             <div><strong>{reward(dis.fragments,dis.rank)}</strong><small>{coreName(selected)} · {rarityLabel(selected.rarity)}</small></div>
           </div>
           {holder(selected)&&<p className="core-recycle-warning">{I18N.t("CORE_RECYCLE_EQUIPPED",D.displayName(holder(selected)))}</p>}

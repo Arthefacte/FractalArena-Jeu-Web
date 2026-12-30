@@ -126,3 +126,11 @@ dialog.demo-dialog.ni-forge-result {
 /* Rank payments made with tickets reuse the exact in-game ticket art. */
 .forge-ticket-drop{position:absolute;left:0;top:0;object-fit:contain;pointer-events:none;transform-origin:center}
 .forge-ticket-drop[hidden]{display:none}
+
+/* Recyclage : l’objet sélectionné entre seul, le butin de fragments ressort. */
+.forge-equipment-drop{position:absolute;left:0;top:0;object-fit:contain;pointer-events:none;transform-origin:center;filter:drop-shadow(0 3px 6px #000b)}
+.forge-equipment-drop[hidden]{display:none}
+.ni-forge-result .forge-recycle-output{display:grid;justify-items:center;gap:6px;max-width:85%;color:#e4e9e9;text-align:center;padding:8px 12px;border:1px solid #799597;border-radius:10px;background:linear-gradient(150deg,#233e45ed,#101c24ed);box-shadow:0 6px 20px #0009}
+.ni-forge-result .forge-recycle-output img{width:clamp(72px,24vw,110px);height:auto;aspect-ratio:1;object-fit:contain;border-radius:6px}
+.ni-forge-result .forge-recycle-output strong{font:700 clamp(13px,3.8vw,18px)/1.2 Rajdhani,system-ui,sans-serif}
+.ni-forge-result .forge-recycle-output[data-rank=B]{border-color:#59b9ef}.ni-forge-result .forge-recycle-output[data-rank=A]{border-color:#c17aef}.ni-forge-result .forge-recycle-output[data-rank=S]{border-color:#efb76d}

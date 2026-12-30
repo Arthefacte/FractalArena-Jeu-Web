@@ -37,21 +37,36 @@
   const count=Number.isSafeInteger(payment.cost)&&payment.cost>0?Math.min(7,payment.cost):7;
   return {art:window.FA_ASSET_URL('assets/'+file),count,method:payment.method};
  }
+ function recyclePresentation(opts){
+  if(opts.mode!=="disenchant"||opts.success===false||!["relic","core"].includes(opts.kind))return null;
+  const core=opts.kind==="core",item=opts.inputItem,receipt=opts.recycleResult;
+  const art=(core?window.FA_CORE_ASSETS:window.FA_RELIC_ASSETS)?.thumb(core?item?.core_id:item?.type);
+  if(!art||!Number.isSafeInteger(receipt?.fragments)||receipt.fragments<=0||!["C","B","A","S"].includes(receipt.rank))return null;
+  return {art,count:1,model:"equipment",resultArt:window.FA_ASSET_URL(core?"assets/expedition-loot-thumb-cores.webp":"assets/expedition-loot-thumb-relics.webp"),fragments:receipt.fragments,rank:receipt.rank,label:core?"CORE_RECYCLE_YIELD":"FG_RECYCLE_RELIC_GAIN"};
+ }
+ function mountRecycleOutput(output,asset,signal,t){
+  if(signal.aborted)return;
+  const card=document.createElement("div"),img=document.createElement("img"),label=document.createElement("strong");
+  card.className="forge-recycle-output";card.dataset.rank=asset.rank;
+  img.src=asset.resultArt;img.alt="";img.draggable=false;
+  const locale={FR:"fr-FR",EN:"en-GB",ZH:"zh-CN"}[window.FA_I18N.getLang()]||"fr-FR";
+  label.textContent=t(asset.label,asset.fragments.toLocaleString(locale),asset.rank);card.append(img,label);output.replaceChildren(card);
+ }
  function mountTicketRain(host,feed,signal,cues){
   if(signal.aborted)throw new DOMException('Aborted','AbortError');
-  const offsets=[-76,43,-26,80,-50,16,58],dropSeconds=1.2,dropGap=.15;
+  const equipment=feed.model==="equipment",offsets=[-76,43,-26,80,-50,16,58],dropSeconds=1.2,dropGap=.15;
   const bits=Array.from({length:feed.count},()=>{
-   const img=document.createElement('img');img.className='forge-ticket-drop';img.alt='';img.draggable=false;img.src=feed.art;img.hidden=true;return img;
+   const img=document.createElement('img');img.className=equipment?'forge-equipment-drop':'forge-ticket-drop';img.alt='';img.draggable=false;img.src=feed.art;img.hidden=true;return img;
   });
   let disposed=false,received=false,landed=0;
   let entryX=0,entryTop=0,mouth=0,scale=1,size=52;
   const measure=()=>{
    const area=host.getBoundingClientRect(),hopper=host.parentElement.querySelector('.forge-hopper').getBoundingClientRect(),lip=host.parentElement.querySelector('.forge-crown').getBoundingClientRect();
    entryX=(hopper.left+hopper.right)/2-area.left;entryTop=hopper.top-area.top;
-   scale=hopper.width/118;size=52*scale;mouth=Math.max(0,Math.min(area.height,lip.top-area.top-.5));
+   scale=hopper.width/118;size=(equipment?80:52)*scale;mouth=Math.max(0,Math.min(area.height,lip.top-area.top-.5));
    host.style.clipPath=`inset(0px 0px ${area.height-mouth}px 0px)`;
   };
-  host.replaceChildren(...bits);host.dataset.model='ticket';host.dataset.source=feed.art;host.dataset.instances=String(bits.length);
+  host.replaceChildren(...bits);host.dataset.model=equipment?'equipment':'ticket';host.dataset.source=feed.art;host.dataset.instances=String(bits.length);
   const allReceivedAt=dropSeconds+(bits.length-1)*dropGap;
   const observer=typeof ResizeObserver==='function'?new ResizeObserver(measure):null;
   observer?.observe(host);measure();
@@ -67,8 +82,8 @@
     const t=Math.max(0,Math.min(1,p)),start=-size,end=mouth+size+8;
     const alignAt=Math.sqrt(Math.max(.05,(entryTop-size-start)/(end-start))),u=Math.min(1,t/alignAt);
     const x=entryX+offsets[i]*scale*(1-u*u*(3-2*u)),y=start+(end-start)*t*t;
-    img.style.width=size*1.5+'px';img.style.height=size+'px';
-    img.style.transform=`translate(${x-size*.75}px,${y-size/2}px) rotate(${(i%2?1:-1)*(18+132*t)}deg) rotateY(${35*Math.sin(t*Math.PI*2+i)}deg)`;
+    const width=size*(equipment?1:1.5);img.style.width=width+'px';img.style.height=size+'px';
+    img.style.transform=`translate(${x-width/2}px,${y-size/2}px) rotate(${(i%2?1:-1)*(18+(equipment?35:132)*t)}deg) rotateY(${(equipment?15:35)*Math.sin(t*Math.PI*2+i)}deg)`;
    });
   };
   return {draw,dispose};
@@ -102,7 +117,10 @@
   return tray;
  }
  function play(opts={}){
-  active?.();const done=once(opts.onDone),t=key=>window.FA_I18N.t(key);
+  active?.();const done=once(opts.onDone),t=(...args)=>window.FA_I18N.t(...args);
+  const recycle=recyclePresentation(opts);
+  // A recycle never spends FA. Invalid presentation data skips the scene, never shows coins.
+  if(opts.mode==="disenchant"&&!recycle){done();return;}
   if(matchMedia('(prefers-reduced-motion:reduce)').matches||document.documentElement.dataset.reducedMotion==='true'){done();return;}
   const sound=window.FA_SFX?.scope?.();
   const relicCraft=opts.mode==='craft-relic'&&opts.kind==='relic'&&opts.success!==false&&opts.result;
@@ -111,7 +129,7 @@
   const tickets=rankTicketFeed(opts);
   const boost=opts.kind==='boost'&&opts.success!==false?boostPresentation(opts.boostKey):null;
   const abort=new AbortController(),modal=document.createElement('dialog');let raf=0,last=0,elapsed=0,tokens,model,loaded=false,phase='loading',finished=false,openingAt=0,revealAt=0,intakeAt=null;
-  modal.className='demo-dialog ni-forge-result';modal.dataset.sealed='true';if(boost)modal.dataset.boostRelease='true';modal.dataset.cardRelease=String(opts.kind==='entity'&&!!opts.result&&opts.success!==false);modal.setAttribute('aria-label',t('NAV_FORGE'));modal.style.setProperty('--demo-color','#da9a69');
+  modal.className='demo-dialog ni-forge-result';modal.dataset.sealed='true';if(recycle)modal.dataset.recycleRelease='true';if(boost)modal.dataset.boostRelease='true';modal.dataset.cardRelease=String(opts.kind==='entity'&&!!opts.result&&opts.success!==false);modal.setAttribute('aria-label',t('NAV_FORGE'));modal.style.setProperty('--demo-color','#da9a69');
   modal.innerHTML='<section class="demo-theatre demo-with-forge" data-phase="loading"><div class="demo-stage">'+window.FA_FORGE_MACHINE+'<div class="forge-release-glow" aria-hidden="true"></div><div class="demo-output"></div></div><div class="demo-live" role="status"></div><div class="demo-progress"><i></i></div></section><div class="ni-forge-controls"><button type="button" class="btn" data-forge="retry" hidden></button><button type="button" class="btn btn-elec" data-forge="skip"></button></div>';
   const theatre=modal.querySelector('.demo-theatre'),output=modal.querySelector('.demo-output'),status=modal.querySelector('.demo-live'),retry=modal.querySelector('[data-forge=retry]'),skip=modal.querySelector('[data-forge=skip]');
   const doors=[...theatre.querySelectorAll('.forge-door')], progress=modal.querySelector('.demo-progress i');
@@ -207,7 +225,8 @@
    raf=requestAnimationFrame(tick);
   }
   async function prepare(){retry.hidden=true;setPhase('loading');try{
-   if(tickets)tokens=mountTicketRain(tokenHost,tickets,abort.signal,{onToken:()=>sound?.play('equip'),onReceived:()=>sound?.play('forge_motor')});
+   if(recycle)tokens=mountTicketRain(tokenHost,recycle,abort.signal,{onToken:()=>sound?.play('equip'),onReceived:()=>sound?.play('forge_motor')});
+   else if(tickets)tokens=mountTicketRain(tokenHost,tickets,abort.signal,{onToken:()=>sound?.play('equip'),onReceived:()=>sound?.play('forge_motor')});
    else try{
     const module=await import('./forge-tokens.mjs?v='+window.FA_ASSET_V);
     const feed=relicCraft?window.FA_RELIC_ASSETS.shards(opts.result.type)
@@ -218,7 +237,8 @@
     tokens=await module.mountForgeTokens(tokenHost,feed,abort.signal,cues);
    }catch(error){if(!fragmentCraft||finished)throw error;tokens=mountShardFallback(tokenHost,opts.kind);}
    if(finished){tokens.dispose();return;}
-   if(boost){mountBoostOutput(output,boost,abort.signal,t);}
+   if(recycle){mountRecycleOutput(output,recycle,abort.signal,t);}
+   else if(boost){mountBoostOutput(output,boost,abort.signal,t);}
    else if(opts.result&&opts.success!==false){
     if(opts.kind==='relic'||opts.kind==='core'){
      const id=opts.kind==='core'?opts.result.core_id:opts.result.type;
@@ -239,5 +259,5 @@
   }catch(error){if(finished)return;tokens?.dispose();model?.dispose();tokens=null;model=null;status.textContent=t('DEMO_TOKEN_ERROR');retry.hidden=false;}}
   retry.onclick=prepare;prepare();
  }
- window.FA_FORGE_PRESENTATION={play,boostPresentation};
+ window.FA_FORGE_PRESENTATION={play,boostPresentation,recyclePresentation};
 })();

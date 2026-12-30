@@ -2493,7 +2493,7 @@ function ForgeFragments({
     className: "relic-fragment-badge",
     "aria-hidden": "true"
   }, /*#__PURE__*/React.createElement("img", {
-    src: "assets/relic-shard.webp",
+    src: "assets/expedition-loot-thumb-relics.webp",
     alt: "",
     width: "52",
     height: "52"
@@ -2519,9 +2519,16 @@ function ForgeFragments({
       }
     }, /*#__PURE__*/React.createElement("div", {
       className: "relic-fragment-identity"
-    }, /*#__PURE__*/React.createElement("b", {
+    }, /*#__PURE__*/React.createElement("span", {
+      className: "relic-fragment-rankmark"
+    }, /*#__PURE__*/React.createElement("img", {
+      src: "assets/expedition-loot-thumb-relics.webp",
+      width: "36",
+      height: "36",
+      alt: ""
+    }), /*#__PURE__*/React.createElement("b", {
       className: "relic-fragment-rank"
-    }, rank), /*#__PURE__*/React.createElement("span", {
+    }, rank)), /*#__PURE__*/React.createElement("span", {
       className: "relic-fragment-diamonds",
       "aria-hidden": "true"
     }, "◆".repeat(index + 1))), /*#__PURE__*/React.createElement("h3", null, name), /*#__PURE__*/React.createElement("div", {
@@ -2647,9 +2654,9 @@ function ForgeCoreFragments({
     }, /*#__PURE__*/React.createElement("span", {
       className: "core-fragment-art"
     }, /*#__PURE__*/React.createElement("img", {
-      src: art("pile"),
-      width: "58",
-      height: "49",
+      src: "assets/expedition-loot-thumb-cores.webp",
+      width: "48",
+      height: "48",
       alt: ""
     })), /*#__PURE__*/React.createElement("div", null, /*#__PURE__*/React.createElement("h3", null, I18N.t("FG_RANK"), " ", rank), /*#__PURE__*/React.createElement("span", null, rarityLabel(rarity))), /*#__PURE__*/React.createElement("b", {
       className: "core-fragment-count"
@@ -3101,6 +3108,8 @@ function ForgeEquipement() {
         window.FA_FORGE_PRESENTATION.play({
           mode: "disenchant",
           kind: "relic",
+          inputItem: item,
+          recycleResult: r,
           onDone: reveal
         });
         presenting = true;
@@ -3120,7 +3129,7 @@ function ForgeEquipement() {
     className: "relic-fragment-badge",
     "aria-hidden": "true"
   }, /*#__PURE__*/React.createElement("img", {
-    src: "assets/relic-shard.webp",
+    src: "assets/expedition-loot-thumb-relics.webp",
     alt: "",
     width: "48",
     height: "48"
@@ -3144,7 +3153,14 @@ function ForgeEquipement() {
   }), /*#__PURE__*/React.createElement("span", null, /*#__PURE__*/React.createElement("b", null, name(item)), /*#__PURE__*/React.createElement("small", null, rarityLabel(item.rarity))), /*#__PURE__*/React.createElement("span", {
     className: "relic-fusion-arrow",
     "aria-hidden": "true"
-  }, "\u2192"), /*#__PURE__*/React.createElement("strong", null, gain(quote.fragments, quote.rank))), holder(item) && /*#__PURE__*/React.createElement("p", {
+  }, "\u2192"), /*#__PURE__*/React.createElement("span", {
+    className: "relic-recycle-fragment-yield"
+  }, /*#__PURE__*/React.createElement("img", {
+    src: "assets/expedition-loot-thumb-relics.webp",
+    width: "32",
+    height: "32",
+    alt: ""
+  }), /*#__PURE__*/React.createElement("strong", null, gain(quote.fragments, quote.rank)))), holder(item) && /*#__PURE__*/React.createElement("p", {
     className: "relic-recycle-warning"
   }, I18N.t("FG_RECYCLE_RELIC_EQUIPPED", D.displayName(holder(item)))), armed && /*#__PURE__*/React.createElement("p", {
     className: "relic-recycle-warning",
@@ -3172,7 +3188,7 @@ function ForgeEquipement() {
       "--fragment-tone": D.RARITY_COLORS[result.rarity]
     }
   }, /*#__PURE__*/React.createElement("img", {
-    src: "assets/relic-shard.webp",
+    src: "assets/expedition-loot-thumb-relics.webp",
     alt: "",
     width: "40",
     height: "40"
@@ -3607,6 +3623,8 @@ function ForgeCoreEquipement({
     window.FA_FORGE_PRESENTATION.play({
       mode: "disenchant",
       kind: "core",
+      inputItem: sel[0],
+      recycleResult: r,
       onDone: () => {
         toast(I18N.t("FG_CORE_EQ_DIS_OK", fmt(r.fragments || 0)), "good");
       }
@@ -3821,6 +3839,8 @@ function CoreRecycleBay() {
       if (window.FA_FORGE_PRESENTATION) window.FA_FORGE_PRESENTATION.play({
         mode: "disenchant",
         kind: "core",
+        inputItem: selected,
+        recycleResult: result,
         onDone: done
       });else done();
     } catch (_) {
@@ -3884,8 +3904,8 @@ function CoreRecycleBay() {
     className: "core-recycle-yield",
     "aria-live": "polite"
   }, /*#__PURE__*/React.createElement("img", {
-    src: "assets/core-fragments/pile.webp?v=565",
-    width: "64",
+    src: "assets/expedition-loot-thumb-cores.webp",
+    width: "50",
     height: "50",
     alt: ""
   }), /*#__PURE__*/React.createElement("div", null, /*#__PURE__*/React.createElement("strong", null, reward(dis.fragments, dis.rank)), /*#__PURE__*/React.createElement("small", null, coreName(selected), " \xB7 ", rarityLabel(selected.rarity)))), holder(selected) && /*#__PURE__*/React.createElement("p", {
