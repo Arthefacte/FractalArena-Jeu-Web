@@ -548,11 +548,7 @@ function CombatJournal({ entries }) {
 function LoopMonitor({ paused, stake, net, onStop, limit }) {
   return <div className="fa-loop-rail">
     <section className="fa-loop-monitor" data-state={paused ? "paused" : "running"} aria-label={I18N.t("LP_LOOP_TITLE")}>
-      <span className="fa-loop-emblem" aria-hidden="true">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round">
-          <path d="M20 8a8 8 0 0 0-13.6-3L3 8m0-5v5h5M4 16a8 8 0 0 0 13.6 3l3.4-3m0 5v-5h-5"/>
-        </svg>
-      </span>
+      <img className="fa-loop-emblem" src="assets/nav-icons/citadel/loop-pass.webp" width="38" height="38" alt="" aria-hidden="true"/>
       <div className="fa-loop-readout">
         <strong role="status" className="fa-loop-state"><i aria-hidden="true"/>{I18N.t(paused ? "LP_LOOP_PAUSED" : "LP_LOOP_RUNNING")}</strong>
         <span className="fa-loop-metrics">{I18N.t("LP_LOOP_STAKE", stake, fmt(net))}</span>

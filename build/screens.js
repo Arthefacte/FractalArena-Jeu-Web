@@ -5129,7 +5129,15 @@ function FbShopPanel() {
       style: {
         gridTemplateColumns: "minmax(0,1fr)"
       }
-    }, /*#__PURE__*/React.createElement("div", null, /*#__PURE__*/React.createElement("h3", null, T.name), /*#__PURE__*/React.createElement("div", {
+    }, /*#__PURE__*/React.createElement("div", null, /*#__PURE__*/React.createElement("h3", {
+      className: it.id === "loop_pass_30d" ? "fb-shop-pass-title" : undefined
+    }, it.id === "loop_pass_30d" && /*#__PURE__*/React.createElement("img", {
+      src: "assets/nav-icons/citadel/loop-pass.webp",
+      width: "45",
+      height: "45",
+      alt: "",
+      "aria-hidden": "true"
+    }), /*#__PURE__*/React.createElement("span", null, T.name)), /*#__PURE__*/React.createElement("div", {
       className: "muted",
       style: {
         fontSize: 12,

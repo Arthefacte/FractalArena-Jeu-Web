@@ -117,6 +117,34 @@ async function startupAndPwa(version) {
       'empty recovery code must not be submittable');
     // Re-enter with the same service worker/cache; this is not an FPS claim.
     await entry(page, version, 'warm entry');
+    // New illustrated loop marks must survive a warm, controlled PWA, including offline.
+    await page.waitForFunction(()=>navigator.serviceWorker.controller?.scriptURL.endsWith('/sw.js'));
+    await context.setOffline(true);
+    try {
+      const icons = await page.evaluate(async () => {
+        const cache = await caches.open('fa-runtime-assets-v1');
+        const result = [];
+        for (const name of ['loop-auto', 'loop-pass']) {
+          const path = '/assets/nav-icons/citadel/' + name + '.webp';
+          const row = window.FA_RUNTIME_ASSETS.find(r => r[0] === path);
+          if (!row) throw Error('missing manifest ' + name);
+          const stamped = path + '?fa-asset=' + row[2];
+          const response = await cache.match(stamped);
+          if (!response) throw Error('missing stamped cache ' + name);
+          for (const blob of [await response.blob(), await (await fetch(path)).blob()]) {
+            const bytes = await blob.arrayBuffer();
+            const digest = Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256', bytes)), b => b.toString(16).padStart(2, '0')).join('').slice(0,20);
+            const bitmap = await createImageBitmap(blob);
+            result.push({name, exact: bytes.byteLength === row[1] && digest === row[2], width: bitmap.width, height: bitmap.height});
+            bitmap.close();
+          }
+        }
+        return result;
+      });
+      assert.equal(icons.length,4);
+      assert.ok(icons.every(r=>r.exact&&r.width===128&&r.height===128),JSON.stringify(icons));
+      console.log('PWA loop pictograms: exact stamped and UI bytes offline',icons);
+    } finally { await context.setOffline(false); }
     // Validate the actual active worker caches a network-first document and
     // reuses it offline. Use version.json, not game or account data.
     await page.goto(base + '/version.json');

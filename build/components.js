@@ -1000,19 +1000,14 @@ function LoopMonitor({
     className: "fa-loop-monitor",
     "data-state": paused ? "paused" : "running",
     "aria-label": I18N.t("LP_LOOP_TITLE")
-  }, /*#__PURE__*/React.createElement("span", {
+  }, /*#__PURE__*/React.createElement("img", {
     className: "fa-loop-emblem",
+    src: "assets/nav-icons/citadel/loop-pass.webp",
+    width: "38",
+    height: "38",
+    alt: "",
     "aria-hidden": "true"
-  }, /*#__PURE__*/React.createElement("svg", {
-    viewBox: "0 0 24 24",
-    fill: "none",
-    stroke: "currentColor",
-    strokeWidth: "1.7",
-    strokeLinecap: "round",
-    strokeLinejoin: "round"
-  }, /*#__PURE__*/React.createElement("path", {
-    d: "M20 8a8 8 0 0 0-13.6-3L3 8m0-5v5h5M4 16a8 8 0 0 0 13.6 3l3.4-3m0 5v-5h-5"
-  }))), /*#__PURE__*/React.createElement("div", {
+  }), /*#__PURE__*/React.createElement("div", {
     className: "fa-loop-readout"
   }, /*#__PURE__*/React.createElement("strong", {
     role: "status",

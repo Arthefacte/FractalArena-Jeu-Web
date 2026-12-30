@@ -1159,9 +1159,16 @@ function Fosse() {
     "aria-pressed": loop,
     disabled: !ready && !loop,
     onClick: () => onLoop(false)
-  }, /*#__PURE__*/React.createElement("span", {
+  }, /*#__PURE__*/React.createElement("img", {
+    className: "pit-loop-icon",
+    src: "assets/nav-icons/citadel/loop-auto.webp",
+    width: "26",
+    height: "26",
+    alt: "",
     "aria-hidden": "true"
-  }, "\u21BB"), I18N.t(loop ? "PIT_LOOP_ACTIVE" : "PIT_LOOP"))), !ready && /*#__PURE__*/React.createElement("p", {
+  }), /*#__PURE__*/React.createElement("span", {
+    className: "pit-loop-label"
+  }, I18N.t(loop ? "PIT_LOOP_ACTIVE" : "PIT_LOOP")))), !ready && /*#__PURE__*/React.createElement("p", {
     className: "pit-warning"
   }, I18N.t("AR_NEED3")), loopPass?.status && !tutorialFirstWin && /*#__PURE__*/React.createElement("section", {
     className: "pit-pass-card",
@@ -1169,21 +1176,14 @@ function Fosse() {
     "aria-label": I18N.t("LP_LOOP_TITLE")
   }, /*#__PURE__*/React.createElement("header", {
     className: "pit-pass-head"
-  }, /*#__PURE__*/React.createElement("span", {
+  }, /*#__PURE__*/React.createElement("img", {
     className: "pit-pass-emblem",
+    src: "assets/nav-icons/citadel/loop-pass.webp",
+    width: "52",
+    height: "52",
+    alt: "",
     "aria-hidden": "true"
-  }, /*#__PURE__*/React.createElement("svg", {
-    viewBox: "0 0 32 32",
-    fill: "none",
-    stroke: "currentColor",
-    strokeWidth: "1.6",
-    strokeLinecap: "round",
-    strokeLinejoin: "round"
-  }, /*#__PURE__*/React.createElement("path", {
-    d: "M25.2 11A10.4 10.4 0 0 0 8 7L4 11m0-6v6h6M6.8 21A10.4 10.4 0 0 0 24 25l4-4m0 6v-6h-6"
-  }), /*#__PURE__*/React.createElement("path", {
-    d: "m16 10 5 6-5 6-5-6Z"
-  }))), /*#__PURE__*/React.createElement("div", null, /*#__PURE__*/React.createElement("h3", null, I18N.t("LP_LOOP_TITLE")), /*#__PURE__*/React.createElement("span", {
+  }), /*#__PURE__*/React.createElement("div", null, /*#__PURE__*/React.createElement("h3", null, I18N.t("LP_LOOP_TITLE")), /*#__PURE__*/React.createElement("span", {
     className: "pit-pass-state"
   }, /*#__PURE__*/React.createElement("i", {
     "aria-hidden": "true"

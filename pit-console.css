@@ -44,6 +44,9 @@
 .pit-console .pit-start .pit-fight { background:linear-gradient(145deg,#f7cb9e,#dc9d6d); border-color:#ffdaac; color:#211910; }
 .pit-console .pit-start .pit-loop { color:var(--pit-fg); border-color:#769298; background:#192f37; }
 .pit-console .pit-start .pit-loop[aria-pressed=true] { color:#a9efdb; border-color:#a9efdb; background:#1b453e; }
+.pit-loop-icon {display:block; width:26px; height:26px; flex:0 0 26px; object-fit:contain;}
+.pit-loop-label {min-width:0; overflow-wrap:break-word;}
+@media(max-width:350px){.pit-loop-icon{width:22px;height:22px;flex-basis:22px}}
 .pit-warning { color:#ffc2ac; font-size:11px; margin:6px 0 0; }
 .pit-console .pit-supplies h3 { margin-top:0; }
 .pit-boost-grid button { display:flex; justify-content:space-between; align-items:center; gap:3px; min-height:33px; padding:4px 5px; border:1px solid var(--pit-line); border-radius:4px; color:#dce9e8; background:#182d35; text-align:start; font-size:11px; line-height:1.1; }
@@ -159,9 +162,9 @@ body .modal.pit-debrief-win { --debrief-ink:#a7ebd1; --debrief-rgb:167,235,209; 
   box-shadow:inset 0 1px #e6ca9526,0 6px 12px #07111660;
 }
 .pit-console .pit-pass-card::before{content:"";position:absolute;inset:0 auto auto 0;width:54px;height:2px;background:#d3ad79;pointer-events:none}
-.pit-pass-head{display:grid;grid-template-columns:44px minmax(0,1fr);align-items:center;gap:10px;min-width:0;padding-bottom:9px;border-bottom:1px solid #54717488}
-.pit-pass-emblem{display:grid;place-items:center;width:42px;height:42px;color:#edc590;background:linear-gradient(140deg,#514535,#182a31);border:1px solid #a68b66;border-radius:5px 12px;box-shadow:inset 0 0 0 3px #152b30,inset 0 0 18px #d2a76f35}
-.pit-pass-emblem svg{width:29px;height:29px}
+.pit-pass-head{display:grid;grid-template-columns:52px minmax(0,1fr);align-items:center;gap:10px;min-width:0;padding-bottom:9px;border-bottom:1px solid #54717488}
+.pit-pass-emblem{display:block;width:52px;height:52px;object-fit:contain;}
+@media(max-width:350px){.pit-pass-head{grid-template-columns:44px minmax(0,1fr);gap:8px}.pit-pass-emblem{width:44px;height:44px}}
 .pit-console .pit-pass-head h3{margin:0;color:#ffedd5;font:700 19px/1.05 var(--font-display,Rajdhani,sans-serif);overflow-wrap:anywhere}
 .pit-pass-state{display:flex;align-items:center;gap:6px;margin-top:5px;font:600 11px/1.35 var(--font-mono,monospace);color:#e1c49b;overflow-wrap:anywhere}
 .pit-pass-state i{width:7px;height:7px;flex:none;border:1px solid currentColor;transform:rotate(45deg)}
