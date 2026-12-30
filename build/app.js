@@ -1801,9 +1801,12 @@ function App() {
           const {
             save
           } = await sv.json();
+          if (gRef.current.wallet !== s.wallet || gRef.current.authToken !== s.authToken) return false;
           applySave(save, s.wallet, s.authToken);
+          return true;
         }
       } catch (e) {/* silencieux */}
+      return false;
     },
     // Écran Parrainage : GET /referral/:wallet (Bearer de session, wallet propre →
     // 403 si le jeton ne correspond pas, 404 si joueur inconnu). État LOCAL de
@@ -6486,6 +6489,9 @@ function App() {
   // Background fights and foreground game writes must not overlap. The original
   // handlers often re-read balances/roster after their network call; wait for
   // the fight settlement and hold this gate through the complete mutation.
+  const mobileLoop = window.useMobileLoopRun(g, passEntitled(), () => actions.resyncSave(), () => !foregroundBusy.current && !fosseRequestRef.current && !equipSummonRef.current);
+  const mobileLoopRef = useRef(mobileLoop);
+  mobileLoopRef.current = mobileLoop;
   const guardedActions = useMemo(() => {
     const cached = new Map();
     return new Proxy(actions, {
@@ -6496,7 +6502,23 @@ function App() {
         const wrapped = async (...args) => {
           const pending = fosseRequestRef.current;
           const session = passSessionRef.current || (pending?.passLoop || pending?.background ? pending : null);
-          if (!session) return fn(...args);
+          if (!session) {
+            if (!mobileLoopRef.current.live) return fn(...args);
+            foregroundBusy.current++;
+            try {
+              const ml = mobileLoopRef.current;
+              if (ml.protectedView && ml.run?.state === "running") {
+                const paused = await ml.control("pause");
+                if (!paused.ok) return {
+                  ok: false,
+                  error: "mobile_loop_uncertain"
+                };
+              }
+              return await fn(...args);
+            } finally {
+              foregroundBusy.current--;
+            }
+          }
           foregroundBusy.current++;
           try {
             if (!(await waitFosseIdle(session))) return {
@@ -6516,6 +6538,7 @@ function App() {
   }, [actions]);
   const loopPass = {
     status: loopPassState && loopPassState.wallet === g.wallet && loopPassState.token === g.authToken ? loopPassState.data : null,
+    mobile: mobileLoop,
     active: passEntitled(),
     register: registerPassLoop,
     unregister: unregisterPassLoop,
@@ -6592,7 +6615,9 @@ function App() {
   }, /*#__PURE__*/React.createElement(window.MiseAJourBanner, null), /*#__PURE__*/React.createElement(Header, {
     liquidPop: liquidPop,
     lockedPop: lockedPop
-  }), passSession && passEntitled() && g.view !== "fosse" && /*#__PURE__*/React.createElement(LoopMonitor, {
+  }), mobileLoop.live && g.view !== "fosse" && /*#__PURE__*/React.createElement(window.MobileLoopMonitor, {
+    mobile: mobileLoop
+  }), !mobileLoop.live && passSession && passEntitled() && g.view !== "fosse" && /*#__PURE__*/React.createElement(LoopMonitor, {
     paused: ["wallet", "arene", "campaign", "tour"].includes(g.view),
     stake: D.ECON.BET[passSession.tier] || 0,
     limit: passSession.limit,

@@ -96,12 +96,20 @@
     limit.spent += stake; // reserve before the request; ambiguous replies never rearm
     return true;
   }
+  // Mobile server cadence: one 10 FA wager every 20 seconds at most.
+  function mobileLoopLimit(budget){
+    if(!Number.isSafeInteger(budget)||budget<10||budget>3600||budget%10!==0)return null;
+    const fights=budget/10, durationSeconds=fights*20;
+    const pad=n=>String(n).padStart(2,"0");
+    const display=pad(Math.floor(durationSeconds/3600))+":"+pad(Math.floor(durationSeconds/60)%60)+":"+pad(durationSeconds%60);
+    return {budget,fights,durationSeconds,display};
+  }
   const MUTATIONS = new Set((
     "buyPremium retryEquipmentSummonSync buyBoost toggleBoost rarityXp fuse rankFuse specialize reroll rerollConfirm rerollDiscard summon relicSummon relicEquip coreSummon relicFuse relicUpgrade coreUpgrade coreFuse equipDisenchant coreEquip expeditionsStart expeditionsClaim expeditionsRecall expeditionsCraftRelic expeditionsCraftCore chooseTalent claimQuest answerQuiz donateQuiz claimDiscovery submitDustTxid claimLoginReward rename setTitle saveOrdinalName campaignFight towerStart towerFight towerAbandon championSet pvpSetDefense pvpHeal pvpAttack marketList marketBuy marketCancel invokeTotem verifyOnchain claimAirdropIfNew linkWallet refreshLp resyncSave"
   ).split(" "));
   function isForegroundMutation(name) { return MUTATIONS.has(name); }
 
-  const api = { loopDecision, resolveDaily, passActive, backgroundDecision, desktopBackgroundAllowed, createBackgroundLimit, limitDecision, reserveLimitedStake, isForegroundMutation };
+  const api = { loopDecision, resolveDaily, passActive, backgroundDecision, desktopBackgroundAllowed, createBackgroundLimit, limitDecision, reserveLimitedStake, mobileLoopLimit, isForegroundMutation };
   if (typeof window !== "undefined") window.FA_LOOP = api;
   if (typeof module !== "undefined" && module.exports) module.exports = api;
 })();

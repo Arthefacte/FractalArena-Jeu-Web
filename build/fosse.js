@@ -481,6 +481,13 @@ function Fosse() {
   const [pcBudget, setPcBudget] = useState("");
   const [pcMinutes, setPcMinutes] = useState("");
   const [pcStopReason, setPcStopReason] = useState("");
+  const [mobileBudget, setMobileBudget] = useState("");
+  const mobilePlan = window.FA_LOOP.mobileLoopLimit(Number(mobileBudget));
+  const [mobileConsent, setMobileConsent] = useState(false);
+  useEffect(() => setMobileConsent(false), [g.wallet, g.authToken]);
+  const mobile = loopPass?.mobile;
+  const mobileBlocking = !!(mobile?.live || mobile?.pending);
+  const showMobile = !!(mobile?.live || mobile?.entitled && !window.FA_LOOP.desktopBackgroundAllowed(navigator, window.matchMedia("(hover:hover) and (pointer:fine)")));
   const nextLoopTimer = useRef(null);
   const pcEligible = !!(loopPass?.active && window.FA_LOOP.desktopBackgroundAllowed(navigator, window.matchMedia("(hover:hover) and (pointer:fine)")));
   const [p1Live, setP1Live] = useState(null);
@@ -991,12 +998,30 @@ function Fosse() {
       });else showResult();
     }
   }
+  async function onMobileStart() {
+    if (!mobile || loopRef.current || playing || requestPendingRef.current || battleRef.current) return;
+    if (mobile.pending) {
+      await mobile.start(null);
+      return;
+    }
+    if (!ready || betTier !== "bronze" || !mobilePlan || !mobileConsent) return;
+    const result = await mobile.start({
+      confirm: mobileConsent,
+      selected: gRef.current.selected.slice(),
+      bet_tier: "bronze",
+      budget: mobilePlan.budget,
+      duration_seconds: mobilePlan.durationSeconds,
+      funding: gRef.current.useLocked ? "locked" : "liquid"
+    });
+    if (result.ok) setMobileConsent(false);
+  }
   function onFight() {
-    if (playing || requestPendingRef.current || battleRef.current || loopRef.current && loopConfig.current?.limit) return;
+    if (mobileBlocking || playing || requestPendingRef.current || battleRef.current || loopRef.current && loopConfig.current?.limit) return;
     setResult(null);
     playFight(false);
   }
   function onLoop(pcMode = false) {
+    if (mobileBlocking) return;
     if (loop || loopRef.current) {
       stopLoop();
       return;
@@ -1123,7 +1148,7 @@ function Fosse() {
     style: {
       "--stake-ink": t.c
     },
-    disabled: playing || !!(loop && loopConfig.current?.limit),
+    disabled: mobileBlocking || playing || !!(loop && loopConfig.current?.limit),
     onClick: () => setBetTier(t.k)
   }, /*#__PURE__*/React.createElement("span", {
     className: "pit-stake-mark",
@@ -1140,7 +1165,7 @@ function Fosse() {
     role: "switch",
     "aria-checked": !!g.useLocked,
     className: "pit-locked",
-    disabled: !!(loop && loopConfig.current?.limit),
+    disabled: mobileBlocking || !!(loop && loopConfig.current?.limit),
     onClick: () => actions.setUseLocked(!g.useLocked)
   }, /*#__PURE__*/React.createElement("span", null, I18N.t("PIT_LOCKED"), betTier && /*#__PURE__*/React.createElement("small", null, I18N.t(g.useLocked ? "PIT_LOCKED_ONLY" : "PIT_LIQUID_FIRST"))), /*#__PURE__*/React.createElement("i", {
     "aria-hidden": "true"
@@ -1150,14 +1175,14 @@ function Fosse() {
     type: "button",
     className: "btn btn-success pit-fight",
     "data-guide": "fosse-fight",
-    disabled: playing || !ready || !!(loop && loopConfig.current?.limit),
+    disabled: mobileBlocking || playing || !ready || !!(loop && loopConfig.current?.limit),
     onClick: onFight
   }, I18N.t(playing ? "PIT_IN_FIGHT" : "PIT_START")), /*#__PURE__*/React.createElement("button", {
     type: "button",
     className: "btn pit-loop",
     "data-guide": "fosse-loop",
     "aria-pressed": loop,
-    disabled: !ready && !loop,
+    disabled: mobileBlocking || !ready && !loop,
     onClick: () => onLoop(false)
   }, /*#__PURE__*/React.createElement("img", {
     className: "pit-loop-icon",
@@ -1170,9 +1195,9 @@ function Fosse() {
     className: "pit-loop-label"
   }, I18N.t(loop ? "PIT_LOOP_ACTIVE" : "PIT_LOOP")))), !ready && /*#__PURE__*/React.createElement("p", {
     className: "pit-warning"
-  }, I18N.t("AR_NEED3")), loopPass?.status && !tutorialFirstWin && /*#__PURE__*/React.createElement("section", {
+  }, I18N.t("AR_NEED3")), (loopPass?.status || mobile?.live) && !tutorialFirstWin && /*#__PURE__*/React.createElement("section", {
     className: "pit-pass-card",
-    "data-active": !!loopPass.active,
+    "data-active": !!(loopPass?.active || mobile?.entitled),
     "aria-label": I18N.t("LP_LOOP_TITLE")
   }, /*#__PURE__*/React.createElement("header", {
     className: "pit-pass-head"
@@ -1187,9 +1212,9 @@ function Fosse() {
     className: "pit-pass-state"
   }, /*#__PURE__*/React.createElement("i", {
     "aria-hidden": "true"
-  }), loopPass.active ? I18N.t("LP_LOOP_ACTIVE", new Date(loopPass.status.expires_at).toLocaleDateString()) : I18N.t("LP_LOOP_PRICE")))), !pcEligible && /*#__PURE__*/React.createElement("p", {
+  }), loopPass?.active && loopPass.status?.expires_at ? I18N.t("LP_LOOP_ACTIVE", new Date(loopPass.status.expires_at).toLocaleDateString()) : mobile?.entitled ? I18N.t("LP_MOBILE_TITLE") : I18N.t("LP_LOOP_PRICE")))), !pcEligible && !showMobile && /*#__PURE__*/React.createElement("p", {
     className: "pit-pass-desc"
-  }, I18N.t("LP_LOOP_DESC")), pcEligible && !tutorialFirstWin && /*#__PURE__*/React.createElement("div", {
+  }, I18N.t("LP_LOOP_DESC")), pcEligible && !mobileBlocking && !tutorialFirstWin && /*#__PURE__*/React.createElement("div", {
     className: "pit-pc-limits",
     "data-running": !!(loop && loopConfig.current?.limit)
   }, /*#__PURE__*/React.createElement("div", {
@@ -1257,10 +1282,108 @@ function Fosse() {
     strokeLinejoin: "round"
   }, /*#__PURE__*/React.createElement("path", {
     d: "m6 3 9 6-9 6Z"
-  })), I18N.t("LP_PC_START"))), pcStopReason && /*#__PURE__*/React.createElement("p", {
+  })), I18N.t("LP_PC_START"))), showMobile && !tutorialFirstWin && /*#__PURE__*/React.createElement("div", {
+    className: "pit-pc-limits pit-mobile-limits",
+    "data-running": mobile.live
+  }, /*#__PURE__*/React.createElement("div", {
+    className: "pit-pc-head"
+  }, /*#__PURE__*/React.createElement("img", {
+    src: "assets/nav-icons/citadel/loop-pass.webp",
+    width: "32",
+    height: "32",
+    alt: ""
+  }), /*#__PURE__*/React.createElement("strong", null, I18N.t("LP_MOBILE_TITLE"))), /*#__PURE__*/React.createElement("p", {
+    className: "pit-pc-help"
+  }, I18N.t("LP_MOBILE_HELP")), mobile.live && mobile.run ? /*#__PURE__*/React.createElement(React.Fragment, null, /*#__PURE__*/React.createElement("div", {
+    className: "pit-pc-reserve"
+  }, /*#__PURE__*/React.createElement("strong", {
+    role: "status"
+  }, I18N.t(mobile.run.state === "paused" ? "LP_MOBILE_PAUSED" : "LP_MOBILE_RUNNING")), /*#__PURE__*/React.createElement("p", null, I18N.t("LP_MOBILE_METRICS", mobile.run.fights, fmt(mobile.run.remaining), new Date(mobile.run.deadline).toLocaleTimeString())), /*#__PURE__*/React.createElement("p", null, I18N.t("LP_LOOP_STAKE", mobile.run.stake, fmt(mobile.run.net))), /*#__PURE__*/React.createElement("p", null, I18N.t(mobile.run.funding === "liquid" ? "LP_MOBILE_FUND_LIQUID" : "LP_MOBILE_FUND_LOCKED")), /*#__PURE__*/React.createElement("progress", {
+    "aria-label": I18N.t("LP_PC_BUDGET"),
+    max: mobile.run.budget,
+    value: mobile.run.remaining
+  })), mobile.run.state === "paused" && !mobile.protectedView && /*#__PURE__*/React.createElement("button", {
+    type: "button",
+    className: "btn pit-pc-start",
+    disabled: mobile.busy,
+    onClick: () => mobile.control("resume")
+  }, I18N.t("LP_MOBILE_RESUME")), /*#__PURE__*/React.createElement("button", {
+    type: "button",
+    className: "btn fa-loop-stop",
+    disabled: mobile.busy,
+    onClick: () => mobile.control("stop")
+  }, /*#__PURE__*/React.createElement("span", {
+    "aria-hidden": "true"
+  }), I18N.t("LP_LOOP_STOP"))) : mobile.entitled && /*#__PURE__*/React.createElement(React.Fragment, null, mobile.run?.state === "stopped" && /*#__PURE__*/React.createElement("div", {
+    className: "pit-pc-notice"
+  }, /*#__PURE__*/React.createElement("strong", null, I18N.t("LP_MOBILE_STOPPED", mobile.run.fights, fmt(mobile.run.spent))), /*#__PURE__*/React.createElement("p", null, I18N.t({
+    user: "LP_MOBILE_STOP_USER",
+    budget: "LP_MOBILE_STOP_BUDGET",
+    duration: "LP_MOBILE_STOP_DURATION",
+    funds: "LP_MOBILE_STOP_FUNDS",
+    quota: "LP_MOBILE_STOP_QUOTA",
+    pass_expired: "LP_MOBILE_STOP_PASS"
+  }[mobile.run.reason] || "LP_MOBILE_STOP_OTHER"))), /*#__PURE__*/React.createElement("div", {
+    className: "pit-pc-fields"
+  }, /*#__PURE__*/React.createElement("label", null, /*#__PURE__*/React.createElement("span", null, I18N.t("LP_MOBILE_BUDGET")), /*#__PURE__*/React.createElement("input", {
+    type: "number",
+    min: "10",
+    max: "3600",
+    step: "10",
+    value: mobileBudget,
+    disabled: mobile.pending || mobile.busy || loop || playing,
+    onChange: e => {
+      setMobileBudget(e.target.value);
+      setMobileConsent(false);
+    }
+  })), /*#__PURE__*/React.createElement("label", null, /*#__PURE__*/React.createElement("span", null, I18N.t("LP_MOBILE_DURATION")), /*#__PURE__*/React.createElement("output", {
+    className: "pit-mobile-duration",
+    "aria-live": "polite"
+  }, mobilePlan?.display || "—"))), /*#__PURE__*/React.createElement("div", {
+    className: "pit-mobile-presets",
+    role: "group",
+    "aria-label": I18N.t("LP_MOBILE_DURATION")
+  }, [15, 30, 60, 120].map(min => /*#__PURE__*/React.createElement("button", {
+    type: "button",
+    className: "btn",
+    key: min,
+    disabled: mobile.pending || mobile.busy || loop || playing,
+    "aria-pressed": Number(mobileBudget) === min * 30,
+    onClick: () => {
+      setMobileBudget(String(min * 30));
+      setMobileConsent(false);
+    }
+  }, min === 60 ? "1 h" : min === 120 ? "2 h" : min + " min"))), /*#__PURE__*/React.createElement("p", {
+    className: "pit-pc-help"
+  }, I18N.t("LP_MOBILE_EQUIVALENCE")), betTier !== "bronze" && /*#__PURE__*/React.createElement("p", {
+    className: "pit-pc-notice"
+  }, I18N.t("LP_MOBILE_BRONZE")), /*#__PURE__*/React.createElement("p", {
+    className: "pit-pc-help"
+  }, I18N.t(g.useLocked ? "LP_MOBILE_FUND_LOCKED" : "LP_MOBILE_FUND_LIQUID")), /*#__PURE__*/React.createElement("label", {
+    className: "pit-mobile-consent"
+  }, /*#__PURE__*/React.createElement("input", {
+    type: "checkbox",
+    checked: mobileConsent,
+    disabled: mobile.pending || mobile.busy,
+    onChange: e => setMobileConsent(e.target.checked)
+  }), /*#__PURE__*/React.createElement("span", null, I18N.t("LP_MOBILE_CONFIRM"))), /*#__PURE__*/React.createElement("button", {
+    type: "button",
+    className: "btn pit-pc-start",
+    disabled: mobile.busy || loop || playing || !mobile.pending && (!ready || betTier !== "bronze" || !mobilePlan || !mobileConsent),
+    onClick: onMobileStart
+  }, I18N.t(mobile.pending ? "LP_MOBILE_RETRY" : "LP_MOBILE_START"))), /*#__PURE__*/React.createElement("p", {
+    className: "pit-pc-help"
+  }, I18N.t("LP_MOBILE_VIEW_PAUSE")), mobile.error && /*#__PURE__*/React.createElement("p", {
+    className: "pit-pc-notice",
+    role: "alert"
+  }, I18N.t(mobile.pending || mobile.live ? "LP_MOBILE_CHECK" : {
+    mobile_loop_funds: "LP_MOBILE_STOP_FUNDS",
+    loop_cap_reached: "LP_MOBILE_STOP_QUOTA",
+    loop_pass_expired: "LP_MOBILE_STOP_PASS"
+  }[mobile.error] || "LP_MOBILE_UNAVAILABLE"))), pcStopReason && /*#__PURE__*/React.createElement("p", {
     className: "pit-pc-notice",
     role: "status"
-  }, pcStopReason), !loopPass.active && /*#__PURE__*/React.createElement("button", {
+  }, pcStopReason), !loopPass?.active && !mobile?.entitled && /*#__PURE__*/React.createElement("button", {
     type: "button",
     className: "btn btn-gold pit-pass-shop",
     disabled: playing || loop,

@@ -193,3 +193,16 @@ body .modal.pit-debrief-win { --debrief-ink:#a7ebd1; --debrief-rgb:167,235,209; 
 .pit-pc-reserve progress::-webkit-progress-bar{background:#253940}
 .pit-pc-reserve progress::-webkit-progress-value{background:linear-gradient(90deg,#559b9b,#9be3cb)}
 .pit-pc-notice{margin:0;padding:9px;border-left:2px solid #c9a477;background:#342e28;color:#f1d0a6;font-size:12px;line-height:1.4}
+
+/* Mobile pass: explicit consent and server-owned run state. */
+.pit-mobile-limits .pit-pc-head img{display:block;width:32px;height:32px;object-fit:contain;flex:none}
+.pit-mobile-consent{display:flex;align-items:flex-start;gap:8px;min-width:0;color:#e3e5d7;font:600 12px/1.35 system-ui,sans-serif}
+.pit-mobile-consent input{width:20px;height:20px;flex:0 0 20px;accent-color:#83c8c0;margin:0}
+.pit-mobile-consent span{min-width:0;overflow-wrap:break-word}
+.pit-mobile-limits .pit-pc-reserve strong{color:#a6e9d8}
+.fa-mobile-loop-actions{display:grid;gap:5px;min-width:0}
+.fa-mobile-loop-actions .btn{min-height:44px;white-space:normal}
+
+.pit-mobile-duration{display:grid;align-items:center;min-height:42px;width:100%;padding:6px 7px;font:700 18px/1.2 var(--font-mono,monospace);color:#c7f5ea;background:#081b23;border:1px solid #527b80;border-radius:3px;box-sizing:border-box}
+.pit-mobile-presets{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:5px}.pit-mobile-presets .btn{min-width:0;min-height:36px;padding:4px 3px;font-size:10px;white-space:normal}.pit-mobile-presets .btn[aria-pressed=true]{border-color:#a6e9d8;background:#1f4949;color:#b9eddf}
+@media(max-width:350px){.pit-mobile-presets{grid-template-columns:repeat(2,minmax(0,1fr))}}

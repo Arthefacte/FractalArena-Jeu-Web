@@ -558,4 +558,94 @@ function LoopMonitor({ paused, stake, net, onStop, limit }) {
     </section>
   </div>;
 }
-Object.assign(window, { LoopMonitor, CombatJournal, IllustratedMark, FA_Ctx, useFA, cx, fmt, presetLabel, rarityLabel, Coin, TokenIcon, TicketIcon, TicketInventory, FaText, Bar, StatGrid, CreatureCard, Modal, SectionHead, MiniStats, PostureSelect, RelicIcon, CoreIcon, LpBadge, MarqueeName, PotLigne, usePotEligibility });
+
+// Durable server session: unlike the PC pass, no browser timer creates fights.
+// Never start/resume on mount. A failed/uncertain start reuses the same run_id.
+function useMobileLoopRun(g,passActive,resync,canResync) {
+  const identity=String(g.wallet||"")+"|"+String(g.authToken||"");
+  const liveIdentity=useRef(identity);liveIdentity.current=identity;
+  const stateRef=useRef(null),flight=useRef(null),pendingRef=useRef(null),synced=useRef(null);
+  const callbacks=useRef({resync,canResync});callbacks.current={resync,canResync};
+  const [snapshot,setSnapshot]=useState(null),[busy,setBusy]=useState(false),[pending,setPending]=useState(false),[error,setError]=useState("");
+  const protectedView=["wallet","arene","campaign","tour"].includes(g.view);
+  const valid=!!(g.wallet&&g.authToken&&!window.FA_LOCAL_PREVIEW);
+  function apply(data,id){
+    if(liveIdentity.current!==id||!data?.ok)return;
+    const next={identity:id,active:!!data.active,run:data.run||null,ready:true};
+    stateRef.current=next;setSnapshot(next);
+    if(pendingRef.current?.run_id===next.run?.run_id){pendingRef.current=null;setPending(false);}
+  }
+  async function request(action="",body=null){
+    if(!valid)return {ok:false};
+    // Never lose a stop behind a status poll. Supersede reads only, never another mutation.
+    if(flight.current){if(!action||flight.current.action)return {ok:false,localBusy:true};flight.current.controller.abort();flight.current=null;}
+    const id=identity,controller=new AbortController(),timer=setTimeout(()=>controller.abort(),12000),op={controller,id,action};
+    flight.current=op;if(action)setBusy(true);
+    try{
+      const response=await fetch(window.FA_API_URL+"/fosse/mobile-loop"+(action?"/"+action:""),{method:action?"POST":"GET",headers:{Authorization:"Bearer "+g.authToken,...(action?{"Content-Type":"application/json"}:{})},...(action?{body:JSON.stringify(body)}:{}),signal:controller.signal,cache:"no-store"});
+      const data=await response.json();
+      if(liveIdentity.current!==id||flight.current!==op)return {ok:false,stale:true};
+      if(!response.ok||!data.ok){
+        if(data.run)apply({ok:true,active:passActive,run:data.run},id);
+        if(action)setError(data.error||"mobile_loop_unavailable");
+        return {ok:false,definite:response.status>=400&&response.status<500,error:data.error};
+      }
+      apply({...data,active:data.active??passActive},id);setError("");return {ok:true,run:data.run};
+    }catch(_){if(liveIdentity.current===id&&action)setError("mobile_loop_uncertain");return {ok:false};}
+    finally{clearTimeout(timer);if(flight.current===op){flight.current=null;if(liveIdentity.current===id)setBusy(false);}}
+  }
+  const current=snapshot?.identity===identity?snapshot:null;
+  const run=current?.run||null,live=!!run&&["running","paused"].includes(run.state);
+  async function start(config){
+    if(!valid||!current?.ready||!current.active||live||busy||protectedView)return {ok:false};
+    if(!pendingRef.current){
+      if(!config?.confirm)return {ok:false};
+      const id=globalThis.crypto?.randomUUID?.()||Array.from(globalThis.crypto.getRandomValues(new Uint8Array(16)),b=>b.toString(16).padStart(2,"0")).join("");
+      pendingRef.current={...config,run_id:id};setPending(true);
+    }
+    const result=await request("start",pendingRef.current);
+    if(result.ok||result.definite){pendingRef.current=null;setPending(false);}
+    return result;
+  }
+  async function control(action){
+    if(!live||busy||!run||action==="resume"&&protectedView)return {ok:false};
+    return request(action,{run_id:run.run_id});
+  }
+  // An ordinary opening merely reads the server session, even on another device.
+  useEffect(()=>{
+    stateRef.current=null;setSnapshot(null);pendingRef.current=null;setPending(false);setError("");setBusy(false);synced.current=null;
+    if(!valid)return;
+    request();
+    return ()=>{flight.current?.controller.abort();flight.current=null;};
+  },[identity,valid]);
+  useEffect(()=>{
+    if(!valid||!(passActive||current?.active||live||pending))return;
+    const poll=()=>{if(!document.hidden)request();};
+    const timer=setInterval(poll,8000);document.addEventListener("visibilitychange",poll);window.addEventListener("focus",poll);poll();
+    return ()=>{clearInterval(timer);document.removeEventListener("visibilitychange",poll);window.removeEventListener("focus",poll);};
+  },[identity,valid,passActive,current?.active,live,pending]);
+  // A protected view pauses, it never auto-resumes. The deadline runs on the server.
+  useEffect(()=>{if(protectedView&&run?.state==="running"&&!busy)control("pause");},[protectedView,snapshot]);
+  useEffect(()=>{
+    if(!valid||!run||!run.fights)return;
+    const key=run.run_id+":"+run.fights;
+    let syncing=false;const sync=async()=>{if(syncing||synced.current===key||!callbacks.current.canResync())return;syncing=true;try{if(await callbacks.current.resync())synced.current=key;}finally{syncing=false;}};
+    sync();const timer=setInterval(sync,2000);return ()=>clearInterval(timer);
+  },[identity,valid,run?.run_id,run?.fights]);
+  return {ready:!!current?.ready,entitled:!!current?.active,run,live,busy,pending,error,protectedView,start,control,refresh:()=>request()};
+}
+
+function MobileLoopMonitor({mobile}) {
+  const r=mobile.run;if(!r||!mobile.live)return null;
+  return <div className="fa-loop-rail"><section className="fa-loop-monitor" data-state={r.state==="paused"?"paused":"running"} aria-label={I18N.t("LP_MOBILE_TITLE")}>
+    <img className="fa-loop-emblem" src="assets/nav-icons/citadel/loop-pass.webp" width="38" height="38" alt=""/>
+    <div className="fa-loop-readout"><strong role="status" className="fa-loop-state"><i aria-hidden="true"/>{I18N.t(r.state==="paused"?"LP_MOBILE_PAUSED":"LP_MOBILE_RUNNING")}</strong>
+      <span className="fa-loop-metrics">{I18N.t("LP_MOBILE_METRICS",r.fights,fmt(r.remaining),new Date(r.deadline).toLocaleTimeString())}</span>
+      {mobile.error&&<span className="fa-loop-metrics" role="alert">{I18N.t("LP_MOBILE_CHECK")}</span>}
+    </div><div className="fa-mobile-loop-actions">
+     {r.state==="paused"&&!mobile.protectedView&&<button type="button" className="btn" disabled={mobile.busy} onClick={()=>mobile.control("resume")}>{I18N.t("LP_MOBILE_RESUME")}</button>}
+     <button type="button" className="fa-loop-stop" disabled={mobile.busy} onClick={()=>mobile.control("stop")}><span aria-hidden="true"/>{I18N.t("LP_LOOP_STOP")}</button>
+    </div></section></div>;
+}
+
+Object.assign(window, { useMobileLoopRun, MobileLoopMonitor, LoopMonitor, CombatJournal, IllustratedMark, FA_Ctx, useFA, cx, fmt, presetLabel, rarityLabel, Coin, TokenIcon, TicketIcon, TicketInventory, FaText, Bar, StatGrid, CreatureCard, Modal, SectionHead, MiniStats, PostureSelect, RelicIcon, CoreIcon, LpBadge, MarqueeName, PotLigne, usePotEligibility });

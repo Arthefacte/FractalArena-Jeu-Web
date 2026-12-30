@@ -439,6 +439,57 @@ async function expeditionRankFixture() {
   console.log('Expedition rank: mobile badge outside portrait, desktop preserved, FR/EN/ZH; finite portrait animations respect reduced motion');
 }
 
+async function mobileBackgroundFixture() {
+ const fixture=require('./mobile-loop-fixture.cjs')(ROOT);
+ for(const width of [320,390,430]){
+  const context=await newContext(width,'block');
+  try {
+   await context.route(base+'/mobile-loop-fixture.html**',route=>route.fulfill({contentType:'text/html',body:fixture}));
+   const page=await context.newPage();watch(page,'mobile-background/'+width);
+   await page.goto(base+'/mobile-loop-fixture.html?lang=FR');
+   const panel=page.locator('.pit-mobile-limits');await panel.waitFor();
+   const start=panel.locator('.pit-pc-start');
+   assert.equal(await start.isDisabled(),true);
+   assert.equal(await page.evaluate(()=>window.mobilePosts.length),0);
+   await page.locator('[data-guide="fosse-bet-bronze"]').click();
+   await panel.locator('.pit-pc-fields input').nth(0).fill('20');
+   assert.equal(await panel.locator('.pit-mobile-duration').textContent(),'00:00:40');
+   assert.equal(await start.isDisabled(),true);
+   await panel.locator('.pit-mobile-consent input').check();
+   assert.equal(await start.isEnabled(),true);
+   await panel.locator('.pit-mobile-presets button').last().click();
+   assert.equal(await panel.locator('.pit-pc-fields input').inputValue(),'3600');
+   assert.equal(await panel.locator('.pit-mobile-duration').textContent(),'02:00:00');
+   assert.equal(await start.isDisabled(),true);
+   await panel.locator('.pit-pc-fields input').fill('20');
+   await panel.locator('.pit-mobile-consent input').check();
+   assert.equal(await start.isEnabled(),true);
+   await insideViewport(panel,'mobile background panel '+width);
+   await start.click();
+   await panel.locator('.fa-loop-stop').waitFor();
+   const posts=await page.evaluate(()=>window.mobilePosts);
+   assert.equal(posts.length,1);assert.equal(posts[0].b.budget,20);assert.equal(posts[0].b.duration_seconds,40);assert.equal(posts[0].b.bet_tier,'bronze');assert.equal(posts[0].b.funding,'liquid');assert.equal(posts[0].b.confirm,true);
+   assert.equal(await page.locator('[data-guide="fosse-loop"]').isDisabled(),true);
+   await page.evaluate(()=>window.setView('wallet'));
+   await page.waitForFunction(()=>window.mockRun()?.state==='paused');
+   await page.evaluate(()=>window.setView('forge'));
+   const resume=page.locator('.fa-mobile-loop-actions .btn');await resume.waitFor();await resume.click();
+   await page.waitForFunction(()=>window.mockRun()?.state==='running');
+   await page.locator('.fa-mobile-loop-actions .fa-loop-stop').click();
+   await page.waitForFunction(()=>window.mockRun()?.state==='stopped');
+   await page.goto(base+'/mobile-loop-fixture.html?restored');
+   await page.locator('.pit-mobile-limits .fa-loop-stop').waitFor();
+   assert.equal(await page.evaluate(()=>window.mobilePosts.length),0);
+   assert.equal(await page.evaluate(()=>window.mockRun().remaining),10);
+   await page.goto(base+'/mobile-loop-fixture.html?no-pass');
+   await page.locator('.pit-pass-card').waitFor();await page.waitForTimeout(300);
+   assert.equal(await page.locator('.pit-mobile-limits').count(),0);
+   assert.equal(await page.evaluate(()=>window.mobilePosts.length),0);
+   console.log('Mobile server session fixture '+width+': explicit consent, pause/resume, stop, restored session, no-pass OK');
+  } finally {await context.close();}
+ }
+}
+
 async function main() {
   // All assets are the committed build, never rebuilt inside the smoke. The
   // existing required Node suite remains responsible for source/build parity.
@@ -456,6 +507,7 @@ async function main() {
   await previewViews();
   await loopPassFixture();
   await pcBackgroundFixture();
+  await mobileBackgroundFixture();
   await cursorFixture();
   await expeditionRankFixture();
   assert.deepEqual(errors, [], 'uncaught browser JavaScript errors');
