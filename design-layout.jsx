@@ -528,6 +528,10 @@ function TeamReplacementDialog({ slot, current, roster, selected, busyIds, onCho
 
   const candidates = roster.filter(beast => current ? beast.id !== current.id : !selected.includes(beast.id));
   const title = current ? I.t('TEAM_SLOT_REPLACE_ENTITY', D.displayName(current)) : I.t('AR2_SLOT_EMPTY');
+  const groups = [
+    {key:'TEAM_PICK_SWAP', entries:candidates.filter(b=>selected.includes(b.id)).sort((a,b)=>selected.indexOf(a.id)-selected.indexOf(b.id))},
+    {key:'TEAM_PICK_RESERVE', entries:candidates.filter(b=>!selected.includes(b.id))}
+  ];
   return <dialog className="team-replacement-dialog" ref={dialogRef}
       aria-labelledby="team-replacement-title" aria-describedby="team-replacement-role team-replacement-note"
       onClose={onClose} onClick={event => {
@@ -539,29 +543,39 @@ function TeamReplacementDialog({ slot, current, roster, selected, busyIds, onCho
         }
       }}>
     <header className="team-replacement-heading">
-      <div><span id="team-replacement-role" className="section-label">{I.t(teamPositionKeys[slot])}</span>
+      {current && <EntityImage entity={current} className="team-replacement-current"/>}
+      <div className="team-replacement-heading-copy"><span id="team-replacement-role" className="team-position-tag" data-position={slot}>{String(slot+1).padStart(2,'0')} · {I.t(teamPositionKeys[slot])}</span>
         <h2 id="team-replacement-title">{title}</h2></div>
-      <button type="button" className="button button-quiet" onClick={() => dialogRef.current.close()}>
-        {I.t('AR2_REPLACEMENT_CANCEL')}
+      <button type="button" className="button button-quiet team-picker-close" aria-label={I.t('AR2_REPLACEMENT_CANCEL')} title={I.t('AR2_REPLACEMENT_CANCEL')} onClick={() => dialogRef.current.close()}>
+        <span aria-hidden="true">×</span>
       </button>
     </header>
     <p id="team-replacement-note" className="team-replacement-note">{I.t('TEAM_SLOT_TARGETING')}</p>
-    <div className="team-replacement-list">
-      {candidates.map(beast => {
-        const position = selected.indexOf(beast.id);
-        const busy = busyIds.has(beast.id);
-        const stats = I.t('FG_RANK') + ' ' + (beast.rank || 'C') + ' · ' + I.t('TAL_TIER', beast.level);
-        return <button key={beast.id} type="button" className="team-replacement-option" data-entity-id={beast.id} {...entityPalette(beast)}
-            disabled={busy} onClick={() => { onChoose(beast); dialogRef.current.close(); }}>
-          <EntityImage entity={beast} className="team-replacement-art"/>
-          <span className="team-replacement-copy"><strong><EntityLabel entity={beast}/></strong><small>{stats}</small>
-            {busy ? <small>{I.t('TEAM_BUSY_EXP')}</small> : position >= 0 &&
-              <small>{I.t('TEAM_SLOT_SWAP', I.t(teamPositionKeys[position]))}</small>}
-          </span>
-        </button>;
-      })}
+    <div className="team-replacement-scroll">
+      {groups.filter(group=>group.entries.length>0).map(group=><section className="team-picker-group" key={group.key}>
+        <h3>{I.t(group.key)} <span>{group.entries.length}</span></h3>
+        <div className="team-replacement-list">
+        {group.entries.map(beast => {
+          const position = selected.indexOf(beast.id);
+          const busy = busyIds.has(beast.id);
+          const rank=beast.rank || 'C', rarity=beast.rarity || 'Common';
+          const palette=entityPalette(beast);
+          return <button key={beast.id} type="button" className="team-replacement-option" data-entity-id={beast.id} data-swap={position>=0} {...palette}
+              style={{...palette.style,'--pick-rank':D.RANK_COLORS[rank]||'#b9c9d0','--pick-rarity':D.RARITY_COLORS[rarity]||'#b9c9d0'}}
+              disabled={busy} onClick={() => { onChoose(beast); dialogRef.current.close(); }}>
+            <EntityImage entity={beast} className="team-replacement-art"/>
+            <span className="team-replacement-copy"><strong><EntityLabel entity={beast}/></strong>
+              <span className="team-picker-meta"><span className="team-picker-rank">{I.t('FG_RANK')} <b>{rank}</b></span><small>{I.t('TAL_TIER', beast.level)}</small></span>
+              <span className="team-picker-rarity"><span aria-hidden="true">{'◆'.repeat((D.RARITY_ORDER[rarity]??0)+1)}</span> {I.t(rarity)}</span>
+              <span className="team-picker-action">{busy ? I.t('TEAM_BUSY_EXP') : position>=0 ? I.t('TEAM_SLOT_SWAP', I.t(teamPositionKeys[position])) : I.t(current?'TEAM_SLOT_REPLACE':'TEAM_SLOT_ADD')}</span>
+            </span>
+            <span className="team-picker-arrow" aria-hidden="true">{busy?'–':position>=0?'⇄':'›'}</span>
+          </button>;
+        })}
+        </div>
+      </section>)}
+      {!candidates.some(beast => !busyIds.has(beast.id)) && <p className="team-picker-empty">{I.t('AR2_REPLACEMENT_NONE')}</p>}
     </div>
-    {!candidates.some(beast => !busyIds.has(beast.id)) && <p>{I.t('AR2_REPLACEMENT_NONE')}</p>}
   </dialog>;
 }
 
@@ -573,6 +587,17 @@ function DesignTeam({sorted,busyIds,designate,children}){
  const selected=g.selected.map(id=>g.roster.find(b=>b.id===id));
  const entity=g.roster.find(b=>b.id===focus);
  const hasExpedition=sorted.some(b=>busyIds.has(b.id));
+ const dnd=window.FA_ARENA_DND?.PortraitGrip?window.FA_ARENA_DND:null;
+ const canMove=g.selected.length===3&&new Set(g.selected).size===3&&selected.every(b=>b&&!busyIds.has(b.id));
+ const direct=canMove&&dnd;
+ const Lineup=direct?dnd.Lineup:'div';
+ const Station=direct?dnd.Station:'article';
+ const PortraitButton=direct?dnd.PortraitGrip:'button';
+ function reorder(from,to){
+   const ids=g.selected;
+   if(!canMove||!ids.every(id=>g.roster.some(b=>b.id===id)&&!busyIds.has(id))||from<0||from>2||to<0||to>2||from===to)return;
+   actions.pvpReorderDefense(from,to);window.FA_SFX?.play("equip");
+ }
  useEffect(()=>{import(new URL('assets/25d/equipe-relief.js?v='+window.FA_ASSET_V,document.baseURI).href).catch(()=>{});},[]);
 
  function openReplacement(slot) {
@@ -596,7 +621,8 @@ function DesignTeam({sorted,busyIds,designate,children}){
  return <>{window.FA_LOCAL_PREVIEW&&<FusionPreviewControls/>}
  <section className="play-team-stage team25 design-team-stage" ref={stage} data-paused={paused||g.options.reducedMotion?'true':'false'} data-flat={flat?'true':'false'} data-amount="0.72" data-guide="team-stage">
    <div className="play-stage-heading"><span className="section-label">{I.t('NI_TRIO')}</span><span className="play-stage-rule">{I.t('PLAY_COLLECTION')} <b>{window.FA_LOCAL_PREVIEW?'—':g.roster.length}</b></span></div>
-   <div className="play-trio" data-guide="team-grid">
+   {canMove&&<div className="team-direct-hint"><div><strong>{I.t('TEAM_MOVE_TITLE')}</strong><p>{I.t(direct?'TEAM_MOVE_DIRECT_HINT':'TEAM_MOVE_PICKER')}</p></div></div>}
+   <Lineup className="play-trio" data-guide="team-grid" {...(direct?{as:'div',direct:true,selected:g.selected,canDrag:true,labels:teamPositionKeys.map(key=>I.t(key)),names:selected.map(D.displayName),lang:g.lang,onReorder:reorder}:{})}>
    <Backdrop view="team" className="decor-team-backdrop"/>
    {teamPositionKeys.map((key,i) => {
      const member=selected[i], role=I.t(key), nextEmpty=i===g.selected.length;
@@ -604,19 +630,19 @@ function DesignTeam({sorted,busyIds,designate,children}){
      const action=I.t(member?'TEAM_SLOT_REPLACE':'TEAM_SLOT_ADD');
      const actionLabel=[action,role,member && name].filter(Boolean).join(' · ');
      const anchor=member ? teamPedestalAnchor(member) : null;
-     return <article className="play-trio-member" key={key} data-slot={i} data-occupied={!!member} {...entityPalette(member)}>
-       <button type="button" className="play-entity-art stage-slot" disabled={!member && !nextEmpty}
+     return <Station className="play-trio-member" key={key} data-slot={i} data-occupied={!!member} {...entityPalette(member)} {...(direct?{as:"article",slot:i,disabled:false,lang:g.lang,visualOnly:true}:{})}>
+       <PortraitButton type="button" className="play-entity-art stage-slot" disabled={!member && !nextEmpty} {...(direct?{unitName:name}:{})}
            data-hovering={anchor?.[2]===1 || undefined} style={anchor && {'--team-anchor-x':anchor[0]+'%', '--team-anchor-y':anchor[1]+'%'}}
            onClick={()=>member?setFocus(member.id):openReplacement(i)}
            aria-label={member?I.t('PLAY_INSPECT')+' '+name:actionLabel} aria-haspopup="dialog">
          {member ? <><span aria-hidden="true" className="team-ground-shadow"/><EntityImage entity={member} className="play-entity-image stage-entity" sprite/></> : <span className="team-empty-marker" aria-hidden="true">+</span>}
-       </button>
+       </PortraitButton>
        <div className="play-member-caption"><span>{role}</span><strong>{member ? <EntityLabel entity={member}/> : name}</strong></div>
        {(member || nextEmpty) && <button type="button" className="button button-quiet team-slot-action"
            ref={node=>{actionButtons.current[i]=node;}} data-next-empty={nextEmpty || undefined}
            aria-label={actionLabel} aria-haspopup="dialog" onClick={()=>openReplacement(i)}>{action}</button>}
-     </article>;
-   })}</div>
+     </Station>;
+   })}</Lineup>
    <div className={"play-stage-footer"+(window.FA_LOCAL_PREVIEW?"":" play-stage-footer-player")}>{window.FA_LOCAL_PREVIEW&&<div className="design-stage-controls"><button aria-pressed={paused} onClick={()=>setPaused(!paused)}>{I.t(paused?'NI_RESUME':'NI_PAUSE')}</button><button aria-pressed={flat} onClick={()=>setFlat(!flat)}>{I.t(flat?'NI_MOTION':'NI_FIXED')}</button><span>{I.t('TEAM_SELECTED',g.selected.length)}</span></div>}{!window.FA_LOCAL_PREVIEW&&<div className="team-command-state" data-ready={g.selected.length===3}>
       <span className="team-command-nodes" aria-hidden="true">{[0,1,2].map((i)=><i key={i} className={i<g.selected.length?'is-filled':''}/>)}</span>
       <span>{I.t(g.selected.length===3?'TEAM_FORMATION_READY':'TEAM_FORMATION_PENDING')}</span>

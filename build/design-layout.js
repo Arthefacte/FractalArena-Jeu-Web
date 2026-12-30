@@ -1177,6 +1177,13 @@ function TeamReplacementDialog({
   }, []);
   const candidates = roster.filter(beast => current ? beast.id !== current.id : !selected.includes(beast.id));
   const title = current ? I.t('TEAM_SLOT_REPLACE_ENTITY', D.displayName(current)) : I.t('AR2_SLOT_EMPTY');
+  const groups = [{
+    key: 'TEAM_PICK_SWAP',
+    entries: candidates.filter(b => selected.includes(b.id)).sort((a, b) => selected.indexOf(a.id) - selected.indexOf(b.id))
+  }, {
+    key: 'TEAM_PICK_RESERVE',
+    entries: candidates.filter(b => !selected.includes(b.id))
+  }];
   return /*#__PURE__*/React.createElement("dialog", {
     className: "team-replacement-dialog",
     ref: dialogRef,
@@ -1193,30 +1200,53 @@ function TeamReplacementDialog({
     }
   }, /*#__PURE__*/React.createElement("header", {
     className: "team-replacement-heading"
-  }, /*#__PURE__*/React.createElement("div", null, /*#__PURE__*/React.createElement("span", {
+  }, current && /*#__PURE__*/React.createElement(EntityImage, {
+    entity: current,
+    className: "team-replacement-current"
+  }), /*#__PURE__*/React.createElement("div", {
+    className: "team-replacement-heading-copy"
+  }, /*#__PURE__*/React.createElement("span", {
     id: "team-replacement-role",
-    className: "section-label"
-  }, I.t(teamPositionKeys[slot])), /*#__PURE__*/React.createElement("h2", {
+    className: "team-position-tag",
+    "data-position": slot
+  }, String(slot + 1).padStart(2, '0'), " \xB7 ", I.t(teamPositionKeys[slot])), /*#__PURE__*/React.createElement("h2", {
     id: "team-replacement-title"
   }, title)), /*#__PURE__*/React.createElement("button", {
     type: "button",
-    className: "button button-quiet",
+    className: "button button-quiet team-picker-close",
+    "aria-label": I.t('AR2_REPLACEMENT_CANCEL'),
+    title: I.t('AR2_REPLACEMENT_CANCEL'),
     onClick: () => dialogRef.current.close()
-  }, I.t('AR2_REPLACEMENT_CANCEL'))), /*#__PURE__*/React.createElement("p", {
+  }, /*#__PURE__*/React.createElement("span", {
+    "aria-hidden": "true"
+  }, "\xD7"))), /*#__PURE__*/React.createElement("p", {
     id: "team-replacement-note",
     className: "team-replacement-note"
   }, I.t('TEAM_SLOT_TARGETING')), /*#__PURE__*/React.createElement("div", {
+    className: "team-replacement-scroll"
+  }, groups.filter(group => group.entries.length > 0).map(group => /*#__PURE__*/React.createElement("section", {
+    className: "team-picker-group",
+    key: group.key
+  }, /*#__PURE__*/React.createElement("h3", null, I.t(group.key), " ", /*#__PURE__*/React.createElement("span", null, group.entries.length)), /*#__PURE__*/React.createElement("div", {
     className: "team-replacement-list"
-  }, candidates.map(beast => {
+  }, group.entries.map(beast => {
     const position = selected.indexOf(beast.id);
     const busy = busyIds.has(beast.id);
-    const stats = I.t('FG_RANK') + ' ' + (beast.rank || 'C') + ' · ' + I.t('TAL_TIER', beast.level);
+    const rank = beast.rank || 'C',
+      rarity = beast.rarity || 'Common';
+    const palette = entityPalette(beast);
     return /*#__PURE__*/React.createElement("button", _extends({
       key: beast.id,
       type: "button",
       className: "team-replacement-option",
-      "data-entity-id": beast.id
-    }, entityPalette(beast), {
+      "data-entity-id": beast.id,
+      "data-swap": position >= 0
+    }, palette, {
+      style: {
+        ...palette.style,
+        '--pick-rank': D.RANK_COLORS[rank] || '#b9c9d0',
+        '--pick-rarity': D.RARITY_COLORS[rarity] || '#b9c9d0'
+      },
       disabled: busy,
       onClick: () => {
         onChoose(beast);
@@ -1229,8 +1259,23 @@ function TeamReplacementDialog({
       className: "team-replacement-copy"
     }, /*#__PURE__*/React.createElement("strong", null, /*#__PURE__*/React.createElement(EntityLabel, {
       entity: beast
-    })), /*#__PURE__*/React.createElement("small", null, stats), busy ? /*#__PURE__*/React.createElement("small", null, I.t('TEAM_BUSY_EXP')) : position >= 0 && /*#__PURE__*/React.createElement("small", null, I.t('TEAM_SLOT_SWAP', I.t(teamPositionKeys[position])))));
-  })), !candidates.some(beast => !busyIds.has(beast.id)) && /*#__PURE__*/React.createElement("p", null, I.t('AR2_REPLACEMENT_NONE')));
+    })), /*#__PURE__*/React.createElement("span", {
+      className: "team-picker-meta"
+    }, /*#__PURE__*/React.createElement("span", {
+      className: "team-picker-rank"
+    }, I.t('FG_RANK'), " ", /*#__PURE__*/React.createElement("b", null, rank)), /*#__PURE__*/React.createElement("small", null, I.t('TAL_TIER', beast.level))), /*#__PURE__*/React.createElement("span", {
+      className: "team-picker-rarity"
+    }, /*#__PURE__*/React.createElement("span", {
+      "aria-hidden": "true"
+    }, '◆'.repeat((D.RARITY_ORDER[rarity] ?? 0) + 1)), " ", I.t(rarity)), /*#__PURE__*/React.createElement("span", {
+      className: "team-picker-action"
+    }, busy ? I.t('TEAM_BUSY_EXP') : position >= 0 ? I.t('TEAM_SLOT_SWAP', I.t(teamPositionKeys[position])) : I.t(current ? 'TEAM_SLOT_REPLACE' : 'TEAM_SLOT_ADD'))), /*#__PURE__*/React.createElement("span", {
+      className: "team-picker-arrow",
+      "aria-hidden": "true"
+    }, busy ? '–' : position >= 0 ? '⇄' : '›'));
+  })))), !candidates.some(beast => !busyIds.has(beast.id)) && /*#__PURE__*/React.createElement("p", {
+    className: "team-picker-empty"
+  }, I.t('AR2_REPLACEMENT_NONE'))));
 }
 function DesignTeam({
   sorted,
@@ -1252,6 +1297,18 @@ function DesignTeam({
   const selected = g.selected.map(id => g.roster.find(b => b.id === id));
   const entity = g.roster.find(b => b.id === focus);
   const hasExpedition = sorted.some(b => busyIds.has(b.id));
+  const dnd = window.FA_ARENA_DND?.PortraitGrip ? window.FA_ARENA_DND : null;
+  const canMove = g.selected.length === 3 && new Set(g.selected).size === 3 && selected.every(b => b && !busyIds.has(b.id));
+  const direct = canMove && dnd;
+  const Lineup = direct ? dnd.Lineup : 'div';
+  const Station = direct ? dnd.Station : 'article';
+  const PortraitButton = direct ? dnd.PortraitGrip : 'button';
+  function reorder(from, to) {
+    const ids = g.selected;
+    if (!canMove || !ids.every(id => g.roster.some(b => b.id === id) && !busyIds.has(id)) || from < 0 || from > 2 || to < 0 || to > 2 || from === to) return;
+    actions.pvpReorderDefense(from, to);
+    window.FA_SFX?.play("equip");
+  }
   useEffect(() => {
     import(new URL('assets/25d/equipe-relief.js?v=' + window.FA_ASSET_V, document.baseURI).href).catch(() => {});
   }, []);
@@ -1296,10 +1353,21 @@ function DesignTeam({
     className: "section-label"
   }, I.t('NI_TRIO')), /*#__PURE__*/React.createElement("span", {
     className: "play-stage-rule"
-  }, I.t('PLAY_COLLECTION'), " ", /*#__PURE__*/React.createElement("b", null, window.FA_LOCAL_PREVIEW ? '—' : g.roster.length))), /*#__PURE__*/React.createElement("div", {
+  }, I.t('PLAY_COLLECTION'), " ", /*#__PURE__*/React.createElement("b", null, window.FA_LOCAL_PREVIEW ? '—' : g.roster.length))), canMove && /*#__PURE__*/React.createElement("div", {
+    className: "team-direct-hint"
+  }, /*#__PURE__*/React.createElement("div", null, /*#__PURE__*/React.createElement("strong", null, I.t('TEAM_MOVE_TITLE')), /*#__PURE__*/React.createElement("p", null, I.t(direct ? 'TEAM_MOVE_DIRECT_HINT' : 'TEAM_MOVE_PICKER')))), /*#__PURE__*/React.createElement(Lineup, _extends({
     className: "play-trio",
     "data-guide": "team-grid"
-  }, /*#__PURE__*/React.createElement(Backdrop, {
+  }, direct ? {
+    as: 'div',
+    direct: true,
+    selected: g.selected,
+    canDrag: true,
+    labels: teamPositionKeys.map(key => I.t(key)),
+    names: selected.map(D.displayName),
+    lang: g.lang,
+    onReorder: reorder
+  } : {}), /*#__PURE__*/React.createElement(Backdrop, {
     view: "team",
     className: "decor-team-backdrop"
   }), teamPositionKeys.map((key, i) => {
@@ -1310,15 +1378,24 @@ function DesignTeam({
     const action = I.t(member ? 'TEAM_SLOT_REPLACE' : 'TEAM_SLOT_ADD');
     const actionLabel = [action, role, member && name].filter(Boolean).join(' · ');
     const anchor = member ? teamPedestalAnchor(member) : null;
-    return /*#__PURE__*/React.createElement("article", _extends({
+    return /*#__PURE__*/React.createElement(Station, _extends({
       className: "play-trio-member",
       key: key,
       "data-slot": i,
       "data-occupied": !!member
-    }, entityPalette(member)), /*#__PURE__*/React.createElement("button", {
+    }, entityPalette(member), direct ? {
+      as: "article",
+      slot: i,
+      disabled: false,
+      lang: g.lang,
+      visualOnly: true
+    } : {}), /*#__PURE__*/React.createElement(PortraitButton, _extends({
       type: "button",
       className: "play-entity-art stage-slot",
-      disabled: !member && !nextEmpty,
+      disabled: !member && !nextEmpty
+    }, direct ? {
+      unitName: name
+    } : {}, {
       "data-hovering": anchor?.[2] === 1 || undefined,
       style: anchor && {
         '--team-anchor-x': anchor[0] + '%',
@@ -1327,7 +1404,7 @@ function DesignTeam({
       onClick: () => member ? setFocus(member.id) : openReplacement(i),
       "aria-label": member ? I.t('PLAY_INSPECT') + ' ' + name : actionLabel,
       "aria-haspopup": "dialog"
-    }, member ? /*#__PURE__*/React.createElement(React.Fragment, null, /*#__PURE__*/React.createElement("span", {
+    }), member ? /*#__PURE__*/React.createElement(React.Fragment, null, /*#__PURE__*/React.createElement("span", {
       "aria-hidden": "true",
       className: "team-ground-shadow"
     }), /*#__PURE__*/React.createElement(EntityImage, {

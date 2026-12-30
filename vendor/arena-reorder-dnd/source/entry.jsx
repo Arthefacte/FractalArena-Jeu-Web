@@ -21,9 +21,9 @@ const reduced=()=>document.documentElement.dataset.reducedMotion==="true"||windo
 const detect=args=>args.pointerCoordinates?pointerWithin(args):closestCenter(args);
 const idIndex=id=>slots.indexOf(id);
 
-function Lineup({selected,canDrag,labels,names,lang,onReorder,children,...props}) {
+function Lineup({selected,canDrag,labels,names,lang,onReorder,children,as:Container="ol",direct=false,...props}) {
   const pointer=useSensor(PointerSensor,{activationConstraint:{distance:7}});
-  const keyboard=useSensor(KeyboardSensor,{coordinateGetter:sortableKeyboardCoordinates});
+  const keyboard=useSensor(KeyboardSensor,{coordinateGetter:sortableKeyboardCoordinates,...(direct?{keyboardCodes:{start:["Space"],cancel:["Escape"],end:["Space"]}}:{})});
   const sensors=useSensors(pointer,keyboard);
   const snapshot=React.useRef(null), lastDrop=React.useRef(null);
   const latest=React.useRef(null);
@@ -55,19 +55,19 @@ function Lineup({selected,canDrag,labels,names,lang,onReorder,children,...props}
     accessibility={{screenReaderInstructions:{draggable:text.help},announcements}}
     onDragStart={start} onDragEnd={finish} onDragCancel={()=>{snapshot.current=null;}}>
     <SortableContext items={slots} strategy={rectSwappingStrategy}>
-      <ol {...props} data-fa-arena-dnd={canDrag?"enabled":"disabled"}>{children}</ol>
+      <Container {...props} data-fa-arena-dnd={canDrag?"enabled":"disabled"}>{children}</Container>
     </SortableContext>
   </DndContext>;
 }
 
-function Station({slot,disabled,children,lang,...props}) {
+function Station({slot,disabled,children,lang,as:Container="li",visualOnly=false,...props}) {
   const motionOff=reduced();
   const {setNodeRef,setActivatorNodeRef,attributes,listeners,transform,transition,isDragging,isOver}
     =useSortable({id:slots[slot],disabled,transition:motionOff?null:undefined,animateLayoutChanges:()=>false});
-  const style={...props.style,transform:CSS.Transform.toString(transform),transition:motionOff?undefined:transition};
+  const style=visualOnly?{...props.style,"--team-drag-transform":CSS.Translate.toString(transform)||"none","--team-drag-transition":motionOff?"none":transition||"none"}:{...props.style,transform:CSS.Transform.toString(transform),transition:motionOff?undefined:transition};
   return <GripContext.Provider value={{setActivatorNodeRef,attributes,listeners,disabled,lang}}>
-    <li {...props} ref={setNodeRef} style={style} data-arena-dnd-active={isDragging?"true":undefined}
-      data-arena-dnd-over={isOver&&!isDragging?"true":undefined}>{children}</li>
+    <Container {...props} ref={setNodeRef} style={style} data-arena-dnd-active={isDragging?"true":undefined}
+      data-arena-dnd-over={isOver&&!isDragging?"true":undefined}>{children}</Container>
   </GripContext.Provider>;
 }
 
@@ -83,4 +83,13 @@ function Grip({unitName}) {
     </svg>
   </button>;
 }
-window.FA_ARENA_DND=Object.freeze({Lineup,Station,Grip});
+function PortraitGrip({unitName,children,...props}) {
+  const grip=React.useContext(GripContext);
+  if(!grip)return <button {...props}>{children}</button>;
+  const text=tr(grip.lang);
+  return <button {...props} ref={grip.setActivatorNodeRef} {...grip.attributes} {...grip.listeners}
+    data-fa="team-portrait-grip" title={text.grip(unitName)} aria-label={props["aria-label"]}>
+    {children}
+  </button>;
+}
+window.FA_ARENA_DND=Object.freeze({Lineup,Station,Grip,PortraitGrip});
