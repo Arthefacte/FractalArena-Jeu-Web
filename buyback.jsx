@@ -353,26 +353,36 @@ function PanneauBurns({ burn, onClose }) {
 // telle que renvoyée par le serveur (lecture on-chain via l'Open API InSwap).
 function PanneauRachats({ dex, onClose }) {
   const I = window.FA_I18N;
-  const t = dex.buyback_totals || { count: 0, fa: 0, fb: 0 };
+  const t = dex.buyback_totals;
+  const rows = Array.isArray(dex.buybacks) ? dex.buybacks : [];
+  const locale = { FR: "fr-FR", EN: "en-GB", ZH: "zh-CN" }[I.getLang()] || "fr-FR";
+  const amount = (n, decimals = 0) => n == null || !Number.isFinite(Number(n)) ? "—" :
+    Number(n).toLocaleString(locale, { minimumFractionDigits: decimals, maximumFractionDigits: decimals });
   return (
-    <Modal onClose={onClose}>
-      <div className="h2" style={{ fontSize: 14, marginBottom: 6, textAlign: "center" }}>{I.t("DEX_MODAL_TITLE")}</div>
-      <p className="muted" style={{ fontSize: 12, margin: "0 0 10px" }}>{I.t("DEX_MODAL_SUB")}</p>
-      <div className="mono" style={{ marginBottom: 10, textAlign: "center" }}>
-        <FaText text={I.t("DEX_MODAL_TOTALS", bbFmt(t.fa), (t.fb || 0).toFixed(2))} s={12} />
+    <Modal onClose={onClose} className="bb-proof" titleId="bb-proof-title" closeLabel={I.t("CLOSE")}>
+      <header className="bb-proof-head">
+        <img src="assets/nav-icons/citadel/market.webp" alt="" width="44" height="44" />
+        <div><div className="bb-proof-kicker">InSwap · Fractal Bitcoin</div>
+          <h2 id="bb-proof-title">{I.t("DEX_MODAL_TITLE")}</h2></div>
+      </header>
+      <p className="bb-proof-intro">{I.t("DEX_MODAL_SUB")}</p>
+      {dex.truncated === true && <p className="bb-proof-scope">{I.t("DEX_PROOF_PARTIAL")}</p>}
+      <section className="bb-proof-totals" aria-label={I.t("DEX_PROOF_HISTORY")}>
+        <div className="bb-proof-metric is-fa"><span><img src="assets/TOKEN.png" alt="" />{I.t("DEX_PROOF_FA")}</span>
+          <strong>{amount(t?.fa)} <small>FA</small></strong></div>
+        <div className="bb-proof-metric is-fb"><span><img src="assets/fb-badge.webp" alt="" />{I.t("DEX_PROOF_FB")}</span>
+          <strong>{amount(t?.fb, 2)} <small>FB</small></strong></div>
+      </section>
+      <div className="bb-proof-section"><h3>{I.t("DEX_PROOF_HISTORY")}</h3>
+        {t?.count != null && <span className="bb-proof-count">{I.t("DEX_VERIFIED_BTN", t.count)}</span>}</div>
+      <div className="bb-proof-ledger" tabIndex={0} role="region" aria-label={I.t("DEX_PROOF_HISTORY")}>
+        <table><thead><tr><th scope="col">{I.t("DEX_PROOF_DATE")}</th><th scope="col">FA</th><th scope="col">FB</th></tr></thead>
+          <tbody>{rows.map((b) => <tr key={b.id}><td><time>{new Date(b.ts * 1000).toLocaleDateString(locale)}</time></td>
+            <td className="bb-proof-credit">{amount(b.fa)}</td><td className="bb-proof-cost">{amount(b.fb, 2)}</td></tr>)}</tbody>
+        </table>
+        {!rows.length && <p className="bb-proof-empty">{I.t("DEX_PROOF_EMPTY")}</p>}
       </div>
-      <div className="bb-dex-liste">
-        {(dex.buybacks || []).map((b) => (
-          <div key={b.id} className="bb-dex-item mono">
-            <span className="muted">{new Date(b.ts * 1000).toLocaleDateString()}</span>
-            <span><FaText text={bbFmt(b.fa) + " FA"} s={11} /></span>
-            <span className="muted">← {(b.fb || 0).toFixed(2)} FB</span>
-          </div>
-        ))}
-      </div>
-      <div style={{ textAlign: "center", marginTop: 10 }}>
-        <a className="btn sm" href={DEX_URL} target="_blank" rel="noreferrer">{I.t("DEX_OPEN_INSWAP")} ↗</a>
-      </div>
+      <footer className="bb-proof-footer"><a className="btn bb-proof-link" href={DEX_URL} target="_blank" rel="noreferrer">{I.t("DEX_OPEN_INSWAP")} ↗</a></footer>
     </Modal>
   );
 }
