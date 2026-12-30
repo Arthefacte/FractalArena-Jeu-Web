@@ -343,6 +343,12 @@ function PitReport({
   }[g.lang] || "fr-FR";
   const number = new Intl.NumberFormat(locale);
   const fmtValue = n => number.format(n);
+  const [reportOpen, setReportOpen] = React.useState(false);
+  const Flow = window.FA_UI_NUMBERFLOW?.Counter;
+  const recordCount = n => reportOpen && Flow && Number.isSafeInteger(n) && n >= 0 ? /*#__PURE__*/React.createElement(Flow, {
+    value: n,
+    locale: locale
+  }) : fmtValue(n);
   const {
     wins,
     losses
@@ -380,7 +386,8 @@ function PitReport({
     tickets: g.ticketsGold
   }];
   return /*#__PURE__*/React.createElement("details", {
-    className: "pit-report"
+    className: "pit-report",
+    onToggle: e => setReportOpen(e.currentTarget.open)
   }, /*#__PURE__*/React.createElement("summary", {
     className: "pit-report-summary"
   }, /*#__PURE__*/React.createElement("img", {
@@ -409,9 +416,9 @@ function PitReport({
     className: "pit-report-pair pit-report-record"
   }, /*#__PURE__*/React.createElement("div", {
     "data-tone": "win"
-  }, /*#__PURE__*/React.createElement("dt", null, t("PIT_REPORT_WINS")), /*#__PURE__*/React.createElement("dd", null, fmtValue(wins))), /*#__PURE__*/React.createElement("div", {
+  }, /*#__PURE__*/React.createElement("dt", null, t("PIT_REPORT_WINS")), /*#__PURE__*/React.createElement("dd", null, recordCount(wins))), /*#__PURE__*/React.createElement("div", {
     "data-tone": "loss"
-  }, /*#__PURE__*/React.createElement("dt", null, t("PIT_REPORT_LOSSES")), /*#__PURE__*/React.createElement("dd", null, fmtValue(losses)))), /*#__PURE__*/React.createElement("section", {
+  }, /*#__PURE__*/React.createElement("dt", null, t("PIT_REPORT_LOSSES")), /*#__PURE__*/React.createElement("dd", null, recordCount(losses)))), /*#__PURE__*/React.createElement("section", {
     className: "pit-report-milestone"
   }, /*#__PURE__*/React.createElement("div", {
     className: "pit-report-line"

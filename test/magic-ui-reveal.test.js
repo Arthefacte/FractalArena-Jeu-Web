@@ -1,0 +1,40 @@
+"use strict";
+const test=require("node:test");
+const assert=require("node:assert/strict");
+const fs=require("node:fs");
+const path=require("node:path");
+const read=f=>fs.readFileSync(path.join(__dirname,"..",f),"utf8");
+test("Magic UI is a fresh rank-S ForgeSummon decoration only",()=>{
+ const source=read("screens.jsx");
+ const start=source.indexOf("function ForgeSummon() {");
+ const end=source.indexOf("// Fragments",start);
+ assert.ok(end>start);
+ const f=source.slice(start,end);
+ assert.match(f,/specialResult = !rolling && last\?\.rank === "S"/);
+ assert.match(f,/<CreatureCard beast=\{last\} result/);
+ assert.match(f,/\{specialResult && \(RevealBorder \? <RevealBorder key=\{last\.id\}/);
+ assert.ok(!source.slice(0,start).includes("FA_MAGIC_UI")&&!source.slice(end).includes("FA_MAGIC_UI"));
+ assert.match(f,/onDone: reveal/);
+ assert.match(f,/data-magic-reveal=\{specialResult \? "true" : undefined\}/);
+});
+test("Border Beam mounts once, removes motion and respects reduced-motion",()=>{
+ const src=read("tools/magic-ui/reveal-border.tsx");
+ assert.match(src,/duration=\{3\.8\} transition=\{\{ repeat:0 \}\}/);
+ assert.match(src,/setPhase\("done"\)/);
+ assert.match(src,/window\.clearTimeout\(timeout\)/);
+ assert.match(src,/dataset\.reducedMotion === "true"/);
+ assert.match(src,/prefers-reduced-motion: reduce/);
+ assert.match(src,/visible|visibilitychange/);
+ assert.match(src,/observer.disconnect\(\)/);
+ assert.match(src,/fa-magic-beam-static/);
+ const css=read("magic-ui-reveal.css");
+ assert.match(css,/pointer-events:none/);
+ assert.match(css,/mask-composite:exclude/);
+ assert.match(css,/html\[data-reduced-motion=true\]/);
+});
+test("Magic UI vendored code and MIT notice exist",()=>{
+ const js=read("vendor/magic-ui-border-beam.min.js");
+ assert.match(js,/window\.FA_MAGIC_UI/);
+ assert.match(js,/window\.React/);
+ assert.match(read("vendor/magic-ui-border-beam-LICENSE.txt"),/Copyright \(c\) Magic UI/);
+});

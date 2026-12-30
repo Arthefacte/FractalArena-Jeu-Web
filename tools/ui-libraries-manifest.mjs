@@ -1,0 +1,27 @@
+import fs from 'node:fs';
+import path from 'node:path';
+import crypto from 'node:crypto';
+const ROOT=path.resolve(import.meta.dirname,'..');
+const file=path.join(ROOT,'index.html');
+const scripts=['vendor/fa-ui-motion.min.js','vendor/fa-ui-numberflow.min.js','vendor/react-bits-fa.js','vendor/arena-reorder-dnd/arena-reorder-dnd.js','vendor/magic-ui-border-beam.min.js'];
+const styles=['ui-motion-numberflow.css','vendor/react-bits-fa.css','arena-reorder-dnd.css','magic-ui-reveal.css'];
+let html=fs.readFileSync(file,'utf8').replace(/\r\n/g,'\n');
+const version=html.match(/build\/app\.js\?v=(\d+)/)?.[1];
+if(!version)throw Error('Missing client version');
+// Re-register only explicitly owned entries, leaving other preload markup intact.
+html=html.replace(/^  <(?:script|link) [^\n]*\bdata-fa-ui-library\b[^\n]*>\n/gm,'');
+for(const n of [...styles,...scripts])if(!fs.existsSync(path.join(ROOT,n)))throw Error('Missing UI library '+n);
+const styleTags=styles.map(n=>'  <link rel="stylesheet" href="'+n+'?v='+version+'" media="print" data-fa-load data-fa-ui-library />').join('\n');
+if(!html.includes('</head>'))throw Error('No head');
+html=html.replace('</head>',styleTags+'\n</head>');
+const scriptTags=scripts.map(n=>'  <script src="'+n+'?v='+version+'" integrity="sha384-'+crypto.createHash('sha384').update(fs.readFileSync(path.join(ROOT,n))).digest('base64')+'" crossorigin="anonymous" data-fa-ui-library></script>').join('\n');
+const reactDOM=/<script src="vendor\/react-dom\.production\.min\.js"[^>]+><\/script>/;
+if(!reactDOM.test(html))throw Error('ReactDOM anchor not found');
+html=html.replace(reactDOM,m=>m+'\n'+scriptTags);
+const sheets=[...html.matchAll(/<link rel="stylesheet"[^>]+>/g)].length;
+const body=html.split('<body class="new-interface">')[1];
+if(!body)throw Error('No game body');
+const entries=[...body.matchAll(/^  <script (?:type="module" )?src="([^"]+)"/gm)].filter(([,n])=>!/^(?:preview-preload|sw-register)\.js\?/.test(n)).length;
+html=html.replace(/data-total="\d+"/,'data-total="'+(sheets+entries)+'"');
+fs.writeFileSync(file,html);
+console.log('UI assets registered: '+scripts.length+' JS and '+styles.length+' CSS; startup '+(sheets+entries));

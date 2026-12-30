@@ -6,7 +6,7 @@ const read=f=>fs.readFileSync(path.join(__dirname,"..",f),"utf8");
 test("Pit report preserves real counters behind a native disclosure",()=>{
  const js=read("fosse.jsx");
  assert.match(js,/<PitReport g=\{g\}/);
- assert.match(js,/<details className="pit-report">/);
+ assert.match(js,/<details className="pit-report" onToggle=/);
  assert.match(js,/<summary className="pit-report-summary">/);
  assert.match(js,/wins\/total/);
  assert.match(js,/g\.totalFights % eco\.MILESTONE_EVERY/);

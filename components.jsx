@@ -288,6 +288,8 @@ function CreatureCard({ beast, selected, onClick, selectable, showXp, badge, com
 }
 
 function Modal({ children, onClose, wide, accent, openSound = "open", className, titleId, closeLabel }) {
+  const panelRef = React.useRef(null);
+  React.useLayoutEffect(() => window.FA_UI_MOTION?.openDialog?.(panelRef.current), []);
   useEffect(() => {
     const h = (e) => { if (e.key === "Escape") onClose && onClose(); };
     window.addEventListener("keydown", h);
@@ -301,7 +303,7 @@ function Modal({ children, onClose, wide, accent, openSound = "open", className,
   }, []);
   return (
     <div className="overlay" onMouseDown={(e) => { if (e.target === e.currentTarget && onClose) onClose(); }}>
-      <div className={cx("modal", wide && "wide", className)} role={titleId ? "dialog" : undefined} aria-modal={titleId ? true : undefined} aria-labelledby={titleId} style={accent ? { borderColor: accent } : null}>
+      <div ref={panelRef} className={cx("modal", wide && "wide", className)} role={titleId ? "dialog" : undefined} aria-modal={titleId ? true : undefined} aria-labelledby={titleId} style={accent ? { borderColor: accent } : null}>
         {onClose && (
           <button type="button" className="btn ghost sm modal-close" aria-label={closeLabel} style={{ position: "absolute", top: 14, right: 14, padding: "5px 10px" }} onClick={onClose}>✕</button>
         )}

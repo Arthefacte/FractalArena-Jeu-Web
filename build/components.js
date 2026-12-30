@@ -499,6 +499,8 @@ function Modal({
   titleId,
   closeLabel
 }) {
+  const panelRef = React.useRef(null);
+  React.useLayoutEffect(() => window.FA_UI_MOTION?.openDialog?.(panelRef.current), []);
   useEffect(() => {
     const h = e => {
       if (e.key === "Escape") onClose && onClose();
@@ -520,6 +522,7 @@ function Modal({
       if (e.target === e.currentTarget && onClose) onClose();
     }
   }, /*#__PURE__*/React.createElement("div", {
+    ref: panelRef,
     className: cx("modal", wide && "wide", className),
     role: titleId ? "dialog" : undefined,
     "aria-modal": titleId ? true : undefined,

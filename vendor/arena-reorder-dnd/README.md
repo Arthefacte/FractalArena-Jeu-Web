@@ -1,0 +1,8 @@
+# Arène defense reorder / dnd-kit
+Local preview only. Dnd-kit 6.3.1 core / 10.0.0 sortable / 3.2.2 utilities (MIT).
+This optional IIFE uses existing window.React and window.ReactDOM, never embeds a second React instance.
+Rebuild: in vendor/arena-reorder-dnd/source: npm ci --ignore-scripts && node build.mjs (npm dependencies pinned in its own package-lock).
+Register CSS arena-reorder-dnd.css after arena-field.css; JS vendor/arena-reorder-dnd/arena-reorder-dnd.js after global React + ReactDOM before arene.jsx compiled runtime; include version/cache and preload manifest when publishing.
+The only behavior: three valid, available local defense slots gain a dedicated grip. Drop swaps precisely two positions via the existing pvpReorderDefense callback, once, with selection and busy-state revalidation. No submit/action/network path changed. Original arrows and replacement selection remain if library unavailable. Keyboard can use either grip (Space/arrows/Space/Escape) or existing arrow buttons; touch actions disabled only on grip. No animation transitions under system or game reduced motion. Dropping outside or cancellation never changes selection.
+Tests mocked in isolated browser: real Arene compiled from source, actual dnd-kit IIFE, local fake roster with existing pvpReorderDefense store code, no production connectivity. Physical OPPO test still separate.
+Browser test: node test/browser/arene-dnd-kit-test.cjs (requires playwright-core; CHROME_PATH optional). Source compile mode uses project-installed @babel/standalone by default. After parent precompile, set FA_DND_USE_BUILD=1 to test the actual build/arene.js without Babel.

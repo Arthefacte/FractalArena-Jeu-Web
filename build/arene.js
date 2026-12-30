@@ -1,5 +1,6 @@
 /* Généré par tools/precompile.mjs depuis arene.jsx — NE PAS ÉDITER. */
 (function () {
+function _extends() { return _extends = Object.assign ? Object.assign.bind() : function (n) { for (var e = 1; e < arguments.length; e++) { var t = arguments[e]; for (var r in t) ({}).hasOwnProperty.call(t, r) && (n[r] = t[r]); } return n; }, _extends.apply(null, arguments); }
 /* ============================================================
    FRACTAL ARENA — Écran Arène (PvP classé)
    ============================================================ */
@@ -319,6 +320,17 @@ function Arene() {
   const rankedRoster = AU.rankedRoster(g.roster);
   const replacements = rankedRoster.filter(b => !g.selected.includes(b.id));
   const formationPositions = ["AR2_FORMATION_FRONT", "AR2_FORMATION_MIDDLE", "AR2_FORMATION_BACK"];
+  // Optional dnd-kit: the original list, replacement buttons and arrows remain usable without it.
+  const arenaDnd = window.FA_ARENA_DND;
+  const DndLineup = arenaDnd?.Lineup || "ol";
+  const DndStation = arenaDnd?.Station || "li";
+  const DndGrip = arenaDnd?.Grip;
+  const canDragDefense = !!DndGrip && !busy && defenseReady && new Set(g.selected).size === 3 && g.selected.every(id => g.roster.some(b => b && b.id === id));
+  function onDragDefenseSwap(from, to) {
+    if (!canDragDefense || !Number.isInteger(from) || !Number.isInteger(to) || from < 0 || from > 2 || to < 0 || to > 2 || from === to) return;
+    actions.pvpReorderDefense(from, to);
+    setReplacementIndex(null);
+  }
   const currentReplacement = replacementIndex === null ? null : g.roster.find(b => b.id === g.selected[replacementIndex]);
   const myDefensePosted = !!myDefense;
   const defense = AU.defenseStatus(myDefense, nowTs);
@@ -746,15 +758,29 @@ function Arene() {
       className: "btn sm arene-defense-auto",
       disabled: busy || rankedRoster.length < 3,
       onClick: onTakeTopThree
-    }, I18N.t("AR2_TAKE_TOP_THREE"))), /*#__PURE__*/React.createElement("ol", {
+    }, I18N.t("AR2_TAKE_TOP_THREE"))), /*#__PURE__*/React.createElement(DndLineup, _extends({
       className: "arene-defense-lineup"
-    }, formationPositions.map((pos, i) => {
+    }, arenaDnd ? {
+      selected: g.selected,
+      canDrag: canDragDefense,
+      lang: I18N.getLang(),
+      labels: formationPositions.map(pos => I18N.t(pos)),
+      names: formationPositions.map((_, i) => {
+        const b = g.roster.find(x => x.id === g.selected[i]);
+        return b ? D.displayName(b) : "";
+      }),
+      onReorder: onDragDefenseSwap
+    } : {}), formationPositions.map((pos, i) => {
       const b = g.selected[i] && g.roster.find(x => x.id === g.selected[i]);
-      return /*#__PURE__*/React.createElement("li", {
+      return /*#__PURE__*/React.createElement(DndStation, _extends({
         key: pos,
         className: "arene-defense-station",
         "data-slot-active": replacementIndex === i
-      }, /*#__PURE__*/React.createElement("button", {
+      }, arenaDnd ? {
+        slot: i,
+        disabled: !canDragDefense,
+        lang: I18N.getLang()
+      } : {}), /*#__PURE__*/React.createElement("button", {
         type: "button",
         className: "arene-defense-slot",
         "data-fa": "arene-defense-slot",
@@ -784,7 +810,9 @@ function Arene() {
         className: "arene-defense-position"
       }, I18N.t(pos)), /*#__PURE__*/React.createElement("strong", null, b ? D.displayName(b) : I18N.t("AR2_SLOT_EMPTY")), b && /*#__PURE__*/React.createElement("small", null, I18N.t("AR2_POWER", Math.round(AU.entityPower(b)))))), /*#__PURE__*/React.createElement("div", {
         className: "arene-defense-moves"
-      }, /*#__PURE__*/React.createElement("button", {
+      }, DndGrip && canDragDefense && b && /*#__PURE__*/React.createElement(DndGrip, {
+        unitName: D.displayName(b)
+      }), /*#__PURE__*/React.createElement("button", {
         type: "button",
         "aria-label": I18N.t("AR2_MOVE_UP", I18N.t(pos)),
         disabled: busy || !defenseReady || i === 0,

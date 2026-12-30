@@ -1,0 +1,26 @@
+/* React Bits only decorates the existing selected Prism Matrix copy.
+   The 3D viewer, specimen buttons and original navigation remain untouched. */
+.fa-rb-market-detail {
+  position:relative;
+  isolation:isolate;
+  touch-action:pan-y pinch-zoom;
+}
+.fa-rb-market-detail .fa-rb-market-spotlight.spotlight-card {
+  position:absolute;
+  inset:0;
+  padding:0;
+  border-radius:0;
+  pointer-events:none;
+  z-index:-1;
+}
+.market-artifact h3 .shiny-text { max-width:100%; overflow-wrap:anywhere; }
+html[data-reduced-motion="true"] .fa-rb-market-spotlight,
+html[data-reduced-motion="true"] .fa-rb-market-detail .shiny-text__glow { display:none !important; }
+html[data-reduced-motion="true"] .market-artifact h3 .shiny-text {
+  background:none !important; -webkit-text-fill-color:currentColor !important;
+}
+@media (prefers-reduced-motion:reduce) {
+ .fa-rb-market-spotlight,
+ .fa-rb-market-detail .shiny-text__glow {display:none!important;}
+ .market-artifact h3 .shiny-text {background:none!important;-webkit-text-fill-color:currentColor!important;}
+}

@@ -1,0 +1,1 @@
+{"name":"fa-ui-animation-lab","version":"1.0.0","private":true,"type":"module","dependencies":{"@number-flow/react":"0.6.2","esbuild":"0.28.2","motion":"15.0.4","react":"18.3.1","react-dom":"18.3.1"},"devDependencies":{"playwright-core":"1.66.1"}}

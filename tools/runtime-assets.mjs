@@ -37,6 +37,15 @@ const openingFiles = new Set([
 ]);
 for (const m of opening.matchAll(/href="([^"?#]+\.woff2)(?:\?[^"]*)?"/g)) openingFiles.add(m[1]);
 for (const name of openingFiles) if (!names.has(name)) throw new Error('Missing opening asset: '+name);
+// Explicit self-hosted UI libraries are part of the full preload, not the
+// opening cinematic's blocking group. Their exact versioned URL is retained.
+const index = fs.readFileSync(path.join(root,'index.html'),'utf8');
+for(const [tag] of index.matchAll(/<(?:script|link)\b[^>]*\bdata-fa-ui-library\b[^>]*>/g)){
+  const match=tag.match(/(?:src|href)="([^":?#]+)(\?[^"#]+)"/);
+  if(!match||! /\.(?:js|css)$/.test(match[1])) throw new Error('Unversioned UI library: '+tag);
+  names.add(match[1]);openingQueries.set(match[1],match[2]);
+}
+
 const entries=[...names].sort().map(n=>{
   let b=fs.readFileSync(path.join(root,n));
   if (/\.(?:js|mjs|css|svg|json)$/i.test(n)) b=Buffer.from(b.toString('utf8').replace(/\r\n/g,'\n'));

@@ -1,0 +1,9 @@
+# Magic UI Border Beam in Fractal Arena
+
+Original component: https://github.com/magicuidesign/magicui/blob/main/apps/www/registry/magicui/border-beam.tsx (MIT). Original snapshot preserved in border-beam-upstream.tsx. Adaptation: Tailwind utility classes mapped to dedicated CSS (including padding-box/border-box exclusion mask verified by rendered screenshot), local cn helper, React import. No changes to the stock beam's Motion offsetDistance API. RevealBorder calls it with 3.8 s linear cycle and repeat:0, no persistent animation. Rank-S entity invocation result only, after existing cinema callback; no rarity/reward/economy/server changes. All reduced-motion and hidden-page cancellations use a static outline. Both React and ReactDOM resolve to already-loaded globals; no second React runtime. Licenses included alongside vendor bundle.
+
+To reproduce: from this folder `npm ci --ignore-scripts`, then `node build.mjs`. Alternatively set FA_UI_NODE_MODULES to the directory containing the exact locked dependencies already installed. Output is ../../vendor/magic-ui-border-beam.min.js.
+
+Browser QA: from the project root `node test/browser/magic-ui-reveal.cjs` with FA_UI_NODE_MODULES pointing to this folder's node_modules or exact locked shared lab deps. Set FA_CHROME_PATH if needed and FA_UI_CAPTURE to a temporary output PNG. Actual localhost Forge preview, mocked rank draw and cinema completion, no external traffic or account. Test widths 390, 1366, 320 (both game and system motion preferences), beam motion advances, cancels and cleans up; no effect during cinema or lower rank. Screenshots from simulated Chrome, not physical OPPO performance.
+
+Asset consumers must load the vendor script after React and before screens.jsx compiled JS; include magic-ui-reveal.css before render. Parent release integration is responsible for normal versioning, manifests and generated precompile.

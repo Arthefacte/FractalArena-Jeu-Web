@@ -418,6 +418,10 @@ function DesignModels({
     core_id: dataKey,
     rarity: 'Common'
   }, I.t) : I.t(prefix + dataKey.toUpperCase() + '_D');
+  // React Bits is an optional presentation layer for the selected Prism Matrix only.
+  const bits = !core && key === 'prism_matrix' ? window.FA_REACT_BITS : null;
+  const ArtifactCopy = bits?.MarketDetail || 'div';
+  const ArtifactTitle = bits?.MarketTitle || React.Fragment;
   return /*#__PURE__*/React.createElement("section", {
     className: 'market-archive' + (collection ? ' market-collection' : ''),
     "aria-labelledby": "market-catalogue",
@@ -481,7 +485,7 @@ function DesignModels({
     type: key,
     rarity: "Common",
     size: 260
-  }))), /*#__PURE__*/React.createElement("div", {
+  }))), /*#__PURE__*/React.createElement(ArtifactCopy, {
     className: "market-artifact-copy"
   }, /*#__PURE__*/React.createElement("div", {
     className: "market-artifact-caption"
@@ -490,7 +494,7 @@ function DesignModels({
   }, window.rarityLabel('Common'))), /*#__PURE__*/React.createElement("div", {
     "aria-live": "polite",
     "aria-atomic": "true"
-  }, /*#__PURE__*/React.createElement("h3", null, name(key)), /*#__PURE__*/React.createElement("div", {
+  }, /*#__PURE__*/React.createElement("h3", null, /*#__PURE__*/React.createElement(ArtifactTitle, null, name(key))), /*#__PURE__*/React.createElement("div", {
     className: "market-artifact-effect"
   }, /*#__PURE__*/React.createElement("span", null, I.t('MKT_ARCHIVE_EFFECT')), /*#__PURE__*/React.createElement("p", null, effect))), /*#__PURE__*/React.createElement("div", {
     className: "market-artifact-foot"

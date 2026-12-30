@@ -195,6 +195,9 @@ function PitReport({ g }) {
   const locale = { FR:"fr-FR", EN:"en-US", ZH:"zh-CN" }[g.lang] || "fr-FR";
   const number = new Intl.NumberFormat(locale);
   const fmtValue = n => number.format(n);
+  const [reportOpen, setReportOpen] = React.useState(false);
+  const Flow = window.FA_UI_NUMBERFLOW?.Counter;
+  const recordCount = n => reportOpen && Flow && Number.isSafeInteger(n) && n >= 0 ? <Flow value={n} locale={locale}/> : fmtValue(n);
   const { wins, losses } = g.session;
   const total = wins + losses;
   const winRate = new Intl.NumberFormat(locale, { style:"percent" }).format(total ? wins/total : 0);
@@ -206,7 +209,7 @@ function PitReport({ g }) {
     { key:"silver", label:t("AR_SILVER"), max:eco.LOOP_SILVER_MAX, used:g.loopSilverToday, tickets:g.ticketsSilver },
     { key:"gold", label:t("AR_GOLD"), max:eco.LOOP_GOLD_MAX, used:g.loopGoldToday, tickets:g.ticketsGold },
   ];
-  return <details className="pit-report">
+  return <details className="pit-report" onToggle={e => setReportOpen(e.currentTarget.open)}>
     <summary className="pit-report-summary">
       <img className="pit-report-mark" src="assets/nav-icons/citadel/pit-report.webp" width="32" height="32" alt="" decoding="async"/>
       <span className="pit-report-title">{t("PIT_REPORT")}</span>
@@ -215,8 +218,8 @@ function PitReport({ g }) {
     </summary>
     <div className="pit-report-body">
       <dl className="pit-report-pair pit-report-record">
-        <div data-tone="win"><dt>{t("PIT_REPORT_WINS")}</dt><dd>{fmtValue(wins)}</dd></div>
-        <div data-tone="loss"><dt>{t("PIT_REPORT_LOSSES")}</dt><dd>{fmtValue(losses)}</dd></div>
+        <div data-tone="win"><dt>{t("PIT_REPORT_WINS")}</dt><dd>{recordCount(wins)}</dd></div>
+        <div data-tone="loss"><dt>{t("PIT_REPORT_LOSSES")}</dt><dd>{recordCount(losses)}</dd></div>
       </dl>
       <section className="pit-report-milestone">
         <div className="pit-report-line"><h3>{t("PIT_REPORT_MILESTONE")}</h3><span><b>{fmtValue(next)}</b> {t(next===1?"PIT_REPORT_LEFT_ONE":"PIT_REPORT_LEFT")}</span></div>

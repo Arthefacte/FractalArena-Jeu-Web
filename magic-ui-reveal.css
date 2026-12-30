@@ -1,0 +1,28 @@
+/* Magic UI Border Beam: exclusively the fresh rank-S entity forge result. */
+.forge-entity-result[data-magic-reveal="true"] { position:relative; isolation:isolate; }
+/* These decorational layers never consume input or alter card geometry. */
+.forge-entity-result[data-magic-reveal="true"] > .fa-magic-beam-overlay,
+.forge-entity-result[data-magic-reveal="true"] > .fa-magic-beam-static {
+  position:absolute; inset:0; border-radius:inherit; pointer-events:none; z-index:5;
+}
+.forge-entity-result[data-magic-reveal="true"] .fa-magic-beam-static {
+  outline:2px solid #d5b986; outline-offset:-2px;
+}
+.forge-entity-result[data-magic-reveal="true"] .fa-magic-beam-frame {
+  position:absolute; inset:0; border-radius:inherit; pointer-events:none;
+  border:var(--border-beam-width) solid transparent;
+  mask:linear-gradient(#000 0 0) padding-box,linear-gradient(#000 0 0) border-box;
+  mask-composite:exclude;
+}
+.forge-entity-result[data-magic-reveal="true"] .fa-magic-beam-runner {
+  position:absolute; aspect-ratio:1; filter:drop-shadow(0 0 5px #bdefff);
+}
+.forge-entity-result[data-magic-reveal="true"] .fa-magic-beam-gradient {
+  background:linear-gradient(to left,var(--color-from),var(--color-to),transparent);
+}
+@media (prefers-reduced-motion:reduce) {
+  .forge-entity-result[data-magic-reveal="true"] .fa-magic-beam-runner { display:none!important; }
+  .forge-entity-result[data-magic-reveal="true"] .fa-magic-beam-overlay { outline:2px solid #d5b986; outline-offset:-2px; }
+}
+html[data-reduced-motion=true] .forge-entity-result[data-magic-reveal="true"] .fa-magic-beam-runner { display:none!important; }
+html[data-reduced-motion=true] .forge-entity-result[data-magic-reveal="true"] .fa-magic-beam-overlay { outline:2px solid #d5b986; outline-offset:-2px; }

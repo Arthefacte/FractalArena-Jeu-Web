@@ -163,6 +163,10 @@ function DesignModels({kind='relic',pilot=false,collection=false}) {
   const cat=I.t(core?'MKT_TAB_CORES':'MKT_TAB_RELICS');
   const index=k=>String(keys.indexOf(k)+1).padStart(2,'0');
   const effect=core?window.FA_CORE_UI.coreDesc({core_id:dataKey,rarity:'Common'},I.t):I.t(prefix+dataKey.toUpperCase()+'_D');
+  // React Bits is an optional presentation layer for the selected Prism Matrix only.
+  const bits=!core&&key==='prism_matrix'?window.FA_REACT_BITS:null;
+  const ArtifactCopy=bits?.MarketDetail||'div';
+  const ArtifactTitle=bits?.MarketTitle||React.Fragment;
   return <section className={'market-archive'+(collection?' market-collection':'')} aria-labelledby="market-catalogue" style={{'--specimen':tone(key)}}>
     <header className="market-archive-head">
       <div><h2 id="market-catalogue" tabIndex={-1}>{I.t('DA_CATALOGUE')}</h2><p>{I.t('DA_CATALOGUE_HINT')}</p></div>
@@ -184,17 +188,17 @@ function DesignModels({kind='relic',pilot=false,collection=false}) {
           <div className="market-display-plinth"/>
           <div className="market-display-model"><Viewer key={kind+key} type={key} rarity="Common" size={260}/></div>
         </div>
-        <div className="market-artifact-copy">
+        <ArtifactCopy className="market-artifact-copy">
           <div className="market-artifact-caption"><span>{I.t('DA_OBJECT_SHEET')}</span><span className="market-rarity-chip">{window.rarityLabel('Common')}</span></div>
           <div aria-live="polite" aria-atomic="true">
-            <h3>{name(key)}</h3>
+            <h3><ArtifactTitle>{name(key)}</ArtifactTitle></h3>
             <div className="market-artifact-effect"><span>{I.t('MKT_ARCHIVE_EFFECT')}</span><p>{effect}</p></div>
           </div>
           <div className="market-artifact-foot">
             <small>{I.t(pilot?'MKT_PILOT_ROTATE':'DA_OBJECT_HINT')}</small>
             {!pilot&&<button type="button" className="market-forge-link" onClick={()=>actions.setView('forge')}>{I.t('NAV_FORGE')} <span aria-hidden="true">→</span></button>}
           </div>
-        </div>
+        </ArtifactCopy>
       </div>
     </div>
   </section>;
