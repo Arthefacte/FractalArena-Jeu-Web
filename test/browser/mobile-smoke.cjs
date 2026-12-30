@@ -302,23 +302,23 @@ async function pcBackgroundFixture() {
     });
     const page=await context.newPage();watch(page,'pc-background');
     const start=async budget=>{
-      await page.goto(base+'/loop-pass-fixture.html?pc-pass');await page.locator('.pit-pc-limits').waitFor();
+      await page.goto(base+'/loop-pass-fixture.html?pc-pass');await page.locator('[data-guide="fosse-loop"]').waitFor();
       assert.equal(await page.evaluate(()=>window.calls.length),0);
-      await page.locator('[data-guide="fosse-bet-bronze"]').click();
+      await page.locator('.pit-stake').nth(2).click();await page.locator('.pit-pc-limits').waitFor();
       await page.locator('.pit-pc-fields input').nth(0).fill(String(budget));
       await page.locator('.pit-pc-fields input').nth(1).fill('5');
       await page.evaluate(()=>window.holdFight=true);
       await page.locator('.pit-pc-limits .btn').click();
       await page.waitForFunction(()=>window.calls.length===1&&typeof window.pendingRelease==='function');
     };
-    await start(20);
+    await start(50);
     await page.evaluate(()=>{window.fixtureHide(true);window.holdFight=false;window.pendingRelease();});
     await page.waitForFunction(()=>window.calls.length===2&&window.resolves===2&&document.querySelector('[data-guide="fosse-loop"]').getAttribute('aria-pressed')==='false');
     assert.equal(await page.evaluate(()=>window.calls[1].background),true);
     await page.evaluate(()=>window.fixtureHide(false));await page.waitForTimeout(300);
     assert.equal(await page.evaluate(()=>window.calls.length),2);
     await page.getByText('LP_PC_STOP_LIMIT',{exact:true}).waitFor();
-    await start(30);
+    await start(75);
     await page.evaluate(()=>{window.fixtureHide(true);window.fixtureHide(false);});
     await page.locator('.pit-pc-limits .fa-loop-stop').click();
     await page.evaluate(()=>{window.holdFight=false;window.pendingRelease();});
@@ -327,7 +327,7 @@ async function pcBackgroundFixture() {
     await page.goto(base+'/loop-pass-fixture.html?pc-pass&no-pass');
     await page.locator('[data-guide="fosse-loop"]').waitFor();assert.equal(await page.locator('.pit-pc-limits').count(),0);
     assert.equal(await page.evaluate(()=>window.calls.length),0);
-    console.log('PC pass: hidden mock, capped budget, stop with reply in flight, non-subscriber');
+    console.log('Legacy PC Silver pass: hidden mock, capped budget, stop with reply in flight, non-subscriber');
   } finally {await context.close();}
 }
 
@@ -441,8 +441,10 @@ async function expeditionRankFixture() {
 
 async function mobileBackgroundFixture() {
  const fixture=require('./mobile-loop-fixture.cjs')(ROOT);
- for(const width of [320,390,430]){
-  const context=await newContext(width,'block');
+ for(const width of [320,390,430,1366]){
+  const desktop=width>700;
+  const context=desktop?await browser.newContext({viewport:{width,height:900},serviceWorkers:'block',reducedMotion:'reduce'}):await newContext(width,'block');
+  if(desktop)await context.route('**/*',route=>{const u=new URL(route.request().url());return u.origin===base&&['GET','HEAD'].includes(route.request().method())?route.continue():route.abort();});
   try {
    await context.route(base+'/mobile-loop-fixture.html**',route=>route.fulfill({contentType:'text/html',body:fixture}));
    const page=await context.newPage();watch(page,'mobile-background/'+width);
@@ -468,7 +470,7 @@ async function mobileBackgroundFixture() {
    await start.click();
    await panel.locator('.fa-loop-stop').waitFor();
    const posts=await page.evaluate(()=>window.mobilePosts);
-   assert.equal(posts.length,1);assert.equal(posts[0].b.budget,20);assert.equal(posts[0].b.duration_seconds,40);assert.equal(posts[0].b.bet_tier,'bronze');assert.equal(posts[0].b.funding,'liquid');assert.equal(posts[0].b.confirm,true);
+   assert.equal(posts.length,1);assert.equal(posts[0].b.budget,20);assert.equal(posts[0].b.duration_seconds,40);assert.equal(posts[0].b.bet_tier,'bronze');assert.equal(posts[0].b.funding,'liquid');assert.equal(posts[0].b.confirm,true);assert.equal(posts[0].b.origin,desktop?'pc':'mobile');
    assert.equal(await page.locator('[data-guide="fosse-loop"]').isDisabled(),true);
    await page.evaluate(()=>window.setView('wallet'));
    await page.waitForFunction(()=>window.mockRun()?.state==='paused');
@@ -485,7 +487,7 @@ async function mobileBackgroundFixture() {
    await page.locator('.pit-pass-card').waitFor();await page.waitForTimeout(300);
    assert.equal(await page.locator('.pit-mobile-limits').count(),0);
    assert.equal(await page.evaluate(()=>window.mobilePosts.length),0);
-   console.log('Mobile server session fixture '+width+': explicit consent, pause/resume, stop, restored session, no-pass OK');
+   console.log('Durable server session fixture '+width+': explicit consent, pause/resume, stop, restored session, no-pass OK');
   } finally {await context.close();}
  }
 }

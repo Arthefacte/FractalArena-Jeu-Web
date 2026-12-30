@@ -484,12 +484,12 @@ function Fosse() {
   const [mobileBudget, setMobileBudget] = useState("");
   const mobilePlan = window.FA_LOOP.mobileLoopLimit(Number(mobileBudget));
   const [mobileConsent, setMobileConsent] = useState(false);
-  useEffect(() => setMobileConsent(false), [g.wallet, g.authToken]);
+  useEffect(() => setMobileConsent(false), [g.wallet, g.authToken, g.useLocked, g.selected.join(","), betTier]);
   const mobile = loopPass?.mobile;
   const mobileBlocking = !!(mobile?.live || mobile?.pending);
-  const showMobile = !!(mobile?.live || mobile?.entitled && !window.FA_LOOP.desktopBackgroundAllowed(navigator, window.matchMedia("(hover:hover) and (pointer:fine)")));
+  const desktop = window.FA_LOOP.desktopBackgroundAllowed(navigator, window.matchMedia("(hover:hover) and (pointer:fine)"));
   const nextLoopTimer = useRef(null);
-  const pcEligible = !!(loopPass?.active && window.FA_LOOP.desktopBackgroundAllowed(navigator, window.matchMedia("(hover:hover) and (pointer:fine)")));
+  const pcEligible = !!(loopPass?.active && desktop);
   const [p1Live, setP1Live] = useState(null);
   const [p2Live, setP2Live] = useState(null);
   const [p1Meta, setP1Meta] = useState(() => selectedBeasts.map(b => beastMeta(b, g.rarityXpV2)));
@@ -501,6 +501,16 @@ function Fosse() {
   const loopRef = useRef(false);
   const loopOwner = useRef({});
   const loopConfig = useRef(null);
+  const surfaces = window.FA_LOOP.backgroundSurfaces({
+    desktop,
+    passActive: !!loopPass?.active,
+    serverEntitled: !!mobile?.entitled,
+    live: mobile?.live,
+    pending: mobile?.pending,
+    tier: betTier,
+    legacyRunning: !!(loop && loopConfig.current?.limit)
+  });
+  const showMobile = surfaces.durable;
   const livePass = useRef(loopPass);
   livePass.current = loopPass;
   function stopLoop(reason) {
@@ -1011,7 +1021,8 @@ function Fosse() {
       bet_tier: "bronze",
       budget: mobilePlan.budget,
       duration_seconds: mobilePlan.durationSeconds,
-      funding: gRef.current.useLocked ? "locked" : "liquid"
+      funding: gRef.current.useLocked ? "locked" : "liquid",
+      origin: desktop ? "pc" : "mobile"
     });
     if (result.ok) setMobileConsent(false);
   }
@@ -1026,6 +1037,7 @@ function Fosse() {
       stopLoop();
       return;
     }
+    if (pcMode && betTier !== "silver" && betTier !== "gold") return;
     if (!ready) {
       toast(I18N.t("AR_NEED3"), "bad");
       return;
@@ -1195,7 +1207,7 @@ function Fosse() {
     className: "pit-loop-label"
   }, I18N.t(loop ? "PIT_LOOP_ACTIVE" : "PIT_LOOP")))), !ready && /*#__PURE__*/React.createElement("p", {
     className: "pit-warning"
-  }, I18N.t("AR_NEED3")), (loopPass?.status || mobile?.live) && !tutorialFirstWin && /*#__PURE__*/React.createElement("section", {
+  }, I18N.t("AR_NEED3")), (loopPass?.status || mobile?.entitled || mobile?.live || mobile?.pending) && !tutorialFirstWin && /*#__PURE__*/React.createElement("section", {
     className: "pit-pass-card",
     "data-active": !!(loopPass?.active || mobile?.entitled),
     "aria-label": I18N.t("LP_LOOP_TITLE")
@@ -1212,9 +1224,9 @@ function Fosse() {
     className: "pit-pass-state"
   }, /*#__PURE__*/React.createElement("i", {
     "aria-hidden": "true"
-  }), loopPass?.active && loopPass.status?.expires_at ? I18N.t("LP_LOOP_ACTIVE", new Date(loopPass.status.expires_at).toLocaleDateString()) : mobile?.entitled ? I18N.t("LP_MOBILE_TITLE") : I18N.t("LP_LOOP_PRICE")))), !pcEligible && !showMobile && /*#__PURE__*/React.createElement("p", {
+  }), loopPass?.active && loopPass.status?.expires_at ? I18N.t("LP_LOOP_ACTIVE", new Date(loopPass.status.expires_at).toLocaleDateString()) : mobile?.entitled ? I18N.t("LP_MOBILE_TITLE") : I18N.t("LP_LOOP_PRICE")))), !surfaces.legacy && !showMobile && /*#__PURE__*/React.createElement("p", {
     className: "pit-pass-desc"
-  }, I18N.t("LP_LOOP_DESC")), pcEligible && !mobileBlocking && !tutorialFirstWin && /*#__PURE__*/React.createElement("div", {
+  }, I18N.t("LP_LOOP_DESC")), surfaces.legacy && !mobileBlocking && !tutorialFirstWin && /*#__PURE__*/React.createElement("div", {
     className: "pit-pc-limits",
     "data-running": !!(loop && loopConfig.current?.limit)
   }, /*#__PURE__*/React.createElement("div", {
@@ -1369,7 +1381,7 @@ function Fosse() {
   }), /*#__PURE__*/React.createElement("span", null, I18N.t("LP_MOBILE_CONFIRM"))), /*#__PURE__*/React.createElement("button", {
     type: "button",
     className: "btn pit-pc-start",
-    disabled: mobile.busy || loop || playing || !mobile.pending && (!ready || betTier !== "bronze" || !mobilePlan || !mobileConsent),
+    disabled: mobile.busy || loop || playing || !mobile.pending && (!mobile.ready || !ready || betTier !== "bronze" || !mobilePlan || !mobileConsent),
     onClick: onMobileStart
   }, I18N.t(mobile.pending ? "LP_MOBILE_RETRY" : "LP_MOBILE_START"))), /*#__PURE__*/React.createElement("p", {
     className: "pit-pc-help"
