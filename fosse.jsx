@@ -272,6 +272,11 @@ function Fosse() {
   const [pcBudget,setPcBudget]=useState("");
   const [pcMinutes,setPcMinutes]=useState("");
   const [pcStopReason,setPcStopReason]=useState("");
+  const [mobileConsent,setMobileConsent]=useState(false);
+  useEffect(()=>setMobileConsent(false),[g.wallet,g.authToken]);
+  const mobile=loopPass?.mobile;
+  const mobileBlocking=!!(mobile?.live||mobile?.pending);
+  const showMobile=!!(mobile?.live||mobile?.entitled&&!window.FA_LOOP.desktopBackgroundAllowed(navigator,window.matchMedia("(hover:hover) and (pointer:fine)")));
   const nextLoopTimer=useRef(null);
   const pcEligible=!!(loopPass?.active && window.FA_LOOP.desktopBackgroundAllowed(navigator,window.matchMedia("(hover:hover) and (pointer:fine)")));
   const [p1Live, setP1Live] = useState(null);
@@ -608,8 +613,14 @@ function Fosse() {
     }
   }
 
-  function onFight() { if (playing || requestPendingRef.current || battleRef.current || (loopRef.current && loopConfig.current?.limit)) return; setResult(null); playFight(false); }
+  async function onMobileStart(){
+    if(!mobile||loopRef.current||playing||requestPendingRef.current||battleRef.current||!ready||!betTier)return;
+    const result=await mobile.start({confirm:mobileConsent,selected:gRef.current.selected.slice(),bet_tier:betTier,budget:Number(pcBudget),minutes:Number(pcMinutes),funding:gRef.current.useLocked?"locked":"liquid"});
+    if(result.ok)setMobileConsent(false);
+  }
+  function onFight() { if (mobileBlocking || playing || requestPendingRef.current || battleRef.current || (loopRef.current && loopConfig.current?.limit)) return; setResult(null); playFight(false); }
   function onLoop(pcMode=false) {
+    if(mobileBlocking)return;
     if (loop || loopRef.current) { stopLoop(); return; }
     if (!ready) { toast(I18N.t("AR_NEED3"), "bad"); return; }
     const now=gRef.current;
@@ -667,7 +678,7 @@ function Fosse() {
             {[{k:"",c:"#88ddd2"}, ...betTiers].map(t => (
               <button type="button" key={t.k} className="pit-stake"
                 data-guide={t.k === "" ? "fosse-bet-free" : t.k === "bronze" ? "fosse-bet-bronze" : undefined}
-                aria-pressed={betTier === t.k} style={{ "--stake-ink":t.c }} disabled={playing||!!(loop&&loopConfig.current?.limit)} onClick={() => setBetTier(t.k)}>
+                aria-pressed={betTier === t.k} style={{ "--stake-ink":t.c }} disabled={mobileBlocking||playing||!!(loop&&loopConfig.current?.limit)} onClick={() => setBetTier(t.k)}>
                 <span className="pit-stake-mark" aria-hidden="true" />
                 <span>{I18N.t(t.k ? "AR_" + t.k.toUpperCase() : "AR_FREE")}</span>
                 <b>{t.k ? <>{D.ECON.BET[t.k]} <TokenIcon s={12} /></> : "0"}<span>FA</span></b>
@@ -676,21 +687,21 @@ function Fosse() {
           </div>
           {betTier && <div className="pit-win-quote" role="status"><span>{I18N.t("PIT_WIN_NET")}</span><b>+{netGain} FA</b><small>×{payoutMult}</small></div>}
           {pot && <PitPotCard etat={pot} />}
-          <button type="button" role="switch" aria-checked={!!g.useLocked} className="pit-locked" disabled={!!(loop&&loopConfig.current?.limit)} onClick={() => actions.setUseLocked(!g.useLocked)}>
+          <button type="button" role="switch" aria-checked={!!g.useLocked} className="pit-locked" disabled={mobileBlocking||!!(loop&&loopConfig.current?.limit)} onClick={() => actions.setUseLocked(!g.useLocked)}>
             <span>{I18N.t("PIT_LOCKED")}{betTier && <small>{I18N.t(g.useLocked ? "PIT_LOCKED_ONLY" : "PIT_LIQUID_FIRST")}</small>}</span><i aria-hidden="true" /></button>
           <div className="pit-start">
-            <button type="button" className="btn btn-success pit-fight" data-guide="fosse-fight" disabled={playing || !ready || !!(loop&&loopConfig.current?.limit)} onClick={onFight}>{I18N.t(playing ? "PIT_IN_FIGHT" : "PIT_START")}</button>
-            <button type="button" className="btn pit-loop" data-guide="fosse-loop" aria-pressed={loop} disabled={!ready&&!loop} onClick={()=>onLoop(false)}>
+            <button type="button" className="btn btn-success pit-fight" data-guide="fosse-fight" disabled={mobileBlocking || playing || !ready || !!(loop&&loopConfig.current?.limit)} onClick={onFight}>{I18N.t(playing ? "PIT_IN_FIGHT" : "PIT_START")}</button>
+            <button type="button" className="btn pit-loop" data-guide="fosse-loop" aria-pressed={loop} disabled={mobileBlocking||!ready&&!loop} onClick={()=>onLoop(false)}>
               <img className="pit-loop-icon" src="assets/nav-icons/citadel/loop-auto.webp" width="26" height="26" alt="" aria-hidden="true"/><span className="pit-loop-label">{I18N.t(loop ? "PIT_LOOP_ACTIVE" : "PIT_LOOP")}</span></button>
           </div>
           {!ready && <p className="pit-warning">{I18N.t("AR_NEED3")}</p>}
-          {loopPass?.status && !tutorialFirstWin && <section className="pit-pass-card" data-active={!!loopPass.active} aria-label={I18N.t("LP_LOOP_TITLE")}>
+          {(loopPass?.status||mobile?.live) && !tutorialFirstWin && <section className="pit-pass-card" data-active={!!(loopPass?.active||mobile?.entitled)} aria-label={I18N.t("LP_LOOP_TITLE")}>
             <header className="pit-pass-head">
               <img className="pit-pass-emblem" src="assets/nav-icons/citadel/loop-pass.webp" width="52" height="52" alt="" aria-hidden="true"/>
-              <div><h3>{I18N.t("LP_LOOP_TITLE")}</h3><span className="pit-pass-state"><i aria-hidden="true"/>{loopPass.active ? I18N.t("LP_LOOP_ACTIVE",new Date(loopPass.status.expires_at).toLocaleDateString()) : I18N.t("LP_LOOP_PRICE")}</span></div>
+              <div><h3>{I18N.t("LP_LOOP_TITLE")}</h3><span className="pit-pass-state"><i aria-hidden="true"/>{loopPass?.active&&loopPass.status?.expires_at ? I18N.t("LP_LOOP_ACTIVE",new Date(loopPass.status.expires_at).toLocaleDateString()) : mobile?.entitled?I18N.t("LP_MOBILE_TITLE"):I18N.t("LP_LOOP_PRICE")}</span></div>
             </header>
-            {!pcEligible&&<p className="pit-pass-desc">{I18N.t("LP_LOOP_DESC")}</p>}
-            {pcEligible && !tutorialFirstWin && <div className="pit-pc-limits" data-running={!!(loop&&loopConfig.current?.limit)}>
+            {!pcEligible&&!showMobile&&<p className="pit-pass-desc">{I18N.t("LP_LOOP_DESC")}</p>}
+            {pcEligible && !mobileBlocking && !tutorialFirstWin && <div className="pit-pc-limits" data-running={!!(loop&&loopConfig.current?.limit)}>
               <div className="pit-pc-head">
                 <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"><rect x="3" y="3" width="18" height="13" rx="1"/><path d="M8 21h8m-4-5v5M7 9h3l2 3 2-6 2 3h1"/></svg>
                 <strong>{I18N.t("LP_PC_TITLE")}</strong>
@@ -709,8 +720,34 @@ function Fosse() {
               </> :
               <button type="button" className="btn pit-pc-start" disabled={loop||playing||!ready||!betTier||!pcBudget||!pcMinutes} onClick={()=>onLoop(true)}><svg aria-hidden="true" viewBox="0 0 18 18" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinejoin="round"><path d="m6 3 9 6-9 6Z"/></svg>{I18N.t("LP_PC_START")}</button>}
             </div>}
+            {showMobile && !tutorialFirstWin && <div className="pit-pc-limits pit-mobile-limits" data-running={mobile.live}>
+              <div className="pit-pc-head"><img src="assets/nav-icons/citadel/loop-pass.webp" width="32" height="32" alt=""/><strong>{I18N.t("LP_MOBILE_TITLE")}</strong></div>
+              <p className="pit-pc-help">{I18N.t("LP_MOBILE_HELP")}</p>
+              {mobile.live && mobile.run ? <>
+                <div className="pit-pc-reserve">
+                  <strong role="status">{I18N.t(mobile.run.state==="paused"?"LP_MOBILE_PAUSED":"LP_MOBILE_RUNNING")}</strong>
+                  <p>{I18N.t("LP_MOBILE_METRICS",mobile.run.fights,fmt(mobile.run.remaining),new Date(mobile.run.deadline).toLocaleTimeString())}</p>
+                  <p>{I18N.t("LP_LOOP_STAKE",mobile.run.stake,fmt(mobile.run.net))}</p>
+                  <p>{I18N.t(mobile.run.funding==="liquid"?"LP_MOBILE_FUND_LIQUID":"LP_MOBILE_FUND_LOCKED")}</p>
+                  <progress aria-label={I18N.t("LP_PC_BUDGET")} max={mobile.run.budget} value={mobile.run.remaining}/>
+                </div>
+                {mobile.run.state==="paused"&&!mobile.protectedView&&<button type="button" className="btn pit-pc-start" disabled={mobile.busy} onClick={()=>mobile.control("resume")}>{I18N.t("LP_MOBILE_RESUME")}</button>}
+                <button type="button" className="btn fa-loop-stop" disabled={mobile.busy} onClick={()=>mobile.control("stop")}><span aria-hidden="true"/>{I18N.t("LP_LOOP_STOP")}</button>
+              </> : mobile.entitled && <>
+                {mobile.run?.state==="stopped"&&<div className="pit-pc-notice"><strong>{I18N.t("LP_MOBILE_STOPPED",mobile.run.fights,fmt(mobile.run.spent))}</strong><p>{I18N.t(({user:"LP_MOBILE_STOP_USER",budget:"LP_MOBILE_STOP_BUDGET",duration:"LP_MOBILE_STOP_DURATION",funds:"LP_MOBILE_STOP_FUNDS",quota:"LP_MOBILE_STOP_QUOTA",pass_expired:"LP_MOBILE_STOP_PASS"})[mobile.run.reason]||"LP_MOBILE_STOP_OTHER")}</p></div>}
+                <div className="pit-pc-fields">
+                  <label><span>{I18N.t("LP_PC_BUDGET")}</span><input type="number" min={D.ECON.BET[betTier]||1} max="1000000000" step="1" value={pcBudget} disabled={mobile.pending||mobile.busy||loop||playing} onChange={e=>setPcBudget(e.target.value)}/></label>
+                  <label><span>{I18N.t("LP_PC_TIME")}</span><input type="number" min="1" max="120" step="1" value={pcMinutes} disabled={mobile.pending||mobile.busy||loop||playing} onChange={e=>setPcMinutes(e.target.value)}/></label>
+                </div>
+                <p className="pit-pc-help">{I18N.t(g.useLocked?"LP_MOBILE_FUND_LOCKED":"LP_MOBILE_FUND_LIQUID")}</p>
+                <label className="pit-mobile-consent"><input type="checkbox" checked={mobileConsent} disabled={mobile.pending||mobile.busy} onChange={e=>setMobileConsent(e.target.checked)}/><span>{I18N.t("LP_MOBILE_CONFIRM")}</span></label>
+                <button type="button" className="btn pit-pc-start" disabled={mobile.busy||loop||playing||!ready||!betTier||(!mobile.pending&&(!mobileConsent||!window.FA_LOOP.createBackgroundLimit(Number(pcBudget),Number(pcMinutes),D.ECON.BET[betTier]||0)))} onClick={onMobileStart}>{I18N.t(mobile.pending?"LP_MOBILE_RETRY":"LP_MOBILE_START")}</button>
+              </>}
+              <p className="pit-pc-help">{I18N.t("LP_MOBILE_VIEW_PAUSE")}</p>
+              {mobile.error&&<p className="pit-pc-notice" role="alert">{I18N.t(mobile.pending||mobile.live?"LP_MOBILE_CHECK":({mobile_loop_funds:"LP_MOBILE_STOP_FUNDS",loop_cap_reached:"LP_MOBILE_STOP_QUOTA",loop_pass_expired:"LP_MOBILE_STOP_PASS"})[mobile.error]||"LP_MOBILE_UNAVAILABLE")}</p>}
+            </div>}
             {pcStopReason&&<p className="pit-pc-notice" role="status">{pcStopReason}</p>}
-            {!loopPass.active && <button type="button" className="btn btn-gold pit-pass-shop" disabled={playing||loop} onClick={()=>{window.FA_OPEN_PREMIUM=true;actions.setView("boosts");}}>{I18N.t("PREMIUM_OPEN")}</button>}
+            {!loopPass?.active && !mobile?.entitled && <button type="button" className="btn btn-gold pit-pass-shop" disabled={playing||loop} onClick={()=>{window.FA_OPEN_PREMIUM=true;actions.setView("boosts");}}>{I18N.t("PREMIUM_OPEN")}</button>}
           </section>}
         </section>
         <BoostPills />

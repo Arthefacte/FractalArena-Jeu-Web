@@ -1,0 +1,19 @@
+const {test}=require("node:test"),assert=require("node:assert/strict"),fs=require("node:fs"),path=require("node:path"),vm=require("node:vm");const read=f=>fs.readFileSync(path.join(__dirname,"..",f),"utf8");
+test("mobile panel requires server entitlement and an explicit unchecked confirmation, existing PC mode stays separate",()=>{
+ const f=read("fosse.jsx");assert.match(f,/useState\(false\);\s*useEffect\(\(\)=>setMobileConsent\(false\)/);
+ assert.match(f,/showMobile=!!\(mobile\?\.live\|\|mobile\?\.entitled/);
+ assert.match(f,/mobileBlocking=!!\(mobile\?\.live\|\|mobile\?\.pending\)/);
+ assert.match(f,/checked=\{mobileConsent\}/);assert.match(f,/confirm:mobileConsent,selected:gRef.current.selected.slice\(\)/);
+ assert.match(f,/funding:gRef.current.useLocked\?"locked":"liquid"/);
+ assert.match(f,/pcEligible && !mobileBlocking/);
+});
+test("hook never starts or resumes on mount, retries with the same id, and controls are session scoped",()=>{
+ const c=read("components.jsx");assert.match(c,/if\(!config\?\.confirm\)return/);
+ assert.match(c,/pendingRef.current=\{\.\.\.config,run_id:id\}/);assert.match(c,/await request\("start",pendingRef.current\)/);
+ assert.match(c,/return request\(action,\{run_id:run.run_id\}\)/);assert.match(c,/if\(protectedView&&run\?\.state==="running"&&!busy\)control\("pause"\)/);
+ assert.doesNotMatch(c,/pagehide.*request\("stop"/);
+});
+test("three languages explicitly disclose that the background mobile session survives closing",()=>{
+ const s=read("i18n.js"),ctx={window:{},localStorage:{getItem:()=>null,setItem(){}},navigator:{language:"fr"},document:{documentElement:{},body:{classList:{add(){},remove(){}}}}};vm.runInNewContext(s,ctx);
+ for(const lang of ["FR","EN","ZH"]){ctx.window.FA_I18N.setLang(lang);assert.notEqual(ctx.window.FA_I18N.t("LP_MOBILE_CONFIRM"),"LP_MOBILE_CONFIRM");assert.notEqual(ctx.window.FA_I18N.t("LP_MOBILE_HELP"),"LP_MOBILE_HELP");}
+});

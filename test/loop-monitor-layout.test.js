@@ -11,7 +11,7 @@ function render(paused,stake,net) {
  return {root,inner,readout,button,stopped:()=>stopped};
 }
 test("monitor is in document flow immediately under Header, not the floating sticky status",()=>{
- assert.match(app,/<Header liquidPop=\{liquidPop\} lockedPop=\{lockedPop\} \/>\s*\{passSession && passEntitled\(\) && g.view!=="fosse" && <LoopMonitor/);
+ assert.match(app,/<Header liquidPop=\{liquidPop\} lockedPop=\{lockedPop\} \/>\s*\{mobileLoop.live && g.view!=="fosse" && <window.MobileLoopMonitor mobile=\{mobileLoop\}\/>\}\s*\{!mobileLoop.live && passSession && passEntitled\(\) && g.view!=="fosse" && <LoopMonitor/);
  assert.equal((app.match(/<LoopMonitor/g)||[]).length,1);
  assert.match(app,/onStop=\{\(\)=>passSessionRef\.current\?\.stop\(\)\}/);
  assert.doesNotMatch(css.match(/\.fa-loop-rail \{[\s\S]*?\}/)[0],/position:\s*(fixed|sticky|absolute)/);
