@@ -684,6 +684,18 @@ function App() {
   const [prixClos, setPrixClos] = useState(false);
   const gRef = useRef(g);
   gRef.current = g;
+  const pushSessionRef = useRef({
+    wallet: g.wallet,
+    token: g.authToken
+  });
+  useEffect(() => {
+    const previous = pushSessionRef.current;
+    pushSessionRef.current = {
+      wallet: g.wallet,
+      token: g.authToken
+    };
+    if (previous.wallet && previous.wallet !== g.wallet) void window.FA_PUSH?.detach(window, previous.token, previous.wallet);else if (g.wallet) void window.FA_PUSH?.reconcileOwner(window, g.wallet, previous.token);
+  }, [g.wallet, g.authToken]);
   const fosseRequestRef = useRef(null); // synchronous lock across route mounts
   // Session-only: never persisted, re-armed, or carried to another account.
   const [loopPassState, setLoopPassState] = useState(null);
@@ -6576,6 +6588,34 @@ function App() {
     busy: () => foregroundBusy.current > 0 || !!(equipSummonRef.current && equipSessionMatches(equipSummonRef.current)),
     isPaused: () => foregroundBusy.current > 0 || ["wallet", "arene", "campaign", "tour"].includes(gRef.current.view)
   };
+  // Push links only navigate; they never start a combat, claim or spend.
+  useEffect(() => {
+    const nav = window.FA_PUSH;
+    if (!nav) return;
+    const open = view => {
+      const v = nav.viewOf(view);
+      if (!v) return;
+      if (gRef.current.wallet && gRef.current.authToken) {
+        guardedActions.setView(v);
+        return;
+      }
+      const u = new URL(window.location.href);
+      u.searchParams.set("notification", v);
+      window.history.replaceState(window.history.state, "", u.href);
+    };
+    const handler = e => {
+      if (e.data?.type === "FA_PUSH_OPEN") open(e.data.view);
+    };
+    navigator.serviceWorker?.addEventListener("message", handler);
+    const u = new URL(window.location.href),
+      pending = nav.viewOf(u.searchParams.get("notification"));
+    if (pending && g.wallet && g.authToken) {
+      u.searchParams.delete("notification");
+      window.history.replaceState(window.history.state, "", u.href);
+      open(pending);
+    }
+    return () => navigator.serviceWorker?.removeEventListener("message", handler);
+  }, [g.wallet, Boolean(g.authToken), guardedActions]);
   const ctx = {
     g,
     actions: guardedActions,
