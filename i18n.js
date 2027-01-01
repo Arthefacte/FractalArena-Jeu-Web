@@ -3413,6 +3413,8 @@ DS_RESET:{FR:'Réinitialiser l’aperçu',EN:'Reset preview',ZH:'重置预览'}
     DA_PROFILE_TITLE: { FR: 'Ton profil', EN: 'Your profile', ZH: '你的资料' },
     DA_PROFILE_SUB: { FR: 'Ton nom, tes liens et la signature de ton équipe.', EN: 'Your name, your connections and your team’s identity.', ZH: '你的名字、联系与队伍标志。' },
     DA_PLAYER_NAME: { FR: 'Nom du joueur', EN: 'Player name', ZH: '玩家名称' },
+    DA_PROFILE_UNSET: { FR: 'Non défini', EN: 'Not set', ZH: '未设置' },
+    DA_PROFILE_LINKS: { FR: 'Accès au profil', EN: 'Profile shortcuts', ZH: '个人资料快捷入口' },
     DA_IDENTITY: { FR: 'Ta signature', EN: 'Your signature', ZH: '你的标志' },
     DA_PROFILE_COST: { FR: 'Coût de personnalisation', EN: 'Personalisation cost', ZH: '个性化费用' },
     DA_PROFILE_NAME_HINT: { FR: 'Consulte les modèles du catalogue. Ton inventaire et le renommage seront accessibles avec ton compte.', EN: 'Explore catalogue models. Your inventory and renaming will be available with your account.', ZH: '浏览目录中的模型，连接账号后即可访问库存和重命名功能。' },
