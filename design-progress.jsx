@@ -129,16 +129,37 @@ function DesignBoosts({items,buy,arm,buyingKey,togglingKey}){
 
 function DesignIdentity() {
   const { g, actions } = window.useFA();
-  const links = [["lien","LINK_TITLE","m12 2 8 5v10l-8 5-8-5V7l8-5Zm0 5 5 5-5 5-5-5 5-5Z"],["parrainage","OP_REFERRAL_BTN","M7 8a3 3 0 1 0 6 0 3 3 0 1 0-6 0Zm-3 12v-2a5 5 0 0 1 5-5h2a5 5 0 0 1 5 5v2m3-10v6m-3-3h6"],["options","DA_SECURITY","m12 3 8 4v5c0 4-4 7-8 9-4-2-8-5-8-9V7l8-4Zm-3 9 2 2 4-4"]];
-  return <section className="card account-identity">
-    <div className="profile-id-emblem account-identity-model"><window.Emblem3D/></div>
-    <div className="profile-id-heading"><span className="section-label">{I.t("DA_IDENTITY")}</span><h2>{g.playerName || g.ordinalName || "—"}</h2></div>
-    <div className="account-identity-stats"><Fact label="PE_TITLE_TAB" value={g.playerTitle || "—"}/><Fact label="OP_ORDINAL" value={g.ordinalName || "—"}/>{g.lpTier && <window.LpBadge tier={g.lpTier} fa={g.lpFa} size={48}/>}</div>
-    <div className="design-identity-links">{links.map(([v,k,d]) => <button type="button" className="button button-quiet" key={v} onClick={() => actions.setView(v)}>
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d={d}/></svg><span>{I.t(k)}</span><b aria-hidden="true">→</b>
-    </button>)}</div>
+  const links = [["lien","LINK_TITLE"],["parrainage","OP_REFERRAL_BTN"],["options","DA_SECURITY"]];
+  const lpTier = g.lpTier === "G1" || g.lpTier === "G2" ? g.lpTier : null;
+  const reduced = !!g.options?.reducedMotion || window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
+  const facts = [["PE_TITLE_TAB",g.playerTitle],["OP_ORDINAL",g.ordinalName]];
+  return <section className="card account-identity profile-dossier" aria-labelledby="profile-identity-title">
+    <header className="profile-id-hero">
+      <div className="profile-id-emblem account-identity-model" aria-hidden="true">
+        <img className="profile-emblem-fallback" src="assets/lp-logo3d-badge.webp" alt="" draggable="false"/>
+        {!reduced && <window.Emblem3D/>}
+      </div>
+      <div className="profile-id-heading">
+        <span className="section-label">{I.t("DA_IDENTITY")}</span>
+        <h2 id="profile-identity-title">{g.playerName || g.ordinalName || "—"}</h2>
+        {lpTier && <div className="profile-lp-chip" data-tier={lpTier}>
+          {lpTier==="G1" && <window.LpBadge tier={lpTier} fa={g.lpFa} size={20} flat/>}
+          <span>{I.t(lpTier==="G2"?"LP_TIER_G2":"LP_TIER_G1")}</span>
+          {Number(g.lpFa)>0 && <small>{window.fmt(Number(g.lpFa))} FA</small>}
+        </div>}
+      </div>
+    </header>
+    <dl className="account-identity-stats profile-id-facts">{facts.map(([key,value])=><div key={key} className="profile-id-fact" data-empty={!value}>
+      <dt>{I.t(key)}</dt><dd>{value || I.t("DA_PROFILE_UNSET")}</dd>
+    </div>)}</dl>
+    <nav className="design-identity-links" aria-label={I.t("DA_PROFILE_LINKS")}>{links.map(([v,k]) => <button type="button" className="button button-quiet" key={v} onClick={() => actions.setView(v)}>
+      <span className="profile-link-icon" aria-hidden="true"><img src={"assets/nav-icons/citadel/"+v+".webp"} alt="" draggable="false"/></span>
+      <span className="profile-link-name">{I.t(k)}</span>
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg>
+    </button>)}</nav>
   </section>;
 }
+
 const marketItemTones = {
   ruby_shard:'#ef8588', sapphire_plate:'#88aeff', quartz_lens:'#dfdcce', amber_cell:'#ffcb78',
   cobalt_spring:'#79c2ff', onyx_membrane:'#9ac6c6', jade_circuit:'#89d9a4', prism_matrix:'#bf9bf8',
